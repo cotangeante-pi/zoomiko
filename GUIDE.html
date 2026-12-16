@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide du jeu</title>
+<script src="nom-du-jeu.js"></script>
+<style>
+.seul{display:none}html.sans-activites .seul{display:inline}html.sans-activites .nat{display:none!important}
+:root{--fond:#f4f8ef;--carte:#ffffff;--texte:#1f2a1f;--doux:#4a5a4a;--vert:#2f7a2b;--vert2:#e4f3dc;--bleu:#2a6db5;--bleu2:#e3eefb;--jaune:#fff3cf;--rose:#fbe9e5;--ligne:#d6e0cf;--touche:#fff;--ombre:0 2px 8px rgba(30,50,30,.12)}
+@media (prefers-color-scheme:dark){:root{--fond:#16201a;--carte:#1f2d24;--texte:#eef4ea;--doux:#b9c8b9;--vert:#8ad57f;--vert2:#25402a;--bleu:#8fc0f2;--bleu2:#203348;--jaune:#4a4220;--rose:#4a2a26;--ligne:#35483a;--touche:#2a3b2f;--ombre:none}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fond);color:var(--texte);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.page{max-width:980px;margin:0 auto;padding:0 16px 48px}
+header{text-align:center;padding:28px 0 12px}
+header h1{font-size:2.3rem;margin:0 0 6px;line-height:1.15}
+header p{margin:0 auto;max-width:620px;color:var(--doux)}
+.grosemoji{font-size:3rem;display:block;margin-bottom:4px}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 8px}
+nav a{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--vert2);color:var(--texte);text-decoration:none;font-weight:600;font-size:.95rem;border:2px solid transparent}
+nav a:hover,nav a:focus{border-color:var(--vert);outline:none}
+section{margin-top:34px}
+h2{font-size:1.7rem;margin:0 0 12px;display:flex;align-items:center;gap:10px;line-height:1.2}
+h2 .ico{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--vert2);font-size:1.6rem;flex:0 0 auto}
+h3{font-size:1.25rem;margin:22px 0 8px;color:var(--vert)}
+p{margin:8px 0}
+.boite{background:var(--carte);border-radius:16px;padding:14px 18px;box-shadow:var(--ombre);border:1px solid var(--ligne)}
+.boite.jaune{background:var(--jaune)}.boite.bleu{background:var(--bleu2)}.boite.rose{background:var(--rose)}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.act{background:var(--carte);border-radius:16px;padding:14px 16px;border:1px solid var(--ligne);box-shadow:var(--ombre)}
+.act h4{margin:0 0 6px;font-size:1.15rem;display:flex;gap:8px;align-items:center}
+.act h4 .e{font-size:1.5rem}
+.act p{margin:5px 0;font-size:1rem}
+.act b.l{display:inline-block;min-width:4.6em;color:var(--vert)}
+.pastilles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.p{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:700;background:var(--bleu2);color:var(--texte)}
+.p.nuit{background:#2b3560;color:#fff}.p.jour{background:var(--jaune)}.p.sais{background:var(--vert2)}
+kbd{display:inline-block;min-width:1.8em;padding:1px 8px;margin:1px 2px;border-radius:8px;border:2px solid var(--ligne);border-bottom-width:4px;background:var(--touche);font:700 .92em system-ui,sans-serif;text-align:center;color:var(--texte)}
+table{width:100%;border-collapse:collapse;font-size:1rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ligne);vertical-align:top}
+th{background:var(--vert2)}
+ul{margin:8px 0;padding-left:1.3em}li{margin:4px 0}
+.regle{list-style:none;padding:0}.regle li{padding:10px 14px;margin:8px 0;border-radius:12px;background:var(--rose);font-weight:600}
+.regle li::before{content:"\26A0\FE0F  "}
+a.haut{display:inline-block;margin-top:10px;color:var(--bleu);font-size:.95rem}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--vert);outline-offset:2px}
+footer{margin-top:40px;text-align:center;color:var(--doux);font-size:.95rem}
+.tab{overflow-x:auto}
+@media (max-width:560px){body{font-size:17px}header h1{font-size:1.9rem}h2{font-size:1.4rem}h2 .ico{width:40px;height:40px;font-size:1.3rem}.grille{grid-template-columns:1fr}.tab table,.tab thead,.tab tbody,.tab tr,.tab th,.tab td{display:block}.tab thead{display:none}.tab tr{padding:6px 0;border-bottom:2px solid var(--ligne)}.tab td{border:0;padding:2px 4px}.tab td:first-child{font-weight:700}}
+@media print{nav{display:none}body{background:#fff;color:#000}.act,.boite{box-shadow:none}}
+</style>
+<script src="reglages-activites.js"></script>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <span class="grosemoji" aria-hidden="true">&#127807;&#128062;</span>
+  <h1>Le guide du jeu</h1>
+  <script>try{var t=document.currentScript.previousElementSibling;t.textContent="Le guide de "+NOM_DU_JEU;document.title="Guide · "+NOM_DU_JEU}catch(e){}</script>
+  <p><span class="nat">Tout ce qu'il faut savoir pour jouer, trouver les activités et observer la nature, dans le jeu comme dehors.</span><span class="seul">Tout ce qu'il faut savoir pour explorer, attraper des créatures, les faire grandir et se battre en arène.</span></p>
+</header>
+
+<nav aria-label="Sommaire">
+  <a href="#commencer">1. Commencer</a>
+  <a href="#commandes">2. Commandes</a>
+  <a href="#creatures">3. Créatures</a>
+  <a href="#activites"><span class="nat">4. Activités</span><span class="seul">4. Photos et jeux</span></a>
+  <a href="#carnet">5. Carnet et carte</a>
+  <a href="#reglages">6. Réglages</a>
+  <a href="#parents">7. Parents</a>
+  <a href="#lent">8. Ordinateur lent</a>
+  <a href="#nature">9. Vraie nature</a>
+</nav>
+
+<section id="commencer">
+  <h2><span class="ico" aria-hidden="true">&#9654;&#65039;</span>1. Commencer à jouer</h2>
+  <div class="boite">
+    <ul>
+      <li>Fais un double-clic sur le fichier <b>index.html</b>. Le jeu s'ouvre dans ton navigateur.</li>
+      <li>Il n'y a rien à installer. Il n'y a pas besoin d'internet.</li>
+      <li>Garde tous les fichiers ensemble dans le même dossier.</li>
+      <li>Le premier chargement peut durer quelques secondes.</li>
+      <li>Navigateurs conseillés : Google Chrome (le plus sûr), Edge ou Firefox. Safari marche aussi.</li>
+      <li>Sur tablette ou téléphone : ouvre le dossier avec un navigateur. Les boutons tactiles apparaissent tout seuls.</li>
+    </ul>
+    <p>Sur l'écran de départ, tu peux choisir <b>Nouvelle partie</b>, <b>Continuer</b>, <b>Charger depuis un fichier</b>, <b>Comment jouer</b> ou <b>Réglages</b>.</p>
+    <p>Il y a deux façons de jouer (tu peux changer quand tu veux, dans <b>Réglages</b>, ligne <b>Mode de jeu</b>, quand une partie est ouverte) :</p>
+    <ul>
+      <li><b>Aventure</b> : combats, captures et défis.</li>
+      <li><b>Balade tranquille</b> : aucun combat. On observe, on photographie, on cueille et on aide les habitants. Tu gardes tout quand tu changes de mode.</li>
+    </ul>
+  </div>
+  <h3>Sauvegarder</h3>
+  <div class="boite jaune">
+    <p>Le jeu enregistre tout seul dans ton navigateur. Tu peux aussi appuyer sur <kbd>Échap</kbd> puis sur <b>Sauvegarder</b>.</p>
+    <p><b>Attention :</b> si on vide les données du navigateur, la partie disparaît. Pour en garder une copie sûre :</p>
+    <ol>
+      <li>Appuie sur <kbd>Échap</kbd>, puis sur <b>Ma partie dans un fichier</b>.</li>
+      <li>Clique sur <b>Enregistrer ma partie dans un fichier</b>. Coche l'option de l'album photo si tu veux garder tes photos.</li>
+      <li>Mets le fichier à l'abri (clé USB, autre dossier).</li>
+    </ol>
+    <p>Pour la retrouver : sur l'écran de départ, clique sur <b>Charger depuis un fichier</b>. Rien n'est envoyé sur internet. Avant de remplacer ta partie, le jeu en garde une copie de secours.</p>
+  </div>
+</section>
+
+<section id="commandes">
+  <h2><span class="ico" aria-hidden="true">&#127918;</span>2. Les commandes</h2>
+  <h3>Au clavier</h3>
+  <div class="boite tab">
+    <table>
+      <thead><tr><th>Pour faire…</th><th>Touche au départ</th></tr></thead>
+      <tbody>
+        <tr><td>Avancer, tourner à gauche, reculer, tourner à droite</td><td><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> (ou les flèches)</td></tr>
+        <tr><td>Courir (garder appuyé)</td><td><kbd>Maj</kbd></td></tr>
+        <tr class="nat"><td>S'accroupir pour observer en douceur (garder appuyé)</td><td><kbd>X</kbd></td></tr>
+        <tr><td>Agir : parler, entrer, observer</td><td><kbd>E</kbd></td></tr>
+        <tr><td>Changer de vue (1re ou 3e personne)</td><td><kbd>V</kbd></td></tr>
+        <tr><td>Photo (garder appuyé : viseur avec zoom et grille)</td><td><kbd>P</kbd></td></tr>
+        <tr><td>Carnet</td><td><kbd>C</kbd></td></tr>
+        <tr><td>Carte</td><td><kbd>M</kbd></td></tr>
+        <tr><td>Objectifs</td><td><kbd>O</kbd></td></tr>
+        <tr><td>Journal du village</td><td><kbd>J</kbd></td></tr>
+        <tr><td>Album photo</td><td><kbd>L</kbd></td></tr>
+        <tr><td>Vélo, barque ou monture</td><td><kbd>B</kbd></td></tr>
+        <tr><td>Couper ou remettre le son</td><td><kbd>N</kbd></td></tr>
+        <tr class="nat"><td>Boussole et carte au trésor</td><td><kbd>G</kbd></td></tr>
+        <tr class="nat"><td>Regarder le ciel (nuages, étoiles)</td><td><kbd>R</kbd></td></tr>
+        <tr><td>Ouvrir le menu pause</td><td><kbd>Échap</kbd></td></tr>
+        <tr><td>Ouvrir l'aide</td><td><kbd>H</kbd> ou <kbd>?</kbd></td></tr>
+      </tbody>
+    </table>
+    <p>Avec la souris, glisse pour regarder autour de toi.</p>
+    <p>Tu peux changer les touches : <kbd>Échap</kbd>, puis <b>Réglages</b>, puis <b>Touches du clavier</b>. Il y a des modèles tout prêts : Par défaut, Flèches et Gaucher. <kbd>Échap</kbd>, <kbd>H</kbd>, <kbd>?</kbd>, <kbd>Tab</kbd>, <kbd>Entrée</kbd> et <kbd>Espace</kbd> ne peuvent pas être changées, pour ne jamais rester bloqué.</p>
+    <p>Dans le jeu, les messages montrent toujours les touches que tu as choisies.</p>
+  </div>
+  <h3>Sur téléphone ou tablette</h3>
+  <div class="boite bleu">
+    <ul>
+      <li><b>Rond de gauche</b> : marcher.</li>
+      <li><b>Zone de droite</b> : glisser le doigt pour regarder autour de toi.</li>
+      <li><b>Gros bouton E</b> : agir (parler, entrer, observer).</li>
+      <li><b>Bouton V</b> : changer de vue (1re ou 3e personne).</li>
+      <li>De petits boutons sont aussi à l'écran, par exemple <b>P</b> (photo), <b>B</b> (vélo), <b>C</b> (carnet), <b>M</b> (carte) et <b>O</b> (objectifs).</li>
+      <li class="nat">Le bouton <b>Doux</b> (accroupi) fait la même chose que la touche <kbd>X</kbd>.</li>
+      <li class="nat">Le bouton <b>Regarder le ciel</b> remplace la touche <kbd>R</kbd>.</li>
+      <li>Le bouton <b>?</b> ouvre l'aide.</li>
+      <li>Dans <b>Réglages</b>, la ligne <b>Commandes tactiles</b> permet de les montrer ou de les cacher.</li>
+    </ul>
+  </div>
+  <h3>Avec une manette</h3>
+  <div class="boite">
+    <p>Branche une manette (ou allume-la) et appuie sur un bouton : le jeu dit « Manette connectée ». Le clavier, la souris et le doigt marchent toujours en même temps.</p>
+    <ul>
+      <li><b>Stick gauche</b> : marcher (plus tu penches, plus tu vas vite) et tourner.</li>
+      <li><b>Stick droit</b> : regarder autour de toi. Dans <b>Réglages</b>, la ligne <b>Manette : inverser la caméra</b> (Oui / Non) retourne le haut et le bas.</li>
+      <li><b>A</b> : agir (comme <kbd>E</kbd>) ; <b>X</b> : carnet ; <b>Y</b> : carte ; <b>LB</b> : changer de vue ; <b>RB</b> : photo.</li>
+      <li><b>Gâchette droite</b> (ou appuyer sur le stick gauche) : courir ; <b>gâchette gauche</b> : journal ; <b>Retour</b> : objectifs ; appuyer sur le stick droit : couper ou remettre le son.</li>
+      <li><b>Croix</b> : <span class="nat">haut = boussole, bas = regarder le ciel, </span>gauche = album, droite = vélo, barque ou monture.</li>
+      <li><b>Start</b> : le menu pause.</li>
+      <li>Dans une fenêtre ou dans le menu : la <b>croix</b> (ou le stick gauche) passe d'un bouton à l'autre, le bouton choisi est entouré de jaune, <b>A</b> valide et <b>B</b> revient en arrière. Sur un curseur, gauche et droite changent la valeur.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="creatures">
+  <h2><span class="ico" aria-hidden="true">&#129418;</span>3. Les créatures</h2>
+  <div class="boite">
+    <ul>
+      <li>Les créatures du jeu sont inspirées de <b>vrais animaux</b>. Il n'y a rien de magique ni d'effrayant.</li>
+      <li>Il y a 227 familles (des plantes qui bougent, de grands animaux inventés, et un robot géant très secret). Chaque petite créature <b>évolue au niveau 16</b> en une plus grande ; certaines évoluent encore plus tard (niveau 32, puis 42), et les plus grandes, les <b>majestueuses</b>, se font rares et se méritent.</li>
+      <li>Chacune a un élément (par exemple Feu, Eau, Plante, Pierre…). Un élément est fort contre certains autres et faible contre d'autres. La page <b>Comment jouer</b> du menu montre le tableau.</li>
+      <li>On les voit se promener. Approche-toi doucement et appuie sur <kbd>E</kbd>.</li>
+      <li>En mode Aventure, on peut les affronter tour par tour, les capturer avec un panier, changer de créature ou fuir. Elles rejoignent ton équipe, ou l'enclos si l'équipe est pleine (6 au maximum).</li>
+      <li>En mode Balade tranquille, on les observe et on les photographie. Chaque note apprend un fait vrai sur l'animal.</li>
+      <li>Dans <b>Mes créatures</b> (menu pause), tu peux donner un surnom, mettre un accessoire, donner un fruit ou faire un câlin.</li>
+      <li>Une créature d'une <b>couleur rare</b> est difficile à trouver : un petit son doux peut t'aider (Guide sonore).</li>
+    </ul>
+    <p class="nat"><b>Approche douce :</b> si tu cours vers un animal, il s'écarte tranquillement. Garde la touche <kbd>X</kbd> appuyée pour t'accroupir : tu avances plus lentement et tu peux t'approcher plus près. Le petit repère <b>Calme</b> en haut de l'écran te dit si l'animal est tranquille.</p>
+  </div>
+</section>
+
+<section id="activites">
+  <h2><span class="ico" aria-hidden="true">&#127969;</span><span class="nat">4. Les activités</span><span class="seul">4. Photos et jeux des villages</span></h2>
+  <div class="boite jaune">
+    <p><b>Le temps dans le jeu :</b> une journée du jeu dure 12 minutes. Une saison dure 7 journées. On commence au printemps. Les heures données ici sont les heures du jeu.</p>
+    <p class="nat"><b>Camille</b>, une adulte du village, te présente <b>une</b> nouvelle activité à la fois, quand tu as un peu joué ou quand tu passes près du lieu. Elle donne une petite quête et 10 pièces. Dans le menu pause, <b>Ce que je peux faire</b> montre la liste de ce qu'elle t'a présenté et où le trouver.</p>
+    <p>Partout, on appuie sur <kbd>E</kbd> devant le lieu. Une erreur dans un petit jeu ne coûte rien : le jeu explique la bonne réponse.</p>
+  </div>
+
+  <h3 class="nat">&#127793; Le jardin</h3>
+  <div class="grille nat">
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127969;</span>Mon refuge</h4>
+      <p><b class="l">Où :</b> près de ta maison (panneau « Mon refuge »). Aussi dans le menu.</p>
+      <p><b class="l">Quoi :</b> tu aménages un coin de jardin avec des pièces : nichoir, hôtel à insectes, mare, haie, tas de bois, fleurs sauvages, mangeoire. Des visiteurs viennent peu à peu.</p>
+      <p><b class="l">Appris :</b> pourquoi chaque aménagement aide les animaux.</p>
+      <div class="pastilles"><span class="p sais">Mangeoire : automne et hiver</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127795;</span>La pépinière</h4>
+      <p><b class="l">Où :</b> à l'ouest de ta maison : une table avec 6 pots et un tonneau d'eau de pluie. Aussi dans le menu « Ma pépinière ».</p>
+      <p><b class="l">Quoi :</b> tu ramasses de vraies graines sous les arbres, tu les plantes, tu les arroses chaque jour, puis tu replantes le jeune arbre là où il en manque.</p>
+      <p><b class="l">Appris :</b> la feuille, le fruit et qui mange le fruit, pour chaque arbre.</p>
+      <div class="pastilles"><span class="p sais">Graines : automne</span><span class="p sais">Noisettes : été et automne</span><span class="p sais">Hiver : la plante dort</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129365;</span>Le potager</h4>
+      <p><b class="l">Où :</b> près du tonneau d'eau de la pépinière : 4 petits carrés de terre.</p>
+      <p><b class="l">Quoi :</b> tu sèmes, tu arroses une fois par jour avec l'arrosoir, puis tu récoltes. Des visiteurs passent : coccinelle, ver de terre, abeille. Tu peux offrir une récolte aux habitants.</p>
+      <p><b class="l">Appris :</b> les légumes de chaque saison, et à quoi servent les petites bêtes du jardin.</p>
+      <div class="pastilles"><span class="p sais">Printemps : radis, salade</span><span class="p sais">Été : tomates, haricots</span><span class="p sais">Été ou automne : potiron</span><span class="p sais">Hiver : la terre se repose</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#9851;&#65039;</span>Le compost et le tri</h4>
+      <p><b class="l">Où :</b> un bac en bois près du potager. La poubelle de tri est au village du pré.</p>
+      <p><b class="l">Quoi :</b> les épluchures et les feuilles deviennent du terreau. La poubelle de tri a 3 bacs : papier et carton, emballages, verre.</p>
+      <p><b class="l">Appris :</b> ce qui va (ou non) au compost, et où va chaque déchet. Au bout de 3 jours de jeu, le compost est fait (en vrai, il faut plusieurs mois).</p>
+      <div class="pastilles"><span class="p sais">Feuilles mortes : automne</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127805;</span>L'herbier</h4>
+      <p><b class="l">Où :</b> dans les zones du monde (3 vraies plantes par zone, avec un point qui scintille doucement).</p>
+      <p><b class="l">Quoi :</b> tu ramasses seulement une feuille ou une fleur déjà tombée. Pour les plantes protégées ou fragiles, tu les photographies.</p>
+      <p><b class="l">Appris :</b> à reconnaître 36 vraies plantes. Rien n'est arraché.</p>
+    </article>
+  </div>
+
+  <h3 class="nat">&#128032; La ferme</h3>
+  <div class="grille nat">
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128020;</span>La ferme</h4>
+      <p><b class="l">Où :</b> près du village du pré : un enclos avec des poules, des lapins et une chèvre. Dominique explique.</p>
+      <p><b class="l">Quoi :</b> une fois par jour, tu donnes la bonne nourriture à chaque animal, de l'eau propre et de la paille fraîche. Les animaux sont contents.</p>
+      <p><b class="l">Appris :</b> ce que mange chaque animal de ferme.</p>
+      <div class="pastilles"><span class="p jour">Une fois par jour de jeu</span></div>
+    </article>
+  </div>
+
+  <h3 class="nat">&#128028; Les petites bêtes et les insectes</h3>
+  <div class="grille nat">
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128029;</span>Les abeilles et les fleurs</h4>
+      <p><b class="l">Où :</b> dans le pré près du village du pré (panneau « Les pollinisateurs » et un coin de fleurs). Aussi au potager et au refuge. Un rucher se regarde de loin, derrière une clôture, avec Sacha.</p>
+      <p><b class="l">Quoi :</b> tu approches doucement (si tu cours, ils s'envolent) : abeille, bourdon, osmie, syrphe, papillon. Un petit jeu « Qui visite quelle fleur ? ».</p>
+      <p><b class="l">Appris :</b> la pollinisation, la tenue de l'apiculteur, la reine, le miel.</p>
+      <div class="pastilles"><span class="p jour">De jour</span><span class="p sais">Du printemps à l'automne</span><span class="p">Pas sous la pluie, l'orage ou la neige</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128027;</span>Les métamorphoses</h4>
+      <p><b class="l">Où :</b> près de la mare de ton refuge ou au bord de l'étang, et sur les fleurs.</p>
+      <p><b class="l">Quoi :</b> tu observes la grenouille (œufs, têtards, petites grenouilles), le papillon (chenille, chrysalide, papillon) et la libellule. On regarde sans toucher.</p>
+      <p><b class="l">Appris :</b> comment un animal change au cours de sa vie.</p>
+      <div class="pastilles"><span class="p sais">Œufs de grenouille : début du printemps</span><span class="p sais">Au fil des saisons</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129717;</span>Les petites bêtes du sol</h4>
+      <p><b class="l">Où :</b> près du compost : une vieille planche et une pierre plate.</p>
+      <p><b class="l">Quoi :</b> tu soulèves doucement, tu regardes à la loupe (ver de terre, cloporte, iule, escargot, carabe), puis tu <b>reposes tout comme avant</b>. Petit jeu « Qui aide le sol ? ».</p>
+      <p><b class="l">Appris :</b> à quoi sert chaque petite bête. Après, on se lave les mains.</p>
+      <div class="pastilles"><span class="p jour">Pas de nuit (avant 6 h, après 21 h)</span><span class="p">Pas pendant l'orage</span><span class="p sais">Plus de bêtes après la pluie, moins en hiver</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128167;</span>La mare et ses petites bêtes</h4>
+      <p><b class="l">Où :</b> au bord de l'étang (un petit ponton avec une épuisette et un bac blanc), et au bord de la petite mare de ton refuge si tu l'as installée.</p>
+      <p><b class="l">Quoi :</b> avec un adulte, tu plonges doucement l'épuisette, tu regardes à la loupe (gerris, notonecte, larve de libellule, têtard, triton, limnée, daphnie), puis tu <b>reverses le bac dans l'eau</b>. On ne se penche pas, on n'entre pas dans l'eau. Petit jeu « Qui vit où dans la mare ? ».</p>
+      <p><b class="l">Appris :</b> qui vit sur l'eau, entre deux eaux ou au fond. Après, on se lave les mains.</p>
+      <div class="pastilles"><span class="p jour">Pas de nuit (avant 6 h, après 21 h)</span><span class="p">Pas pendant l'orage ni quand l'eau est gelée</span><span class="p sais">Têtards au printemps, moins de bêtes en hiver</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128279;</span>Qui mange qui &agrave; la mare ?</h4>
+      <p><b class="l">O&ugrave; :</b> pr&egrave;s de la mare de l'&eacute;tang, &agrave; quelques pas du ponton de l'&eacute;puisette (plus pr&egrave;s, c'est l'&eacute;puisette qui parle). Appuie sur <kbd>E</kbd>.</p>
+      <p><b class="l">Quoi :</b> un jeu de cartes. On pose dans l'ordre une cha&icirc;ne vraie : la lumi&egrave;re du soleil, les algues ou les plantes d'eau, les daphnies ou les t&ecirc;tards, puis la larve de libellule, la notonecte ou le triton, le petit poisson et le h&eacute;ron. Chaque carte dit de quoi elle se nourrit ; une carte mal plac&eacute;e revient avec un indice, sans aucune p&eacute;nalit&eacute;. Il y a plusieurs cha&icirc;nes possibles, un d&eacute;fi de 5 maillons et une fiche &laquo; Et si une esp&egrave;ce dispara&icirc;t ? &raquo;. Les b&ecirc;tes d&eacute;j&agrave; vues &agrave; l'&eacute;puisette portent le signe &laquo; d&eacute;j&agrave; vu &raquo;.</p>
+      <p><b class="l">Appris :</b> dans la mare, chacun se nourrit de quelqu'un et nourrit quelqu'un d'autre ; quand un maillon change, les autres aussi.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Qui mange qui &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Cha&icirc;nes de la mare &raquo;</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128099;</span>Qui est passé par là ? (les pistes de l'étang)</h4>
+      <p><b class="l">Quoi :</b> autour de l'étang, dans la boue (ou la neige, l'hiver), cinq pistes d'empreintes de vrais animaux : renard, chevreuil, lièvre, sanglier, héron. Appuie sur E près d'une empreinte pour deviner qui est passé (une erreur ne coûte rien), puis suis la piste doucement jusqu'à voir l'animal de loin : on le regarde sans le déranger, et s'il est trop près il s'éloigne.</p>
+      <div class="pastilles"><span class="p">Onglet « Empreintes » du carnet</span><span class="p">Trophée « Sur la piste des animaux »</span><span class="p jour">Les animaux se voient de jour (6 h à 21 h)</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127994;</span>Mouler une empreinte</h4>
+      <p><b class="l">O&ugrave; :</b> apr&egrave;s avoir reconnu une empreinte de l'&eacute;tang (<kbd>E</kbd> pr&egrave;s de la piste), un bouton &laquo; Faire un moulage &raquo; appara&icirc;t dans la fiche.</p>
+      <p><b class="l">Quoi :</b> 5 &eacute;tapes en dessin : la bande de carton, le pl&acirc;tre (pr&eacute;par&eacute; par un adulte dans l'histoire, vers&eacute; doucement), l'attente (un petit minuteur de 15 secondes, qu'on peut passer si les animations sont r&eacute;duites), soulever doucement, nettoyer au pinceau. Une question &agrave; quatre &eacute;tapes, sans risque : une erreur donne un indice. Le moulage rejoint l'&eacute;tag&egrave;re &laquo; Mes moulages &raquo;. D&eacute;fi doux : les 5 moulages.</p>
+      <p><b class="l">Appris :</b> le pl&acirc;tre m&eacute;lang&eacute; &agrave; l'eau durcit par une r&eacute;action chimique et chauffe un peu ; le moulage est l'empreinte &laquo; &agrave; l'envers &raquo; (en relief). <b>S&eacute;curit&eacute; :</b> on ne moule que l'empreinte, jamais l'animal ; on laisse le lieu propre ; le pl&acirc;tre ne se verse ni &agrave; l'&eacute;vier ni dans l'&eacute;tang.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Moulages &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Moulages d'empreintes &raquo;</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129729;</span>Le cerf-volant</h4>
+      <p><b class="l">Où :</b> on le fabrique à l'atelier de Charlie (4 étapes : croiser deux baguettes, tendre la toile, attacher la bride et la ficelle, ajouter la queue), puis on le fait voler dans un grand coin dégagé de la prairie.</p>
+      <p><b class="l">Quoi :</b> un jour de vent, appuie sur <kbd>E</kbd>, mets-toi dos au vent et maintiens « Lâcher de la ficelle » (touche <kbd>F</kbd>, bouton, ou B de la manette) : il monte. Si le vent est faible, recule un peu ; si tu t'approches, tu enroules la ficelle. Quand le vent tombe, il se pose doucement. Défi : le garder 20 secondes en l'air.</p>
+      <p><b class="l">Appris :</b> le vent pousse la toile penchée vers le haut, la queue le garde droit. <b>Sécurité :</b> jamais par orage, loin des lignes électriques, des routes et des arbres, avec un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet « Cerf-volant » du carnet</span><span class="p">Trophée « Cerf-volant »</span><span class="p jour">De jour seulement, et pas sans vent</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129380;</span>L'an&eacute;mom&egrave;tre en gobelets</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Vent et ficelles &raquo;, bouton &laquo; L'an&eacute;mom&egrave;tre en gobelets &raquo;.</p>
+      <p><b class="l">Quoi :</b> on fabrique en 4 questions un an&eacute;mom&egrave;tre (4 gobelets dont un color&eacute;, deux pailles crois&eacute;es, une punaise qu'un adulte pique, un crayon), puis on devine, sans p&eacute;nalit&eacute;, s'il va tourner presque pas, doucement ou vite, et on compte ses tours en 10 secondes (en acc&eacute;l&eacute;r&eacute; ; tout de suite si les animations sont r&eacute;duites). Le nombre de tours vient du vrai vent du jeu, le m&ecirc;me que celui de la girouette et du cerf-volant : sans vent, il ne bouge presque pas. On note le relev&eacute; au carnet ; d&eacute;fi doux : 3 relev&eacute;s &agrave; des moments diff&eacute;rents, puis dire &agrave; quel moment il y avait le plus de vent. 4 fiches.</p>
+      <p><b class="l">Appris :</b> plus le vent est fort, plus les gobelets tournent vite ; la girouette montre d'o&ugrave; vient le vent, l'an&eacute;mom&egrave;tre mesure sa force ; beaucoup de stations m&eacute;t&eacute;o ont un an&eacute;mom&egrave;tre &agrave; coupelles ; le vent change souvent dans la journ&eacute;e ; en mots : calme, brise l&eacute;g&egrave;re, bonne brise, vent fort. <b>S&eacute;curit&eacute; :</b> la punaise est toujours pic&eacute;e par un adulte ; jamais de mesure dehors par grand vent ni pendant un orage, on reste &agrave; l'abri.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; An&eacute;mom&egrave;tre &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Mesure du vent &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127783;</span>Le pluviom&egrave;tre</h4>
+      <p><b class="l">O&ugrave; :</b> on le fabrique &agrave; l'atelier de Charlie (4 questions : la bouteille, que c'est un adulte qui coupe, les cailloux, la r&egrave;gle, l'entonnoir), puis on le pose dans le jardin, pr&egrave;s du potager (touche <kbd>E</kbd>).</p>
+      <p><b class="l">Quoi :</b> quand il pleut, l'eau monte dans la bouteille. Appuie sur <kbd>E</kbd> pr&egrave;s du pluviom&egrave;tre pour lire la hauteur d'eau en millim&egrave;tres, la noter et vider. Un tableau en barres montre les 7 derniers jours. D&eacute;fi doux : noter 5 jours de pluie.</p>
+      <p><b class="l">Appris :</b> 1 mm de pluie, c'est 1 litre d'eau sur 1 m&sup2;. <b>S&eacute;curit&eacute; :</b> c'est un adulte qui coupe la bouteille, et on ne sort pas pendant l'orage.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Pluvio&shy;m&egrave;tre &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Pluie au pluviom&egrave;tre &raquo;</span><span class="p jour">Il faut qu'il pleuve pour remplir la bouteille</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127792;</span>Les graines voyageuses</h4>
+      <p><b class="l">O&ugrave; :</b> dans la prairie et sous les arbres, en &eacute;t&eacute; et en automne seulement (rien en hiver). Appuie sur <kbd>E</kbd> pr&egrave;s d'une petite graine pos&eacute;e dans l'herbe.</p>
+      <p><b class="l">Quoi :</b> 5 vraies graines &agrave; trouver : pissenlit, &eacute;rable, bardane, gland et cerise sauvage. Chacune a sa fiche : comment elle voyage. Petite exp&eacute;rience : on l&acirc;che une graine d'&eacute;rable et une graine sans aile de la m&ecirc;me hauteur, avec ou sans vent. D&eacute;fi doux : trouver les 5.</p>
+      <p><b class="l">Appris :</b> l'aile de l'&eacute;rable freine la chute et le vent peut l'emmener plus loin. <b>S&eacute;curit&eacute; :</b> on ne go&ucirc;te jamais une graine ou un fruit sauvage sans un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Graines &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Graines voyageuses &raquo;</span><span class="p jour">&Eacute;t&eacute; et automne</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127807;</span>Le coin des herbes qui sentent bon</h4>
+      <p><b class="l">O&ugrave; :</b> au jardin, pr&egrave;s du potager (le point violet &laquo; 6 &raquo; sur la carte). Appuie sur <kbd>E</kbd> pr&egrave;s du petit carr&eacute; de bois.</p>
+      <p><b class="l">Quoi :</b> 5 herbes &agrave; planter &agrave; la bonne saison, arroser avec l'arrosoir de la p&eacute;pini&egrave;re (une fois par jour) et r&eacute;colter : menthe (en pot, car elle envahit tout), basilic (l'&eacute;t&eacute;), thym, lavande et romarin. &laquo; Frotter une feuille &raquo; donne l'odeur en mots avec un dessin. La lavande en fleur attire les abeilles. On peut aussi s&eacute;cher un petit bouquet. D&eacute;fi doux : r&eacute;colter les 5.</p>
+      <p><b class="l">Appris :</b> le basilic g&egrave;le en hiver, le thym, le romarin et la lavande r&eacute;sistent mieux ; l'odeur vient de minuscules poches d'huile dans les feuilles. <b>S&eacute;curit&eacute; :</b> on ne go&ucirc;te jamais une plante qu'on ne conna&icirc;t pas, et m&ecirc;me une herbe connue se lave et se mange avec un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Herbes &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Coin des herbes &raquo;</span><span class="p jour">Printemps &agrave; automne (le basilic en &eacute;t&eacute;)</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129704;</span>La collection de cailloux</h4>
+      <p><b class="l">O&ugrave; :</b> au bord du ruisseau (un galet), pr&egrave;s des grottes (granite, ardoise, calcaire) et sur la falaise du vent (gr&egrave;s). Appuie sur <kbd>E</kbd> pr&egrave;s d'une pierre.</p>
+      <p><b class="l">Quoi :</b> une loupe montre les grains, les couleurs et les feuillets de la pierre. On peut la mouiller ou faire un petit test (une goutte de vinaigre sur le calcaire, le bord de l'ardoise, le doigt sur le gr&egrave;s), puis choisir son nom parmi trois. Une erreur ne co&ucirc;te rien : un indice aide &agrave; r&eacute;essayer. D&eacute;fi doux : reconna&icirc;tre les 5 roches.</p>
+      <p><b class="l">Appris :</b> comment chaque roche s'est form&eacute;e (eau, feu sous la terre, mers anciennes, sable coll&eacute;). <b>S&eacute;curit&eacute; :</b> en vrai, un seul petit caillou et seulement l&agrave; o&ugrave; c'est permis, jamais dans un site prot&eacute;g&eacute; ; le vinaigre se fait avec un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Cailloux &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Bo&icirc;te &agrave; cailloux &raquo;</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128269;</span>Les bourgeons d'hiver</h4>
+      <p><b class="l">O&ugrave; :</b> pr&egrave;s des arbres du jeu, en hiver seulement. Appuie sur <kbd>E</kbd> &agrave; c&ocirc;t&eacute; d'un ch&ecirc;ne, d'un h&ecirc;tre, d'un bouleau, d'un &eacute;rable ou d'un noisetier (les deux derniers sont pr&egrave;s de la p&eacute;pini&egrave;re).</p>
+      <p><b class="l">Quoi :</b> un dessin &agrave; la loupe d'un rameau sans feuilles : on choisit le bon nom parmi trois. Une erreur ne co&ucirc;te rien : un indice aide &agrave; r&eacute;essayer. Chaque arbre reconnu a sa fiche. D&eacute;fi doux : reconna&icirc;tre les 5.</p>
+      <p><b class="l">Appris :</b> le bourgeon prot&egrave;ge la future feuille pendant l'hiver et s'ouvre au printemps. <b>S&eacute;curit&eacute; :</b> on ne casse jamais un rameau pour regarder.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Bourgeons &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Bourgeons d&eacute;masqu&eacute;s &raquo;</span><span class="p jour">Hiver</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127795;</span>Mesurer un arbre avec son ombre</h4>
+      <p><b class="l">O&ugrave; :</b> pr&egrave;s d'un ch&ecirc;ne, d'un h&ecirc;tre ou d'un bouleau du jeu, par temps de soleil (pas la nuit, pas par temps couvert, pas quand le Soleil est tout bas). Appuie sur <kbd>E</kbd>.</p>
+      <p><b class="l">Quoi :</b> un b&acirc;ton d'un m&egrave;tre est plant&eacute; : on mesure son ombre, puis celle de l'arbre (&agrave; grands pas), et on calcule la hauteur en deux petites &eacute;tapes avec une aide et trois r&eacute;ponses au choix (une erreur ne co&ucirc;te rien). On compare avec la vraie hauteur de l'arbre du jeu. D&eacute;fi doux : 3 arbres diff&eacute;rents.</p>
+      <p><b class="l">Appris :</b> les ombres sont longues le matin et le soir, courtes &agrave; midi, mais le calcul marche quand on mesure au m&ecirc;me moment. On raconte qu'un savant de la Gr&egrave;ce ancienne a mesur&eacute; une pyramide ainsi. <b>S&eacute;curit&eacute; :</b> on ne regarde jamais le Soleil.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Ombre des arbres &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Arbres mesur&eacute;s &raquo;</span><span class="p jour">Jour et soleil</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127769;</span>Le calendrier de la Lune</h4>
+      <p><b class="l">O&ugrave; :</b> dehors, le soir et la nuit (de 20 h &agrave; 5 h), quand le ciel n'est pas couvert par la pluie ou la neige. Appuie sur <kbd>E</kbd> quand l'invite &laquo; regarder la Lune ce soir &raquo; appara&icirc;t.</p>
+      <p><b class="l">Quoi :</b> la Lune du ciel a une vraie phase qui change chaque jour du jeu (un cycle d'environ 29 jours et demi). On la dessine dans un cahier (un soir par jour au plus), puis on voit les croissants grandir et diminuer. 4 fiches. D&eacute;fi doux : noter 8 soirs.</p>
+      <p><b class="l">Appris :</b> la Lune ne change pas de forme : on voit plus ou moins sa partie &eacute;clair&eacute;e par le Soleil. Le truc du p (la Lune grandit, &eacute;clair&eacute;e &agrave; droite) et du d (elle diminue, &agrave; gauche) marche dans l'h&eacute;misph&egrave;re nord.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Lune &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Calendrier de la Lune &raquo;</span><span class="p jour">Le soir</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129704;</span>Les ricochets</h4>
+      <p><b class="l">O&ugrave; :</b> dans un coin de la rive de l'&eacute;tang, loin du ponton de la mare (ic&ocirc;ne sur la carte). Appuie sur <kbd>E</kbd>.</p>
+      <p><b class="l">Quoi :</b> choisis un galet plat ou rond, l'angle et la force (barre qui bouge, ou force r&eacute;gl&eacute;e &agrave; la main ; touches <kbd>1</kbd>, <kbd>2</kbd>, fl&egrave;ches, <kbd>Espace</kbd>, ou les boutons). Le galet rebondit sur l'eau, un rond appara&icirc;t &agrave; chaque rebond. D&eacute;fi doux : 5 rebonds.</p>
+      <p><b class="l">Appris :</b> un galet plat lanc&eacute; presque &agrave; plat rebondit le plus (on pense qu'un angle autour de 20 degr&eacute;s marche bien) ; un galet rond coule vite. <b>S&eacute;curit&eacute; :</b> jamais vers quelqu'un ni vers un animal, on regarde qu'il n'y a personne en face, avec un adulte pr&egrave;s de l'eau.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Ricochets &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Ricochets en s&eacute;rie &raquo;</span><span class="p jour">Pas au printemps (&oelig;ufs et t&ecirc;tards), pas la nuit, pas par orage</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128294;</span>Les ombres chinoises</h4>
+      <p><b class="l">O&ugrave; :</b> le soir, de 18 h &agrave; 21 h, dans la fen&ecirc;tre &laquo; Mon refuge &raquo; (panneau du jardin), bouton &laquo; Les ombres chinoises &raquo;. Dans l'histoire, c'est un adulte qui pose la lampe &eacute;lectrique et le drap : jamais de bougie.</p>
+      <p><b class="l">Quoi :</b> cinq ombres de mains faciles (lapin, chien, oiseau qui vole, escargot, canard) : on voit les mains et leur ombre &eacute;tape par &eacute;tape, puis on retrouve la bonne position parmi trois (une erreur est expliqu&eacute;e, sans p&eacute;nalit&eacute;). Une petite exp&eacute;rience : un curseur avance ou recule les mains entre la lampe et le drap.</p>
+      <p><b class="l">Appris :</b> la lumi&egrave;re va tout droit et les mains la bloquent ; plus les mains sont pr&egrave;s de la lampe, plus l'ombre est grande et floue. <b>S&eacute;curit&eacute; :</b> une lampe &eacute;lectrique, jamais de flamme, et on ne touche pas l'ampoule.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Ombres &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Th&eacute;&acirc;tre d'ombres &raquo;</span><span class="p jour">Le soir seulement (18 h &agrave; 21 h)</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128066;</span>La minute d'&eacute;coute</h4>
+      <p><b class="l">O&ugrave; :</b> dans la prairie, la for&ecirc;t, au bord de l'&eacute;tang, et le soir pr&egrave;s du refuge. Appuie sur <kbd>E</kbd> pour t'asseoir et &eacute;couter.</p>
+      <p><b class="l">Quoi :</b> l'&eacute;cran se calme (un cercle qui respire ; plus court et immobile si tu as choisi &laquo; r&eacute;duire les animations &raquo;). Le jeu joue tout doucement 3 &agrave; 5 vrais sons de l'endroit, de l'heure et de la saison (oiseau, vent, feuilles, eau, grillon, grenouille, chouette hulotte). Ensuite tu coches ce que tu as entendu sur des images ; une erreur est expliqu&eacute;e, sans punition. Si le son est coup&eacute; ou si tu mets les sous-titres, le nom de chaque son s'&eacute;crit &agrave; l'&eacute;cran. &laquo; Terminer &raquo; ou <kbd>&Eacute;chap</kbd> arr&ecirc;tent.</p>
+      <p><b class="l">Appris :</b> le grillon chante en frottant ses ailes ; la grenouille gonfle sa gorge (sacs vocaux) pour chanter ; la hulotte vole presque sans bruit. Quand on se tait et qu'on &eacute;coute, on remarque beaucoup plus de choses.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; &Eacute;coute &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Oreille de la nature &raquo;</span><span class="p jour">Grillon : &eacute;t&eacute;, soir ; grenouille : printemps et &eacute;t&eacute;, soir ; hulotte : nuit</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127752;</span>L'arc-en-ciel</h4>
+      <p><b class="l">O&ugrave; :</b> dans le ciel, quand il reste des gouttes (pluie faible ou juste apr&egrave;s une averse) et que le soleil est bas, le matin ou en fin d'apr&egrave;s-midi. Tourne le dos au soleil : l'arc est de l'autre c&ocirc;t&eacute;. Appuie sur <kbd>E</kbd> pour le regarder de plus pr&egrave;s.</p>
+      <p><b class="l">Quoi :</b> une fiche vraie (la lumi&egrave;re se s&eacute;pare dans les gouttes ; rouge &agrave; l'ext&eacute;rieur, violet &agrave; l'int&eacute;rieur ; parfois un second arc plus p&acirc;le, couleurs &agrave; l'envers), un jeu pour remettre les 7 couleurs dans l'ordre (sept, c'est une fa&ccedil;on de les nommer : elles se suivent sans fronti&egrave;re) et deux exp&eacute;riences &agrave; faire pour de vrai.</p>
+      <p><b class="l">Appris :</b> on ne peut jamais atteindre un arc-en-ciel et il n'y a rien &agrave; son pied : il suit ton regard. <b>Avec un adulte</b> : le jet fin d'un tuyau d'arrosage, dos au soleil, ou un verre d'eau au soleil sur une feuille blanche. Ne regarde jamais le soleil directement.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Arc-en-ciel &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Arc-en-ciel trouvé &raquo;</span><span class="p jour">Seulement avec des gouttes et le soleil bas</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129526;</span>Les n&oelig;uds</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Vent et ficelles &raquo;, bouton &laquo; Les n&oelig;uds &raquo;.</p>
+      <p><b class="l">Quoi :</b> quatre vrais n&oelig;uds : le n&oelig;ud plat (relier deux cordes de m&ecirc;me grosseur), la demi-cl&eacute; (attacher une corde &agrave; un poteau), le n&oelig;ud de chaise (une boucle qui ne glisse pas) et le n&oelig;ud de huit (arr&ecirc;ter le bout d'une corde). Pour chacun, on regarde la corde bouger &eacute;tape par &eacute;tape (deux couleurs pour les deux brins), puis on remet les &eacute;tapes dans l'ordre : clic, doigt, touches <kbd>1</kbd> &agrave; <kbd>5</kbd> ou manette ; une erreur est expliqu&eacute;e, sans rien perdre. Des pi&egrave;ces &agrave; chaque n&oelig;ud r&eacute;ussi, puis une fiche &laquo; Quand l'utiliser ? &raquo;.</p>
+      <p><b class="l">Appris :</b> le n&oelig;ud plat ne sert pas &agrave; porter du poids important ; la demi-cl&eacute; se met par deux, avec un tour autour du poteau ; le n&oelig;ud de chaise fait une boucle qui ne se resserre pas ; le n&oelig;ud de huit emp&ecirc;che une corde de sortir d'un trou. On peut refaire chaque n&oelig;ud avec un lacet. <b>S&eacute;curit&eacute; :</b> un n&oelig;ud qui retient quelqu'un (balan&ccedil;oire, hamac, escalade), c'est toujours avec un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; N&oelig;uds &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Les 4 n&oelig;uds &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#9203;</span>Le sablier</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Mesurer &raquo;, bouton &laquo; Le sablier &raquo;.</p>
+      <p><b class="l">Quoi :</b> on fabrique un sablier avec deux bouteilles, du sable sec et un bouchon perc&eacute; (par un adulte, dans l'histoire), en 5 &eacute;tapes avec une petite question &agrave; chaque fois, sans rien perdre si on se trompe. Puis on l'essaie : le sable coule, le tas du haut baisse, celui du bas monte. D&eacute;fi : choisir la quantit&eacute; de sable et la taille du trou pour durer environ une minute, avec une aiguille de vraie minute &agrave; c&ocirc;t&eacute; ; le bouton &laquo; Plus vite &raquo; acc&eacute;l&egrave;re les deux ensemble. Un r&eacute;glage de 2 minutes sert &agrave; se brosser les dents.</p>
+      <p><b class="l">Appris :</b> le sable coule &agrave; peu pr&egrave;s au m&ecirc;me rythme ; plus de sable, plus de temps ; un trou plus large, beaucoup moins de temps. <b>S&eacute;curit&eacute; :</b> on ne perce jamais un bouchon seul, c'est un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Sablier &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Le temps en main &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#9878;</span>La balance &agrave; deux plateaux</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Mesurer &raquo;, bouton &laquo; La balance &agrave; deux plateaux &raquo;.</p>
+      <p><b class="l">Quoi :</b> on fabrique une balance avec un cintre accroch&eacute; &agrave; une poign&eacute;e et deux gobelets pendus &agrave; des ficelles de m&ecirc;me longueur (un adulte perce les gobelets), en 5 &eacute;tapes avec une petite question &agrave; chaque fois, sans rien perdre si on se trompe. Puis on compare deux objets (plume, gland, bouchon, pi&egrave;ce, cuill&egrave;re, caillou, pomme) : on devine d'abord lequel est le plus lourd, puis on pose et on regarde pencher la barre (tout de suite si les animations sont r&eacute;duites). D&eacute;fi : ranger quatre objets du plus l&eacute;ger au plus lourd en les comparant deux &agrave; deux. Quatre fiches.</p>
+      <p><b class="l">Appris :</b> le c&ocirc;t&eacute; le plus lourd descend et la balance reste droite quand les masses sont presque &eacute;gales ; les masses affich&eacute;es sont des ordres de grandeur (&laquo; environ &raquo;) ; un gros bouchon de li&egrave;ge est plus l&eacute;ger qu'un petit caillou ; la masse n'est pas tout &agrave; fait le poids. <b>S&eacute;curit&eacute; :</b> on ne perce jamais seul.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Balance &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Bonne balance &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129522;</span>Les aimants</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Lumi&egrave;re, aimants et &eacute;lectricit&eacute; &raquo;, bouton &laquo; Les aimants &raquo;.</p>
+      <p><b class="l">Quoi :</b> on essaie un aimant sur des objets (trombone, clou, pi&egrave;ce de 1 centime, bo&icirc;te de conserve, pi&egrave;ce de 20 centimes, papier d'aluminium, gomme, bouchon, crayon, bille de verre, brique en plastique, &eacute;lastique) : on devine d'abord &laquo; attir&eacute; ou pas &raquo;, sans p&eacute;nalit&eacute;, puis l'objet glisse vers l'aimant ou reste en place (tout de suite si les animations sont r&eacute;duites). Puis deux aimants (on retourne celui de droite : ils s'attirent ou se repoussent), l'aimant &agrave; travers une feuille de papier, et un d&eacute;fi doux : trier six objets en &laquo; attir&eacute;s &raquo; et &laquo; pas attir&eacute;s &raquo;. Quatre fiches, dont la Terre qui se comporte comme un grand aimant (la boussole).</p>
+      <p><b class="l">Appris :</b> l'aimant attire le fer, le nickel, le cobalt et la plupart des aciers ; l'aluminium et les pi&egrave;ces de 10, 20 et 50 centimes ne sont pas attir&eacute;s ; deux p&ocirc;les identiques se repoussent, deux p&ocirc;les diff&eacute;rents s'attirent. <b>S&eacute;curit&eacute; :</b> on ne met jamais un aimant dans la bouche ; si un petit enfant en avale un, on pr&eacute;vient tout de suite un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Aimants &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Attire ou pas &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127880;</span>L'&eacute;lectricit&eacute; statique</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Lumi&egrave;re, aimants et &eacute;lectricit&eacute; &raquo;, bouton &laquo; L'&eacute;lectricit&eacute; statique &raquo;.</p>
+      <p><b class="l">Quoi :</b> on frotte un ballon sur de la laine ou dans des cheveux, on choisit un objet (petits bouts de papier, plume, cheveux fins, filet d'eau, canette vide, mur, caillou, livre) et on devine, sans p&eacute;nalit&eacute;, s'il sera attir&eacute; ; puis on voit le r&eacute;sultat en dessin anim&eacute; (tout de suite si les animations sont r&eacute;duites). Deux autres essais : deux ballons (ils s'&eacute;cartent ou se rapprochent) et l'air sec ou humide. D&eacute;fi doux : trier 5 objets. Quatre fiches.</p>
+      <p><b class="l">Appris :</b> en frottant, de minuscules grains d'&eacute;lectricit&eacute; passent d'un objet &agrave; l'autre (les petits &laquo; &minus; &raquo; et &laquo; + &raquo; sont un dessin) ; le ballon charg&eacute; attire les choses l&eacute;g&egrave;res, pas un caillou ni un gros livre ; deux ballons frott&eacute;s se repoussent ; &ccedil;a marche souvent moins bien dans l'air humide ; la petite &eacute;tincelle d'un pull ou d'une poign&eacute;e de porte est la m&ecirc;me chose en tout petit, l'&eacute;clair en tr&egrave;s grand. <b>S&eacute;curit&eacute; :</b> jamais de jeu avec les prises ni les fils &eacute;lectriques ; pendant l'orage, on reste &agrave; l'abri dans une maison.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; &Eacute;lectricit&eacute; statique &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Ballon qui attire &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129694;</span>Les miroirs et le p&eacute;riscope</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Lumi&egrave;re, aimants et &eacute;lectricit&eacute; &raquo;, bouton &laquo; Les miroirs et le p&eacute;riscope &raquo;.</p>
+      <p><b class="l">Quoi :</b> un rayon de lampe (dessin&eacute;) arrive sur un miroir : l'enfant tourne le miroir par petits pas (boutons, molette ou fl&egrave;ches) pour viser une cible, apr&egrave;s avoir devin&eacute; sans p&eacute;nalit&eacute;. Un mot est regard&eacute; dans un miroir, puis un p&eacute;riscope &agrave; deux miroirs. Un d&eacute;fi doux : atteindre la cible avec deux miroirs (il a toujours une solution).</p>
+      <p><b class="l">Appris :</b> le rayon repart avec le m&ecirc;me angle qu'il arrive (mesur&eacute;s par rapport &agrave; la perpendiculaire au miroir) ; l'image dans un miroir est invers&eacute;e de gauche &agrave; droite, pas de haut en bas ; un p&eacute;riscope a deux miroirs parall&egrave;les inclin&eacute;s &agrave; 45&deg; (les sous-marins en utilisent, aujourd'hui souvent aussi des cam&eacute;ras) ; les r&eacute;troviseurs sont des miroirs. <b>S&eacute;curit&eacute; :</b> jamais de rayon ni de reflet vers les yeux de quelqu'un ni vers le soleil, miroir cass&eacute; = on ne touche pas et on pr&eacute;vient un adulte, un adulte aide &agrave; couper le carton.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Miroirs &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Miroirs et p&eacute;riscope &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128161;</span>Le circuit &eacute;lectrique</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Lumi&egrave;re, aimants et &eacute;lectricit&eacute; &raquo;, bouton &laquo; Le circuit &eacute;lectrique &raquo;.</p>
+      <p><b class="l">Quoi :</b> une pile plate de 4,5 volts et une boucle de fils &agrave; quatre places (tout est dessin&eacute;). L'enfant choisit une place, puis la pi&egrave;ce &agrave; poser : fil, petite ampoule, interrupteur, diode, objet &agrave; tester ou trou. Le courant est montr&eacute; par de petits points qui avancent, seulement si la boucle est ferm&eacute;e. &Eacute;cran &laquo; Conducteur ou isolant ? &raquo; : dix objets &agrave; poser entre deux fils (cl&eacute;, trombone, papier d'aluminium, cuill&egrave;re en m&eacute;tal, mine de crayon, bois, plastique, gomme, papier, verre), on devine d'abord sans p&eacute;nalit&eacute;. Quatre devinettes (boucle coup&eacute;e, interrupteur, deux ampoules &agrave; la suite, diode), un d&eacute;fi doux (deux ampoules avec un seul interrupteur, puis une ampoule avec une diode) avec un indice, quatre fiches. Tout se fait sans glisser : au doigt, au clavier ou &agrave; la manette. Avec &laquo; r&eacute;duire les animations &raquo;, les points ne bougent pas.</p>
+      <p><b class="l">Appris :</b> l'ampoule ne s'allume que si le courant peut faire tout le tour, de la pile &agrave; l'ampoule et retour (une boucle ferm&eacute;e) ; l'interrupteur ouvre ou ferme la boucle ; les m&eacute;taux laissent passer le courant, la mine de crayon (graphite) un peu ; le bois, le plastique, la gomme, le papier et le verre sont des isolants ; deux ampoules l'une apr&egrave;s l'autre brillent moins qu'une seule ; une diode ne laisse passer le courant que dans un sens. <b>S&eacute;curit&eacute; :</b> seulement des piles, JAMAIS la prise de courant ni les fils de la maison ; ne jamais relier directement les deux bornes d'une pile (elle chauffe et s'ab&icirc;me) : le jeu ne montre ce court-circuit que comme une erreur &agrave; &eacute;viter.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Circuit &eacute;lectrique &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Courant en boucle &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129517;</span>Fabriquer une boussole</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Lumi&egrave;re, aimants et &eacute;lectricit&eacute; &raquo;, bouton &laquo; Fabriquer une boussole &raquo;.</p>
+      <p><b class="l">Quoi :</b> une aiguille dessin&eacute;e qu'on aimante en la frottant sur un aimant, toujours dans le m&ecirc;me sens (bouton &laquo; Frotter dans le m&ecirc;me sens &raquo;), puis qu'on pose sur un bouchon qui flotte dans une assiette d'eau vue de dessus. L'enfant devine d'abord ce que fera l'aiguille (sans p&eacute;nalit&eacute;) : elle tourne, oscille un peu, puis se stabilise &agrave; peu pr&egrave;s nord-sud, le N rouge en haut. On peut tourner l'assiette (l'aiguille garde le m&ecirc;me nord), approcher un aimant (d'un c&ocirc;t&eacute; au choix, tout pr&egrave;s ou plus loin, retourn&eacute;) ou un clou en fer : l'aiguille d&eacute;vie. Le nord dessin&eacute; est le vrai nord du monde du jeu (le m&ecirc;me que la boussole en haut de l'&eacute;cran). D&eacute;fi doux : retrouver le nord, puis l'est, en tournant sur place avec les fl&egrave;ches ; le d&eacute;part est la direction o&ugrave; l'enfant regardait dans le jeu. Quatre devinettes, quatre fiches. Au doigt, au clavier ou &agrave; la manette. Avec &laquo; r&eacute;duire les animations &raquo;, l'aiguille se place tout de suite.</p>
+      <p><b class="l">Appris :</b> frotter une aiguille plusieurs fois, dans le m&ecirc;me sens, sur un aimant l'aimante un peu ; pos&eacute;e sur un bouchon qui flotte, elle s'aligne &agrave; peu pr&egrave;s nord-sud ; la Terre se comporte comme un tr&egrave;s grand aimant, et l'aiguille montre le nord magn&eacute;tique, proche du nord g&eacute;ographique ; un aimant ou un objet en fer pos&eacute; tout pr&egrave;s la fait d&eacute;vier ; les marins, les randonneuses et les randonneurs s'en servent. <b>S&eacute;curit&eacute; :</b> une aiguille pique : c'est un adulte qui la manipule et la range tout de suite ; ne jamais avaler d'aimant ni d'aiguille (pr&eacute;venir tout de suite un adulte) ; ranger les petits aimants loin des petits enfants. Dans le jeu, tout est dessin&eacute; : rien ne pique.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Boussole &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Nord trouv&eacute; &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129524;</span>Le ludion</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Eau et mati&egrave;re &raquo;, bouton &laquo; Le ludion &raquo;.</p>
+      <p><b class="l">Quoi :</b> une bouteille en plastique pleine d'eau, avec dedans un capuchon de stylo (sans encre) lest&eacute; de p&acirc;te &agrave; modeler et une bulle d'air. On maintient le bouton &laquo; Serrer &raquo; (ou la touche S ; un simple clic serre un moment) : le ludion descend ; on rel&acirc;che : il remonte. On r&egrave;gle le lest et le serrage avec des fl&egrave;ches, on devine d'abord (sans p&eacute;nalit&eacute;), et un dessin montre la bulle d'air, le poids du ludion et le poids de l'eau qu'il pousse. D&eacute;fi doux : r&eacute;gler le lest puis garder le ludion deux secondes dans la zone verte. Avec &laquo; r&eacute;duire les animations &raquo;, chaque action donne tout de suite le r&eacute;sultat. Quatre fiches.</p>
+      <p><b class="l">Appris :</b> serrer la bouteille augmente la pression de l'eau, qui &eacute;crase la bulle d'air ; le ludion pousse alors moins d'eau tout en pesant pareil, il devient plus lourd que l'eau pouss&eacute;e et descend ; en rel&acirc;chant, la bulle reprend sa taille et il remonte. Avec trop peu de lest il ne descend jamais, avec trop de lest il coule et ne remonte plus. Beaucoup de poissons ont une vessie natatoire (une poche de gaz) qui joue un r&ocirc;le voisin ; les sous-marins remplissent d'eau leurs ballasts pour plonger et les vident avec de l'air pour remonter (id&eacute;e voisine, pas identique). <b>S&eacute;curit&eacute; :</b> bouteille en plastique seulement, jamais de verre, et on ne met jamais le capuchon du stylo &agrave; la bouche.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Ludion &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Bulle sous pression &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128142;</span>Les cristaux de sel et de sucre</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Eau et mati&egrave;re &raquo;, bouton &laquo; Les cristaux de sel et de sucre &raquo;.</p>
+      <p><b class="l">Quoi :</b> un verre d'eau chaude du robinet avec beaucoup de sel ou de sucre dissous, un fil accroch&eacute; &agrave; un crayon pos&eacute; sur le verre. L'enfant choisit le sel ou le sucre, un verre au calme ou un verre qu'on bouge, pr&eacute;pare le verre, puis les jours du jeu passent (une journ&eacute;e dure environ 12 minutes) : l'eau s'&eacute;vapore et des cristaux se forment sur le fil et au fond. Un bouton &laquo; Voir quelques jours plus tard (acc&eacute;l&eacute;r&eacute;) &raquo; montre la suite tout de suite. Quatre devinettes sans p&eacute;nalit&eacute;, des relev&eacute;s &agrave; noter dans le carnet et un d&eacute;fi doux : de beaux cristaux dans un verre laiss&eacute; au calme, regard&eacute; au bout de 5 jours. Avec &laquo; r&eacute;duire les animations &raquo;, tout est imm&eacute;diat. Quatre fiches.</p>
+      <p><b class="l">Appris :</b> l'eau chaude dissout plus de sel ou de sucre que l'eau froide (un peu plus pour le sel, beaucoup plus pour le sucre) ; quand l'eau s'&eacute;vapore ou refroidit, ce qui &eacute;tait dissous ne tient plus et forme des cristaux ; le sel forme souvent de petits cubes, le sucre des cristaux plus longs qui poussent souvent plus lentement ; un verre au calme donne en g&eacute;n&eacute;ral de plus beaux cristaux ; les flocons de neige, le givre et les stalactites (du calcaire d&eacute;pos&eacute; goutte &agrave; goutte) sont aussi des cristaux. <b>S&eacute;curit&eacute; :</b> c'est un adulte qui s'occupe de l'eau chaude (jamais bouillante), on ne go&ucirc;te pas la solution et on ne la boit pas, m&ecirc;me si c'est du sucre.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Cristaux &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Cristaux au calme &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129699;</span>La poulie</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Forces et machines &raquo;, bouton &laquo; La poulie &raquo;.</p>
+      <p><b class="l">Quoi :</b> on monte un seau d'environ 10 kg à 2 m de haut avec trois montages : &agrave; la main, avec une poulie fixe, puis avec une poulie fixe et une poulie mobile. On devine d'abord, sans p&eacute;nalit&eacute;, si la force ou la corde &agrave; tirer sera moindre, plus grande ou pareille, puis on voit le seau monter avec une fl&egrave;che de force et la longueur de corde tir&eacute;e (tout de suite si les animations sont r&eacute;duites). D&eacute;fi doux : monter le seau avec le bon montage. Quatre fiches.</p>
+      <p><b class="l">Appris :</b> la poulie fixe ne change pas la force, mais on tire vers le bas, c'est plus pratique ; avec une poulie mobile, deux brins de corde portent le seau : il faut environ la moiti&eacute; de la force (on oublie le poids de la poulie et les frottements), mais deux fois plus de corde ; on gagne en force et on perd en longueur, comme avec le levier. Exemples : puits, grues de chantier, voiliers, stores, m&acirc;t de drapeau. <b>S&eacute;curit&eacute; :</b> on ne se penche jamais au-dessus d'un puits et on ne passe jamais sous une charge suspendue.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Poulie &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Corde et poulie &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129704;</span>Le levier</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Forces et machines &raquo;, bouton &laquo; Le levier &raquo;.</p>
+      <p><b class="l">Quoi :</b> une planche pos&eacute;e sur un rondin (une bascule) et un gros caillou d'environ 30 kg. On r&egrave;gle le point d'appui et l'endroit o&ugrave; l'on appuie, on devine d'abord &laquo; plus facile, plus dur ou pareil &raquo;, sans p&eacute;nalit&eacute;, puis une fl&egrave;che de force grandit ou r&eacute;tr&eacute;cit (tout de suite si les animations sont r&eacute;duites). D&eacute;fi doux : soulever le caillou avec la plus petite force possible. Quatre fiches : le levier, la bascule du parc, le pied-de-biche et la brouette, le casse-noix, la pince et les ciseaux, ce qu'on gagne et ce qu'on perd.</p>
+      <p><b class="l">Appris :</b> il faut moins de force quand on appuie loin du point d'appui, et aussi quand le caillou en est proche ; la force multipli&eacute;e par la distance au point d'appui est la m&ecirc;me des deux c&ocirc;t&eacute;s ; on gagne en force, on perd en distance. <b>S&eacute;curit&eacute; :</b> on ne soul&egrave;ve jamais seul quelque chose de lourd, un adulte aide.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Levier &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Point d'appui &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128208;</span>Le plan inclin&eacute;</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Forces et machines &raquo;, bouton &laquo; Le plan inclin&eacute; &raquo;.</p>
+      <p><b class="l">Quoi :</b> on monte une caisse d'environ 10 kg &agrave; 1 m de haut en la poussant sur une planche de 2, 3, 4 ou 5 m. On devine d'abord, sans p&eacute;nalit&eacute;, si la force, le chemin &agrave; pousser ou la descente d'une bille sera moindre, plus grande ou pareille, puis on voit la caisse monter (ou la bille rouler) avec une fl&egrave;che de force (tout de suite si les animations sont r&eacute;duites). D&eacute;fi doux : trouver la bonne planche. Quatre fiches.</p>
+      <p><b class="l">Appris :</b> sans frottement, la force est environ le poids multipli&eacute; par la hauteur et divis&eacute; par la longueur de la planche : 5 kg avec 2 m, 3,3 kg avec 3 m, 2,5 kg avec 4 m, 2 kg avec 5 m. Deux fois plus long, environ deux fois moins de force, mais deux fois plus de chemin : on gagne en force et on perd en chemin, comme avec le levier et la poulie. Une bille descend plus vite sur une pente raide (pour une bille qui roule, depuis 1 m de haut : environ 1 s sur 2 m, 2 s sur 4 m). Exemples : rampes d'acc&egrave;s pour fauteuils roulants et poussettes, routes de montagne en lacets, toboggan, vis. <b>S&eacute;curit&eacute; :</b> on ne pousse jamais seul quelque chose de lourd sur une pente, un adulte aide.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Plan inclin&eacute; &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Plan inclin&eacute; &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#9881;&#65039;</span>Les engrenages</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Forces et machines &raquo;, bouton &laquo; Les engrenages &raquo;.</p>
+      <p><b class="l">Quoi :</b> des roues dentées dont les dents s'engr&egrave;nent vraiment : deux roues, trois roues (une roue au milieu) ou la cha&icirc;ne d'un v&eacute;lo. On r&egrave;gle le nombre de dents, on devine d'abord, sans p&eacute;nalit&eacute;, le sens, la vitesse ou le nombre de tours de la roue men&eacute;e, puis on regarde la roue bleue (la menante) faire un tour (tout de suite si les animations sont r&eacute;duites). D&eacute;fi doux : choisir les roues pour obtenir le bon nombre de tours (il y a toujours une solution). Quatre fiches.</p>
+      <p><b class="l">Appris :</b> deux roues dentées qui s'engr&egrave;nent tournent en sens contraire ; avec une roue au milieu, la premi&egrave;re et la derni&egrave;re tournent dans le m&ecirc;me sens ; plateau et pignon d'un v&eacute;lo tournent dans le m&ecirc;me sens. Pour 1 tour de la menante, la men&eacute;e fait (dents de la menante &divide; dents de la men&eacute;e) tour : 12 dents qui m&egrave;nent 36 dents, c'est 1/3 de tour. Une petite roue qui m&egrave;ne une grande : la grande tourne moins vite mais avec plus de force (et l'inverse). Exemples : v&eacute;lo, horloge m&eacute;canique, batteur &agrave; &oelig;ufs &agrave; manivelle, essoreuse &agrave; salade, bo&icirc;te de vitesses. <b>S&eacute;curit&eacute; :</b> on ne met jamais les doigts dans des engrenages ou une cha&icirc;ne qui tournent.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Engrenages &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Engrenages &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128167;</span>L'eau sous toutes ses formes</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Eau et mati&egrave;re &raquo;, bouton &laquo; L'eau sous toutes ses formes &raquo;.</p>
+      <p><b class="l">Quoi :</b> trois petites exp&eacute;riences, o&ugrave; l'on devine d'abord, sans p&eacute;nalit&eacute;, puis on regarde (tout de suite si les animations sont r&eacute;duites) : deux gla&ccedil;ons (soleil ou ombre, main ou ombre : lequel fond le plus vite ?), deux soucoupes d'eau (on les regarde quelques heures plus tard, en acc&eacute;l&eacute;r&eacute; et c'est dit clairement, ou le lendemain du jeu) et un verre d'eau tr&egrave;s froide qui se couvre de bu&eacute;e. Puis un d&eacute;fi doux (remettre dans l'ordre : glace, eau, vapeur, gouttes, ou le cycle de l'eau) et quatre fiches (le voyage de l'eau, glace-eau-vapeur, les nuages, la &laquo; fum&eacute;e &raquo; de la casserole).</p>
+      <p><b class="l">Appris :</b> un gla&ccedil;on fond plus vite au soleil ou dans la main qu'&agrave; l'ombre ; l'eau d'une soucoupe s'&eacute;vapore plus vite au soleil, et la vapeur d'eau est invisible ; la bu&eacute;e d'un verre froid vient de la vapeur d'eau de l'air ; l'eau g&egrave;le &agrave; 0 &deg;C dans des conditions ordinaires et la glace flotte ; un nuage est fait de minuscules gouttes ou de cristaux de glace. <b>S&eacute;curit&eacute; :</b> jamais d'eau chaude ni bouillante pour ces exp&eacute;riences ; un adulte s'occupe de la casserole.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; L'eau &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Eau en voyage &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129699;</span>Flotte ou coule ?</h4>
+      <p><b class="l">O&ugrave; :</b> au bord du ruisseau du pont, sur la berge (touche E).</p>
+      <p><b class="l">Quoi :</b> 8 objets vrais (bouchon de li&egrave;ge, caillou, pomme, cl&eacute; en m&eacute;tal, feuille, bout de bois, p&acirc;te &agrave; modeler en boule, et la m&ecirc;me p&acirc;te en forme de barque). Pour chacun, on dit d'abord &laquo; il flotte &raquo; ou &laquo; il coule &raquo;, puis on voit l'essai dans une bassine, avec une explication vraie et simple. Deviner juste rapporte une pi&egrave;ce de plus ; se tromper n'enl&egrave;ve rien.</p>
+      <p><b class="l">Appris :</b> la mati&egrave;re ET la forme comptent : la boule de p&acirc;te coule, la barque de p&acirc;te flotte parce qu'elle &eacute;carte plus d'eau ; les bateaux en m&eacute;tal flottent gr&acirc;ce &agrave; leur forme creuse. <b>S&eacute;curit&eacute; :</b> &agrave; la maison, avec un adulte ; on ne jette rien dans la nature et on reprend les objets apr&egrave;s.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Flotte ou coule &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Flotte ou coule ? &raquo;</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129526;</span>Le petit m&eacute;tier &agrave; tisser</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Vent et ficelles &raquo;.</p>
+      <p><b class="l">Quoi :</b> on fabrique un petit m&eacute;tier en carton en 4 &eacute;tapes (le carton, les encoches, les fils de cha&icirc;ne bien tendus, la navette), avec une question sans p&eacute;nalit&eacute; &agrave; chaque fois. Puis on tisse : la navette passe dessus-dessous les sept fils de cha&icirc;ne, rang apr&egrave;s rang. Le rang suivant fait toujours le contraire du pr&eacute;c&eacute;dent (deux petites coupes vues de c&ocirc;t&eacute; le montrent). On tasse chaque rang, on choisit les couleurs : changer la couleur de trame fait des rayures, une cha&icirc;ne en deux couleurs et une trame qui change font des carreaux. 12 &agrave; 16 rangs ; le tissage fini est gard&eacute; dans le carnet. D&eacute;fi doux : un tissage &agrave; carreaux. Bouton &laquo; Passer le fil &raquo;, clic ou doigt qui glisse sur le m&eacute;tier, touches 1, 2, 3, manette.</p>
+      <p><b class="l">Appris :</b> les fils de cha&icirc;ne sont tendus ; le fil de trame passe dessus puis dessous ; on tisse depuis des milliers d'ann&eacute;es. <b>S&eacute;curit&eacute; :</b> les ciseaux, pour le carton et les encoches, c'est toujours avec un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Tissage &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Premier tissage &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129369;</span>Le bocal-jardin</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Eau et mati&egrave;re &raquo;.</p>
+      <p><b class="l">Quoi :</b> on fabrique un petit jardin ferm&eacute; dans un bocal en verre en 6 &eacute;tapes (cailloux, terre, mousse, petite plante, un peu d'eau, couvercle), avec une question sans p&eacute;nalit&eacute; &agrave; chaque fois. Puis on l'observe, un regard par jour du jeu : selon la chaleur et le soleil, de la bu&eacute;e se forme sur le verre et des gouttes coulent et retombent. On note ce qu'on voit (beaucoup, un peu, pas de bu&eacute;e) ; se tromper ne co&ucirc;te rien. Si la plante manque de lumi&egrave;re, ses feuilles jaunissent un peu et un conseil doux est donn&eacute;. D&eacute;fi doux : observer 5 jours. Touches 1, 2, 3, manette.</p>
+      <p><b class="l">Appris :</b> l'eau s'&eacute;vapore avec la chaleur, se condense en gouttes sur le verre plus frais, puis retombe : un petit cycle de l'eau, comme les nuages et la pluie. <b>S&eacute;curit&eacute; :</b> bocal en verre avec un adulte ; on n'y enferme jamais d'animal.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Bocal-jardin &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Jardin sous verre &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128396;</span>Les couleurs cach&eacute;es</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Eau et mati&egrave;re &raquo;.</p>
+      <p><b class="l">Quoi :</b> on choisit un feutre (noir, vert, marron ou violet), on devine quelles couleurs vont appara&icirc;tre (sans p&eacute;nalit&eacute; : se tromper ne co&ucirc;te rien), puis l'eau monte lentement dans une bande de papier absorbant et s&eacute;pare les couleurs cach&eacute;es dans le trait. Avec &laquo; r&eacute;duire les animations &raquo;, le r&eacute;sultat est tout de suite l&agrave;. D&eacute;fi doux : les 4 feutres. 3 fiches, dont celle des feuilles d'automne. Touches 1 &agrave; 4, manette.</p>
+      <p><b class="l">Appris :</b> l'encre est un m&eacute;lange ; l'eau emporte certaines couleurs plus loin que d'autres (chromatographie). Les feuilles ont aussi des couleurs cach&eacute;es : le jaune et l'orange sont l&agrave; toute l'ann&eacute;e, cach&eacute;s par le vert, qui dispara&icirc;t en automne ; le rouge de certaines feuilles est fabriqu&eacute; &agrave; l'automne. <b>S&eacute;curit&eacute; :</b> feutres lavables seulement, verre d'eau peu rempli, avec un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Couleurs cach&eacute;es &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Couleurs cach&eacute;es &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128269;</span>Les empreintes de nos doigts</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Eau et mati&egrave;re &raquo;.</p>
+      <p><b class="l">Quoi :</b> avec un adulte, on apprend en 5 &eacute;tapes (une question sans p&eacute;nalit&eacute; &agrave; chaque fois) &agrave; relever une empreinte : crayon gris frott&eacute; fort, bout du doigt pos&eacute;, ruban adh&eacute;sif transparent, coll&eacute; sur une feuille blanche. Puis on rel&egrave;ve les 5 doigts d'une main, on les regarde &agrave; la loupe et on reconna&icirc;t la boucle, le tourbillon ou l'arc (une erreur donne un indice, jamais de p&eacute;nalit&eacute;), et on compare avec Charlie, Mamie Prunelle et L&eacute;a. D&eacute;fi doux : relever les 5 doigts. Touches 1, 2, 3, manette.</p>
+      <p><b class="l">Appris :</b> les empreintes se forment avant la naissance ; chaque personne a les siennes, m&ecirc;me les vrais jumeaux ; elles grandissent avec la main mais gardent leur dessin ; on se lave les mains apr&egrave;s. <b>Rien de vrai n'est pris :</b> tout est dessin&eacute; par le jeu, sans cam&eacute;ra et sans rien envoyer. <b>S&eacute;curit&eacute; :</b> avec un adulte, ni crayon ni ruban dans la bouche.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Empreintes &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Empreintes de nos doigts &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127755;</span>Le petit volcan de la cuisine</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Eau et mati&egrave;re &raquo;.</p>
+      <p><b class="l">Quoi :</b> avec un adulte, on pr&eacute;pare un petit volcan (un pot dans une montagne de p&acirc;te &agrave; sel, sur un plateau) en 5 &eacute;tapes avec une question sans p&eacute;nalit&eacute; &agrave; chaque fois. Puis on choisit 1 &agrave; 3 cuill&egrave;res de bicarbonate, un peu, moyen ou beaucoup de vinaigre et la couleur du colorant, on devine (un peu de mousse, &ccedil;a d&eacute;borde, &ccedil;a d&eacute;borde beaucoup ; se tromper ne co&ucirc;te rien) et on regarde la mousse monter et couler. D&eacute;fi doux : faire d&eacute;border avec le moins d'ingr&eacute;dients possible. Touches 1, 2, 3, manette.</p>
+      <p><b class="l">Appris :</b> le vinaigre et le bicarbonate r&eacute;agissent ensemble et fabriquent un gaz, dont les bulles font la mousse ; quand l'un des deux est &eacute;puis&eacute;, &ccedil;a s'arr&ecirc;te : le plus petit des deux limite la mousse. Les vrais volcans, eux, crachent de la roche fondue tr&egrave;s chaude venue de l'int&eacute;rieur de la Terre : c'est autre chose. <b>S&eacute;curit&eacute; :</b> avec un adulte, sur un plateau, pas dans les yeux, on ne go&ucirc;te pas, on rince et on nettoie.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Petit volcan &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Petit volcan &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127793;</span>La plante qui cherche la lumi&egrave;re</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Lumi&egrave;re, aimants et &eacute;lectricit&eacute; &raquo;.</p>
+      <p><b class="l">Quoi :</b> on fabrique en 6 &eacute;tapes une bo&icirc;te &agrave; chaussures noire (un trou d'un c&ocirc;t&eacute;, deux cloisons en carton, un pot avec un haricot qui a germ&eacute;, un couvercle ; les ciseaux avec un adulte), une question sans p&eacute;nalit&eacute; &agrave; chaque fois. On devine par o&ugrave; la tige va passer (sans p&eacute;nalit&eacute;), puis on la regarde un jour du jeu apr&egrave;s l'autre pendant 6 &agrave; 8 jours : elle contourne les cloisons vers la lumi&egrave;re, pâle et &agrave; petites feuilles dans le noir, plus verte pr&egrave;s du trou. Quand elle sort, on ouvre, on remet la plante au jour et on l'arrose. D&eacute;fi doux : voir la tige sortir. Touches 1, 2, 3, manette.</p>
+      <p><b class="l">Appris :</b> les plantes ont besoin de lumi&egrave;re pour fabriquer leur nourriture et elles poussent vers elle ; dans le noir, la tige s'allonge et p&acirc;lit. <b>S&eacute;curit&eacute; :</b> trou et carton d&eacute;coup&eacute;s avec un adulte, mains lav&eacute;es apr&egrave;s la terre, on ne mange pas la graine.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Plante et lumi&egrave;re &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Plante en qu&ecirc;te de lumi&egrave;re &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127925;</span>Les instruments faits maison</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Sons et musique &raquo;.</p>
+      <p><b class="l">Quoi :</b> trois instruments faciles &agrave; fabriquer avec des objets de la maison : des verres ou bouteilles d'eau tap&eacute;s doucement &agrave; la cuill&egrave;re, une bo&icirc;te &agrave; &eacute;lastiques et des maracas (graines s&egrave;ches dans une bo&icirc;te ferm&eacute;e). Chacun se fabrique en 3 &eacute;tapes avec une question sans p&eacute;nalit&eacute;, puis on r&egrave;gle (quantit&eacute; d'eau, tension et &eacute;paisseur de l'&eacute;lastique, nombre et sorte de graines) et on &eacute;coute. Une barre grave &rarr; aigu montre la hauteur de la note : elle reste visible si le son du jeu est coup&eacute;, pour les enfants qui entendent mal. Puis un petit jeu : rejouer &laquo; Fr&egrave;re Jacques &raquo; ou &laquo; Au clair de la lune &raquo; sur 8 bouteilles accord&eacute;es (do, r&eacute;, mi, fa, sol, la, si, do), avec une aide qui montre la bonne bouteille ; on peut se tromper sans rien perdre. Touches 1 &agrave; 8, souris, doigt ou manette.</p>
+      <p><b class="l">Appris :</b> le son est une vibration ; plus &ccedil;a vibre vite, plus c'est aigu. Dans un verre tap&eacute;, l'eau alourdit le verre qui vibre plus lentement : plus d'eau, son plus grave. Un &eacute;lastique plus tendu ou plus fin sonne plus aigu ; des graines font un bruit, pas une note. <b>S&eacute;curit&eacute; :</b> verres en verre avec un adulte (ou du plastique), jamais d'&eacute;lastique tir&eacute; vers quelqu'un.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; Instruments &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; Petit orchestre &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128222;</span>Le t&eacute;l&eacute;phone &agrave; ficelle</h4>
+      <p><b class="l">O&ugrave; :</b> dans la fen&ecirc;tre de l'atelier de Charlie, famille &laquo; Sons et musique &raquo;, bouton &laquo; Le t&eacute;l&eacute;phone &agrave; ficelle &raquo;.</p>
+      <p><b class="l">Quoi :</b> on fabrique un t&eacute;l&eacute;phone avec deux pots de yaourt et une ficelle (un adulte perce le fond des pots ; le n&oelig;ud est &agrave; l'int&eacute;rieur), puis on r&egrave;gle la ficelle (tendue, l&acirc;che, pinc&eacute;e par un doigt, contre une chaise), sa longueur et le fil (fil de p&ecirc;che, ficelle de cuisine, laine). On devine d'abord &laquo; mieux, moins bien ou pareil &raquo;, sans p&eacute;nalit&eacute;, puis une onde avance le long du fil (tout de suite si les animations sont r&eacute;duites). D&eacute;fi doux : r&eacute;gler le t&eacute;l&eacute;phone pour que le message passe le mieux. Rien ne s'entend : tout se voit &agrave; l'&eacute;cran. Quatre fiches.</p>
+      <p><b class="l">Appris :</b> la voix fait vibrer le fond du pot, la vibration voyage le long de la ficelle tendue et fait vibrer l'autre pot ; l&acirc;che, pinc&eacute;e ou contre un objet, la ficelle laisse tr&egrave;s mal passer le son ; plus elle est longue, plus le son s'affaiblit ; un fil fin et peu &eacute;lastique transmet souvent mieux que la laine ; le son voyage dans l'air, l'eau et le bois, pas dans le vide. Le niveau de 0 &agrave; 5 est un dessin, pas une mesure. <b>S&eacute;curit&eacute; :</b> un adulte perce les pots, on parle doucement, jamais de ficelle autour du cou, on ne court pas avec une ficelle tendue.</p>
+      <div class="pastilles"><span class="p">Onglet &laquo; T&eacute;l&eacute;phone &agrave; ficelle &raquo; du carnet</span><span class="p">Troph&eacute;e &laquo; All&ocirc; ficelle &raquo;</span><span class="p jour">Atelier ouvert de jour</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128062;</span>Les empreintes</h4>
+      <p><b class="l">Où :</b> dans chaque zone du monde (sauf la vieille mine), une trace par zone.</p>
+      <p><b class="l">Quoi :</b> tu appuies sur <kbd>E</kbd> devant une empreinte, tu la compares avec le guide d'empreintes, et tu peux suivre la piste jusqu'à l'animal.</p>
+      <p><b class="l">Appris :</b> à reconnaître les 14 traces d'animaux.</p>
+    </article>
+  </div>
+
+  <h3 class="nat">&#9729;&#65039; Le ciel et la météo</h3>
+  <div class="grille nat">
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#9729;&#65039;</span>Les nuages</h4>
+      <p><b class="l">Où :</b> n'importe où dehors. Touche <kbd>R</kbd> ou bouton « Regarder le ciel ».</p>
+      <p><b class="l">Quoi :</b> la caméra se lève vers le ciel. Tu choisis le nom du nuage que tu vois.</p>
+      <p><b class="l">Appris :</b> les vrais nuages et ce qu'ils annoncent.</p>
+      <div class="pastilles"><span class="p jour">De jour (de 5 h 30 à 20 h 30)</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127777;&#65039;</span>La station météo</h4>
+      <p><b class="l">Où :</b> près du village du pré : un petit abri blanc, un pluviomètre, une girouette et une manche à air. Alix explique.</p>
+      <p><b class="l">Quoi :</b> une fois par jour, tu fais le relevé : température, pluie, vent. Le carnet montre la semaine en petits graphiques.</p>
+      <p><b class="l">Appris :</b> à lire les instruments, et quoi faire en cas d'orage (rentrer dans un bâtiment, s'éloigner de l'eau, ne pas rester sous un arbre isolé).</p>
+      <div class="pastilles"><span class="p jour">Une fois par jour de jeu</span><span class="p">Pas de relevé pendant l'orage</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128161;</span>Le moulin et l'éolienne</h4>
+      <p><b class="l">Où :</b> une petite éolienne près du village du pré, avec Morgan et trois lampadaires ; un moulin à eau au bord de la rivière, au sud du pré.</p>
+      <p><b class="l">Quoi :</b> la roue du moulin tourne avec le courant (plus vite après la pluie) et les pales de l'éolienne tournent avec le vent du jeu. Morgan explique la farine d'autrefois et l'électricité d'aujourd'hui. Petit jeu « Allume les lampes du village » : selon le vent et la rivière, tu choisis la bonne machine.</p>
+      <p><b class="l">Appris :</b> l'eau et le vent sont des énergies qui se renouvellent. <b>Sécurité :</b> on ne s'approche jamais d'une roue qui tourne, on ne grimpe jamais sur une éolienne, on ne touche jamais un poteau ni un fil électrique, et au bord de la rivière on est toujours avec un adulte.</p>
+      <div class="pastilles"><span class="p">Le soir, les lampes s'allument doucement</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128736;</span>L'atelier de réparation</h4>
+      <p><b class="l">Où :</b> près du village du pré, un petit atelier ouvert avec un établi, une étagère d'outils et une étagère « Réparé ! ». Charlie, une personne du village, y aide de jour (de 8 h à 18 h).</p>
+      <p><b class="l">Les familles de l'atelier :</b> la fenêtre de l'atelier s'ouvre sur sept grandes cartes illustrées : « Réparer et recycler » (les quatre réparations, le papier recyclé, les fiches « Pourquoi réparer ? »), « Vent et ficelles » (le cerf-volant, les nœuds, le petit métier à tisser, l'anémomètre en gobelets), « Mesurer » (le pluviomètre, le sablier, la balance), « Eau et matière » (le bocal-jardin, les couleurs cachées, les empreintes de nos doigts, le petit volcan, l'eau sous toutes ses formes, le ludion, les cristaux de sel et de sucre), « Lumière, aimants et électricité » (la plante qui cherche la lumière, les aimants, l'électricité statique, les miroirs et le périscope, le circuit électrique, la boussole à fabriquer), « Forces et machines » (le levier, la poulie, le plan incliné, les engrenages) et « Sons et musique » (les instruments faits maison et le téléphone à ficelle). Chaque carte dit combien d'activités elle contient et combien sont faites. On touche une famille pour voir ses activités (celles qui sont faites sont en vert, celles qui ne sont pas encore ouvertes sont grisées avec la raison), puis « Retour aux familles » ramène à l'accueil. Au clavier : les touches 1 à 7 (et, dans une famille, les touches 1 à 9 puis 0 pour ses cartes) ; Échap (ou B sur la manette) revient aux familles, puis ferme l'atelier.</p>
+      <p><b class="l">Quoi :</b> quatre réparations, une par jour de jeu : un camion en bois dont la roue est tombée, un vélo au pneu dégonflé, un livre déchiré, un pull troué. Chaque réparation est un petit jeu : on remet les étapes dans l'ordre, puis on choisit le bon outil. Une erreur est expliquée, sans pénalité. L'objet réparé apparaît sur l'étagère « Réparé ! ». Quatre fiches expliquent pourquoi réparer aide la planète : moins de déchets, moins de matières à fabriquer.</p>
+      <p><b class="l">Appris :</b> réparer, c'est garder un objet plus longtemps. Tout ne se répare pas, et ce n'est pas grave. <b>Sécurité :</b> les outils, la colle, les ciseaux et l'aiguille, c'est toujours avec un adulte ; on ne touche jamais à un appareil branché ni à une prise.</p>
+      <p><b class="l">Le papier recyclé (5<sup>e</sup> activité) :</b> après au moins une réparation, le bouton « Le papier recyclé » de la fenêtre de l'atelier propose de fabriquer une feuille avec de vieux papiers : déchirer en petits morceaux, tremper dans l'eau, mixer la pâte, l'étaler sur un tamis dans un bac, presser avec une éponge, faire sécher à plat. On remet d'abord les six étapes dans l'ordre (une erreur est expliquée, sans pénalité), puis une courte animation montre chaque étape. Le mixeur est un appareil branché : c'est toujours Charlie, l'adulte, qui le manie ; l'enfant regarde un peu à l'écart, et ce qui coule, on l'essuie. Trois fiches vraies : le papier se fabrique surtout avec du bois ; recycler le papier permet d'en couper un peu moins ; on peut recycler un papier plusieurs fois mais pas à l'infini (les fibres s'abîment). La feuille obtenue ouvre dans le cahier de dessins le choix « Fond : blanc / papier recyclé ». Tout se joue au clavier, à la souris, au doigt ou à la manette, avec la voix si elle est activée, et le texte « très grand » est respecté.</p>
+      <div class="pastilles"><span class="p">Onglet « Atelier » du carnet</span><span class="p">Trophée « Atelier de réparation »</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128038;</span>Le comptage des oiseaux de l'hiver</h4>
+      <p><b class="l">Où :</b> près du village du pré, une mangeoire sur un poteau avec un petit panneau (la mangeoire n'est là qu'en hiver, de jour, de 8 h à 17 h). Si tu as posé la mangeoire au jardin refuge, tu peux aussi compter là-bas.</p>
+      <p><b class="l">Quoi :</b> appuie sur E, puis « Commencer le comptage ». Pendant une minute, de petits oiseaux viennent et repartent : mésange bleue, mésange charbonnière, rouge-gorge, moineau, pinson, merle. À chaque oiseau qui arrive, touche son dessin dans le tableau (ou les touches 1 à 6). Tu peux annuler le dernier clic. À la fin, on compare avec ce qui est vraiment venu, sans note, et avec le comptage d'avant, dans un graphique en barres. Une fiche par oiseau explique comment le reconnaître. Une petite récompense par jour, et un trophée après 3 comptages.</p>
+      <p><b class="l">Appris :</b> de vrais comptages d'oiseaux ont lieu en hiver ; ils aident les scientifiques à savoir comment vont les oiseaux. On regarde sans bruit et à distance, on ne touche pas les oiseaux, on ne donne que de bonnes graines (tournesol, millet), jamais de pain, et seulement en hiver, avec un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet « Comptage » du carnet</span><span class="p">Trophée « Comptage des oiseaux »</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#9728;</span>Le cadran solaire du village</h4>
+      <p><b class="l">Où :</b> sur une place libre, un peu à l'écart du village du pré : un cadran en pierre avec un bâton (le gnomon) planté au milieu et des chiffres de 7 à 17 autour. Son icône sur la carte est un rond jaune. Pas d'ombre la nuit, ni par temps couvert : un message doux l'explique.</p>
+      <p><b class="l">Quoi :</b> l'ombre du bâton suit le Soleil du jeu : longue le matin et le soir, la plus courte vers midi. Appuie sur E : la fenêtre donne l'heure lue sur l'ombre, cinq petites fiches (la Terre tourne, l'ombre du bâton, le cadran et les montres, la sécurité, une activité à faire dehors) et le jeu « Quelle heure est-il ? » : trois dessins d'ombre, tu choisis l'heure ; une erreur est expliquée, sans pénalité. Une petite récompense par jour, et un trophée après 3 jours.</p>
+      <p><b class="l">Appris :</b> la Terre tourne sur elle-même en environ un jour, donc le Soleil semble se déplacer dans le ciel et l'ombre bouge. L'heure du cadran peut être différente de celle des montres (parfois d'une heure ou deux). Pour de vrai, avec un adulte : plante un bâton dans la cour un jour de soleil et marque le bout de l'ombre toutes les heures. Ne regarde jamais le Soleil : regarde seulement l'ombre sur le sol.</p>
+      <div class="pastilles"><span class="p">Onglet « Cadran » du carnet</span><span class="p">Trophée « Heure au soleil »</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127753;</span>Les ponts du ruisseau</h4>
+      <p><b class="l">Où :</b> sur une place libre près du village du pré : un petit ruisseau et un petit pont de bois avec des garde-fous. Son icône sur la carte est un petit pont (lettre Y).</p>
+      <p><b class="l">Quoi :</b> appuie sur E : la fenêtre « Atelier des ponts » montre un ruisseau et une petite voiture-jouet. Choisis une forme (pont poutre : une planche ; pont en arc ; pont à treillis : des triangles ; pont suspendu : des câbles) et un matériau (carton, bois ; la ficelle sert aux câbles), puis pose des poids sur la voiture, un par un : le dessin plie doucement et des flèches montrent les forces (rouge : ça se serre, bleu : ça s'étire, gris : la poussée sur les appuis). Ensuite, fais rouler la voiture : soit le pont tient, soit il s'affaisse doucement, sans rien casser. Un petit défi demande de faire passer 3 poids avec le moins de matériau. Les chiffres sont inventés pour jouer. Tout se fait à la souris, au clavier (touches 1 à 4, + et −), au doigt ou à la manette.</p>
+      <p><b class="l">Appris :</b> une planche plie : le dessus est serré (compression) et le dessous est tiré (traction). Un arc change le poids en pression le long de la courbe et pousse sur ses appuis. Un triangle ne se déforme pas facilement, d'où les treillis. Les câbles d'un pont suspendu sont tendus. Pour de vrai, on ne joue pas sur un pont qui n'est pas fait pour ça, et au bord de l'eau on reste toujours avec un adulte.</p>
+      <div class="pastilles"><span class="p">Onglet « Ponts » du carnet</span><span class="p">Trophée « Ponts du ruisseau »</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127912;</span>Mon cahier de dessins</h4>
+      <p><b class="l">Où :</b> dans le carnet, onglet « Dessiner ». Pas de lieu sur la carte.</p>
+      <p><b class="l">Quoi :</b> un petit tableau pour dessiner à la souris, au doigt ou au stylet : trois tailles de crayon, dix couleurs, une gomme, « Annuler » et « Tout effacer ». À côté, on peut choisir comme modèle une fiche de créature déjà vue (son nom et une phrase). « Garder ce dessin » l'ajoute à la galerie (12 dessins au plus ; quand elle est pleine, on choisit un vieux dessin à retirer, avec une confirmation). On peut agrandir un dessin et « Enregistrer l'image » : elle est copiée en PNG souvent dans le dossier Téléchargements de l'appareil. À la manette : la croix va d'un bouton à l'autre (couleurs, tailles, gomme, Annuler, Garder...) et jusqu'à la zone de dessin ; là, le stick gauche déplace un petit rond doré et <b>A tenu</b> pose le crayon (relâche A pour lever le crayon). Le bouton « Frottage de feuille » glisse une feuille déjà trouvée dans l'herbier sous la page : en frottant avec le crayon (souris, doigt, stylet ou manette), sa forme et ses nervures apparaissent peu à peu, et « Garder » l'ajoute à la galerie ; on peut le faire pour de vrai avec une feuille ramassée par terre, du papier fin et un crayon tenu à plat.</p>
+      <p><b class="l">Appris :</b> regarder longtemps avant de dessiner aide à remarquer des détails : les couleurs, les formes, le nombre de pattes. Les dessins sont de petites images gardées dans la sauvegarde (environ 220 Ko au plus) ; rien n'est envoyé ailleurs. La page des parents indique le nombre de dessins gardés.</p>
+      <div class="pastilles"><span class="p">Onglet « Dessiner » du carnet</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128218;</span>La petite bibliothèque du village</h4>
+      <p><b class="l">Où :</b> une petite cabane en bois, un peu à l'écart du village du pré (son icône sur la carte est un livre ouvert).</p>
+      <p><b class="l">Quoi :</b> appuie sur E devant la cabane et choisis un livre parmi 7 : la vie d'une abeille, le voyage d'une goutte d'eau, du blé au pain, les animaux de la nuit, les quatre saisons, les étoiles et la Lune, le ver de terre jardinier. Chaque livre a 4 pages avec un dessin ; on change de page avec les flèches, la souris, le doigt ou la manette. Le bouton « Écouter » lit la page. Les mots soulignés s'expliquent d'un clic. À la fin, 2 questions : une erreur est expliquée, sans pénalité. Chaque livre lu la première fois donne une petite récompense.</p>
+      <p><b class="l">Appris :</b> des faits vrais et simples sur la nature, et des mots nouveaux. Les livres lus sont sur l'étagère « Mes lectures » du carnet, et on peut les relire.</p>
+      <div class="pastilles"><span class="p">Onglet « Lectures » du carnet</span><span class="p">Trophée « Lectures du village »</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127795;</span>Le grand chêne du village</h4>
+      <p><b class="l">Où :</b> près du village du pré, un très vieux chêne, grand et large.</p>
+      <p><b class="l">Quoi :</b> il change avec la saison du jeu : bourgeons et chatons au printemps, feuillage épais en été, feuilles dorées et glands en automne, branches presque nues en hiver. Appuie sur E devant lui : une fiche et « Le savais-tu ? », puis tu notes la saison dans le carnet (onglet « Chêne » : un petit dessin par saison vue). Tu peux faire le tour du tronc avec des enfants bras tendus et chercher ceux qui y vivent : écureuil, geai des chênes, pic, lichens, insectes.</p>
+      <p><b class="l">Appris :</b> l'âge d'un arbre ne se devine qu'à peu près ; le chêne nourrit et abrite beaucoup d'animaux. <b>Sécurité :</b> on ne grimpe pas dans l'arbre, on n'arrache pas l'écorce, on ne mange pas les glands.</p>
+      <div class="pastilles"><span class="p">Une page du carnet par saison</span><span class="p">Trophée après les 4 saisons</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128197;</span>Le calendrier de la nature</h4>
+      <p><b class="l">Où :</b> dans le carnet, onglet « Calendrier ».</p>
+      <p><b class="l">Quoi :</b> à chaque saison, 3 choses vraies à observer (un animal, une plante, une trace, ou les oiseaux migrateurs). Chaque trouvaille donne une petite récompense.</p>
+      <div class="pastilles"><span class="p sais">Change à chaque saison</span></div>
+    </article>
+  </div>
+
+  <h3 class="nat">&#127769; La nuit</h3>
+  <div class="grille nat">
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#11088;</span>Les étoiles</h4>
+      <p><b class="l">Où :</b> n'importe où dehors. Touche <kbd>R</kbd> ou bouton « Regarder le ciel ».</p>
+      <p><b class="l">Quoi :</b> tu reconnais les constellations (Grande Ourse, Petite Ourse, Cassiopée, et Orion en hiver) et l'étoile Polaire, qui montre le nord.</p>
+      <p><b class="l">Appris :</b> des fiches sur les animaux de la nuit : chouette, hérisson, chauve-souris.</p>
+      <div class="pastilles"><span class="p nuit">La nuit (de 20 h 30 à 5 h 30)</span><span class="p">Par temps clair</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128293;</span>Le feu de camp</h4>
+      <p><b class="l">Où :</b> au village du pré, entre deux troncs. Camille est assise à côté.</p>
+      <p><b class="l">Quoi :</b> tu t'assoies. Camille pose 3 questions sur ton carnet. Puis tu peux dormir jusqu'au matin.</p>
+      <p><b class="l">Appris :</b> tu révises ce que tu as noté. Un adulte reste toujours près du feu.</p>
+      <div class="pastilles"><span class="p nuit">De 18 h à 5 h 30</span><span class="p">20 pièces une fois par soir</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#129417;</span>La balade du soir</h4>
+      <p><b class="l">Où :</b> près du village du pré : un panneau « Balade du soir » et Noa avec sa lampe rouge.</p>
+      <p><b class="l">Quoi :</b> avec Noa, tu suis un petit sentier de 5 bornes. À chaque borne, un vrai animal de la nuit : hérisson, chouette hulotte, chauve-souris, ver luisant, renard au loin. Puis un petit jeu d'écoute avec 3 bruits.</p>
+      <p><b class="l">Appris :</b> pourquoi la lampe est rouge (elle dérange moins les animaux), et comment observer sans déranger.</p>
+      <div class="pastilles"><span class="p nuit">De 18 h à 5 h 30</span><span class="p">Pas pendant l'orage</span><span class="p sais">Hérisson et chauve-souris : pas en hiver</span><span class="p sais">Ver luisant : début d'été</span></div>
+    </article>
+  </div>
+
+  <h3 class="nat">&#127754; Le bord de mer</h3>
+  <div class="grille nat">
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127754;</span>Les marées</h4>
+      <p><b class="l">Où :</b> au port, devant le panneau des marées. Aussi dans le menu « Les marées ».</p>
+      <p><b class="l">Quoi :</b> à marée basse, la plage se découvre. Tu regardes les flaques (crabe vert, étoile de mer, bigorneau, anémone, crevette). Tu soulèves un caillou, puis tu le remets. Tu trouves aussi la laisse de mer (algues, coquilles vides, os de seiche).</p>
+      <p><b class="l">Appris :</b> pourquoi la mer monte et descend, et les règles de sécurité. Si la mer arrive près de toi, un message te ramène vers le sable sec.</p>
+      <div class="pastilles"><span class="p">Marée haute : 4 h et 16 h</span><span class="p">Marée basse : 10 h et 22 h</span></div>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127907;</span>La pêche</h4>
+      <p><b class="l">Où :</b> au bord de l'étang ou sur la plage (invite « pêcher »).</p>
+      <p><b class="l">Quoi :</b> un petit jeu de timing : appuie sur <kbd>Espace</kbd> quand le bouchon est dans la zone verte.</p>
+    </article>
+  </div>
+
+  <h3><span class="nat">&#127881; Le village et les fêtes</span><span class="seul">&#128247; Photos et jeux des villages</span></h3>
+  <div class="grille">
+    <article class="act nat">
+      <h4><span class="e" aria-hidden="true">&#127878;</span>Les fêtes du village</h4>
+      <p><b class="l">Où :</b> au village du pré. Le panneau des fêtes l'annonce 3 jours avant.</p>
+      <p><b class="l">Quoi :</b> une petite fête par saison, 20 pièces à chaque fois.</p>
+      <ul>
+        <li><b>Printemps :</b> troc de graines (une vraie graine d'arbre pour ta pépinière).</li>
+        <li><b>Été :</b> concours du plus beau légume (tout le monde reçoit un ruban).</li>
+        <li><b>Automne :</b> fête des feuilles : reconnaître 3 feuilles d'arbres.</li>
+        <li><b>Hiver :</b> fabriquer une mangeoire avec de vraies graines (jamais de pain) et reconnaître 3 oiseaux d'hiver.</li>
+      </ul>
+      <div class="pastilles"><span class="p jour">4e journée de la saison, de 7 h à 21 h</span></div>
+    </article>
+    <article class="act nat">
+      <h4><span class="e" aria-hidden="true">&#127963;&#65039;</span>Le musée de la nature</h4>
+      <p><b class="l">Où :</b> au village du pré : le bâtiment avec des colonnes. <kbd>E</kbd> devant la porte.</p>
+      <p><b class="l">Quoi :</b> 4 salles (forêt, eau et mer, montagne, ciel) avec 4 vitrines chacune. Tu y exposes tes photos, plantes, nuages, empreintes et créatures. Retirer un objet ne supprime rien. Une petite récompense par vitrine remplie.</p>
+    </article>
+    <article class="act nat">
+      <h4><span class="e" aria-hidden="true">&#129517;</span>Les cartes au trésor</h4>
+      <p><b class="l">Où :</b> Lou, au village du pré (cherche le L sur la carte). Touche <kbd>G</kbd> pour la boussole et ta carte.</p>
+      <p><b class="l">Quoi :</b> Lou propose 3 chasses au trésor. Tu suis les consignes de cap (« Marche vers le nord jusqu'au grand chêne ») pour trouver un coffre. Rien ne se perd.</p>
+      <p><b class="l">Appris :</b> les points cardinaux, la boussole, le soleil.</p>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128247;</span>Photos</h4>
+      <p><b class="l">Où :</b> partout, avec la touche <kbd>P</kbd>. Garde-la appuyée pour le viseur (zoom, grille, retardateur).</p>
+      <p><b class="l">Quoi :</b> tes photos vont dans l'album (<kbd>L</kbd>). Le photographe du village propose une mission « photographier 3 créatures rares ».</p>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#127922;</span>Autres jeux des villages</h4>
+      <p>Dans les villages, on trouve aussi : la cueillette de fruits, la course de créatures, le concours de beauté, le fermier qui a perdu ses créatures, et le journal du village. Approche-toi des panneaux et des habitants et appuie sur <kbd>E</kbd>.</p>
+    </article>
+  </div>
+</section>
+
+<section id="carnet">
+  <h2><span class="ico" aria-hidden="true">&#128211;</span>5. Le carnet, les trophées, la carte</h2>
+  <div class="boite">
+    <h3 style="margin-top:0">Le carnet (touche <kbd>C</kbd>)</h3>
+    <p>Il garde tout ce que tu as trouvé. En haut, une rangée de <b>grosses icônes</b> : ce sont les familles. Touche une famille, et seules ses pages (les onglets) s'affichent juste dessous. <span class="nat">Il y en a sept :</span><span class="seul">Il y en a deux :</span></p>
+    <ul>
+      <li><b>Créatures</b> : Créatures, Habitats<span class="nat">, Métamorphoses, Approche, Pistes</span>.</li>
+      <li class="nat"><b>Animaux et petites bêtes</b> : Ferme, Refuge, Pollinisateurs, Sol.</li>
+      <li class="nat"><b>Plantes et arbres</b> : Herbier, Chêne, Pépinière, Potager, Compost et tri.</li>
+      <li class="nat"><b>Ciel, météo et nuit</b> : Météo, Nuages, Calendrier, Cadran, Nuit, Étoiles.</li>
+      <li class="nat"><b>Eau et bord de mer</b> : Mare, Bord de mer.</li>
+      <li class="nat"><b>Village et activités</b> : Atelier, Énergie, Orientation, Comptage, Fêtes, Ponts.</li>
+      <li><b>Dessiner et lire</b> : Dessiner<span class="nat">, Lectures</span>.</li>
+    </ul>
+    <p>Une page apparaît quand l'activité existe dans le jeu. Quand une activité t'envoie dans le carnet, la bonne famille s'ouvre toute seule. Le carnet se souvient de la dernière page ouverte. Au clavier : <kbd>Tab</kbd> ou les flèches gauche et droite pour changer de famille ou de page, flèche bas pour passer des familles aux pages, <kbd>Entrée</kbd> pour choisir. À la manette : la croix, puis A.</p>
+    <p>Chaque fiche est vraie. Le bouton <b>Écouter</b> la lit à voix haute si ton appareil a une voix française.</p>
+    <h3>Les trophées</h3>
+    <p>On gagne un trophée en réussissant un défi : attraper sa première créature, <span class="nat">reconnaître les 14 traces, </span>lire tous les panneaux nature, faire 50 câlins, <span class="nat">devenir « Jardin du potager », « Balade de nuit », « Météo en herbe »</span><span class="seul">gagner des combats</span>… Un message t'annonce chaque trophée. Pour les revoir tous, ouvre la salle des trophées (menu pause, bouton « Trophées », ou le bouton « Trophées » du carnet) : les trophées gagnés sont en couleur, les autres sont grisés et disent comment les gagner ; des boutons trient par famille.</p>
+    <h3>La carte (touche <kbd>M</kbd>)</h3>
+    <p>La grande carte montre le monde. <span class="nat">Elle a aussi un encart avec les lieux du village (le feu de camp, la ferme, le compost, la balade du soir…). </span>Un lieu s'y dessine quand tu es passé tout près. Il y a aussi une mini-carte à l'écran<span class="nat"> et une boussole avec le N rouge, qui montre le nord</span>. <kbd>Échap</kbd> ferme la carte.</p>
+    <h3>Le journal et les objectifs</h3>
+    <p><kbd>O</kbd> ouvre les <b>Objectifs</b> (la quête en cours). <kbd>J</kbd> ouvre le <b>Journal du village</b>. Le menu pause a aussi <b>Journal de bord</b>, <b>Mission rapide</b> et <b>Défi du jour</b>. Il n'y a jamais de limite de temps.</p>
+  </div>
+</section>
+
+<section id="reglages">
+  <h2><span class="ico" aria-hidden="true">&#9881;&#65039;</span>6. Les réglages</h2>
+  <p>Pour les ouvrir : <kbd>Échap</kbd> puis <b>Réglages</b> (ou le bouton <b>Réglages</b> de l'écran de départ).</p>
+  <div class="grille">
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128266;</span>Voix et son</h4>
+      <ul>
+        <li><b>Musique</b> et <b>Effets sonores</b> : deux curseurs séparés.</li>
+        <li><b>Lire les textes à voix haute</b> : Oui ou Non (Non au départ). Le jeu lit les dialogues, les conseils et les messages importants avec la voix française de l'appareil. Rien à télécharger. Si l'appareil n'a pas de voix française, c'est grisé.</li>
+        <li><b>Vitesse de la voix</b> et <b>Voix</b> se règlent juste dessous.</li>
+        <li><b>Guide sonore</b> : un petit son près d'une créature rare, d'un objet caché ou d'un panneau.</li>
+        <li><b>Cris des créatures</b> : petits cris doux.</li>
+      </ul>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#9855;</span>Accessibilité</h4>
+      <ul>
+        <li><b>Taille du texte</b> : normale, grande ou très grande.</li>
+        <li><b>Vitesse des textes</b> : lente, normale ou rapide.</li>
+        <li><b>Réduire les mouvements</b> : pas de secousses, caméra plus douce, fondus au lieu de mouvements rapides.</li>
+        <li>Il y a aussi des options pour les couleurs (daltonisme), le contraste et le texte aéré.</li>
+        <li><b>Touches du clavier</b> : changer les touches.</li>
+      </ul>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#9889;</span>Qualité</h4>
+      <ul>
+        <li><b>Qualité graphique</b> : Automatique, Basse, Moyenne ou Haute. En Automatique, le jeu mesure sa vitesse et s'ajuste tout seul.</li>
+        <li><b>Images par seconde</b> : affiche un petit compteur.</li>
+        <li><b>Distance de la caméra</b> : proche, normale ou loin.</li>
+        <li><b>Souris / doigt</b> et <b>Inverser le haut/bas</b>.</li>
+        <li><b>Commandes tactiles</b> : automatique, toujours ou jamais.</li>
+      </ul>
+    </article>
+    <article class="act">
+      <h4><span class="e" aria-hidden="true">&#128161;</span>Conseils de Camille</h4>
+      <ul>
+        <li><b>Montrer les conseils</b> : Oui ou Non. Quand c'est Non, les petits conseils et les présentations de Camille s'arrêtent.</li>
+        <li class="nat"><b>Approche douce</b> : les animaux s'écartent si tu cours. Tu peux la couper.</li>
+        <li><b>Mode de jeu</b> : Aventure ou Balade tranquille.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section id="parents">
+  <h2><span class="ico" aria-hidden="true">&#128106;</span>7. La page des parents</h2>
+  <div class="boite">
+    <p>Dans le menu pause, le bouton <b>Pour les parents</b> ouvre une page pensée pour un adulte. Avant d'entrer, le jeu pose une petite multiplication (3 essais).</p>
+    <ul>
+      <li><b>Ce que l'enfant a découvert</b> : un résumé simple, avec des exemples.</li>
+      <li><b>Temps de jeu</b> : la session en cours et les 7 derniers jours.</li>
+      <li><b>Les réglages utiles</b>, avec un bouton pour les ouvrir.</li>
+      <li class="nat"><b>À faire ensemble, dehors</b> : des idées simples selon la saison (empreintes après la pluie, nuages, petit pot de radis, oiseaux de la mangeoire en hiver, feuilles d'automne, étoiles, petites bêtes sous une pierre, compost et tri).</li>
+      <li>Un bouton permet d'imprimer la page.</li>
+    </ul>
+    <p>Tout reste sur l'ordinateur. Rien n'est envoyé nulle part.</p>
+  </div>
+</section>
+
+<section id="lent">
+  <h2><span class="ico" aria-hidden="true">&#128034;</span>8. Si l'ordinateur est lent</h2>
+  <div class="boite">
+    <ol>
+      <li>Ouvre <kbd>Échap</kbd>, puis <b>Réglages</b>, puis <b>Qualité graphique</b> : choisis <b>Basse</b>.</li>
+      <li>Ferme les autres onglets et les autres programmes.</li>
+      <li>Essaie Google Chrome (le plus sûr), Microsoft Edge ou Firefox.</li>
+      <li>Active <b>Images par seconde</b> pour voir si le jeu devient plus fluide.</li>
+      <li>Mets <b>Réduire les mouvements</b> sur Oui : le jeu est plus calme.</li>
+      <li>Agrandis le texte avec <b>Taille du texte</b> si c'est difficile à lire.</li>
+      <li>Coupe le son si besoin.</li>
+      <li>Le premier chargement est plus long. Attends quelques secondes.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="nature">
+  <h2><span class="ico" aria-hidden="true">&#127811;</span>9. Les règles de la vraie nature</h2>
+  <p>Le jeu t'apprend de vraies choses. Dehors, c'est un peu différent : voici les règles à garder.</p>
+  <ul class="regle">
+    <li>Toujours sortir avec un adulte, surtout le soir et la nuit.</li>
+    <li>Ne jamais toucher un animal sauvage. On regarde de loin, sans bruit, sans courir.</li>
+    <li>Ne rien goûter : ni graines, ni baies, ni champignons, ni plantes. Les légumes se lavent et se mangent avec un adulte.</li>
+    <li>Ne rien arracher ni emporter : on ramasse seulement ce qui est déjà tombé, et on remet tout à sa place (cailloux, planches).</li>
+    <li>Ne jamais faire de feu sans un adulte.</li>
+    <li>Rester sur les sentiers, et s'éloigner de l'eau quand la mer monte ou quand il y a de l'orage.</li>
+    <li>Ne pas éclairer les yeux des animaux avec une lampe. Une lampe rouge dérange moins.</li>
+    <li>Ne pas approcher les ruches : on les regarde de loin.</li>
+    <li>On se lave les mains après avoir touché la terre ou des petites bêtes.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Bon jeu, et bonnes découvertes ! &#127752;</p>
+  <p><a class="haut" href="#commencer">Revenir en haut du guide</a></p>
+</footer>
+
+</div>
+</body>
+</html>

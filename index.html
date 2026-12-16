@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chargement…</title>
+<style>
+  :root { --fond: #1d2b1f; --carte: rgba(255,255,255,0.94); --texte: #1f2a1f; --vert: #2f7a2b; --rouge: #c94a3a; --jaune: #e2b23a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fond); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--texte); }
+  canvas { display: block; }
+  .cache { display: none !important; }
+  #equipe { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .membre { background: var(--carte); border-radius: 10px; padding: 6px 10px; min-width: 190px; font-size: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .membre b { font-size: 15px; }
+  .barre { height: 7px; background: #ddd; border-radius: 4px; overflow: hidden; margin-top: 3px; }
+  .barre > div { height: 100%; background: var(--vert); transition: width .4s; }
+  .barre > div.moyen { background: var(--jaune); }
+  .barre > div.bas { background: var(--rouge); }
+  #aide { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.75); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 14px; text-align: center; max-width: calc(100% - 32px); }
+  .fenetre { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,20,10,.55); padding: 16px; }
+  .boite { background: var(--carte); border-radius: 16px; padding: 22px; max-width: 760px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+  .boite h1 { margin: 0 0 6px; font-size: 26px; }
+  .choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 14px; }
+  .carte-choix { border: 3px solid transparent; border-radius: 14px; padding: 14px; cursor: pointer; background: #f4f6f1; text-align: left; font: inherit; color: inherit; }
+  .pj-carte { border: 3px solid transparent; border-radius: 14px; padding: 14px; cursor: pointer; background: #f4f6f1; text-align: left; font: inherit; color: inherit; }
+  .pj-carte:hover, .pj-carte:focus { border-color: var(--vert); outline: none; }
+  .carte-choix:hover, .carte-choix:focus { border-color: var(--vert); outline: none; }
+  .pastille { display: inline-block; padding: 2px 8px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .pastille-sym { vertical-align: -2px; margin-right: 3px; }
+  #combat-hud { position: fixed; inset: 0; pointer-events: none; }
+  .fiche { position: absolute; background: var(--carte); border-radius: 12px; padding: 8px 12px; width: 240px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  #fiche-adv { top: 16px; right: 16px; }
+  #fiche-moi { top: 16px; left: 16px; }
+  #bas-combat { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); pointer-events: auto; }
+  #message { background: var(--carte); border-radius: 12px; padding: 12px 14px; min-height: 48px; font-size: 16px; margin-bottom: 8px; }
+  #actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  #actions button, #autres button { font: inherit; font-size: 15px; padding: 10px; border: none; border-radius: 10px; cursor: pointer; background: #fff; text-align: left; box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+  #actions button:disabled, #autres button:disabled { opacity: .6; cursor: default; }
+  #actions button small { display: block; opacity: .85; font-size: 12px; }
+  #autres { display: flex; gap: 8px; margin-top: 8px; }
+  #autres button { flex: 1; text-align: center; }
+  #depart .boite { max-height: 100%; overflow: auto; }
+  .mode-choix { border: 3px solid transparent; border-radius: 14px; padding: 12px 14px; cursor: pointer; background: #f4f6f1; text-align: left; font: inherit; color: inherit; }
+  .mode-choix.on { border-color: var(--vert); background: #e4f6dc; }
+  .mode-choix:focus { outline: none; border-color: var(--vert); }
+  #invite { position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.95); color: #1f2a1f; padding: 9px 18px; border-radius: 12px; font-size: 16px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.35); pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
+  #info { position: fixed; top: 210px; right: 8px; background: rgba(0,0,0,.68); color: #fff; padding: 6px 12px; border-radius: 10px; font-size: 14px; text-align: right; line-height: 1.4; }
+  #chargement { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #1d2b1f; color: #fff; font-size: 22px; }
+  #chargement small { font-size: 14px; opacity: .7; }
+  #equipe-combat { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 8px; }
+  #equipe-combat button, #oubli button { font: inherit; font-size: 15px; padding: 10px; border: none; border-radius: 10px; cursor: pointer; background: #fff; text-align: left; box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+  #equipe-combat button:disabled { opacity: .45; cursor: default; }
+  #oubli { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(10,20,10,.55); padding: 16px; }
+  #oubli .boite { max-width: 520px; }
+  #oubli button { display: block; width: 100%; margin-top: 8px; background: #f4f6f1; }
+  #oubli button.renonce { background: #fbe9e5; }
+  #sac { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  #sac button { flex: 1; font: inherit; font-size: 14px; padding: 8px; border: none; border-radius: 10px; cursor: pointer; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+  #aide:empty { display: none; }
+  /* téléphone : les bulles d'info passent au-dessus du bandeau de quête (portrait) ou entre le joystick et les boutons (paysage) */
+  @media (max-width: 560px) { html body #aide, html body #u_avis { bottom: 184px; max-width: calc(100% - 24px); } html body:has(#dc_quete) #aide, html body:has(#dc_quete) #u_avis { bottom: 332px; } }
+  @media (pointer: coarse) and (min-width: 561px) and (max-height: 520px) { html body #aide, html body #u_avis { bottom: 12px; left: 176px; transform: none; max-width: calc(100% - 380px); } }
+  /* téléphone en paysage (Codeur 128) : le haut de l'écran ne se chevauche plus. Mini-carte réduite (112 px), étiquette lieu/heure/météo à sa gauche, bouton « Doux » sur la rangée P B C M O, bandeau de quête entre l'équipe et l'étiquette */
+  @media (pointer: coarse) and (min-width: 561px) and (max-height: 520px) {
+    html body canvas[style*="top: 64px"] { width: 112px !important; height: 112px !important; top: 66px !important; }
+    html body #info { top: 70px !important; right: 128px; max-width: 220px; }
+    html body #ap_bt { right: 258px; bottom: 122px; }
+    /* Codeur 146 (N17-3) : l'indicateur « Calme · nom » (centré) passait sous « Regarder le ciel » : il se met entre la carte d'équipe et ce bouton, et se raccourcit (...) si la place manque */
+    html body #ap_ind { left: 226px; transform: none; max-width: calc(100% - 604px); }
+    html body #dc_quete { left: 224px; transform: none; max-width: calc(100% - 524px); }
+  }
+  /* Codeur 242 : texte grand (--z) : la carte d'équipe s'élargit (304 px à z 1,4) et l'indicateur « Calme » la recouvrait de 78 x 21 px : il se décale avec le zoom */
+  @media (pointer: coarse) and (min-width: 561px) and (max-height: 520px) { html[class*=ts-] body #ap_ind { left: calc(var(--z, 1) * 218px + 6px); max-width: calc(100% - 604px - (var(--z, 1) - 1) * 218px); } }
+  /* portrait (Codeur 131) : la boussole s'écarte de 6 px de la carte d'équipe (contact de 3 px mesuré à 390 px) */
+  @media (max-width: 560px) { html body #o-boussole { right: 112px; } }
+  /* Codeur 146 (N17-3) : portrait, l'indicateur « Calme · nom » (au centre en haut) recouvrait la carte d'équipe et la boussole : il passe sous « Regarder le ciel », à gauche */
+  @media (max-width: 560px) { html body #ap_ind { top: 160px; left: 12px; transform: none; max-width: calc(100% - 150px); } }
+  #aide-btn { position: fixed; top: 12px; right: 68px; z-index: 20; width: 40px; height: 46px; border-radius: 12px; border: none; background: rgba(255,255,255,.94); font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.3); display: none; }
+  #aide-plein { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(10,20,10,.55); padding: 16px; }
+  #aide-plein .boite { max-width: 560px; max-height: 90vh; overflow: auto; }
+  #aide-plein ul { margin: 8px 0 14px; padding-left: 20px; line-height: 1.55; font-size: 15px; }
+  #aide-plein button { font: inherit; font-size: 16px; padding: 10px 18px; border: none; border-radius: 10px; cursor: pointer; background: var(--vert); color: #fff; }
+  #fiche-adv { top: 16px; right: 16px; }
+  /* combat 2 contre 2 : deux fiches empilées de chaque côté, celle de la créature qui choisit est mise en avant */
+  .fiche.duo { padding: 4px; display: flex; flex-direction: column; gap: 4px; background: transparent; box-shadow: none; }
+  .duo-bloc { background: var(--carte); border-radius: 10px; padding: 5px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.3); font-size: 13px; border: 3px solid transparent; }
+  .duo-bloc.duo-actif { border-color: var(--jaune); transform: scale(1.04); transform-origin: left center; }
+  .duo-bloc.duo-ko { opacity: .55; }
+  .duo-bloc .barre { height: 6px; }
+  @media (max-width: 560px) { #invite { bottom: 190px; font-size: 15px; } }
+  /* Codeur 139 (test n°16) : sur téléphone en portrait, #aide et #invite sont centrés avec left:50% (largeur réduite à la moitié de l'écran : 4 lignes) et se posaient au même endroit ; ils prennent leur largeur utile (252 px au plus, pour rester à gauche du bouton Doux) et l'invite monte au-dessus du message (ou du bandeau « Quête : » de Camille, qui est au même endroit) quand il y en a un, et le message passe encore au-dessus */
+  @media (max-width: 560px) { html body #aide, html body #u_avis { width: max-content; max-width: 252px; } html body:not(:has(#dc_quete)):has(#aide:not(:empty)) #invite { bottom: 300px; } html body:has(#dc_quete) #invite { bottom: 332px; } html body:has(#dc_quete):has(#invite:not(.cache)) #aide, html body:has(#dc_quete):has(#invite:not(.cache)) #u_avis { bottom: 396px; } }   /* Codeur 159 : le bandeau « Quête : » mesure jusqu'à 132 px de haut (5 lignes, 322 px depuis le bas) : l'invite à 2 lignes passait dessous (282 px) */
+  /* Codeur 146 (N17-9) : à 360 px de large le message (252 px, centré : x 54 à 306) mordait de 10 px sur le bouton « Doux » (x 296) ; à gauche, 276 px au plus, il s'arrête à x 288 */
+  @media (max-width: 380px) { html body #aide, html body #u_avis { left: 12px; transform: none; max-width: 276px; } }
+  /* Codeur 139 : téléphone en paysage, l'invite (centrée, 2 lignes) passait sous les boutons Doux / P / B... ; elle reste entre le rond de marche et ces boutons (comme #aide, Codeur 128) */
+  @media (pointer: coarse) and (min-width: 561px) and (max-height: 520px) { html body #invite { left: 176px; transform: none; max-width: min(340px, calc(100% - 176px - 318px / var(--z, 1))); bottom: 124px; } }   /* Codeur 241 : en texte grand (zoom --z) 100 % est déjà divisé par le zoom : 496 px en dur laissait 107 px de large en ts-2 (invite sur 7 lignes, par-dessus l'équipe) ; la limite à droite (bouton Doux, 318 px du bord) est maintenant divisée par le zoom */
+  @media (pointer: coarse) and (min-width: 561px) and (max-height: 520px) { html[class*=ts-] body #invite { bottom: calc(76px / var(--z, 1)); } }   /* Codeur 241 : en texte grand l'invite (zoomée) montait jusqu'au lieu / à l'heure et à la jauge d'observation : elle reste dans la bande du bas, entre le rond de marche et les boutons */   /* Codeur 146 : à 740 px l'invite (340 px) recouvrait le bouton « Doux » (x 426) : elle s'arrête avant lui */
+  /* Codeur 140 (N16-4) : téléphone en paysage, les bulles de conseil (.cs-bulle, conseils.js) quittent le haut gauche (équipe, pièces, lieu) : elles se posent en bas, entre le rond de marche et les boutons P B C M O (même bande que #aide), plus compactes ; l'invite E et le message montent au-dessus tant qu'une bulle est affichée. Portrait et bureau inchangés. */
+  @media (pointer: coarse) and (min-width: 561px) and (max-height: 520px) {
+    html body .cs-bulle.cs-pre { left: 176px; bottom: 12px !important; transform: none; animation: none; width: calc(100% - 366px); min-width: 236px; box-sizing: border-box; padding: 6px 10px; font-size: 12px; line-height: 1.3; border-width: 2px; border-radius: 12px; }
+    html body .cs-pre .cs-bt { margin-top: 4px; gap: 6px; }
+    html body .cs-pre button { min-height: 30px; padding: 3px 14px; font-size: 14px; }
+    html body .cs-pre .cs-non { font-size: 12px; padding: 4px 2px; }
+    /* Codeur 143 : --cs-h = hauteur de la bulle (mesurée par conseils.js) ; la bulle est large (de 176 px à 100 % - 190 px, sous P B C M O), l'invite puis le message s'empilent au-dessus d'elle dans la colonne x 176-426 (entre la carte d'équipe, la mini-carte et les boutons) */
+    html body:has(.cs-pre) #invite { bottom: calc(20px + var(--cs-h, 172px)) !important; max-width: 250px; font-size: 13px; padding: 5px 10px; }
+    html body:has(.cs-pre) #aide, html body:has(.cs-pre) #u_avis { left: 176px; transform: none; bottom: calc(20px + var(--cs-h, 100px) + var(--cs-i, 0px)) !important; max-width: 250px; font-size: 12px; line-height: 1.25; padding: 4px 8px; }
+    /* combat : la bulle est basse et large (2 lignes), entre les fiches (en haut) et le panneau de combat ; la boussole et « Regarder le ciel » sont cachés pendant un combat */
+    html body .cs-bulle:not(.cs-pre) { width: calc(100% - 32px); box-sizing: border-box; padding: 6px 10px; font-size: 13px; line-height: 1.3; border-width: 2px; border-radius: 12px; animation: none; }
+    html body .cs-bulle:not(.cs-pre) .cs-bt { margin-top: 4px; gap: 6px; }
+    html body .cs-bulle:not(.cs-pre) button { min-height: 30px; padding: 3px 14px; font-size: 14px; }
+    html body .cs-bulle:not(.cs-pre) .cs-non { font-size: 12px; padding: 3px 2px; }
+  }
+  /* Codeur 146 (N17-5) : à 740 x 360 la quête (3 lignes, haut) recouvrait le message de 4 lignes quand une bulle de conseil est là : elle se cache tant que la bulle est affichée (à 844 px elle tient sur 2 lignes et ne gêne pas) */
+  @media (pointer: coarse) and (min-width: 561px) and (max-width: 800px) and (max-height: 520px) { html body:has(.cs-pre) #dc_quete { visibility: hidden; } }
+  /* Codeur 143 : pendant un combat, plus de boussole ni de « Regarder le ciel » (ils recouvraient les fiches des créatures) */
+  html body:has(#combat-hud:not(.cache)) #o-boussole, html body:has(#combat-hud:not(.cache)) #n-ciel { display: none !important; }
+  /* Codeur 143 : portrait, une bulle de conseil + l'invite E + un message : bulle un peu plus compacte, l'invite puis le message empilés au-dessus (hauteurs mesurées par conseils.js : --cs-h, --cs-i) ; fiches de combat sans contact (46 % + 2 x 16 px dépassait 100 % à 360 px) */
+  @media (max-width: 560px) {
+    /* Codeur 146 (N17-4) : la bulle (bas 190 px, toute la largeur) recouvrait le bouton « Doux » (à droite, bas 176 px) : elle s'arrête avant lui */
+    html body .cs-bulle.cs-pre { font-size: 14px; line-height: 1.35; padding: 9px 12px; left: 12px; transform: none; animation: none; width: calc(100% - 84px); box-sizing: border-box; }
+    html body .cs-pre button { min-height: 36px; padding: 5px 16px; }
+    html body .cs-pre .cs-bt { margin-top: 6px; gap: 8px; flex-wrap: nowrap; }
+    html body .cs-pre .cs-non { flex: 1; min-width: 0; font-size: 13px; line-height: 1.2; padding: 4px 0; text-align: left; }
+    html body:has(.cs-pre) #invite { width: max-content; max-width: calc(100% - 24px); font-size: 14px; bottom: calc(198px + var(--cs-h, 150px)) !important; }
+    html body:has(.cs-pre) #aide, html body:has(.cs-pre) #u_avis { width: max-content; max-width: calc(100% - 24px); font-size: 13px; bottom: calc(206px + var(--cs-h, 150px) + var(--cs-i, 0px)) !important; }
+    html body .fiche { width: calc(50% - 20px); }
+    html body:has(#dc_quete) #invite { width: max-content; max-width: calc(100% - 24px); bottom: 332px; }
+    /* Codeur 146 (N17-5) : la quête de Camille (bas 190 px) et la bulle de conseil étaient au même endroit : la bulle (au-dessus) cachait toute la quête ; la quête se cache tant que la bulle est là, et revient après OK */
+    html body:has(.cs-pre) #dc_quete { visibility: hidden; }
+  }
+  /* Codeur 143 : à 360 px de large, la carte d'équipe (205 px) touchait la boussole de 27 px ; un peu plus compacte elle s'arrête avant */
+  @media (max-width: 380px) { html body #equipe .membre { min-width: 0; padding: 5px 7px; font-size: 11.5px !important; } html body #equipe .membre b { font-size: 13px; } }
+  @media (max-width: 560px) { .fiche { width: 46%; font-size: 13px; } .duo-bloc { padding: 3px 6px; font-size: 11px; } .membre { min-width: 150px; font-size: 12px; } }
+</style>
+</head>
+<body>
+<div id="equipe"></div>
+<div id="info" class="cache"></div>
+<div id="invite" class="cache"></div>
+<div id="chargement">Chargement…<small id="chargement-texte">le monde se construit</small></div>
+<button id="aide-btn" type="button" aria-label="Aide">?</button>
+<div id="aide-plein" class="cache"></div>
+<div id="aide"></div>
+
+<div id="depart" class="fenetre cache">
+  <div class="boite">
+    <h1>Nouvelle partie</h1>
+    <div>Elle t'accompagnera partout. Les trois se battent en cercle : Feu bat Plante, Plante bat Eau, Eau bat Feu.</div>
+    <div class="choix" id="choix-depart"></div>
+  </div>
+</div>
+
+<div id="combat-hud" class="cache">
+  <div class="fiche" id="fiche-adv"></div>
+  <div class="fiche" id="fiche-moi"></div>
+  <div id="bas-combat">
+    <div id="message"></div>
+    <div id="equipe-combat" class="cache"></div>
+    <div id="actions"></div>
+    <div id="autres">
+      <button id="btn-panier">Lancer un panier</button>
+      <button id="btn-changer">Changer</button>
+      <button id="btn-fuir">Fuir</button>
+    </div>
+    <div id="sac"></div>
+  </div>
+</div>
+
+<script src="nom-du-jeu.js"></script>
+<script src="essai-arene.js"></script>
+<!-- POKI (Codeur 291) : à l'envoi sur Poki SEULEMENT, enlever les marques de commentaire (début et fin) de la ligne suivante (voir LISEZMOI.txt, « ENVOI SUR POKI »).
+     Laissée en commentaire, le jeu ne contacte aucun serveur et s'ouvre par double-clic sans internet. -->
+<!-- <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script> -->
+<script src="poki.js"></script>
+<script src="reglages-activites.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="touches.js"></script>
+<script src="creatures.js"></script>
+<script src="renommages.js"></script>
+<script src="fiches.js"></script>
+<script src="modeles.js"></script>
+<script src="modeles-feu.js"></script>
+<script src="modeles-eau.js"></script>
+<script src="modeles-plante.js"></script>
+<script src="modeles-pierre.js"></script>
+<script src="modeles-terre.js"></script>
+<script src="modeles-air.js"></script>
+<script src="modeles-electrique.js"></script>
+<script src="modeles-metal.js"></script>
+<script src="modeles-glace.js"></script>
+<script src="modeles-majestueux.js"></script>
+<script src="modeles-vegetaux.js"></script>
+<script src="modeles-anciens.js"></script>
+<script src="arene-carte.js"></script>
+<script src="arene.js"></script>
+<script src="super-attaques-1.js"></script>
+<script src="super-attaques-2.js"></script>
+<script src="super-attaques-3.js"></script>
+<script src="super-attaques-4.js"></script>
+<script src="arene-ia.js"></script>
+<script src="arene-equilibre.js"></script>
+<script src="arene-ligue.js"></script>
+<script src="controles-arene.js"></script>
+<script src="monde.js"></script>
+<script src="decor.js"></script>
+<script src="ambiance.js"></script>
+<script src="saisons.js"></script>
+<script src="effets.js"></script>
+<script src="grottes.js"></script>
+<script src="sauvages.js"></script>
+<script src="villages.js"></script>
+<script src="tour.js"></script>
+<script src="fiches-familles.js"></script>
+<script src="carnet.js"></script>
+<script src="sons.js"></script>
+<script src="cris.js"></script>
+<script src="sensation.js"></script>
+<script src="evolution.js"></script>
+<script src="voix.js"></script>
+<script src="regles.js"></script>
+<script src="activites.js"></script>
+<script src="exploration.js"></script>
+<script src="missions.js"></script>
+<script src="deuxjoueurs.js"></script>
+<script src="histoire.js"></script>
+<script src="observations.js"></script>
+<script src="mescreatures.js"></script>
+<script src="savais.js"></script>
+<script src="personnage.js"></script>
+<script src="menu.js"></script>
+<script src="acces.js"></script>
+<script src="aide.js"></script>
+<script src="sauvegarde-fichier.js"></script>
+<script src="accueil.js"></script>
+<script src="conseils.js"></script>
+<script src="balade.js"></script>
+<script>activitesCharger("herbier.js", "traces.js")</script>
+<script src="viseur.js"></script>
+<script src="guide.js"></script>
+<script src="generique.js"></script>
+<script src="journalbord.js"></script>
+<script src="trophees.js"></script>
+<script>activitesCharger("gardiens.js", "refuge.js", "approche.js", "orientation.js", "calendrier.js", "nuages.js", "etoiles.js", "musee.js", "pepiniere.js", "maree.js", "cycle.js", "feucamp.js", "potager.js", "compost.js", "fetes.js", "ferme.js", "abeilles.js", "meteo.js", "energie.js", "nocturne.js", "sol.js", "mare.js", "empreintes.js", "cerfvolant.js", "pluvio.js", "graines.js", "bourgeons.js", "cailloux.js", "ombre-arbre.js", "herbes.js", "ricochets.js", "arcenciel.js", "lune.js", "ecoute.js", "noeuds.js", "sablier.js", "balance.js", "aimants.js", "levier.js", "etatsdeleau.js", "instruments.js", "telficelle.js", "statique.js", "poulie.js", "planincline.js", "engrenages.js", "ludion.js", "cristaux.js", "miroirs.js", "circuit.js", "boussole.js", "anemometre.js", "flotte.js", "chaine.js", "ombres.js", "moulage.js", "tissage.js", "bocal.js", "couleurs.js", "volcan.js", "doigts.js", "lumiere.js", "arbre.js", "biblio.js", "atelier.js", "papier.js", "comptage.js", "cadran.js", "pont.js")</script>
+<script src="dessin.js"></script>
+<script src="lieux.js"></script>
+<script src="monde-plus-lieux.js"></script>
+<script src="monde-plus.js"></script>
+<script src="monde-trous.js"></script>
+<script src="parents.js"></script>
+<script>activitesCharger("decouverte.js")</script>
+<script src="manette.js"></script>
+<script>activitesMasquer()</script>
+<script src="jeu.js"></script>
+</body>
+</html>

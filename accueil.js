@@ -1,0 +1,303 @@
+// accueil.js : l'écran de démarrage (A-FAIRE section 11, idée 4).
+// Après le chargement : une vue 3D lente d'un pré au bord de l'étang, à l'heure dorée, avec quatre créatures calmes (modèles existants,
+// aucune géométrie ajoutée au monde), le titre du jeu et les boutons Continuer / Nouvelle partie / Charger depuis un fichier / Comment jouer / Réglages.
+// Qualité Basse : la caméra reste fixe. Pendant le chargement lui-même, l'écran garde son fond uni avec le titre (rien n'est encore construit).
+//
+// TITRE : une seule constante NOM_DU_JEU, dans nom-du-jeu.js. Elle sert au titre de l'onglet, à l'écran de chargement et à l'écran de démarrage.
+// Interface (appelée par jeu.js) : accueilMontrer(sauvegarde) ; accueilMajCamera(dt, t) -> true si la caméra est gérée ici ;
+//   accueilFin() (appelée par commencer()) ; accueilRetour() (bouton « Retour » du choix de la première créature) ; accueilEtat() pour les essais.
+// Pour sauter l'accueil (essais automatiques) : ajouter ?direct=1 à l'adresse de la page.
+"use strict";
+
+// NOM_DU_JEU : défini dans nom-du-jeu.js (chargé en premier par index.html) ; Codeur 289
+
+(function () {
+  var A = { visible: false, objets: [], ancien: null, t0: 0, dernierEtat: "", aFocus: null, ancienne: null, vue: "boutons", fixe: false };
+  // la vue : au nord de l'étang (côté du départ), la caméra regarde vers le sud, le soleil bas est à droite
+  var CIBLE = { x: -63, z: 151.5 };
+  // Codeur 289 : écran titre vivant : les trois créatures de départ qui jouent, un Majestueux au repos, une promeneuse, et au loin la silhouette de Colossium
+  var BETES = [["Ondrel", -2.4, 1.0, 2.6, "joie"], ["Tisonnet", 0.6, -2.2, 3.4, "joie"], ["Pousselin", 2.6, 0.6, 2.9, "joie"], ["Doralion", -7.2, 4.5, 2.2, "repos"], ["Castorin", 3.0, 3.8, 2.4, "marche"]];
+  var GEANT = ["Colossium", -16, 64];   // nom, décalage x, décalage z par rapport à CIBLE (loin, dans la brume)
+  // Codeur 296 : Colossium plus près, plus grand et bien visible au-dessus des arbres ; téléphone en hauteur : au centre (sinon il sort du cadre) : [décalage x, décalage z, hauteur en mètres]
+  var GEANT_VUE = { large: [-24, 48, 30], haut: [-30, 80, 46] };
+  var NB_FEUILLES = 26;
+
+  (function titreChargement() {
+    var c = document.getElementById("chargement");
+    if (c && !document.getElementById("chargement-titre")) {
+      var h = document.createElement("div"); h.id = "chargement-titre"; h.textContent = NOM_DU_JEU; c.insertBefore(h, c.firstChild);
+    }
+  })();
+
+  function $(id) { return document.getElementById(id); }
+  function echapper(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function css() {
+    if ($("acc_css")) return;
+    var s = document.createElement("style"); s.id = "acc_css";
+    s.textContent =
+      "#chargement{background:radial-gradient(ellipse at 50% 35%,#35563a 0%,#1d2b1f 70%)}" +
+      "#chargement-titre{font-size:clamp(30px,7vw,54px);font-weight:800;letter-spacing:.5px;text-align:center;padding:0 16px;text-shadow:0 3px 12px rgba(0,0,0,.45);margin-bottom:6px}" +
+      "#accueil{position:fixed;inset:0;z-index:30;overflow:auto;color:#fff;" +
+      "background:linear-gradient(to bottom,rgba(10,20,10,.55) 0%,rgba(10,20,10,0) 28%,rgba(10,20,10,0) 45%,rgba(10,20,10,.72) 100%)}" +
+      "#acc_page{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;padding:max(20px,5vh) 16px max(18px,4vh)}" +
+      "#acc_titre{margin:0;text-align:center;font-size:clamp(34px,8vw,64px);line-height:1.05;font-weight:800;text-shadow:0 3px 14px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.8)}" +
+      "#acc_sous{margin:8px 0 0;text-align:center;font-size:clamp(16px,2.6vw,20px);text-shadow:0 2px 8px rgba(0,0,0,.7)}" +
+      "#acc_bas{width:min(420px,100%);display:flex;flex-direction:column;gap:12px}#acc_bas .sv_boite{width:100%}" +
+      "#acc_boite{width:100%;display:flex;flex-direction:column;gap:10px}" +
+      ".acc_bt{display:block;width:100%;min-height:52px;font:inherit;font-size:18px;font-weight:700;padding:12px 16px;border:none;border-radius:14px;cursor:pointer;" +
+      "background:rgba(255,255,255,.93);color:#1f2a1f;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.35)}" +
+      ".acc_bt small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:2px}" +
+      ".acc_bt.acc_v{background:#2f7a2b;color:#fff}" +
+      ".acc_bt.acc_r{background:#c94a3a;color:#fff}" +
+      ".acc_bt:hover{filter:brightness(1.06)}.acc_bt:focus,.acc_bt:focus-visible{outline:4px solid #ffd23a;outline-offset:2px}" +
+      ".acc_rang{display:flex;gap:10px}.acc_rang .acc_bt{min-height:48px;font-size:16px}" +
+      "#acc_conf{background:rgba(255,255,255,.95);color:#1f2a1f;border-radius:14px;padding:14px;font-size:16px;line-height:1.4;box-shadow:0 3px 10px rgba(0,0,0,.35)}" +
+      "#acc_conf p{margin:0 0 10px}" +
+      "#acc_pied{text-align:center;font-size:13px;opacity:.85;margin-top:2px;text-shadow:0 1px 4px rgba(0,0,0,.8)}" +
+      "html.ts-1 #acc_page{zoom:1.2}html.ts-2 #acc_page{zoom:1.4}" +
+      "@media (min-width:900px) and (min-aspect-ratio:4/3){#accueil{background:linear-gradient(to right,rgba(10,20,10,.72) 0%,rgba(10,20,10,.35) 38%,rgba(10,20,10,0) 62%),linear-gradient(to bottom,rgba(10,20,10,.35) 0%,rgba(10,20,10,0) 30%)}" +
+      "#acc_page{align-items:flex-start;padding-left:6vw}#acc_page>div:first-child{max-width:min(520px,50vw)}#acc_titre,#acc_sous{text-align:left}}" +
+      "@media (max-height:520px){#acc_titre{font-size:30px}#acc_page{gap:8px;padding:10px 16px}}";
+    document.head.appendChild(s);
+  }
+
+  function dureeTexte(sec) {
+    var m = Math.floor((sec || 0) / 60);
+    if (m < 1) return "moins d'une minute";
+    if (m < 60) return m + " min";
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + " h " + (r < 10 ? "0" : "") + r;
+  }
+  function resume(p) {
+    if (!p || !p.equipe || !p.equipe.length) return "";
+    var c = p.equipe[0], nom = typeof nomAffiche === "function" ? nomAffiche(c) : (c.surnom || c.nom);
+    var s = nom + " · niveau " + c.niv;
+    if (p.secondes > 30) s += " · " + dureeTexte(p.secondes) + " de jeu";
+    return s;
+  }
+
+  // ---------- la scène : quatre créatures calmes au bord de l'étang ----------
+  function poserScene() {
+    var amb = typeof ambiance !== "undefined" ? ambiance : null;
+    A.ancien = amb ? { heure: amb.heure, vitesse: amb.vitesseJour } : null;
+    if (amb) { amb.heure = 17.4; amb.vitesseJour = 0; if (amb.forcerMeteo) amb.forcerMeteo("beau"); }
+    A.fixe = typeof niveauQualite === "function" && niveauQualite() === "basse";
+    A.objets = [];
+    try {
+      for (var i = 0; i < BETES.length; i++) {
+        var b = BETES[i], o = modele(b[0]);
+        var x = CIBLE.x + b[1], z = CIBLE.z + b[2];
+        o.position.set(x, monde.hauteurSol(x, z), z);
+        o.rotation.y = b[3];
+        scene.add(o);
+        A.objets.push({ o: o, action: b[4], phase: i * 1.7, x: x, z: z, cap: b[3] });
+      }
+    } catch (e) { console.warn("accueil : créatures impossibles à poser", e && e.message); }
+    try {   // la silhouette lointaine de Colossium
+      var gv = window.innerHeight > window.innerWidth * 1.1 ? GEANT_VUE.haut : GEANT_VUE.large;
+      var g = modele(GEANT[0]), gx = CIBLE.x + gv[0], gz = CIBLE.z + gv[1], bb = new THREE.Box3().setFromObject(g), hh = bb.max.y - bb.min.y;
+      if (hh > 0) g.scale.setScalar(gv[2] / hh);
+      g.position.set(gx, monde.hauteurSol(gx, gz), gz); g.rotation.y = Math.PI;
+      scene.add(g); A.geant = g;
+      A.objets.push({ o: g, action: "repos", phase: 0.5, x: gx, z: gz, cap: Math.PI });
+    } catch (e) { console.warn("accueil : Colossium impossible à poser", e && e.message); }
+    try {   // des feuilles qui volent : petits rectangles verts et dorés (une seule géométrie), emportés par une brise lente
+      var fg = new THREE.PlaneGeometry(0.22, 0.14), cols = [0x7cc04a, 0xa9d65a, 0xe7c34a, 0xd9a03a, 0x5fa83e];
+      A.feuilles = [];
+      for (var f = 0; f < NB_FEUILLES; f++) {
+        var fm = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: cols[f % cols.length], side: THREE.DoubleSide }));
+        scene.add(fm); A.feuilles.push({ m: fm, u: Math.random(), y0: 0.6 + Math.random() * 4.2, z0: -4 + Math.random() * 14, v: 0.35 + Math.random() * 0.4, ph: Math.random() * 6.28, tr: 0.8 + Math.random() * 1.6 });
+      }
+      A.feuGeo = fg;
+    } catch (e) { console.warn("accueil : feuilles impossibles", e && e.message); }
+    A.t0 = performance.now() / 1000;
+  }
+  // retour d'une fenêtre (aide, réglages, fichier) : le focus revient sur le dernier bouton
+  function surveillerFocus() {
+    if (!A.visible || typeof etat === "undefined") return;
+    if (etat === "depart" && A.dernierEtat !== "depart" && A.dernierEtat !== "" && A.aFocus && document.body.contains(A.aFocus) && A.aFocus.offsetParent) { try { A.aFocus.focus(); } catch (e) { /* rien */ } }
+    A.dernierEtat = etat;
+  }
+  setInterval(surveillerFocus, 150);
+
+  // ---------- musique d'accueil : douce, fabriquée par sons.js ; elle démarre au premier clic, toucher ou touche (règle des navigateurs) ----------
+  function sonsOk() { return typeof SONS !== "undefined" && SONS && typeof SONS.arreterMusique === "function"; }
+  function audible() {   // pas de musique si elle est coupée dans les réglages ou si le son est coupé (touche N)
+    try { if (typeof reglages !== "undefined" && reglages && reglages.volumeMusique <= 0) return false; } catch (e) { /* rien */ }
+    try { if (SONS._volumes().coupe) return false; } catch (e) { /* rien */ }
+    return true;
+  }
+  function geste() {
+    if (A.geste || !sonsOk()) return;
+    A.geste = true;
+    try { SONS.activer(); } catch (e) { /* pas de son */ }
+    majMusique();
+  }
+  function majMusique() {
+    if (!sonsOk() || !A.geste) return;
+    try {
+      var en = SONS._musiqueEnCours();
+      if (A.visible && audible()) { if (en !== "accueil") SONS.musique("accueil"); }
+      else if (en === "accueil") SONS.arreterMusique(0.6);
+    } catch (e) { /* pas de son */ }
+  }
+  window.addEventListener("pointerdown", geste, true);
+  window.addEventListener("keydown", geste, true);
+  setInterval(majMusique, 300);
+  function enleverScene() {
+    for (var i = 0; i < A.objets.length; i++) {
+      var o = A.objets[i].o; scene.remove(o);
+      o.traverse(function (n) { if (n.geometry) n.geometry.dispose(); });
+    }
+    A.objets = []; A.geant = null;
+    if (A.feuilles) { for (var q = 0; q < A.feuilles.length; q++) { scene.remove(A.feuilles[q].m); A.feuilles[q].m.material.dispose(); } if (A.feuGeo) A.feuGeo.dispose(); A.feuilles = null; }
+    var amb = typeof ambiance !== "undefined" ? ambiance : null;
+    if (amb) { if (A.ancien) { amb.heure = A.ancien.heure; amb.vitesseJour = A.ancien.vitesse; } if (amb.forcerMeteo) amb.forcerMeteo(null); }
+    A.ancien = null;
+  }
+
+  var cp = { x: 0, y: 0, z: 0 };
+  window.accueilMajCamera = function (dt, t) {
+    if (!A.visible) return false;
+    var tt = t - A.t0;
+    // la caméra glisse très doucement d'un côté à l'autre (vue fixe en qualité Basse)
+    var k = A.fixe ? 0 : Math.sin(tt * 0.07);
+    cp.x = CIBLE.x + 1.5 + k * 7; cp.z = CIBLE.z - 13 + Math.cos(tt * 0.05) * (A.fixe ? 0 : 1.5);
+    cp.y = monde.hauteurSol(cp.x, cp.z) + 2.3 + (A.fixe ? 0 : Math.sin(tt * 0.04) * 0.25);
+    camera.position.set(cp.x, cp.y, cp.z);
+    camera.lookAt(CIBLE.x - 1 - k * 2 + (window.innerWidth / window.innerHeight > 1.3 && window.innerWidth >= 900 ? 6 : 0), monde.hauteurSol(CIBLE.x, CIBLE.z) + 0.2, CIBLE.z + 5);
+    for (var i = 0; i < A.objets.length; i++) {
+      var s = A.objets[i], m = s.o;
+      if (s.action === "marche") {
+        // une promenade lente le long de la berge, avec demi-tour sans à-coup
+        var u = Math.sin(tt * 0.12 + s.phase), x2 = s.x + u * 2.6, z2 = s.z;
+        m.position.set(x2, monde.hauteurSol(x2, z2), z2);
+        m.rotation.y = Math.cos(tt * 0.12 + s.phase) > 0 ? Math.PI / 2 : -Math.PI / 2;
+        animerModele(m, tt + s.phase, "marche", 0.45);
+      } else if (s.action === "joie") {
+        // une petite danse : on joue un moment, on se repose un moment (décalé d'une créature à l'autre)
+        var cyc = (tt * 0.22 + s.phase * 0.37) % 1;
+        animerModele(m, tt + s.phase, cyc < 0.6 ? "joie" : "repos", cyc < 0.6 ? 0.8 : 1);
+      } else {
+        animerModele(m, tt + s.phase, "repos", 1);
+      }
+    }
+    if (A.feuilles && !A.fixe) {
+      for (var j = 0; j < A.feuilles.length; j++) {
+        var f = A.feuilles[j], u = (f.u + tt * 0.012 * f.v) % 1;
+        f.m.position.set(CIBLE.x - 12 + u * 26, monde.hauteurSol(CIBLE.x, CIBLE.z) + f.y0 + Math.sin(tt * f.tr + f.ph) * 0.5 - u * 0.8, CIBLE.z + f.z0 + Math.sin(tt * 0.5 + f.ph) * 1.2);
+        f.m.rotation.set(tt * f.tr + f.ph, tt * 0.7 * f.tr, tt * 1.1 + f.ph);
+      }
+    } else if (A.feuilles) {   // qualité Basse : feuilles posées, immobiles
+      for (var j2 = 0; j2 < A.feuilles.length; j2++) { var f2 = A.feuilles[j2]; f2.m.position.set(CIBLE.x - 10 + j2 * 0.8, monde.hauteurSol(CIBLE.x, CIBLE.z) + f2.y0, CIBLE.z + f2.z0); }
+    }
+    return true;
+  };
+
+  // ---------- l'interface ----------
+  function bouton(parent, texte, f, classe, petit) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "acc_bt " + (classe || "");
+    b.innerHTML = echapper(texte) + (petit ? "<small>" + echapper(petit) + "</small>" : "");
+    b.addEventListener("click", function () { A.aFocus = b; f(); });
+    parent.appendChild(b); return b;
+  }
+  function dessiner() {
+    var boite = $("acc_boite"); if (!boite) return;
+    boite.innerHTML = "";
+    var premier = null;
+    if (A.vue === "confirmer") {
+      var d = document.createElement("div"); d.id = "acc_conf"; d.setAttribute("role", "alertdialog");
+      d.innerHTML = "<p><b>Commencer une nouvelle partie ?</b></p><p>Ta partie actuelle (" + echapper(resume(A.ancienne)) + ") sera remplacée dès que tu auras choisi ta première créature. Une copie de secours est gardée.</p>";
+      boite.appendChild(d);
+      var r = document.createElement("div"); r.className = "acc_rang"; d.appendChild(r);
+      var non = bouton(r, "Annuler", function () { A.vue = "boutons"; dessiner(); }, "acc_v");
+      bouton(r, "Oui, nouvelle partie", nouvelle, "acc_r");
+      non.focus();
+      return;
+    }
+    if (!A.ancienne && typeof window.sauvegardeAbimee === "function" && window.sauvegardeAbimee()) {   // Codeur 240 : message doux, la sauvegarde n'est pas effacée
+      var ab = document.createElement("p"); ab.id = "acc_abimee"; ab.setAttribute("role", "status");
+      ab.style.cssText = "margin:0 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.88);color:#2a3a2a;font-size:15px;line-height:1.35;text-align:center";
+      ab.textContent = "Une partie n'a pas pu être lue, tu peux en commencer une nouvelle."; boite.appendChild(ab);
+    }
+    if (A.ancienne) premier = bouton(boite, "Continuer", continuer, "acc_v", resume(A.ancienne));
+    if (A.ancienne && typeof lancerArene === "function") bouton(boite, "Arène", function () { partie = A.ancienne; $("accueil").classList.add("cache"); if (!lancerArene({ origine: "accueil" })) $("accueil").classList.remove("cache"); }, "", "3 contre 3, une créature à la fois");   // arene.js (Codeur 261)
+    // Codeur 291 (Poki) : sans partie enregistrée, le gros bouton vert s'appelle « Jouer » (un clic, puis une créature : on est dans le monde)
+    var np = bouton(boite, A.ancienne ? "Nouvelle partie" : "Jouer", function () { if (A.ancienne) { A.vue = "confirmer"; dessiner(); } else nouvelle(); }, A.ancienne ? "" : "acc_v", A.ancienne ? "" : "Nouvelle partie : choisis ta première créature");
+    if (!premier) premier = np;
+    bouton(boite, "Charger depuis un fichier", function () { if (typeof ouvrirSauvegardeFichier === "function") ouvrirSauvegardeFichier({ seulementCharger: true }); });
+    bouton(boite, "Comment jouer", function () { if (typeof ouvrirAideIllustree === "function") ouvrirAideIllustree(); });
+    bouton(boite, "Réglages", function () { if (typeof ouvrirReglages === "function") ouvrirReglages(); });
+    bouton(boite, "Galerie des créatures", function () { try { window.open("galerie.html", "_blank", "noopener"); } catch (e) { /* rien */ } });
+    var pied = document.createElement("div"); pied.id = "acc_pied"; pied.textContent = "Entrée : " + (A.ancienne ? "continuer" : "nouvelle partie") + " · tout reste sur cet appareil"; boite.appendChild(pied);
+    A.aFocus = premier;
+    premier.focus();
+  }
+  function continuer() {
+    if (!A.ancienne) return;
+    try { if (typeof activerSon === "function") activerSon(); } catch (e) { /* rien */ }
+    partie = A.ancienne;
+    if (typeof initHistoire === "function") initHistoire();
+    $("accueil").classList.add("cache");
+    commencer();
+  }
+  function nouvelle() {
+    var ancienne = A.ancienne;
+    $("accueil").classList.add("cache");
+    partie = null;                 // l'ancienne partie reste dans le navigateur jusqu'au choix de la première créature (elle est alors copiée en secours)
+    ecranDepart();
+    A.ancienne = ancienne;
+  }
+  window.accueilRetour = function () {
+    $("depart").classList.add("cache");
+    if (A.ancienne) partie = A.ancienne;
+    A.vue = "boutons";
+    $("accueil").classList.remove("cache");
+    dessiner();
+  };
+
+  window.accueilMontrer = function (sauvegarde) {
+    var t00 = performance.now();
+    css();
+    A.ancienne = sauvegarde || null; A.vue = "boutons"; A.visible = true; A.dernierEtat = "";
+    var e = $("accueil");
+    if (!e) {
+      e = document.createElement("div"); e.id = "accueil";
+      e.innerHTML = '<div id="acc_page"><div><h1 id="acc_titre"></h1><p id="acc_sous">Explore, rencontre, grandis, et rejoins l&#39;arène !</p></div><div id="acc_bas"><div id="acc_boite"></div></div></div>';
+      if (typeof SAVAIS !== "undefined") e.querySelector("#acc_bas").appendChild(SAVAIS.creer("acc_savais"));
+      document.body.appendChild(e);
+      $("acc_titre").textContent = NOM_DU_JEU;
+      window.addEventListener("keydown", touche, true);
+    }
+    e.classList.remove("cache");
+    partie = null;                  // rien n'est sauvegardé tant qu'on est sur l'accueil
+    poserScene();
+    dessiner();
+    A.ms = Math.round(performance.now() - t00);
+  };
+  window.accueilFin = function () {
+    if (!A.visible) return;
+    A.visible = false;
+    try { if (sonsOk() && SONS._musiqueEnCours() === "accueil") SONS.arreterMusique(1.5); } catch (e) { /* rien */ }   // fondu, puis la musique de la zone prend la suite
+    try { if (typeof musiqueCourante !== "undefined") musiqueCourante = null; } catch (e) { /* rien */ }
+    var e = $("accueil"); if (e) e.classList.add("cache");
+    enleverScene();
+  };
+  window.accueilEtat = function () { return { visible: A.visible, vue: A.vue, creatures: A.objets.length, fixe: A.fixe, ms: A.ms, resume: resume(A.ancienne) }; };
+
+  function touche(e) {
+    if (!A.visible || (typeof etat !== "undefined" && etat !== "depart")) return;
+    var vis = $("accueil") && !$("accueil").classList.contains("cache");
+    if (!vis) return;
+    var bs = Array.prototype.slice.call(document.querySelectorAll("#acc_boite .acc_bt")), i = bs.indexOf(document.activeElement);
+    if (e.key === "Enter" && i < 0) { e.preventDefault(); e.stopPropagation(); if (bs.length) { var cible = A.vue === "confirmer" ? bs[0] : bs[0]; cible.click(); } }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (A.vue !== "boutons") return;
+      var n = bs.length; if (!n) return;
+      bs[(i < 0 ? 0 : (i + (e.key === "ArrowDown" ? 1 : n - 1)) % n)].focus();
+    }
+    else if (e.key === "Escape" && A.vue === "confirmer") { A.vue = "boutons"; dessiner(); }
+  }
+})();

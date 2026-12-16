@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galerie des créatures</title>
+<style>
+:root { --fond:#eef3e6; --carte:#fff; --texte:#27311f; --doux:#5f6b55; --bord:#d3dcc6; --accent:#3f7d3a; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--fond); color:var(--texte); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size:16px; }
+header { position:sticky; top:0; z-index:5; background:#e3ecd6; border-bottom:1px solid var(--bord); padding:10px 12px; }
+h1 { margin:0 0 8px; font-size:20px; display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; }
+h1 small { font-size:13px; font-weight:normal; color:var(--doux); }
+h1 #bEssai { margin-left:auto; }
+h1 a { font-size:14px; color:var(--accent); }
+.barre { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.barre input[type=search], .barre select { font:inherit; padding:7px 10px; border:1px solid var(--bord); border-radius:8px; background:#fff; min-height:40px; }
+.barre input[type=search] { flex:1 1 180px; min-width:0; }
+.filtres { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.filtres button { font:inherit; font-size:14px; border:2px solid transparent; border-radius:999px; padding:5px 11px; min-height:36px; cursor:pointer; background:#fff; color:var(--texte); display:inline-flex; align-items:center; gap:5px; }
+.filtres button[aria-pressed=true] { border-color:#27311f; font-weight:700; }
+.pastille { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:2px 9px 2px 7px; font-size:13px; font-weight:600; white-space:nowrap; }
+.pastille svg { width:13px; height:13px; }
+#compte { font-size:13px; color:var(--doux); margin:8px 12px 0; }
+#grille { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; padding:10px 12px 40px; }
+.tuile { background:var(--carte); border:2px solid var(--bord); border-radius:12px; padding:6px; text-align:center; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.tuile:focus-visible, .tuile.sel { outline:3px solid #2d6cdf; outline-offset:1px; }
+.tuile canvas { width:100%; aspect-ratio:1; border-radius:8px; background:#e8efdc; display:block; }
+.tuile .num { font-size:12px; color:var(--doux); }
+.tuile .nom { font-weight:700; }
+.tuile .force { font-size:13px; font-weight:600; color:var(--accent); }
+.tuile .els { display:flex; gap:4px; flex-wrap:wrap; justify-content:center; }
+.tuile .etoile { font-size:12px; color:#9a6b00; }
+/* détail */
+#voile { position:fixed; inset:0; background:rgba(25,35,20,.6); z-index:20; display:none; }
+#voile.ouvert { display:block; }
+#detail { position:absolute; inset:12px; max-width:1100px; margin:0 auto; background:var(--fond); border-radius:14px; overflow:auto; display:grid; grid-template-columns:minmax(260px,45%) 1fr; align-content:start; }
+#detail .gauche { position:sticky; top:0; align-self:start; padding:12px; }
+#vue { position:relative; width:100%; aspect-ratio:1; border-radius:12px; overflow:hidden; background:#dfe8d0; touch-action:none; }
+#vue canvas { width:100%; height:100%; display:block; }
+.actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.actions button, .btn { font:inherit; font-size:14px; padding:6px 11px; min-height:40px; border:2px solid var(--bord); border-radius:10px; background:#fff; color:var(--texte); cursor:pointer; }
+.actions button[aria-pressed=true] { border-color:#27311f; font-weight:700; background:#fff8dc; }
+.droite { padding:12px 14px 20px; min-width:0; }
+.droite h2 { margin:0 0 4px; font-size:26px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.droite h3 { margin:18px 0 6px; font-size:16px; border-bottom:1px solid var(--bord); padding-bottom:3px; }
+.droite p { margin:4px 0; line-height:1.4; }
+.doux { color:var(--doux); font-size:14px; }
+.stat { display:grid; grid-template-columns:90px 1fr 40px; gap:8px; align-items:center; margin:4px 0; font-size:14px; }
+.stat i { display:block; height:12px; border-radius:6px; background:#dfe6d2; overflow:hidden; }
+.stat i b { display:block; height:100%; background:var(--accent); }
+.famille { display:flex; gap:8px; flex-wrap:wrap; }
+.famille button { font:inherit; border:2px solid var(--bord); background:#fff; border-radius:10px; padding:4px; width:108px; cursor:pointer; text-align:center; font-size:13px; color:var(--texte); }
+.famille button[aria-pressed=true] { border-color:#27311f; }
+.famille canvas { width:100%; aspect-ratio:1; border-radius:6px; display:block; background:#e8efdc; }
+.atq { background:#fff; border:1px solid var(--bord); border-radius:10px; padding:7px 10px; margin:6px 0; }
+.atq .tete { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.atq .niv { font-size:13px; font-weight:700; background:#e3ecd6; border-radius:6px; padding:1px 7px; }
+.atq .chiffres { font-size:13px; color:var(--doux); }
+.insigne { display:flex; gap:12px; align-items:center; background:#fff; border:1px solid var(--bord); border-radius:12px; padding:10px; }
+.insigne svg { width:84px; height:84px; flex:none; }
+.nav { display:flex; gap:8px; padding:12px 14px 0; grid-column:1 / -1; align-items:center; }
+.nav .btn { min-width:44px; }
+.nav .fin { margin-left:auto; }
+#chargement { padding:6px 12px; font-size:13px; color:var(--doux); }
+@media (max-width: 720px) {
+  #detail { inset:0; border-radius:0; grid-template-columns:1fr; }
+  #detail .gauche { position:static; }
+  #vue { max-height:46vh; margin:0 auto; width:auto; max-width:100%; }
+  .droite h2 { font-size:22px; }
+  #grille { grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:7px; padding:8px; }
+}
+/* Codeur 306 : essai en arène (code secret) */
+#bEssai { font:inherit; font-size:13px; min-height:32px; padding:2px 10px; border:1px dashed var(--bord); border-radius:999px; background:transparent; color:var(--doux); cursor:pointer; opacity:.75; }
+#bEssai:hover, #bEssai:focus-visible { opacity:1; }
+#bEssai[aria-pressed=true] { opacity:1; border-style:solid; border-color:#2d6cdf; color:#1b4aa8; font-weight:700; }
+#codeBoite { display:none; margin-top:8px; gap:8px; flex-wrap:wrap; align-items:center; }
+#codeBoite.ouvert { display:flex; }
+#codeBoite input { font:inherit; padding:7px 10px; border:1px solid var(--bord); border-radius:8px; min-height:40px; width:150px; }
+#codeMsg { font-size:14px; color:#a23b2a; }
+#essaiBarre { display:none; position:fixed; left:0; right:0; bottom:0; z-index:8; background:#fff8dc; border-top:2px solid #2d6cdf; padding:8px 12px; gap:8px 12px; flex-wrap:wrap; align-items:center; }
+#essaiBarre.ouvert { display:flex; }
+#essaiBarre .choix { display:flex; gap:6px; flex:1 1 200px; flex-wrap:wrap; }
+#essaiBarre .puce { border:2px solid #2d6cdf; background:#fff; border-radius:999px; padding:3px 6px 3px 10px; font:inherit; font-size:14px; min-height:36px; cursor:pointer; }
+#essaiBarre .vide { border:2px dashed var(--bord); color:var(--doux); border-radius:999px; padding:5px 12px; font-size:14px; }
+#essaiBarre select { font:inherit; padding:6px 8px; min-height:40px; border:1px solid var(--bord); border-radius:8px; }
+#essaiGo { font:inherit; font-weight:700; padding:6px 14px; min-height:44px; border:2px solid #1b4aa8; border-radius:10px; background:#2d6cdf; color:#fff; cursor:pointer; }
+#essaiGo:disabled { opacity:.45; cursor:default; }
+body.essai #grille { padding-bottom:110px; }
+body.essai .tuile { position:relative; }
+.tuile .rang { display:none; position:absolute; top:4px; left:4px; width:30px; height:30px; border-radius:50%; background:#2d6cdf; color:#fff; font-weight:800; font-size:18px; line-height:30px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+.tuile.choisie { border-color:#2d6cdf; box-shadow:0 0 0 3px rgba(45,108,223,.35); }
+.tuile.choisie .rang { display:block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Galerie des créatures <small id="total"></small><button type="button" id="bEssai" aria-pressed="false" title="Essai en arène (code secret)">&#128274; Essai arène</button><a href="index.html" style="margin-left:0">Retour au jeu</a></h1>
+  <form id="codeBoite" autocomplete="off"><label for="codeChamp" class="doux">Code secret :</label><input id="codeChamp" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code secret de l'essai en arène"><button class="btn" type="submit">Valider</button><button class="btn" type="button" id="codeAnnuler">Annuler</button><span id="codeMsg" role="status" aria-live="polite"></span></form>
+  <div class="barre">
+    <input id="recherche" type="search" placeholder="Chercher une créature…" aria-label="Chercher une créature par nom" autocomplete="off">
+    <select id="tri" aria-label="Trier">
+      <option value="num">Tri : numéro</option>
+      <option value="nom">Tri : nom</option>
+      <option value="element">Tri : élément</option>
+      <option value="force">Tri : du plus fort au moins fort</option>
+      <option value="faible">Tri : du moins fort au plus fort</option>
+    </select>
+  </div>
+  <div class="filtres" id="filtres"></div>
+</header>
+<div id="compte" aria-live="polite"></div>
+<div id="chargement"></div>
+<main id="grille"></main>
+
+<div id="essaiBarre" role="region" aria-label="Essai en arène">
+  <b>Essai en arène</b>
+  <div class="choix" id="essaiChoix"></div>
+  <label class="doux" for="essaiNiv">Niveau</label>
+  <select id="essaiNiv" aria-label="Niveau des créatures"><option value="20">20</option><option value="35">35</option><option value="50" selected>50</option><option value="75">75</option><option value="100">100</option></select>
+  <button type="button" id="essaiGo" disabled>Essayer en arène</button>
+</div>
+
+<div id="voile" role="dialog" aria-modal="true" aria-label="Détail d'une créature">
+  <div id="detail">
+    <div class="nav">
+      <button class="btn" id="prec" aria-label="Créature précédente">&larr;</button>
+      <button class="btn" id="suiv" aria-label="Créature suivante">&rarr;</button>
+      <button class="btn fin" id="fermer">Fermer (Échap)</button>
+    </div>
+    <div class="gauche">
+      <div id="vue"></div>
+      <div class="actions" id="actions"></div>
+      <div class="actions"><button id="bRare" aria-pressed="false">Couleur rare</button></div>
+      <p class="doux">Fais glisser le doigt ou la souris sur le modèle pour le tourner.</p>
+    </div>
+    <div class="droite" id="infos"></div>
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="sons.js"></script>
+<script src="cris.js"></script>
+<script src="creatures.js"></script>
+<script src="fiches.js"></script>
+<script src="modeles.js"></script>
+<script src="modeles-feu.js"></script>
+<script src="modeles-eau.js"></script>
+<script src="modeles-plante.js"></script>
+<script src="modeles-pierre.js"></script>
+<script src="modeles-terre.js"></script>
+<script src="modeles-air.js"></script>
+<script src="modeles-electrique.js"></script>
+<script src="modeles-metal.js"></script>
+<script src="modeles-glace.js"></script>
+<script src="modeles-majestueux.js"></script>
+<script src="modeles-vegetaux.js"></script>
+<script src="modeles-anciens.js"></script>
+<script>
+"use strict";
+// Galerie : tout vient des vrais fichiers du jeu (creatures.js, fiches.js, modeles.js). Seuls les 9 couleurs / emblèmes d'éléments
+// (identiques à jeu.js, qu'on ne peut pas charger ici sans lancer le jeu) et les noms de villages des insignes (VILLAGES.md) sont écrits ici.
+const COULEUR_EL = { "Feu": 0xe0603a, "Eau": 0x3a86d8, "Plante": 0x4fae46, "Pierre": 0x8d8a83, "Terre": 0xa0703f, "Air": 0xbfe3f2, "Électrique": 0xf2cf3a, "Métal": 0xa9b3bd, "Glace": 0xd8f1fb, "Neutre": 0xbbbbbb };
+const ELEMENTS = ["Feu", "Eau", "Plante", "Pierre", "Terre", "Air", "Électrique", "Métal", "Glace"];
+const SYMBOLES = {
+  "Eau": '<path fill="currentColor" d="M8 1.5C8 1.5 3.5 7 3.5 10a4.5 4.5 0 0 0 9 0C12.5 7 8 1.5 8 1.5z"/>',
+  "Feu": '<path fill="currentColor" d="M8 1C9 4 12.5 5.5 12.5 10a4.5 4.5 0 0 1-9 0C3.5 8 4.8 6.8 5.8 6 6 7.4 6.6 8 7.2 8 7.4 5.5 7 3 8 1z"/>',
+  "Plante": '<path fill="currentColor" d="M2.5 13.5C2.5 6.5 6.5 3 13.5 2.5 13.5 9.5 10 13.5 2.5 13.5z"/>',
+  "Électrique": '<path fill="currentColor" d="M9.5 1 3.5 9h4l-1 6 6-8h-4z"/>',
+  "Glace": '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5"/>',
+  "Pierre": '<path fill="currentColor" d="M2 12.5 3.8 6.5 8 3.8l4.6 2.2 1.4 6.5z"/>',
+  "Air": '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M2 6h8.3a2.2 2.2 0 1 0-2.2-2.2M2 9.5h11a2.2 2.2 0 1 1-2.2 2.2M2 13h5"/>',
+  "Terre": '<path fill="currentColor" d="M1.5 13 6 5l2.5 4 2-2.5 4 6.5z"/>',
+  "Métal": '<path fill="currentColor" fill-rule="evenodd" d="M8 1.5l5.6 3.25v6.5L8 14.5l-5.6-3.25v-6.5zM8 5.6a2.4 2.4 0 1 0 .01 0z"/>',
+  "Neutre": '<circle cx="8" cy="8" r="4.5" fill="currentColor"/>'
+};
+const VILLAGE_INSIGNE = {
+  "Plante": "le village du pré (départ)", "Eau": "le village du port", "Pierre": "le village des carrières", "Terre": "le village des dunes",
+  "Glace": "le village des sapins", "Feu": "le village des forges", "Métal": "le village des forges",
+  "Électrique": "le village des hauteurs", "Air": "le village des hauteurs"
+};
+const hex = c => "#" + c.toString(16).padStart(6, "0");
+function texteSur(c) {
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * lin((c >> 16) & 255) + 0.7152 * lin((c >> 8) & 255) + 0.0722 * lin(c & 255);
+  return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? "#000" : "#fff";
+}
+function pastille(el) {
+  const s = document.createElement("span");
+  s.className = "pastille"; s.dataset.el = el;
+  s.style.background = hex(COULEUR_EL[el] || 0xbbbbbb); s.style.color = texteSur(COULEUR_EL[el] || 0xbbbbbb);
+  s.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true">' + (SYMBOLES[el] || "") + "</svg>";
+  s.appendChild(document.createTextNode(el));
+  return s;
+}
+const elementsDe = c => c.elements || [c.element];
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function teinte(elem) { const c = new THREE.Color(COULEUR_EL[elem] || 0xbbbbbb); c.lerp(new THREE.Color(0xffffff), 0.72); return c; }
+
+// ---------- données ----------
+const FICHE = Object.fromEntries(CREATURES.map(c => [c.nom, c]));
+const NUM = Object.fromEntries(CREATURES.map((c, i) => [c.nom, i + 1]));
+const MAXSTAT = { pv: 1, attaque: 1, defense: 1, vitesse: 1 };
+CREATURES.forEach(c => { for (const k in MAXSTAT) MAXSTAT[k] = Math.max(MAXSTAT[k], c.stats[k]); });
+// Force = total PV + Attaque + Défense + Vitesse (les valeurs de creatures.js ; le tri « du plus fort au moins fort » met le Supergiga, puis les Majestueux, en tête)
+const force = c => c.stats.pv + c.stats.attaque + c.stats.defense + c.stats.vitesse;
+const meilleureAttaque = c => c.attaques.reduce((m, [, n]) => Math.max(m, (ATTAQUES[n] && ATTAQUES[n].puissance) || 0), 0);
+function parForce(a, b) { return force(b.c) - force(a.c) || meilleureAttaque(b.c) - meilleureAttaque(a.c) || a.c.nom.localeCompare(b.c.nom, "fr"); }
+function famille(c) {
+  const petite = formeDeBase(c.nom);   // Codeur 247 : jusqu'à 4 stades
+  const l = [FICHE[petite] || c];
+  while (l[l.length - 1].evolue_en && FICHE[l[l.length - 1].evolue_en] && l.length < 4) l.push(FICHE[l[l.length - 1].evolue_en]);
+  return l;
+}
+
+// ---------- un seul renderer WebGL ----------
+// (info.render.frame est avancé à la main avant chaque rendu : sans boucle setAnimationLoop, three.js ne remet pas à jour les nouveaux modèles)
+const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+rendu.setPixelRatio(1);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a78, 0.85));
+const soleil = new THREE.DirectionalLight(0xffffff, 0.75); soleil.position.set(3, 6, 4); scene.add(soleil);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 200);
+const T_VIGN = 192;
+
+function cadrer(racine) {
+  racine.rotation.set(0, 0, 0); racine.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(racine);
+  const ctr = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+  const r = Math.max(0.3, 0.5 * Math.sqrt(sz.x * sz.x + sz.y * sz.y + sz.z * sz.z));
+  return { ctr, r };
+}
+function poserCamera(cad) {
+  const d = cad.r / Math.sin(camera.fov * Math.PI / 360) * 0.92;
+  const dir = new THREE.Vector3(0.55, 0.38, 1).normalize();
+  camera.position.copy(cad.ctr).addScaledVector(dir, d);
+  camera.lookAt(cad.ctr);
+}
+// dessine une vignette (canvas 2D) pour une créature
+function dessinerVignette(canvas, nom, rare, fond) {
+  const m = modele(nom, rare ? { couleurRare: true } : undefined);
+  m.rotation.y = 0.5;
+  scene.add(m);
+  const cad = cadrer(m); m.rotation.y = 0.5; m.updateMatrixWorld(true);
+  poserCamera(cad);
+  camera.aspect = 1; camera.updateProjectionMatrix();
+  if (rendu.domElement.width !== T_VIGN || rendu.domElement.height !== T_VIGN) rendu.setSize(T_VIGN, T_VIGN, false);
+  rendu.setClearColor(fond, 1);
+  rendu.info.render.frame++;
+  rendu.render(scene, camera);
+  scene.remove(m);
+  canvas.width = canvas.height = T_VIGN;
+  canvas.getContext("2d").drawImage(rendu.domElement, 0, 0, T_VIGN, T_VIGN);
+}
+function fondDe(c) { return teinte(elementsDe(c)[0]); }
+
+// ---------- la grille ----------
+const grille = document.getElementById("grille");
+const tuiles = CREATURES.map((c, i) => {
+  const b = el("button", "tuile"); b.type = "button"; b.dataset.nom = c.nom;
+  b.setAttribute("aria-label", "Numéro " + (i + 1) + ", " + c.nom + ", " + elementsDe(c).join(" et "));
+  const cv = document.createElement("canvas"); cv.width = cv.height = 8;
+  b.appendChild(cv);
+  b.appendChild(el("span", "num", "n° " + (i + 1) + (c.stade >= 2 ? " · " + nomDuStade(c) : c.rare2 ? " · rare" : "") + (c.rang === "majestueux" ? " · majestueux" : c.rang === "supergiga" ? " · SUPERGIGA" : "")));
+  b.appendChild(el("span", "nom", c.nom));
+  b.appendChild(el("span", "force", "Force " + force(c)));
+  const els = el("span", "els"); elementsDe(c).forEach(e => els.appendChild(pastille(e))); b.appendChild(els);
+  b.addEventListener("click", () => { if (essaiOn) basculerEssai(c.nom); else ouvrir(c.nom); });   // Codeur 306 : en mode essai, toucher = choisir
+  grille.appendChild(b);
+  return { c, b, cv, fait: false };
+});
+const parNom = Object.fromEntries(tuiles.map(t => [t.c.nom, t]));
+
+let filtreEl = "Tous", recherche = "", tri = "num";
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function visibles() {
+  const q = norm(recherche.trim());
+  let l = tuiles.filter(t => (filtreEl === "Tous" || elementsDe(t.c).includes(filtreEl)) && (!q || norm(t.c.nom).includes(q)));
+  if (tri === "nom") l.sort((a, b) => a.c.nom.localeCompare(b.c.nom, "fr"));
+  else if (tri === "element") l.sort((a, b) => ELEMENTS.indexOf(elementsDe(a.c)[0]) - ELEMENTS.indexOf(elementsDe(b.c)[0]) || NUM[a.c.nom] - NUM[b.c.nom]);
+  else if (tri === "force") l.sort(parForce);
+  else if (tri === "faible") l.sort((a, b) => force(a.c) - force(b.c) || meilleureAttaque(a.c) - meilleureAttaque(b.c) || a.c.nom.localeCompare(b.c.nom, "fr"));
+  else l.sort((a, b) => NUM[a.c.nom] - NUM[b.c.nom]);
+  return l;
+}
+let liste = [];
+function majGrille() {
+  liste = visibles();
+  const ens = new Set(liste);
+  tuiles.forEach(t => { t.b.style.display = ens.has(t) ? "" : "none"; });
+  liste.forEach(t => grille.appendChild(t.b));
+  document.getElementById("compte").textContent = liste.length + " créature" + (liste.length > 1 ? "s" : "") + " affichée" + (liste.length > 1 ? "s" : "") + (liste.length === 0 ? " : aucune ne correspond." : ".");
+  file();
+}
+const fFiltres = document.getElementById("filtres");
+["Tous", ...ELEMENTS].forEach(e => {
+  const b = el("button"); b.type = "button"; b.dataset.el = e;
+  if (e === "Tous") b.textContent = "Tous"; else { b.appendChild(pastille(e)); b.lastChild.style.padding = "0"; b.firstChild.style.background = "none"; b.firstChild.style.color = "inherit"; }
+  b.setAttribute("aria-pressed", e === "Tous" ? "true" : "false");
+  b.addEventListener("click", () => {
+    filtreEl = e; fFiltres.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); majGrille();
+  });
+  fFiltres.appendChild(b);
+});
+document.getElementById("recherche").addEventListener("input", e => { recherche = e.target.value; majGrille(); });
+document.getElementById("tri").addEventListener("change", e => { tri = e.target.value; majGrille(); });
+document.getElementById("total").textContent = CREATURES.length + " créatures";
+
+// vignettes : quelques-unes par image, les visibles d'abord
+let enFile = false;
+function file() { if (!enFile) { enFile = true; requestAnimationFrame(travail); } }
+function travail() {
+  enFile = false;
+  if (ouvert) { return; }                       // le détail utilise le renderer : on reprend à sa fermeture
+  let n = 0;
+  const ordre = liste.concat(tuiles);
+  for (const t of ordre) {
+    if (t.fait) continue;
+    try { dessinerVignette(t.cv, t.c.nom, false, fondDe(t.c)); } catch (e) { console.error("vignette " + t.c.nom, e); }
+    t.fait = true;
+    if (++n >= 4) break;
+  }
+  const faites = tuiles.filter(t => t.fait).length;
+  document.getElementById("chargement").textContent = faites < tuiles.length ? "Préparation des modèles 3D : " + faites + " sur " + tuiles.length + "…" : "";
+  if (faites < tuiles.length) file();
+  window.GALERIE_VIGNETTES = faites;
+}
+
+// ---------- le détail ----------
+const voile = document.getElementById("voile"), vue = document.getElementById("vue"), infos = document.getElementById("infos");
+let ouvert = false, courant = null, racine = null, cadre = null, rareOn = false, action = "repos", t0 = 0, yaw = 0, glisse = null, rafId = 0;
+const ACTIONS = [["repos", "Repos"], ["marche", "Marche"], ["joie", "Joie"], ["fier", "Fier"], ["attaque", "Attaque"], ["dort", "Dort"]];
+const bActions = document.getElementById("actions");
+ACTIONS.forEach(([id, nom]) => {
+  const b = el("button", null, nom); b.type = "button"; b.dataset.action = id; b.setAttribute("aria-pressed", id === action ? "true" : "false");
+  b.addEventListener("click", () => { action = id; t0 = performance.now() / 1000; majBoutons(); if (id === "fier" || id === "joie") { try { SONS.activer(); crier(courant.nom, "fier"); } catch (e) { /* rien */ } } });
+  bActions.appendChild(b);
+});
+function majBoutons() {
+  bActions.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.action === action ? "true" : "false"));
+  document.getElementById("bRare").setAttribute("aria-pressed", rareOn ? "true" : "false");
+}
+document.getElementById("bRare").addEventListener("click", () => { rareOn = !rareOn; majBoutons(); construireModele(); });
+
+function construireModele() {
+  if (racine) scene.remove(racine);
+  racine = modele(courant.nom, rareOn ? { couleurRare: true } : undefined);
+  scene.add(racine);
+  cadre = cadrer(racine);
+  rendu.setClearColor(fondDe(courant), 1);
+  t0 = performance.now() / 1000;
+}
+function tailleVue() {
+  const w = Math.max(80, vue.clientWidth), h = Math.max(80, vue.clientHeight);
+  rendu.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+function boucle() {
+  if (!ouvert) return;
+  rafId = requestAnimationFrame(boucle);
+  if (!racine) return;
+  const t = performance.now() / 1000;
+  if (!glisse) yaw += 0.006;
+  const tt = t - t0;
+  animerModele(racine, action === "attaque" ? tt % 1.6 : tt, action, 1);
+  racine.rotation.y = yaw;
+  poserCamera(cadre);
+  if (vue.clientWidth && (rendu.domElement.width !== vue.clientWidth || rendu.domElement.height !== vue.clientHeight)) tailleVue();
+  rendu.info.render.frame++;
+  rendu.render(scene, camera);
+}
+vue.addEventListener("pointerdown", e => { glisse = { x: e.clientX, yaw }; vue.setPointerCapture(e.pointerId); });
+vue.addEventListener("pointermove", e => { if (glisse) yaw = glisse.yaw + (e.clientX - glisse.x) * 0.012; });
+// Codeur 283 : au survol de la vue, la créature prend sa pose fière (si elle est au repos)
+let avantSurvol = null;
+vue.addEventListener("pointerenter", () => { if (action === "repos") { avantSurvol = "repos"; action = "fier"; t0 = performance.now() / 1000; majBoutons(); } });
+vue.addEventListener("pointerleave", () => { if (avantSurvol && action === "fier") { action = avantSurvol; t0 = performance.now() / 1000; majBoutons(); } avantSurvol = null; });
+const finGlisse = () => { glisse = null; };
+vue.addEventListener("pointerup", finGlisse); vue.addEventListener("pointercancel", finGlisse);
+
+function ligneStat(nom, v, k) {
+  const l = el("div", "stat"); l.appendChild(el("span", null, nom));
+  const i = el("i"), b = el("b"); b.style.width = Math.round(100 * v / MAXSTAT[k]) + "%"; i.appendChild(b); l.appendChild(i);
+  l.appendChild(el("span", null, String(v))); return l;
+}
+function insigneSVG(elem) {
+  const col = hex(COULEUR_EL[elem]), fg = texteSur(COULEUR_EL[elem]);
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg"); s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Insigne " + elem);
+  s.innerHTML = '<polygon points="50,4 91,27 91,73 50,96 9,73 9,27" fill="#f3e2b8" stroke="#a87b2a" stroke-width="4"/>' +
+    '<circle cx="50" cy="50" r="31" fill="' + col + '" stroke="#a87b2a" stroke-width="3"/>' +
+    '<g style="color:' + fg + '" transform="translate(26 26) scale(3)">' + (SYMBOLES[elem] || "") + "</g>";
+  return s;
+}
+function vignettePrete(t) {
+  if (t.fait) return;
+  const r = racine; if (r) scene.remove(r);
+  dessinerVignette(t.cv, t.c.nom, false, fondDe(t.c)); t.fait = true;
+  if (r) scene.add(r);
+}
+function remplirInfos() {
+  const c = courant;
+  infos.textContent = "";
+  const h = el("h2"); h.appendChild(document.createTextNode(c.nom));
+  elementsDe(c).forEach(e => h.appendChild(pastille(e)));
+  infos.appendChild(h);
+  infos.appendChild(el("p", "doux", "n° " + NUM[c.nom] + " sur " + CREATURES.length + " · style « " + c.style + " » · " + (c.rare2 ? "créature rare à deux éléments (adulte, n'évolue pas)" : nomDuStade(c) + (c.rang ? " · rang " + c.rang : ""))));
+  infos.appendChild(el("h3", null, "À quoi elle ressemble"));
+  infos.appendChild(el("p", null, c.apparence.charAt(0).toUpperCase() + c.apparence.slice(1) + "."));
+  const fi = typeof FICHES !== "undefined" ? FICHES[formeDeBase(c.nom)] : null;
+  if (fi) {
+    const g = c.stade >= 2 && fi.grande ? fi.grande : fi;
+    const sec = el("p", "doux");
+    sec.textContent = [fi.habitat ? "Elle vit : " + fi.habitat.charAt(0).toLowerCase() + fi.habitat.slice(1) + "." : "", fi.mange ? "Elle mange " + fi.mange + "." : "", g.anecdote || fi.anecdote || ""].filter(Boolean).join(" ");
+    infos.appendChild(sec);
+  }
+  infos.appendChild(el("h3", null, "Statistiques (départ)"));
+  const fo = el("p", "forcetot"); fo.innerHTML = "<b>Force : " + force(c) + "</b> <span class='doux'>(PV + Attaque + Défense + Vitesse ; meilleure attaque : puissance " + meilleureAttaque(c) + ")</span>"; infos.appendChild(fo);
+  infos.appendChild(ligneStat("PV", c.stats.pv, "pv")); infos.appendChild(ligneStat("Attaque", c.stats.attaque, "attaque"));
+  infos.appendChild(ligneStat("Défense", c.stats.defense, "defense")); infos.appendChild(ligneStat("Vitesse", c.stats.vitesse, "vitesse"));
+  // famille
+  infos.appendChild(el("h3", null, "Sa famille"));
+  const fam = famille(c);
+  if (fam.length === 1) infos.appendChild(el("p", "doux", c.rare2 ? "Cette créature rare est déjà adulte : elle n'évolue pas." : "Cette créature n'a pas d'évolution."));
+  else infos.appendChild(el("p", "doux", fam.slice(0, -1).map((f, i) => f.nom + " évolue en " + fam[i + 1].nom + " au niveau " + (f.niveau_evolution || 16)).join(", puis ") + "."));
+  const fb = el("div", "famille");
+  fam.forEach(f => {
+    const b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", f === c ? "true" : "false");
+    vignettePrete(parNom[f.nom]);
+    const cv = document.createElement("canvas"); cv.width = cv.height = T_VIGN;
+    cv.getContext("2d").drawImage(parNom[f.nom].cv, 0, 0, T_VIGN, T_VIGN); b.appendChild(cv);
+    b.appendChild(el("div", null, f.nom)); b.appendChild(el("div", "doux", nomDuStade(f)));
+    b.addEventListener("click", () => ouvrir(f.nom, true)); fb.appendChild(b);
+  });
+  infos.appendChild(fb);
+  const pr = el("p", "doux", "Version de couleur rare : bouton « Couleur rare » sous le modèle (dans le jeu, environ une créature sauvage sur dix est rare).");
+  infos.appendChild(pr);
+  // attaques
+  infos.appendChild(el("h3", null, "Ses attaques (" + c.attaques.length + ")"));
+  infos.appendChild(el("p", "doux", "Une créature n'en garde que 4 en même temps : la grande attaque de l'élément (niveau 24) remplace la petite."));
+  c.attaques.forEach(([niv, nom]) => {
+    const a = ATTAQUES[nom]; const d = el("div", "atq"); const t = el("div", "tete");
+    t.appendChild(el("span", "niv", "niveau " + niv)); t.appendChild(el("b", null, nom)); t.appendChild(pastille(a.element));
+    t.appendChild(el("span", "chiffres", (a.puissance ? "puissance " + a.puissance : "attaque de soutien") + " · précision " + a.precision + " %"));
+    d.appendChild(t);
+    const txt = a.texte ? a.texte.charAt(0).toUpperCase() + a.texte.slice(1) : "";
+    d.appendChild(el("div", "doux", (a.effet ? "Effet : " + a.effet + ". " : "") + (a.texte && a.texte !== a.effet ? txt + "." : "")));
+    t.dataset.attaque = nom; infos.appendChild(d);
+  });
+  // insignes
+  infos.appendChild(el("h3", null, elementsDe(c).length > 1 ? "Les insignes de ses éléments" : "L'insigne de son élément"));
+  elementsDe(c).forEach(e => {
+    const b = el("div", "insigne"); b.appendChild(insigneSVG(e));
+    const d = el("div"); d.appendChild(el("b", null, "Insigne " + (e === "Air" ? "de l'" : e === "Feu" || e === "Métal" || e === "Électrique" ? "du " : "de la ") + e.toLowerCase()));
+    d.appendChild(el("p", "doux", "On le gagne en remportant le grand défi de " + VILLAGE_INSIGNE[e] + ". Il y a un insigne par élément : 9 en tout."));
+    b.appendChild(d); infos.appendChild(b);
+  });
+}
+function ouvrir(nom, garde) {
+  const t = parNom[nom]; if (!t) return;
+  courant = t.c; if (!garde) rareOn = false;
+  if (!ouvert) { ouvert = true; voile.classList.add("ouvert"); vue.appendChild(rendu.domElement); document.body.style.overflow = "hidden"; }
+  majBoutons(); remplirInfos(); construireModele(); infos.scrollTop = 0; document.getElementById("detail").scrollTop = 0; yaw = 0.5;
+  tailleVue();
+  cancelAnimationFrame(rafId); rafId = requestAnimationFrame(boucle);
+  window.GALERIE_COURANT = nom;
+}
+function fermer() {
+  if (!ouvert) return;
+  ouvert = false; voile.classList.remove("ouvert"); document.body.style.overflow = "";
+  cancelAnimationFrame(rafId); if (racine) { scene.remove(racine); racine = null; }
+  const t = parNom[courant.nom]; if (t) { t.b.focus({ preventScroll: false }); }
+  window.GALERIE_COURANT = null; file();
+}
+function voisin(d) {
+  const l = liste.length ? liste : tuiles;
+  let i = l.findIndex(t => t.c === courant);
+  if (i < 0) i = 0;
+  ouvrir(l[(i + d + l.length) % l.length].c.nom);
+}
+document.getElementById("fermer").addEventListener("click", fermer);
+document.getElementById("prec").addEventListener("click", () => voisin(-1));
+document.getElementById("suiv").addEventListener("click", () => voisin(1));
+voile.addEventListener("click", e => { if (e.target === voile) fermer(); });
+
+
+// ---------- Codeur 306 : essai en arène avec un code secret ----------
+// Le code est vérifié ici (un jeu hors ligne : une simple comparaison). Une fois bon, le mode essai reste ouvert tant que l'onglet reste ouvert
+// (sessionStorage : même après un match d'essai et le retour à la galerie) ; il se referme avec l'onglet, ou avec le bouton « Essai arène ».
+// Toucher / cliquer une créature la choisit (1, 2, 3), la retoucher la retire ; le match se lance dans index.html (essai-arene.js), sur une partie jetable :
+// la sauvegarde du jeu n'est ni lue ni changée.
+const CODE_ESSAI = "31415!";
+let essaiOn = false, essaiChoix = [];
+const bEssai = document.getElementById("bEssai"), codeBoite = document.getElementById("codeBoite"), codeChamp = document.getElementById("codeChamp"), codeMsg = document.getElementById("codeMsg");
+const barreEssai = document.getElementById("essaiBarre"), essaiGo = document.getElementById("essaiGo"), essaiNiv = document.getElementById("essaiNiv");
+function sessionLire(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function sessionEcrire(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* rien */ } }
+function majEssai() {
+  document.body.classList.toggle("essai", essaiOn);
+  bEssai.setAttribute("aria-pressed", essaiOn ? "true" : "false");
+  bEssai.textContent = essaiOn ? "Essai arène : fermer" : "\uD83D\uDD12 Essai arène";
+  barreEssai.classList.toggle("ouvert", essaiOn);
+  tuiles.forEach(t => {
+    const i = essaiOn ? essaiChoix.indexOf(t.c.nom) : -1;
+    t.b.classList.toggle("choisie", i >= 0);
+    t.b.setAttribute("aria-pressed", essaiOn ? (i >= 0 ? "true" : "false") : "");
+    if (!essaiOn) t.b.removeAttribute("aria-pressed");
+    let r = t.b.querySelector(".rang");
+    if (!r) { r = el("span", "rang"); r.setAttribute("aria-hidden", "true"); t.b.appendChild(r); }
+    r.textContent = i >= 0 ? String(i + 1) : "";
+  });
+  const zone = document.getElementById("essaiChoix"); zone.textContent = "";
+  for (let i = 0; i < 3; i++) {
+    const nom = essaiChoix[i];
+    if (nom) { const p = el("button", "puce", (i + 1) + ". " + nom + "  \u2715"); p.type = "button"; p.setAttribute("aria-label", "Retirer " + nom); p.addEventListener("click", () => basculerEssai(nom)); zone.appendChild(p); }
+    else zone.appendChild(el("span", "vide", (i + 1) + ". choisis une créature"));
+  }
+  essaiGo.disabled = essaiChoix.length !== 3;
+  sessionEcrire("galerie-essai-choix", JSON.stringify(essaiChoix)); sessionEcrire("galerie-essai-niv", essaiNiv.value);
+}
+function basculerEssai(nom) {
+  const i = essaiChoix.indexOf(nom);
+  if (i >= 0) essaiChoix.splice(i, 1); else if (essaiChoix.length < 3) essaiChoix.push(nom); else { essaiChoix.shift(); essaiChoix.push(nom); }
+  majEssai();
+}
+function ouvrirCode() { codeBoite.classList.add("ouvert"); codeMsg.textContent = ""; codeChamp.value = ""; codeChamp.focus(); }
+function fermerCode() { codeBoite.classList.remove("ouvert"); codeMsg.textContent = ""; codeChamp.value = ""; }
+bEssai.addEventListener("click", () => {
+  if (essaiOn) { essaiOn = false; sessionEcrire("galerie-essai-ok", null); majEssai(); return; }
+  if (codeBoite.classList.contains("ouvert")) fermerCode(); else ouvrirCode();
+});
+document.getElementById("codeAnnuler").addEventListener("click", () => { fermerCode(); bEssai.focus(); });
+codeBoite.addEventListener("submit", e => {
+  e.preventDefault();
+  if (codeChamp.value.trim() === CODE_ESSAI) {
+    essaiOn = true; sessionEcrire("galerie-essai-ok", "1"); fermerCode(); majEssai();
+    document.getElementById("compte").textContent = "Essai en arène ouvert : touche 3 créatures, puis « Essayer en arène ».";
+  } else { codeMsg.textContent = "Code incorrect, essaie encore."; codeChamp.select(); }
+});
+essaiNiv.addEventListener("change", majEssai);
+essaiGo.addEventListener("click", lancerEssai);
+codeChamp.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); fermerCode(); bEssai.focus(); } });
+function lancerEssai() {
+  if (!essaiOn || essaiChoix.length !== 3) return;
+  sessionEcrire("galerie-essai-ok", "1");
+  location.href = "index.html?direct=1&niv=" + encodeURIComponent(essaiNiv.value) + "&essai=" + essaiChoix.map(encodeURIComponent).join(",");
+}
+// restauration (retour d'un match, ou page rechargée dans le même onglet)
+if (sessionLire("galerie-essai-ok") === "1") {
+  essaiOn = true;
+  try { essaiChoix = (JSON.parse(sessionLire("galerie-essai-choix") || "[]") || []).filter(n => FICHE[n]).slice(0, 3); } catch (e) { essaiChoix = []; }
+  const nv = sessionLire("galerie-essai-niv"); if (nv && [...essaiNiv.options].some(o => o.value === nv)) essaiNiv.value = nv;
+}
+
+// ---------- clavier ----------
+function colonnes() {
+  const vis = liste.length ? liste[0].b : null; if (!vis) return 1;
+  const top = vis.offsetTop; let n = 0; for (const t of liste) { if (t.b.offsetTop === top) n++; else break; } return Math.max(1, n);
+}
+function deplacerFocus(d) {
+  if (!liste.length) return;
+  let i = liste.findIndex(t => t.b === document.activeElement);
+  i = i < 0 ? 0 : Math.max(0, Math.min(liste.length - 1, i + d));
+  liste[i].b.focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (ouvert) { fermer(); e.preventDefault(); } return; }
+  const enChamp = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
+  if (ouvert) {
+    if (e.key === "ArrowLeft") { voisin(-1); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { voisin(1); e.preventDefault(); }
+    return;
+  }
+  if (enChamp) return;
+  if (e.key === "ArrowRight") { deplacerFocus(1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { deplacerFocus(-1); e.preventDefault(); }
+  else if (e.key === "ArrowDown") { deplacerFocus(colonnes()); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { deplacerFocus(-colonnes()); e.preventDefault(); }
+});
+// manette (simple : croix = déplacer, A = ouvrir, B = fermer)
+let manetteAvant = {};
+function sonderManette() {
+  let g = null; try { const l = navigator.getGamepads ? navigator.getGamepads() : []; for (const x of l) if (x) { g = x; break; } } catch (e) { /* rien */ }
+  if (g) {
+    const b = i => !!(g.buttons[i] && g.buttons[i].pressed);
+    const ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+    const now = { gauche: b(14) || ax < -0.6, droite: b(15) || ax > 0.6, haut: b(12) || ay < -0.6, bas: b(13) || ay > 0.6, a: b(0), b: b(1), y: b(3) || b(9) };
+    const appui = k => now[k] && !manetteAvant[k];
+    if (ouvert) {
+      if (appui("gauche")) voisin(-1); if (appui("droite")) voisin(1); if (appui("b")) fermer();
+    } else {
+      if (appui("droite")) deplacerFocus(1); if (appui("gauche")) deplacerFocus(-1);
+      if (appui("bas")) deplacerFocus(colonnes()); if (appui("haut")) deplacerFocus(-colonnes());
+      if (appui("a") && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.nom) { if (essaiOn) basculerEssai(document.activeElement.dataset.nom); else ouvrir(document.activeElement.dataset.nom); }
+      if (appui("y") && essaiOn) lancerEssai();   // Codeur 306 : Y ou Start = Essayer en arène
+    }
+    manetteAvant = now;
+  }
+  requestAnimationFrame(sonderManette);
+}
+window.addEventListener("gamepadconnected", () => requestAnimationFrame(sonderManette));
+
+majGrille();
+majEssai();
+window.GALERIE_PRET = true;
+</script>
+</body>
+</html>

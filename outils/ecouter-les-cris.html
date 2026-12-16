@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Écouter les cris des créatures</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:16px;background:#f4f8ef;color:#243}
+h1{font-size:22px} h2{font-size:17px;margin:18px 0 6px;text-transform:capitalize}
+button{font-size:15px;margin:3px;padding:7px 11px;border:1px solid #8a9;border-radius:8px;background:#fff;cursor:pointer}
+button:hover{background:#e6f3dc} .g{background:#fdf3dc} .barre{position:sticky;top:0;background:#f4f8ef;padding:6px 0}
+small{color:#576}
+</style></head><body>
+<h1>Écouter les cris des créatures</h1>
+<div class="barre">Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.5">
+ <label><input id="mode" type="checkbox"> version « joyeuse » (capture)</label>
+ <small>Boutons blancs : petite créature. Boutons jaunes : grande forme (plus grave).</small></div>
+<div id="liste"></div>
+<script>
+// Copie du minimum de sons.js : les mêmes voix, rien à télécharger.
+var ctx = null, busEff = null, bruit = null, actifs = 0, coupe = false, criActif = true;
+var FICHE = {};
+function o_pret() { return ctx && ctx.state !== 'closed'; }
+function o_hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function o_rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function demarrer() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  var C = window.AudioContext || window.webkitAudioContext; ctx = new C();
+  var maitre = ctx.createGain(); maitre.gain.value = +document.getElementById('vol').value;
+  busEff = ctx.createGain(); busEff.connect(maitre);
+  var comp = ctx.createDynamicsCompressor(); maitre.connect(comp); comp.connect(ctx.destination);
+  window.__maitre = maitre;
+  var n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  bruit = b;
+}
+  var VOIX_NOMS = ['petit oiseau', 'grand oiseau', 'petit mammifere', 'grand mammifere', 'felin', 'canide', 'grenouille', 'insecte', 'poisson', 'reptile', 'cetace'];
+  var VOIX_FAMILLES = {
+    'petit oiseau': 'Pétalia Grenatin Brisette Zéphyrin Siffloton Clochin Picoron Glaçonnet',
+    'grand oiseau': 'Mouettin Cigognot Chouettin Perrovert Harfangel Milabrase',
+    'petit mammifere': 'Loutrin Castorin Pousselin Moussinet Ronciel Trèflet Quartzou Graviot Marmottin Mottinet Suricou Lapiterre Tourbillot Voletin Grésillon Zigzou Hermelin',
+    'grand mammifere': 'Cendrillot Pétardou Glandinet Basaltin Creusot Boueton Steppon Séismot Nuageon Voltinet Statinou Boulonnet Étainot Givrou Musquet Morsinet Polarin Dromafeu Fourmilin',
+    'felin': 'Fumichat Marbrette Éclairot Cuivrot',
+    'canide': 'Tisonnet Sabloux Étincelou Ferrolin Aimantin Neigeron',
+    'grenouille': 'Soufrelin Clapotin Nénuphin',
+    'insecte': 'Lumignon Crépitin Pollinou Fourmigal Libellair Voltilume Dynamou Lucanin Lamelot Flocounet',
+    'poisson': 'Braisille Bouillote Ondrel Gouttelune Coquillou Ruisselot Perlin Embrunet Fossilou Ampérin Stalactin Cristigel Cocrabe Torpillard',
+    'reptile': 'Flamichon Lierrot Cactinet Galetou Silexin Ardoison Argilou Tonnerin Chromel',
+    'cetace': 'Bulleau Narvalgel'
+  };
+  var VOIX = {};   // famille -> {voix, hauteur}
+  (function () {
+    VOIX_NOMS.forEach(function (v) {
+      (VOIX_FAMILLES[v] || '').split(' ').forEach(function (n, j) {
+        if (!n) return;
+        // hauteur : de 0,82 à 1,22, répartie régulièrement (pas du nombre d'or) pour que deux familles de la même voix diffèrent
+        VOIX[n] = { voix: v, hauteur: Math.round((0.82 + ((j * 0.618034) % 1) * 0.4) * 1000) / 1000 };
+      });
+    });
+  })();
+  function o_famille(nom) {
+    var n = String(nom || '');
+    if (VOIX[n]) return { fam: n, grand: false };
+    try { if (typeof FICHE !== 'undefined' && FICHE[n] && FICHE[n].evolue_de && VOIX[FICHE[n].evolue_de]) return { fam: FICHE[n].evolue_de, grand: true }; } catch (e) {}
+    return { fam: n, grand: false };
+  }
+  // la voix d'une créature (petite ou grande), pour les tests et l'écoute
+  function voixDe(nom) {
+    var f = o_famille(nom), v = VOIX[f.fam];
+    if (!v) { var h = o_hash(String(nom)); v = { voix: VOIX_NOMS[h % VOIX_NOMS.length], hauteur: 0.85 + (h % 35) / 100 }; }
+    return { voix: v.voix, hauteur: v.hauteur, grand: f.grand };
+  }
+  var dernierCri = null, crisJoues = 0, criActif = true, tCri = 0, tApproche = -1e9;
+  var DELAI_APPROCHE = 4500, DELAI_JOIE = 2500;   // millisecondes : au plus un cri d'approche toutes les 4,5 s pour toute la zone
+
+  // une note de cri : montée douce (le quart de la durée), descente douce ; le volume maximum est noté pour les tests
+  function v_note(c, type, f0, dt, dur, g, f1, sortie, fm) {
+    var t0 = c.t + dt, fin = t0 + dur;
+    var o = ctx.createOscillator(), e = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t0);
+    if (f1) o.frequency.linearRampToValueAtTime(Math.max(20, f1), fin);
+    if (fm) { var lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = fm[0]; lg.gain.value = fm[1]; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t0); lfo.stop(fin + 0.05); }
+    e.gain.setValueAtTime(0.0001, t0);
+    e.gain.linearRampToValueAtTime(g, t0 + dur * 0.3);
+    e.gain.linearRampToValueAtTime(0.0001, fin);
+    o.connect(e); e.connect(sortie || busEff);
+    actifs++;
+    o.onended = function () { actifs--; try { o.disconnect(); e.disconnect(); } catch (x) {} };
+    o.start(t0); o.stop(fin + 0.03);
+    c.fin = Math.max(c.fin, dt + dur + 0.03); c.gain += g; c.notes++; c.fmax = Math.max(c.fmax, f0, f1 || 0); c.liste.push([dt, dt + dur, g]);
+  }
+  function v_souffle(c, dt, dur, g, f0, f1, sortie) {
+    var t0 = c.t + dt, fin = t0 + dur;
+    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), e = ctx.createGain();
+    s.buffer = bruit; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, t0); f.frequency.linearRampToValueAtTime(f1, fin);
+    e.gain.setValueAtTime(0.0001, t0); e.gain.linearRampToValueAtTime(g, t0 + dur * 0.4); e.gain.linearRampToValueAtTime(0.0001, fin);
+    s.connect(f); f.connect(e); e.connect(sortie || busEff);
+    actifs++;
+    s.onended = function () { actifs--; try { s.disconnect(); f.disconnect(); e.disconnect(); } catch (x) {} };
+    s.start(t0, Math.random() * 1.5); s.stop(fin + 0.03);
+    c.fin = Math.max(c.fin, dt + dur + 0.03); c.gain += g; c.notes++; c.liste.push([dt, dt + dur, g]);
+  }
+  function v_filtre(c, type, f, q) {
+    var fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q || 0.7; fl.connect(busEff);
+    setTimeout(function () { try { fl.disconnect(); } catch (e) {} }, 1200);
+    return fl;
+  }
+  var CRIS = {
+    'petit oiseau': function (c, k, r) {   // gazouillis : trois à quatre petites notes aiguës
+      var n = 3 + (r() < 0.5 ? 1 : 0), f = 2300 * k;
+      for (var i = 0; i < n; i++) v_note(c, 'sine', f * (1 + (i % 2) * 0.18), i * 0.1, 0.08, 0.07, f * (1.25 + (i % 2) * 0.1));
+    },
+    'grand oiseau': function (c, k) {      // cri bref qui monte puis redescend
+      var f = 1150 * k;
+      v_note(c, 'triangle', f, 0, 0.24, 0.08, f * 1.5);
+      v_note(c, 'triangle', f * 1.5, 0.22, 0.2, 0.06, f * 1.1);
+    },
+    'petit mammifere': function (c, k) {   // couinement doux
+      var f = 1250 * k;
+      v_note(c, 'triangle', f, 0, 0.1, 0.07, f * 1.35, null, [28, f * 0.02]);
+      v_note(c, 'triangle', f * 1.1, 0.13, 0.13, 0.07, f * 0.9, null, [28, f * 0.02]);
+    },
+    'grand mammifere': function (c, k) {   // grognement grave, rond et doux
+      var f = 105 * k, fl = v_filtre(c, 'lowpass', 520);
+      v_note(c, 'sawtooth', f * 1.25, 0, 0.5, 0.09, f * 0.85, fl);
+      v_note(c, 'triangle', f * 2, 0.05, 0.4, 0.05, f * 1.5, fl);
+    },
+    'felin': function (c, k) {             // petit miaulement
+      var f = 520 * k, fl = v_filtre(c, 'bandpass', 1100, 2.5);
+      fl.frequency.setValueAtTime(900, c.t); fl.frequency.linearRampToValueAtTime(1800, c.t + 0.2); fl.frequency.linearRampToValueAtTime(1100, c.t + 0.45);
+      v_note(c, 'sawtooth', f, 0, 0.2, 0.09, f * 1.35, fl);
+      v_note(c, 'sawtooth', f * 1.35, 0.19, 0.28, 0.09, f * 0.9, fl);
+    },
+    'canide': function (c, k) {             // petit jappement : deux « ouaf » doux
+      var f = 560 * k, fl = v_filtre(c, 'lowpass', 1500);
+      v_note(c, 'triangle', f, 0, 0.12, 0.1, f * 1.4, fl);
+      v_note(c, 'triangle', f * 1.1, 0.17, 0.14, 0.1, f * 1.2, fl);
+    },
+    'grenouille': function (c, k) {        // coassement : trois pulsations rondes
+      var f = 210 * k, fl = v_filtre(c, 'lowpass', 900);
+      for (var i = 0; i < 3; i++) v_note(c, 'square', f * (1 + i * 0.06), i * 0.14, 0.1, 0.045, f * 1.5, fl);
+    },
+    'insecte': function (c, k) {           // bourdonnement léger, vibré
+      var f = 700 * k;
+      v_note(c, 'triangle', f, 0, 0.4, 0.045, f * 1.1, null, [38, f * 0.08]);
+      v_note(c, 'sine', f * 2.02, 0.05, 0.3, 0.02, null, null, [38, f * 0.1]);
+    },
+    'poisson': function (c, k) {           // petites bulles qui montent
+      var f = 450 * k;
+      for (var i = 0; i < 3; i++) v_note(c, 'sine', f * (1 + i * 0.3), i * 0.12, 0.08, 0.08, f * (1.9 + i * 0.3));
+    },
+    'reptile': function (c, k) {           // petit souffle doux avec un léger sifflement
+      v_souffle(c, 0, 0.45, 0.05, 2200 * k, 1200 * k);
+      v_note(c, 'sine', 420 * k, 0.02, 0.35, 0.025, 380 * k);
+    },
+    'cetace': function (c, k) {            // chant doux et glissé
+      var f = 330 * k;
+      v_note(c, 'sine', f, 0, 0.4, 0.1, f * 1.6, null, [5, f * 0.03]);
+      v_note(c, 'sine', f * 1.6, 0.3, 0.38, 0.08, f * 0.8, null, [5, f * 0.03]);
+    }
+  };
+  // contexte : 'approche' (limité), 'joie' (limité), 'combat', 'capture' (voix un peu plus haute et joyeuse) ; delai : secondes
+  function cri(nom, options) {
+    if (!o_pret() || coupe || !criActif) return false;
+    try { if (typeof crisActifs === 'function' && !crisActifs()) return false; } catch (e) {}
+    var opt = options || {}, ctxt = opt.contexte || 'combat', maintenant = Date.now();
+    if (ctxt === 'approche') { if (maintenant - tApproche < DELAI_APPROCHE || maintenant - tCri < 2000) return false; tApproche = maintenant; }
+    else if (ctxt === 'joie') { if (maintenant - tCri < DELAI_JOIE) return false; }
+    tCri = maintenant;
+    var v = voixDe(nom), r = o_rng(o_hash('cri-' + nom));
+    var k = v.hauteur * (v.grand ? 0.8 : 1) * (ctxt === 'capture' || ctxt === 'joie' ? 1.12 : 1);
+    var c = { t: ctx.currentTime + 0.01 + (opt.delai || 0), fin: 0, gain: 0, notes: 0, fmax: 0, liste: [] };
+    CRIS[v.voix](c, k, r);
+    var pic = 0;   // volume maximum : la somme des notes qui sonnent en même temps
+    c.liste.forEach(function (a) { var m = 0; c.liste.forEach(function (b) { if (b[0] <= a[0] && b[1] > a[0]) m += b[2]; }); pic = Math.max(pic, m); });
+    crisJoues++;
+    dernierCri = { nom: String(nom), voix: v.voix, hauteur: v.hauteur, grand: v.grand, contexte: ctxt, duree: Math.round(c.fin * 1000) / 1000, gainTotal: Math.round(c.gain * 1000) / 1000, pic: Math.round(pic * 1000) / 1000, notes: c.notes, hzMax: Math.round(c.fmax) };
+    return true;
+  }
+
+var tCri = 0, tApproche = -1e9;
+function cri(nom, joyeux) {
+  demarrer();
+  var v = voixDe(nom), r = o_rng(o_hash('cri-' + nom));
+  var k = v.hauteur * (v.grand ? 0.8 : 1) * (joyeux ? 1.12 : 1);
+  var c = { t: ctx.currentTime + 0.01, fin: 0, gain: 0, notes: 0, fmax: 0, liste: [] };
+  CRIS[v.voix](c, k, r);
+  return v;
+}
+var liste = document.getElementById('liste');
+VOIX_NOMS.forEach(function (v) {
+  var h = document.createElement('h2'); h.textContent = v; liste.appendChild(h);
+  var p = document.createElement('div'); liste.appendChild(p);
+  VOIX_FAMILLES[v].split(' ').forEach(function (n) {
+    FICHE[n + ' (grand)'] = { evolue_de: n };
+    [[n, ''], [n + ' (grand)', 'g']].forEach(function (x) {
+      var b = document.createElement('button'); b.textContent = x[0]; if (x[1]) b.className = 'g';
+      b.onclick = function () { cri(x[0], document.getElementById('mode').checked); };
+      p.appendChild(b);
+    });
+  });
+});
+document.getElementById('vol').oninput = function () { if (window.__maitre) window.__maitre.gain.value = +this.value; };
+</script></body></html>
