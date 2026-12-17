@@ -6,11 +6,11 @@
 "use strict";
 
 let DECOR_DENSITE = 1.0;                                  // 0.4 = très léger, 1 = normal, 1.5 = très fourni
-const DECOR_VUE = { petit: 60, moyen: 115, grand: 240 };    // distance (m) au-delà de laquelle un carré est masqué
+const DECOR_VUE = { petit: 52, moyen: 100, grand: 240 };    // distance (m) au-delà de laquelle un carré est masqué
 const DECOR_OMBRES = true;                                  // arbres et gros rochers projettent une ombre
 const DECOR_CASE = 64;                                      // taille d'un carré
 // niveaux de détail : au-delà de cette distance (m), chaque instance passe à la version simplifiée (basculement au plus 1 fois par seconde)
-const DECOR_LOD = { petit: 24, moyen: 42, grand: 60 };
+const DECOR_LOD = { petit: 20, moyen: 34, grand: 50 };
 const DECOR_QUALITE = { basse: { vue: 0.65, lod: 0.6 }, moyenne: { vue: 0.85, lod: 0.8 }, haute: { vue: 1, lod: 1 } };
 let d_LOD = false;                                          // vrai pendant la construction des versions simplifiées
 

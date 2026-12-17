@@ -383,6 +383,16 @@
     // Codeur 333 : les géométries des créatures (modèle + pièces fusionnées) étaient oubliées : ~50 de plus à chaque match enchaîné
     for (const f of m.tous) { try { f.g.traverse(y => { if (y.geometry && !y.geometry.userData.partage && y.geometry.dispose) y.geometry.dispose(); }); } catch (e) { /* rien */ } }
     try { m.carte.liberer(); } catch (e) { /* rien */ }
+    // Codeur 357 : les réserves d'effets des autres fichiers (super-attaques-*.js : ~150 matériaux refaits à chaque match) n'étaient jamais libérées.
+    // On libère tout matériau de la scène du match, SAUF les matériaux partagés (R, couleurs, mélange) et ceux des créatures (cache de modeles.js, réutilisé).
+    try {
+      const gardes = new Set();
+      if (R) for (const k in R) { const v = R[k]; if (v && v.isMaterial) gardes.add(v); }
+      if (R && R.couleurs) R.couleurs.forEach(v => gardes.add(v));
+      if (R && R.mix) for (const k in R.mix) gardes.add(R.mix[k]);
+      for (const f of m.tous) f.g.traverse(y => { if (y.material) for (const q of (Array.isArray(y.material) ? y.material : [y.material])) gardes.add(q); });
+      m.sc.traverse(y => { if (y.material) for (const q of (Array.isArray(y.material) ? y.material : [y.material])) if (!gardes.has(q) && q.dispose) q.dispose(); });
+    } catch (e) { /* rien */ }
     for (const p of m.anneaux) p.mesh.material.dispose(); for (const p of m.arcs) p.mesh.material.dispose(); for (const p of m.eclairs) p.mesh.material.dispose();
     for (const z of (m.zigs || [])) { z.mHalo.dispose(); z.mCoeur.dispose(); }   // Codeur 310
     if (m.ui.racine && m.ui.racine.parentNode) m.ui.racine.parentNode.removeChild(m.ui.racine);

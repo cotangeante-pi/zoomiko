@@ -11,15 +11,17 @@
 (function () {
   "use strict";
   const DUREE_BOUSSOLE = 120000;
+  // icône d'écharpe dans sa vraie couleur (SVG : l'émoji écharpe est toujours rouge)
+  const icEcharpe = c => '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 11 Q16 4 27 11 L27 17 Q16 11 5 17 Z" fill="#' + c + '" stroke="rgba(0,0,0,.3)" stroke-width="1"/><path d="M19 15 L26 16 L24 29 L17 28 Z" fill="#' + c + '" stroke="rgba(0,0,0,.3)" stroke-width="1"/><path d="M20 20 L25 21 M19.6 23 L24.6 24" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/></svg>';
   const ARTICLES = [
     { id: "paniers5", rayon: "utile", nom: "5 paniers", prix: 90, desc: "Pour attraper des créatures. Moins cher qu'un par un !", icone: "&#129530;" },
     { id: "paniers12", rayon: "utile", nom: "12 paniers", prix: 200, desc: "Un gros sac de paniers pour une longue balade.", icone: "&#129530;" },
     { id: "baies3", rayon: "utile", nom: "3 baies de soin", prix: 150, desc: "Une créature qui tient une baie se soigne toute seule quand elle est très fatiguée. Donne-la dans le menu Équipe.", icone: "&#127815;" },
     { id: "boussole", rayon: "utile", nom: "Boussole des curieux", prix: 40, desc: "Pendant 2 minutes, une flèche te montre la créature que tu n'as jamais vue la plus proche.", icone: "&#129517;" },
     { id: "boussole5", rayon: "utile", nom: "Grande boussole", prix: 90, desc: "Comme la boussole des curieux, mais elle marche 5 minutes.", icone: "&#129517;", minutes: 5 },
-    { id: "echarpe-rouge", rayon: "habits", nom: "Écharpe rouge", prix: 120, desc: "Une écharpe douce et rouge autour du cou de ton personnage.", icone: "&#129507;", echarpe: { couleur: 0xd8443a } },
-    { id: "echarpe-ciel", rayon: "habits", nom: "Écharpe bleu ciel", prix: 120, desc: "Une écharpe bleu ciel, comme un beau jour.", icone: "&#129507;", echarpe: { couleur: 0x6cb8f0 } },
-    { id: "echarpe-soleil", rayon: "habits", nom: "Écharpe soleil", prix: 180, desc: "Une écharpe jaune et chaude, comme le soleil.", icone: "&#129507;", echarpe: { couleur: 0xf2c94c } },
+    { id: "echarpe-rouge", rayon: "habits", nom: "Écharpe rouge", prix: 120, desc: "Une écharpe douce et rouge autour du cou de ton personnage.", icone: icEcharpe("d8443a"), echarpe: { couleur: 0xd8443a } },
+    { id: "echarpe-ciel", rayon: "habits", nom: "Écharpe bleu ciel", prix: 120, desc: "Une écharpe bleu ciel, comme un beau jour.", icone: icEcharpe("6cb8f0"), echarpe: { couleur: 0x6cb8f0 } },
+    { id: "echarpe-soleil", rayon: "habits", nom: "Écharpe soleil", prix: 180, desc: "Une écharpe jaune et chaude, comme le soleil.", icone: icEcharpe("f2c94c"), echarpe: { couleur: 0xf2c94c } },
     { id: "halo-aurore", rayon: "decor", nom: "Halo aurore", prix: 250, desc: "Un anneau vert et bleu clair, comme une aurore, sous ton compagnon.", halo: { id: "aurore", nom: "Halo aurore", couleurs: [0x7ee8c0, 0x8ab4ff] } },
     { id: "halo-fleuri", rayon: "decor", nom: "Halo fleuri", prix: 300, desc: "Un anneau rose et vert, comme un petit jardin sous ton compagnon.", halo: { id: "fleuri", nom: "Halo fleuri", couleurs: [0xff8fb8, 0x8fe08f] } },
     { id: "halo-bonbon", rayon: "decor", nom: "Halo bonbon", prix: 350, desc: "Trois anneaux rose, jaune et bleu, tout doux.", halo: { id: "bonbon", nom: "Halo bonbon", couleurs: [0xff9ad5, 0xffe27a, 0x9ae6ff] } },
@@ -89,7 +91,7 @@
     if (document.getElementById("ec-style")) return;
     const s = document.createElement("style"); s.id = "ec-style";
     s.textContent = ".ec-fond{position:fixed;inset:0;z-index:9300;background:rgba(20,30,50,.55);display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}" +
-      ".ec-boite{background:#fffaf0;color:#2a2a2a;border-radius:16px;width:min(560px,100%);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:14px 16px;box-sizing:border-box;font-family:inherit;box-shadow:0 8px 30px rgba(0,0,0,.35)}" +
+      ".ec-boite{background:#fffaf0;color:#2a2a2a;border-radius:16px;width:min(560px,100%);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:hidden;display:flex;flex-direction:column;padding:14px 16px;box-sizing:border-box;font-family:inherit;box-shadow:0 8px 30px rgba(0,0,0,.35)}" +
       ".ec-tete{display:flex;align-items:center;justify-content:space-between;gap:8px}.ec-tete h2{margin:0;font-size:21px}.ec-pieces{background:#ffe9a8;border-radius:12px;padding:5px 12px;font-weight:700;font-size:15px;white-space:nowrap}" +
       ".ec-sous{font-size:14px;opacity:.8;margin:4px 0 8px}.ec-onglets{display:flex;gap:6px;margin:6px 0 8px}" +
       ".ec-onglet{flex:1;min-height:44px;border:2px solid #e0c98a;background:#fff;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}.ec-onglet.sel{background:#ffd966;border-color:#d9a82c}" +
@@ -99,8 +101,10 @@
       ".ec-btn{min-height:44px;min-width:92px;border:0;border-radius:12px;padding:6px 12px;font-size:15px;font-weight:700;background:#3a9a4a;color:#fff;cursor:pointer;font-family:inherit;flex:none}" +
       ".ec-btn.non{background:#c0503a}.ec-btn.gris{background:#8a8f99}.ec-btn:disabled,.ec-btn.pasassez{background:#c9c9c9;color:#666}" +
       ".ec-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}.ec-q{font-weight:700;font-size:15px;flex:1 1 100%}" +
-      ".ec-msg{background:#e6f5e0;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.ec-pied{margin-top:8px;text-align:right;position:sticky;bottom:-14px;background:#fffaf0;padding:6px 0 2px}" +
-      ".ec-onglet{padding:0 4px}@media (max-height:520px){.ec-boite{padding:6px 12px}.ec-pied{margin-top:2px;bottom:-6px}.ec-onglet{min-height:40px}.ec-btn{min-height:40px}.ec-txt{font-size:13px}.ec-msg{padding:4px 8px;margin:3px 0;font-size:14px}.ec-art{padding:5px 8px;margin:4px 0}.ec-sous{margin:2px 0 4px}.ec-onglets{margin:3px 0 4px}.ec-tete h2{font-size:18px}.ec-ico{font-size:22px}}" +
+      ".ec-msg{background:#e6f5e0;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.ec-pied{flex:none;margin-top:6px;text-align:right;background:#fffaf0;padding:6px 0 2px;border-top:1px solid #ead9a8}" +
+      ".ec-tete,.ec-sous,.ec-onglets{flex:none}.ec-zone{position:relative;flex:1 1 auto;min-height:0;display:flex}.ec-liste{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
+      ".ec-plus{position:absolute;left:0;right:0;bottom:0;height:34px;display:none;align-items:flex-end;justify-content:center;pointer-events:none;background:linear-gradient(rgba(255,250,240,0),#fffaf0 85%);font-size:13px;font-weight:700;color:#8a6a10;padding-bottom:2px}.ec-zone.encore .ec-plus{display:flex}" +
+      ".ec-onglet{padding:0 4px}@media (max-height:520px){.ec-boite{padding:6px 12px}.ec-pied{margin-top:2px;padding:4px 0 0}.ec-onglet{min-height:40px}.ec-btn{min-height:40px}.ec-txt{font-size:13px}.ec-msg{padding:4px 8px;margin:3px 0;font-size:14px}.ec-art{padding:5px 8px;margin:4px 0}.ec-sous{margin:2px 0 4px}.ec-onglets{margin:3px 0 4px}.ec-tete h2{font-size:18px}.ec-ico{font-size:22px}}" +
       "#ec-boussole{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:850;display:none;align-items:center;gap:10px;background:rgba(255,250,230,.93);border:2px solid #d9a82c;border-radius:30px;padding:4px 14px 4px 8px;font-size:15px;font-weight:700;color:#2a2a2a;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:92vw}" +
       "#ec-boussole .ec-fl{width:34px;height:34px;flex:none}#ec-boussole small{font-weight:600;opacity:.75}#ec-boussole span{white-space:nowrap}" +
       "@media (max-width:600px),(max-height:520px){#ec-boussole{left:8px;top:112px;transform:none;font-size:13px;gap:6px;padding:3px 10px 3px 5px}#ec-boussole .ec-fl{width:28px;height:28px}}";
@@ -155,8 +159,15 @@
       on.appendChild(b);
     }
     bo.appendChild(on);
-    if (message) { const m = document.createElement("div"); m.className = "ec-msg"; m.textContent = message; bo.appendChild(m); }
-    for (const a of ARTICLES) if (a.rayon === onglet) bo.appendChild(ligneArticle(a));
+    const zone = document.createElement("div"); zone.className = "ec-zone";
+    const liste = document.createElement("div"); liste.className = "ec-liste"; zone.appendChild(liste);
+    const plus = document.createElement("div"); plus.className = "ec-plus"; plus.textContent = "\u25BE encore plus bas \u25BE"; zone.appendChild(plus);
+    if (message) { const m = document.createElement("div"); m.className = "ec-msg"; m.textContent = message; liste.appendChild(m); }
+    for (const a of ARTICLES) if (a.rayon === onglet) liste.appendChild(ligneArticle(a));
+    bo.appendChild(zone);
+    const indice = () => zone.classList.toggle("encore", liste.scrollHeight - liste.scrollTop - liste.clientHeight > 6);
+    liste.addEventListener("scroll", indice); setTimeout(indice, 0); requestAnimationFrame(indice);
+    if (!dessiner.rz) { dessiner.rz = true; window.addEventListener("resize", () => { const l = document.querySelector(".ec-liste"), z = document.querySelector(".ec-zone"); if (l && z) z.classList.toggle("encore", l.scrollHeight - l.scrollTop - l.clientHeight > 6); }); }
     const p = document.createElement("div"); p.className = "ec-pied";
     const f = document.createElement("button"); f.type = "button"; f.className = "ec-btn gris"; f.textContent = "Fermer"; f.addEventListener("click", fermer);
     p.appendChild(f); bo.appendChild(p);

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Codeur 356 (eval-7 M2) : DÉTERMINISTE : images comptées exactement (la page s'arrête à l'image près), créatures sauvages / villageois / invité figés pendant les trajets, marche commandée image par image, hasard remis à 777 avant chaque trajet. Mesuré : 3 lancements de chaque mode = mêmes arrêts à 0,00 m. Preuve de sensibilité : --injecter sans (obstacle en plus) => ECHEC.
 # Codeur 325 : test automatique « la fusion du décor (monde-fusion.js) ne change aucune collision ».
 # Usage (depuis le dossier du jeu, via le verrou des tests) :
 #   sh "../jeu éducatifs/outils/un-test-a-la-fois.sh" python3 outils/test-collisions-fusion.py [--images DOSSIER] [--frames 340] [--mode both|fus|sans --json fichier]
@@ -17,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 args = sys.argv[1:]
 def opt(n, d):
     return args[args.index(n) + 1] if n in args else d
-IMG = opt("--images", ""); FRAMES = int(opt("--frames", "340")); TOL = 0.5; MODE = opt("--mode", "both"); JSON = opt("--json", "")
+IMG = opt("--images", ""); FRAMES = int(opt("--frames", "340")); TOL = 0.5; MODE = opt("--mode", "both"); JSON = opt("--json", ""); INJ = opt("--injecter", "")   # Codeur 356 : essai de preuve seulement : --injecter fus|sans ajoute un obstacle (x=0, z=7, r=1.5, sur le trajet sud) dans ce mode : le test DOIT alors échouer
 if IMG: os.makedirs(IMG, exist_ok=True)
 class HH(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a, **k): pass
@@ -29,17 +30,20 @@ T0 = time.time()
 def log(*a): print("[%4.0fs]" % (time.time() - T0), *a, flush=True)
 INIT = """(()=>{let T=0;window.__f=0;performance.now=()=>T;
 let s=12345;Math.random=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};   // hasard fixe : les créatures sauvages bougent pareil
-window.requestAnimationFrame=cb=>setTimeout(()=>{T+=1000/30;window.__f++;cb(T)},0);
+window.__lim=1e12;window.__held=[];   // libre pendant le chargement ; arrêté à l'image près dès le premier images()   // Codeur 356 : images EXACTES : au-delà de __lim les rappels attendent, rien ne dépasse le compte demandé
+window.requestAnimationFrame=cb=>setTimeout(()=>{if(window.__f>=window.__lim){window.__held.push(cb);return}T+=1000/30;window.__f++;cb(T)},0);
+window.__graine=v=>{s=v|0};
 window.__poki={appels:[]};window.PokiSDK={init:()=>Promise.resolve(),gameLoadingStart(){},gameLoadingFinished(){},gameplayStart(){},gameplayStop(){},commercialBreak(){return Promise.resolve()},rewardedBreak(){return Promise.resolve(true)},setDebug(){},happyTime(){}};})();"""
 def images(pg, n):
-    pg.evaluate("(n)=>new Promise(r=>{const a=window.__f+n;const t=setInterval(()=>{if(window.__f>=a){clearInterval(t);r(1)}},20)})", n)
+    # Codeur 356 : avance de n images exactement (puis la page s'arrête) : le résultat ne dépend plus de la vitesse du rendu
+    pg.evaluate("(n)=>new Promise(r=>{const a=window.__f+n;window.__lim=a;const h=window.__held;window.__held=[];h.forEach(cb=>requestAnimationFrame(cb));const t=setInterval(()=>{if(window.__f>=a){clearInterval(t);r(1)}},10)})", n)
 ERR = []
 def lancer(b, url, tag):
     ctx = b.new_context(viewport={"width": 200, "height": 120}, device_scale_factor=1); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.set_default_timeout(240000)
     pg.on("pageerror", lambda e: ERR.append(tag + " PAGEERROR " + str(e)[:200]))
     pg.on("console", lambda m: ERR.append(tag + " CONSOLE " + m.text[:200]) if m.type == "error" else None)
-    pg.goto(URL + url); pg.wait_for_selector("#acc_boite button", timeout=300000); images(pg, 5)
+    pg.goto(URL + url); pg.wait_for_selector("#acc_boite button", timeout=300000); images(pg, 0); images(pg, 5)
     pg.click("#acc_boite button >> nth=0"); images(pg, 10)
     pg.click(".carte-choix >> nth=0"); images(pg, 40)
     for i in range(8):   # fermer l'état « histoire »
@@ -47,6 +51,15 @@ def lancer(b, url, tag):
         pg.keyboard.press("Escape"); images(pg, 10)
     pg.evaluate("()=>{const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='OK'&&b.offsetParent);if(b)b.click()}")
     images(pg, 150)   # 5 s simulées : la fusion a eu le temps de se faire
+    # Codeur 356 : monde figé pour les trajets : plus de créature sauvage, de villageois ni d'invité qui bougent ou déclenchent un combat / un dialogue sur le chemin ;
+    # la marche est commandée image par image (même résultat quelle que soit la vitesse du rendu), le hasard est remis à zéro avant chaque trajet.
+    pg.evaluate("""(()=>{window.majSauvages=function(){};window.majVillages=function(){};window.majInvite=function(){};
+      try{for(const s of SV.liste){s.objet.visible=false}}catch(e){}
+      window.__marche=0;const c0=window.commande;window.commande=function(){const r=c0();if(window.__marche){r.avance=1;r.tourne=0;r.court=true}return r}})()""")
+    if INJ == tag:
+        pg.evaluate("()=>{monde.obstacles.push({x:0,z:7,r:1.5});if(typeof reconstruireGrille==='function')reconstruireGrille()}"); log(tag, "OBSTACLE INJECTE (essai de preuve)")
+    images(pg, 5)
+    if pg.evaluate("etat") != "pre": ERR.append(tag + " ETAT avant trajets : " + str(pg.evaluate("etat")))
     R = {"tag": tag}
     R["obstacles"] = pg.evaluate("(()=>{const o=monde.obstacles;let s=0;for(const k of o)s+=k.x*1.01+k.z*0.99+k.r*3.7;return [o.length,Math.round(s*1000)/1000]})()")
     R["grille"] = pg.evaluate("(()=>{const l=[];for(let x=-400;x<=400;x+=20)for(let z=-400;z<=400;z+=20)l.push(peutAller('marche',x,z)?1:0);return l.join('')})()")
@@ -59,15 +72,16 @@ def lancer(b, url, tag):
     LIBRES = []
     def course(x, z, cap, n, nom=None):
         # on court par tranches de 40 images jusqu'à être arrêté (moins de 0,2 m par tranche) ou jusqu'à n images : seul le point d'ARRÊT est comparé
-        pg.evaluate("([x,z,c])=>{joueur.position.set(x,sol(x,z),z);cap=c}", [x, z, cap]); images(pg, 3)
-        pg.keyboard.down("Shift"); pg.keyboard.down("z")
+        pg.evaluate("([x,z,c])=>{joueur.position.set(x,sol(x,z),z);cap=c;window.__graine(777)}", [x, z, cap]); images(pg, 3)
+        pg.evaluate("window.__marche=1")
         fait, prec, bloque = 0, pg.evaluate("[joueur.position.x,joueur.position.z]"), False
         while fait < n:
             k = min(40, n - fait); images(pg, k); fait += k
             pos = pg.evaluate("[joueur.position.x,joueur.position.z]")
             if math.hypot(pos[0] - prec[0], pos[1] - prec[1]) < 0.2: bloque = True; break
             prec = pos
-        pg.keyboard.up("z"); pg.keyboard.up("Shift"); images(pg, 2)
+        pg.evaluate("window.__marche=0"); images(pg, 2)
+        if pg.evaluate("etat") != "pre": ERR.append(tag + " ETAT pendant le trajet " + str(nom) + " : " + str(pg.evaluate("etat")))
         if nom and not bloque: LIBRES.append(nom)
         return pg.evaluate("[joueur.position.x,joueur.position.z]")
     R["trajets"] = {}
@@ -123,7 +137,7 @@ def verifier(A, B):
         a, b = A["trajets"][n], B["trajets"][n]; d = max(abs(a[0] - b[0]), abs(a[1] - b[1]))
         # une course libre (rien ne l'arrête) dépend de l'image où la touche est vue (+-2 images = +-1,1 m) : seule une course arrêtée par un obstacle ou le bord prouve les collisions
         libre = n in A.get("libres", []) or n in B.get("libres", [])
-        tol = 2.2 if libre else TOL   # Codeur 328 : +-2 images de chaque côté = 4 images = 2,2 m au plus (mesuré : 1,5 à 1,6 m entre deux exécutions)
+        tol = TOL   # Codeur 356 : images exactes et monde figé : même tolérance (0,5 m) pour une course libre ou arrêtée
         t("trajet %s : même arrêt (+-%.1f m%s)" % (n, tol, ", course libre" if libre else ""), d <= tol, "avec %s sans %s (écart %.2f)" % ([round(v, 1) for v in a], [round(v, 1) for v in b], d))
     for n in A["zones"]:
         a, b = A["zones"][n], B["zones"].get(n)

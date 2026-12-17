@@ -17,7 +17,7 @@
     if (document.getElementById("qf-css")) return;
     const s = document.createElement("style"); s.id = "qf-css";
     s.textContent = ".qf-on{display:flex;flex-wrap:nowrap;gap:6px;margin:6px 0 6px;flex:none}.qf-o{flex:1;min-height:44px;border:2px solid #b9c3b4;background:#eef2ea;color:#26331f;border-radius:12px;font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer;padding:4px 6px;white-space:nowrap;min-width:0}" +
-      ".t-boite.qf{display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}.qf-sc{flex:1 1 auto;min-height:0;overflow:auto;padding-right:2px}.t-boite.qf .t-pied{flex:none;border-top:1px solid #d5dcd0;padding-top:8px;margin-top:8px;position:relative;z-index:1}.qf-ob{background:#e4f3dc;border:2px solid #9fcf93;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px;line-height:1.35}.qf-ob b{display:block;font-size:17px}\n.qf-retour{background:#6d7a6b!important;color:#fff;border:0;border-radius:10px;font:600 15px system-ui,sans-serif;padding:8px 14px;cursor:pointer;margin-right:auto}.k_btn.qf-retour{font:inherit;font-weight:600;margin-right:0}.h-pied .qf-retour{margin-right:8px}\n" +
+      ".t-boite.qf{display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}.qf-sc{flex:1 1 auto;min-height:0;overflow:auto;padding-right:2px}.t-boite.qf .t-pied{flex:none;border-top:1px solid #d5dcd0;padding-top:8px;margin-top:8px;position:relative;z-index:1}.qf-zone{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.qf-plus{position:absolute;left:0;right:0;bottom:0;height:30px;display:none;align-items:flex-end;justify-content:center;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.96) 85%);font-size:13px;font-weight:700;color:#5a6a56;padding-bottom:2px}.qf-zone.encore .qf-plus{display:flex}.qf-ob{background:#e4f3dc;border:2px solid #9fcf93;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px;line-height:1.35}.qf-ob b{display:block;font-size:17px}\n.qf-retour{background:#6d7a6b!important;color:#fff;border:0;border-radius:10px;font:600 15px system-ui,sans-serif;padding:8px 14px;cursor:pointer;margin-right:auto}.k_btn.qf-retour{font:inherit;font-weight:600;margin-right:0}.h-pied .qf-retour{margin-right:8px}\n" +
       ".qf-o.sel{background:#2f7a2b;border-color:#2f7a2b;color:#fff}.qf-o:focus-visible{outline:3px solid #e2b23a}" +
       ".qf-l{display:flex;align-items:center;gap:8px;margin:5px 0;padding:6px 10px;border-radius:10px;background:#f4f6f1;font-size:14px;line-height:1.3}.qf-l.ok{background:#e4f3dc}.qf-l b{white-space:nowrap}.qf-l span{flex:1}" +
       ".qf-h{margin:10px 0 2px;font-size:15px;font-weight:700}.qf-b{display:block;width:100%;min-height:44px;margin:6px 0;border:2px solid #b9c3b4;background:#fff;border-radius:12px;font:600 15px system-ui,-apple-system,sans-serif;color:#26331f;cursor:pointer;text-align:left;padding:6px 12px}" +
@@ -135,7 +135,11 @@
         r.appendChild(b);
       });
       boite.classList.add("qf"); boite.appendChild(r);
-      const sc = t_el("div", "qf-sc"); boite.appendChild(sc);
+      const zone = t_el("div", "qf-zone"), sc = t_el("div", "qf-sc"), plus = t_el("div", "qf-plus", "\u25BE encore plus bas \u25BE");
+      zone.appendChild(sc); zone.appendChild(plus); boite.appendChild(zone);
+      const indice = function () { zone.classList.toggle("encore", sc.scrollHeight - sc.scrollTop - sc.clientHeight > 6); };
+      sc.addEventListener("scroll", indice); setTimeout(indice, 0); setTimeout(indice, 300); requestAnimationFrame(indice);
+      window.addEventListener("resize", indice);
       try { ({ aujourdhui: aujourdhui, collection: collection, histoire: histoire })[onglet](sc); } catch (e) { console.error(e); }
     });
   }

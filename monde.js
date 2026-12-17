@@ -317,8 +317,11 @@ function construireMonde(scene) {
     }
   }
   // niveau de détail du sol : les morceaux loin du joueur utilisent 1 sommet sur 2 ou sur 4 (au plus une mise à jour par seconde)
-  let lodT = -1e9;
+  let lodT = -1e9, m_camX = 0, m_camZ = 0;
   function majTerrain(x, z, force) {
+    m_camX = x; m_camZ = z;
+    // Codeur 360 : la mer (5 520 triangles) commence à z = 330 ; à plus de 315 m elle est entièrement dans le brouillard (fin du brouillard : 310 m au plus) : pas dessinée
+    if (typeof mer !== "undefined") mer.visible = z > 15;
     m_majCellules(x, z, force);
     const n = performance.now();
     if (!force && n - lodT < 1000) return;
@@ -326,7 +329,7 @@ function construireMonde(scene) {
     const L = CELL * PAS;
     for (const c of TERRAIN) {
       const dx = Math.max(c.x0 - x, 0, x - (c.x0 + L)), dz = Math.max(c.z0 - z, 0, z - (c.z0 + L)), d = Math.hypot(dx, dz);
-      const niv = d < 70 ? 0 : d < 140 ? 1 : 2;
+      const niv = d < 42 ? 0 : d < 100 ? 1 : 2;   // Codeur 360 : 70/140 -> 42/100
       if (niv !== c.niv) { c.meshes[c.niv].visible = false; c.meshes[niv].visible = true; c.niv = niv; }
     }
     for (const b of BLOCS_SOL) {
@@ -475,12 +478,16 @@ function construireMonde(scene) {
   let m_LO = false; // vrai pendant la fabrication des versions simplifiées (arbres vus de loin)
   const m_D = () => (m_LO ? 0 : 1), m_S = n => (m_LO ? Math.max(4, Math.ceil(n * 0.65)) : n);
   const MODELES = {
-    arbre: () => [m_forme([[G(new THREE.CylinderGeometry(0.25, 0.42, 2.6, m_S(6)), 1.3), 0x7a5232], [G(new THREE.IcosahedronGeometry(1.75, m_D()), 3.4, 1, 0.9, 1), 0x3e8e3a], [G(new THREE.IcosahedronGeometry(1.2, m_D()), 4.6, 1, 0.9, 1, 0.4, 0.2), 0x4aa044]]), MAT_V, true],
-    arbreForet: () => [m_forme([[G(new THREE.CylinderGeometry(0.3, 0.5, 4.4, m_S(6)), 2.2), 0x6b4a2c], [G(new THREE.IcosahedronGeometry(2.0, m_D()), 5.4, 1, 1, 1), 0x2f7a30], [G(new THREE.IcosahedronGeometry(1.5, m_D()), 7.0, 1, 1, 1, 0.2, 0.1), 0x3a8a38]]), MAT_V, true],
-    pin: () => [m_forme([[G(new THREE.CylinderGeometry(0.2, 0.35, 1.6, m_S(6)), 0.8), 0x6b4a2c], [G(new THREE.ConeGeometry(1.9, 3.2, m_S(7)), 2.9), 0x2d6a3a], [G(new THREE.ConeGeometry(1.5, 2.8, m_S(7)), 4.5), 0x2d6a3a], [G(new THREE.ConeGeometry(1.0, 2.4, m_S(7)), 6.0), 0x2d6a3a]]), MAT_V, true],
-    pinNeige: () => [m_forme([[G(new THREE.CylinderGeometry(0.2, 0.35, 1.6, m_S(6)), 0.8), 0x6b4a2c], [G(new THREE.ConeGeometry(1.9, 3.2, m_S(7)), 2.9), 0x2d6a3a], [G(new THREE.ConeGeometry(1.75, 2.7, m_S(7)), 3.25), 0xf4f8fb], [G(new THREE.ConeGeometry(1.5, 2.8, m_S(7)), 4.5), 0x2d6a3a], [G(new THREE.ConeGeometry(1.38, 2.3, m_S(7)), 4.85), 0xf4f8fb], [G(new THREE.ConeGeometry(1.0, 2.4, m_S(7)), 6.0), 0x2d6a3a], [G(new THREE.ConeGeometry(0.9, 2.0, m_S(7)), 6.3), 0xf4f8fb]]), MAT_V, true],
-    acacia: () => [m_forme([[G(new THREE.CylinderGeometry(0.18, 0.34, 3.4, m_S(6)), 1.7), 0x7a5a38], [G(new THREE.IcosahedronGeometry(2.9, m_D()), 3.9, 1, 0.38, 1), 0x8a9a3a]]), MAT_V, true],
-    saule: () => [m_forme([[G(new THREE.CylinderGeometry(0.3, 0.5, 2.4, m_S(6)), 1.2), 0x6a5236], [G(new THREE.IcosahedronGeometry(2.2, m_D()), 3.2, 1, 0.85, 1), 0x7aa84a]]), MAT_V, true],
+    arbre: () => [m_forme([[G(new THREE.CylinderGeometry(0.25, 0.42, 2.6, m_S(6), 1, true), 1.3), 0x7a5232]].concat(m_LO
+      ? [[G(new THREE.IcosahedronGeometry(1.9, 0), 3.85, 1, 0.9, 1, 0.15, 0.08), 0x439a3f]]   // de loin : un seul houppier (Codeur 360)
+      : [[G(new THREE.IcosahedronGeometry(1.75, 1), 3.4, 1, 0.9, 1), 0x3e8e3a], [G(new THREE.IcosahedronGeometry(1.2, 1), 4.6, 1, 0.9, 1, 0.4, 0.2), 0x4aa044]])), MAT_V, true],
+    arbreForet: () => [m_forme([[G(new THREE.CylinderGeometry(0.3, 0.5, 4.4, m_S(6), 1, true), 2.2), 0x6b4a2c]].concat(m_LO
+      ? [[G(new THREE.IcosahedronGeometry(2.3, 0), 6.0, 1, 1.2, 1, 0.1, 0.05), 0x338034]]
+      : [[G(new THREE.IcosahedronGeometry(2.0, 1), 5.4, 1, 1, 1), 0x2f7a30], [G(new THREE.IcosahedronGeometry(1.5, 1), 7.0, 1, 1, 1, 0.2, 0.1), 0x3a8a38]])), MAT_V, true],
+    pin: () => [m_forme([[G(new THREE.CylinderGeometry(0.2, 0.35, 1.6, m_S(6), 1, true), 0.8), 0x6b4a2c], [G(new THREE.ConeGeometry(1.9, 3.2, m_S(7), 1, m_LO), 2.9), 0x2d6a3a], [G(new THREE.ConeGeometry(1.5, 2.8, m_S(7), 1, m_LO), 4.5), 0x2d6a3a], [G(new THREE.ConeGeometry(1.0, 2.4, m_S(7), 1, m_LO), 6.0), 0x2d6a3a]]), MAT_V, true],
+    pinNeige: () => [m_forme([[G(new THREE.CylinderGeometry(0.2, 0.35, 1.6, m_S(6), 1, true), 0.8), 0x6b4a2c], [G(new THREE.ConeGeometry(1.9, 3.2, m_S(7), 1, m_LO), 2.9), 0x2d6a3a], [G(new THREE.ConeGeometry(1.75, 2.7, m_S(7), 1, m_LO), 3.25), 0xf4f8fb], [G(new THREE.ConeGeometry(1.5, 2.8, m_S(7), 1, m_LO), 4.5), 0x2d6a3a], [G(new THREE.ConeGeometry(1.38, 2.3, m_S(7), 1, m_LO), 4.85), 0xf4f8fb], [G(new THREE.ConeGeometry(1.0, 2.4, m_S(7), 1, m_LO), 6.0), 0x2d6a3a], [G(new THREE.ConeGeometry(0.9, 2.0, m_S(7), 1, m_LO), 6.3), 0xf4f8fb]]), MAT_V, true],
+    acacia: () => [m_forme([[G(new THREE.CylinderGeometry(0.18, 0.34, 3.4, m_S(6), 1, true), 1.7), 0x7a5a38], [G(new THREE.IcosahedronGeometry(2.9, m_D()), 3.9, 1, 0.38, 1), 0x8a9a3a]]), MAT_V, true],
+    saule: () => [m_forme([[G(new THREE.CylinderGeometry(0.3, 0.5, 2.4, m_S(6), 1, true), 1.2), 0x6a5236], [G(new THREE.IcosahedronGeometry(2.2, m_D()), 3.2, 1, 0.85, 1), 0x7aa84a]]), MAT_V, true],
     roc: () => [m_forme([[new THREE.DodecahedronGeometry(1, 0), BLANC]]), MAT_V, true],
     herbe: () => [m_forme([[G(new THREE.ConeGeometry(0.17, 1.3, 4), 0.65), BLANC]]), MAT_V, false],
     fleur: () => [m_forme([[G(new THREE.IcosahedronGeometry(0.16, 0), 0.4), BLANC]]), MAT_V, false],
@@ -522,7 +529,7 @@ function construireMonde(scene) {
     arbre: "grand", arbreForet: "grand", pin: "grand", pinNeige: "grand", acacia: "grand", saule: "grand",
   }; // le reste (nuages, montagnes lointaines, filons) : un seul mesh toujours là
   const M_AVEC_LO = { arbre: 1, arbreForet: 1, pin: 1, pinNeige: 1, acacia: 1, saule: 1 };
-  const M_VUE = { petit: 70, moyen: 135, grand: 300 }, M_LOD = { grand: 75 };
+  const M_VUE = { petit: 70, moyen: 135, grand: 300 }, M_LOD = { grand: 62 };
   const M_QUAL = { basse: { vue: 0.65, lod: 0.6 }, moyenne: { vue: 0.85, lod: 0.8 }, haute: { vue: 1, lod: 1 } };
   const CELLULES = [];
   const CACHE_LO = {};
@@ -1104,7 +1111,7 @@ function construireMonde(scene) {
     for (const s of sources) for (let i = 0; i < s.n; i++) fumeeItems.push({ s, ph: i / s.n + m_alea() * 0.08 });
     if (fumeeItems.length) {
       const mat = new THREE.MeshLambertMaterial({ color: 0xf0f0f0, transparent: true, opacity: 0.32, depthWrite: false });
-      fumee = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.7, 1), mat, fumeeItems.length);
+      fumee = new THREE.InstancedMesh(new THREE.SphereGeometry(0.7, 6, 4), mat, fumeeItems.length);
       fumee.frustumCulled = false; fumee.castShadow = false;
       scene.add(fumee);
     }
@@ -1117,15 +1124,21 @@ function construireMonde(scene) {
     if (dt > 0.2) dt = 0.2;
     // fumée
     if (fumee) {
+      let k = 0;
       for (let i = 0; i < fumeeItems.length; i++) {
-        const f = fumeeItems[i], age = (t * (f.s.grand ? 0.08 : 0.16) + f.ph) % 1;
+        const f = fumeeItems[i];
+        // Codeur 360 : une fumée loin de la caméra (au-delà du brouillard) n'est pas dessinée
+        const dxf = f.s.x - m_camX, dzf = f.s.z - m_camZ, lim = f.s.grand ? 340 : 200;
+        if (dxf * dxf + dzf * dzf > lim * lim) continue;
+        const age = (t * (f.s.grand ? 0.08 : 0.16) + f.ph) % 1;
         const haut = f.s.grand ? 30 : 7;
         const sc = (f.s.grand ? 3.2 : 0.6) * (0.7 + age * (f.s.grand ? 2.4 : 2.6)) * (1 - age * age);
         _P.set(f.s.x + age * (f.s.grand ? 12 : 3) + Math.sin(t + i) * 0.25, f.s.y + age * haut, f.s.z + Math.cos(t * 0.7 + i) * 0.25);
         _S.set(sc, sc * 0.9, sc);
         _M.compose(_P, _Q.identity(), _S);
-        fumee.setMatrixAt(i, _M);
+        fumee.setMatrixAt(k++, _M);
       }
+      fumee.count = k;
       fumee.instanceMatrix.needsUpdate = true;
     }
     // neige

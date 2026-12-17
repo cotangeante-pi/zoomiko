@@ -99,11 +99,12 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
 #ar-ctl .ac-a { right: calc(18px + env(safe-area-inset-right, 0px)); bottom: var(--ab); width: var(--at); height: var(--at); font-size: 19px; background: rgba(170,50,40,.5); border-color: rgba(255,200,190,.85); }
 #ar-ctl .ac-s { right: calc(18px + var(--at) + 14px + env(safe-area-inset-right, 0px)); bottom: calc(var(--ab) - 4px); width: var(--st); height: var(--st); background: rgba(120,100,20,.45); border-color: rgba(255,230,140,.7); }
 #ar-ctl .ac-s.gris { opacity: .4; filter: grayscale(.6); }
-#ar-ctl .ac-s.pret { opacity: 1; border-color: #fff6a8; background: rgba(190,150,20,.7); box-shadow: 0 0 18px 6px rgba(255,225,74,.85); animation: ac-lueur 1.1s ease-in-out infinite alternate; }
+#ar-ctl .ac-s.pret { opacity: 1; border-color: #fff6a8; background: rgba(190,150,20,.7); box-shadow: 0 0 18px 6px rgba(255,225,74,.85); animation: ac-lueur 1.8s ease-in-out infinite alternate; }
 #ar-ctl .ac-s .ac-mot { position: relative; pointer-events: none; line-height: 1.05; }
 #ar-ctl .ac-s.pret .ac-mot { font-size: 14px; }
 #ar-ctl .ac-s.pret.bon .ac-mot { font-size: 11px; color: #fffbd0; }
 #ar-ctl .ac-s.pret.bon { border-color: #b8ff9a; background: rgba(150,170,30,.8); }
+#ar-ctl .ac-s { transition: background-color .3s, border-color .3s; }
 #ar-ctl .ac-s .ac-anneau { position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(255,246,168,.9); pointer-events: none; display: none; transform-origin: 50% 50%; will-change: transform, opacity; }
 #ar-ctl .ac-s.pret.bon .ac-anneau { border-color: #b8ff9a; }
 @keyframes ac-lueur { from { box-shadow: 0 0 10px 3px rgba(255,225,74,.6); } to { box-shadow: 0 0 24px 9px rgba(255,235,120,.95); } }
@@ -229,20 +230,35 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
 
   // Codeur 351 : indice « Super prête » : mot « Prête ! », puis « Maintenant ! » dans la fenêtre de l'anneau de la créature ; petit anneau doux qui se resserre sur le bouton (lu via MOMENTS.superVerifier, sans toucher à arene.js)
   function indiceSuper(U, pr) {
-    let mot = "SUPER", bon = false, sc = 0, op = 0;
+    // Codeur 359 : plus doux. « Maintenant ! » reste au moins 0,45 s et « Prête ! » au moins 0,35 s (plus d'alternance nerveuse), l'anneau glisse (jamais de saut), pas de clignotement ; petite vibration unique à l'entrée dans la fenêtre
+    const t = performance.now(), D = U.dernier;
+    let mot = "SUPER", bon = false, cible = 0, opc = 0;
     if (pr) {
       mot = "Prête !";
-      const M2 = window.MOMENTS, t = performance.now();
-      if (M2 && M2.superVerifier) {
-        let ahead = -1;
-        try { for (let k = 0; k <= 34; k++) if (M2.superVerifier(t + k * 40)) { ahead = k * 0.04; break; } } catch (e) { ahead = -1; }
-        if (ahead === 0) { bon = true; mot = "Maintenant !"; sc = 1; op = 1; }
-        else if (ahead > 0) { sc = 1 + Math.min(ahead, 1.2) / 1.2 * 0.75; op = ahead > 0.9 ? 0.3 : 0.85; }
-      }
+      const M2 = window.MOMENTS;
+      let ahead = -1;
+      if (M2 && M2.superVerifier) { try { for (let k = 0; k <= 34; k++) if (M2.superVerifier(t + k * 40)) { ahead = k * 0.04; break; } } catch (e) { ahead = -1; } }
+      if (ahead === 0) D.bonJusqua = Math.max(D.bonJusqua || 0, t + 450);
+      bon = t < (D.bonJusqua || 0);
+      if (bon) { mot = "Maintenant !"; cible = 1; opc = 1; }
+      else if (ahead > 0) { cible = 1 + Math.min(ahead, 1.2) / 1.2 * 0.75; opc = ahead > 0.9 ? 0.3 : 0.7; }
+    } else D.bonJusqua = 0;
+    // « Prête ! » ne repart pas aussitôt après « Maintenant ! »
+    if (D.mot === "Maintenant !" && mot === "Prête !" && t - (D.motT || 0) < 350) mot = "Maintenant !";
+    if (D.mot !== mot) {
+      D.mot = mot; D.motT = t; U.mot.textContent = mot;
+      if (mot === "Maintenant !" && t - (D.vibT || 0) > 1500) { D.vibT = t; try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { /* rien */ } }
     }
-    if (U.dernier.mot !== mot) { U.dernier.mot = mot; U.mot.textContent = mot; }
-    if (U.dernier.bon !== bon) { U.dernier.bon = bon; U.s.classList.toggle("bon", bon); }
-    if (sc) { U.anneau.style.display = "block"; U.anneau.style.transform = `scale(${sc.toFixed(3)})`; U.anneau.style.opacity = op; }
+    bon = mot === "Maintenant !";
+    if (D.bon !== bon) { D.bon = bon; U.s.classList.toggle("bon", bon); }
+    const dt = Math.min(0.1, (t - (D.annT || t)) / 1000); D.annT = t;
+    const k = 1 - Math.exp(-dt * 9);   // lissage : l'anneau glisse vers sa cible
+    if (cible) {
+      if (!D.annSc) { D.annSc = cible; D.annOp = 0; }
+      D.annSc += (cible - D.annSc) * k; D.annOp += (opc - D.annOp) * k;
+    } else if (D.annOp > 0.02) { D.annOp += (0 - D.annOp) * k; }
+    else { D.annOp = 0; D.annSc = 0; }
+    if (D.annOp > 0.02 && D.annSc) { U.anneau.style.display = "block"; U.anneau.style.transform = `scale(${D.annSc.toFixed(3)})`; U.anneau.style.opacity = D.annOp.toFixed(2); }
     else if (U.anneau.style.display !== "none") U.anneau.style.display = "none";
   }
 

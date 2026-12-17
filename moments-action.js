@@ -8,7 +8,8 @@
 "use strict";
 (function () {
   var COUP = 0.9, PARADE = 0.8, DEMI = 0.3;   // secondes : fermeture de l'anneau, demi-fenêtre (Codeur 340 : 0,3 s au lieu de 0,2 s : un enfant a besoin de 0,3 à 0,5 s pour réagir)
-  var ratesSuite = 0, proposeVu = false, bulleProp = null;   // Codeur 340 : ratés d'affilée -> une seule fois « Moments plus faciles ? »
+  var ratesSuite = 0, proposeVu = false, bulleProp = null, combatsPause = 0;   // Codeur 340 : ratés d'affilée -> une seule fois « Moments plus faciles ? »
+  try { combatsPause = Math.max(0, parseInt(localStorage.getItem("zoomiko_moments_plustard"), 10) || 0); } catch (e) { /* rien */ }   // Codeur 358 : combats restants avant de reproposer
   var cours = null;                           // moment en cours
   var BONUS = 1.25, PARE = 0.6;
 
@@ -144,8 +145,9 @@
   // Codeur 340 : 3 ratés d'affilée : une seule fois, une petite bulle (pas de fenêtre qui bloque) « Moments plus faciles ? »
   function rate() {
     ratesSuite++;
-    if (ratesSuite < 3 || proposeVu || facile()) return;
+    if (ratesSuite < 3 || proposeVu || facile() || bulleProp) return;
     try { if (localStorage.getItem("zoomiko_moments_propose") === "1") { proposeVu = true; return; } } catch (e) { /* rien */ }
+    if (combatsPause > 0) return;   // Codeur 358 : « Plus tard » : pas de bulle pendant 3 combats / matchs
     proposeVu = true; essais = 0;
     setTimeout(proposer, 900);
   }
@@ -189,28 +191,39 @@
   function proposer() {
     if (bulleProp) return;
     if (cours && essais++ < 20) { setTimeout(proposer, 700); return; }   // un autre moment est en cours : on attend la fin
-    try { localStorage.setItem("zoomiko_moments_propose", "1"); } catch (e) { /* rien */ }
     css();
     var b = document.createElement("div"); b.className = "ma-prop"; b.setAttribute("role", "status");
     b.innerHTML = "<span class=\"ma-t\">Tu veux des moments plus faciles ?</span><br>";
     var oui = document.createElement("button"); oui.type = "button"; oui.className = "ma-oui"; oui.textContent = "Oui";
+    var plus = document.createElement("button"); plus.type = "button"; plus.textContent = "Plus tard";
     var non = document.createElement("button"); non.type = "button"; non.textContent = "Non";
     var fermer = function () { try { b.remove(); } catch (e) { /* rien */ } bulleProp = null; };
-    oui.addEventListener("click", function () { try { reglages.momentsFaciles = true; if (typeof window.reglagesEcrire === "function") window.reglagesEcrire(); } catch (e) { /* rien */ } fermer(); });
-    non.addEventListener("click", fermer);
-    b.appendChild(oui); b.appendChild(non); document.body.appendChild(b); bulleProp = b;
-    placerProp(b);
-    var suivre = setInterval(function () { if (bulleProp !== b) { clearInterval(suivre); return; } placerProp(b); }, 500);   // la mise en page change (conseil, barre d'actions) : on se replace
-    setTimeout(function () { if (bulleProp === b) fermer(); }, 12000);
+    oui.addEventListener("click", function () { try { localStorage.setItem("zoomiko_moments_propose", "1"); } catch (e1) { /* rien */ }
+      try { reglages.momentsFaciles = true; if (typeof window.reglagesEcrire === "function") window.reglagesEcrire(); } catch (e) { /* rien */ } fermer(); });
+    var plusTard = function () { combatsPause = 3; try { localStorage.setItem("zoomiko_moments_plustard", "3"); } catch (e) { /* rien */ } fermer(); };
+    plus.addEventListener("click", plusTard);
+    non.addEventListener("click", function () { try { localStorage.setItem("zoomiko_moments_propose", "1"); } catch (e) { /* rien */ } fermer(); });
+    b.appendChild(oui); b.appendChild(plus); b.appendChild(non);
+    var arene = document.getElementById("ar-ui");   // en arène, seul #ar-ui est visible (body.en-arene cache le reste)
+    if (arene) { b.style.zIndex = "75"; b.style.pointerEvents = "auto"; b.style.top = "14%"; b.style.transform = "translateX(-50%)"; arene.appendChild(b); } else { document.body.appendChild(b); placerProp(b); }
+    bulleProp = b;
+    var suivre = setInterval(function () { if (bulleProp !== b) { clearInterval(suivre); return; } if (!arene) placerProp(b); }, 500);   // la mise en page change (conseil, barre d'actions) : on se replace
+    setTimeout(function () { if (bulleProp === b) { plusTard(); } }, 12000);   // sans réponse = « Plus tard »
   }
 
   // Codeur 340 : « Super au bon moment » en arène : tant que la super du joueur est prête, un anneau tourne en boucle autour de sa créature
   //   (il se resserre à vitesse régulière jusqu'au cercle cible). Lancer la super dans la fenêtre = « Super parfaite ! ». Aucune pénalité.
-  var sup = null, SUP_FERME = 1.0;
+  var sup = null, SUP_FERME = 1.0, uiVu = null, supEssai = 0;
   function supP() { return SUP_FERME + fenetre() + 0.3; }
   function superMontrer(x, y, on) {
-    if (!on || !actif()) { if (sup) { cancelAnimationFrame(sup.raf); try { sup.zone.remove(); } catch (e) { /* rien */ } sup = null; } return; }
+    if (!on || !actif()) { if (sup) {
+        // Codeur 358 : la super a été lancée (anneau retiré peu après un lancer) : réussie = on remet les ratés à 0 ; ratée = un raté de plus (3 d'affilée : bulle « plus faciles »)
+        if (supEssai && performance.now() - supEssai.t < 700 && performance.now() - sup.t0 > 400) { if (supEssai.ok) ratesSuite = 0; else rate(); }
+        supEssai = 0; cancelAnimationFrame(sup.raf); try { sup.zone.remove(); } catch (e) { /* rien */ } sup = null;
+      } return; }
     css();
+    var ui = document.getElementById("ar-ui");
+    if (ui && ui !== uiVu) { if (uiVu) finCombat(); uiVu = ui; }   // Codeur 358 : un nouveau match d'arène = un combat de plus pour « Plus tard »
     if (!sup) {
       var zone = document.createElement("div"); zone.className = "ma-zone"; zone.setAttribute("aria-hidden", "true"); zone.style.zIndex = "70";   // au-dessus de l'interface de l'arène (#ar-ui : 60)
       var cible = document.createElement("div"); cible.className = "ma-cible";
@@ -240,8 +253,10 @@
   // vrai si la super a été lancée (instant tms, performance.now()) dans la fenêtre de l'anneau
   function superVerifier(tms) {
     if (!sup) return false;
-    var ph = (((tms || performance.now()) - sup.t0) / 1000) % supP(), D = fenetre();
-    return ph >= SUP_FERME - D && ph <= SUP_FERME + D;
+    var now = performance.now(), ph = (((tms || now) - sup.t0) / 1000) % supP(), D = fenetre();
+    var ok = ph >= SUP_FERME - D && ph <= SUP_FERME + D;
+    if (!tms || (tms <= now - 2 && tms >= now - 400)) supEssai = { t: now, ok: ok };   // un vrai lancer (heure passée) ; les sondes du bouton SUPER (heure présente ou future) ne comptent pas
+    return ok;
   }
   function superTexte(x, y) {
     css(); var z = document.createElement("div"); z.className = "ma-zone"; z.style.zIndex = "70"; var t = document.createElement("div"); t.className = "ma-texte";
@@ -250,7 +265,12 @@
   }
 
   // un combat qui s'arrête (fuite, K.-O.) : on nettoie
-  function arreter() { if (cours) cours.fermer(); }
+  function arreter() { if (cours) cours.fermer(); finCombat(); }
+  // Codeur 358 : un combat (ou un match d'arène) fini = un de moins avant que « Plus tard » ne revienne ; un nouveau combat repart de 0 raté
+  function finCombat() {
+    ratesSuite = 0; proposeVu = false;
+    if (combatsPause > 0) { combatsPause--; try { localStorage.setItem("zoomiko_moments_plustard", String(combatsPause)); } catch (e) { /* rien */ } }
+  }
 
   window.MOMENTS = {
     actif: actif,

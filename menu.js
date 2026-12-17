@@ -400,6 +400,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     if (page === "touches") return u_pageTouches();
     if (page === "nouvelle") return u_pageNouvelle();
     if (page === "aide") return u_pageAide();
+    if (page === "amis") return u_pageAmis();
     var b = u_boiteVide();
     b.appendChild(u_el("h1", null, "Pause"));
     if (typeof window.photoProfil === "function" && window.photoProfil()) b.appendChild(u_el("img", { src: window.photoProfil(), alt: "Ma photo de profil", style: "width:64px;height:auto;border-radius:10px;border:3px solid #e2b23a;float:right;margin:-44px 0 0 8px" }));
@@ -411,7 +412,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     var PRINCIPAUX = { ouvrirCarnet: 1, ouvrirCarte: 1 };
     var plusBt = null, reste = u_el("div", { id: "u_plus", "class": "u_plus" });
     var pointDefis = (typeof window.defisJourRestants === "function" && window.defisJourRestants() > 0) ? " ●" : "";   // Codeur 331 : un point quand il reste des défis du jour
-    var ordre = [["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Quoi faire ?" + pointDefis, "ouvrirQuoiFaire"], ["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Trophées", "ouvrirTrophees"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]];
+    var ordre = [["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Quoi faire ?" + pointDefis, "ouvrirQuoiFaire"], ["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Trophées", "ouvrirTrophees"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"]];   // Codeur 355 : photos, échange et combat à deux sont dans la page « Photos et amis »
     PRINCIPAUX.ouvrirQuoiFaire = 1;
     ordre.forEach(function (x) {
       if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return;   // balade tranquille : pas de combat, pas d'échange
@@ -421,11 +422,29 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     plusBt = u_bouton(b, plusOuvert ? "Moins ▲" : "Plus ▼", function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "block" : "none"; plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼"; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
     plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); plusBt.setAttribute("aria-controls", "u_plus");
     reste.style.display = plusOuvert ? "block" : "none"; b.appendChild(reste);
-    // Codeur 343 : l'échoppe (Plus = 12 entrées max : « Ce que je peux faire » est passé dans « Aide et partie »)
-    if (window.ECHOPPE && typeof window.ECHOPPE.ouvrir === "function") u_bouton(reste, "🛒 Échoppe", fermerPuis(function () {
-      try { window.ECHOPPE.ouvrir({ retour: function () { window.ouvrirMenu(); plusOuvert = true; u_dessiner(); } }); } catch (e) { /* échoppe indisponible */ }
+    // Codeur 355 : l'échoppe passe en tête de « Plus » ; Viseur / Album / Échange / Combat à deux sont regroupés dans « Photos et amis » (Plus = 9 entrées au plus)
+    var echoppe = null;
+    if (window.ECHOPPE && typeof window.ECHOPPE.ouvrir === "function") echoppe = u_bouton(reste, "🛒 Échoppe", fermerPuis(function () {
+      try { window.ECHOPPE.ouvrir({ retour: function () { window.ouvrirMenu(); plusOuvert = true; page = "principal"; u_dessiner(); } }); } catch (e) { /* échoppe indisponible */ }
     }));
+    if (echoppe && reste.firstChild !== echoppe) reste.insertBefore(echoppe, reste.firstChild);
+    if (u_amisListe().length) u_bouton(reste, "Photos et amis", function () { page = "amis"; u_dessiner(); });
     u_bouton(reste, "Aide et partie", function () { page = "aide"; u_dessiner(); });
+    premier.focus();
+  }
+  function u_amisListe() {   // Codeur 355 : entrées déplacées hors de « Plus » (rien n'est supprimé)
+    var l = [["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]];
+    return l.filter(function (x) {
+      if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return false;
+      return typeof window[x[1]] === "function";
+    });
+  }
+  function u_pageAmis() {
+    var b = u_boiteVide();
+    b.appendChild(u_el("h2", null, "Photos et amis"));
+    var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
+    var premier = u_bouton(b, "Retour", function () { page = "principal"; plusOuvert = true; u_dessiner(); }, "u_v");
+    u_amisListe().forEach(function (x) { u_bouton(b, x[0], fermerPuis(function () { window[x[1]](); })); });
     premier.focus();
   }
   function u_pageAide() {   // Codeur 336 : les entrées d'aide et de sauvegarde sorties de « Plus »

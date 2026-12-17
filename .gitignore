@@ -3,3 +3,4 @@ paquet-poki/
 BUGS.md
 a1.png
 *.zip
+__pycache__/
