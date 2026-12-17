@@ -33,7 +33,7 @@
 // Nouvelle partie : efface la sauvegarde (CLE) puis recharge la page.
 // Remarque : le CSS décale #info (en haut à droite) sous la mini-carte, elle-même sous ☰ et ?.
 
-var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverserY: false, inverserManette: false, qualite: "auto", fps: false, tactile: "auto", conseils: true, guideSonore: true, cris: true, texte: "normale", vitesseTexte: "normal", mouvementsReduits: false, daltonien: false, contraste: false, texteAere: false, approche: true, distanceCamera: "normale", densite: 0.7, voix: false, voixVitesse: "normale", voixNom: "" };
+var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverserY: false, inverserManette: false, qualite: "auto", fps: false, tactile: "auto", conseils: true, momentsAction: true, guideSonore: true, cris: true, texte: "normale", vitesseTexte: "normal", mouvementsReduits: false, daltonien: false, contraste: false, texteAere: false, approche: true, distanceCamera: "normale", densite: 0.7, voix: false, voixVitesse: "normale", voixNom: "" };
 
 (function () {
   var CLE_REG = "nouveau-jeu-reglages-1";
@@ -68,6 +68,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
         if (["auto", "basse", "moyenne", "haute"].indexOf(o.qualite) >= 0) reglages.qualite = o.qualite;
         if (["auto", "oui", "non"].indexOf(o.tactile) >= 0) reglages.tactile = o.tactile;
         if (typeof o.conseils === "boolean") reglages.conseils = o.conseils;
+        if (typeof o.momentsAction === "boolean") reglages.momentsAction = o.momentsAction;   // Codeur 334
         if (typeof o.guideSonore === "boolean") reglages.guideSonore = o.guideSonore;
         if (typeof o.cris === "boolean") reglages.cris = o.cris;
         if (["normale", "grande", "tres-grande"].indexOf(o.texte) >= 0) reglages.texte = o.texte;
@@ -405,12 +406,13 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     u_bouton(b, "Équipe", function () { page = "equipe"; u_dessiner(); });
     var PRINCIPAUX = { ouvrirMesCreatures: 1, ouvrirCarnet: 1, ouvrirCarte: 1 };
     var plusBt = null, reste = u_el("div", { id: "u_plus", "class": "u_plus" });
-    [["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Objectifs", "ouvrirObjectifs"], ["Mission rapide", "ouvrirMission"], ["Défi du jour", "ouvrirDefiDuJour"], ["Journal", "ouvrirJournal"], ["Journal de bord", "ouvrirJournalDeBord"], ["Trophées", "ouvrirTrophees"], ["Ce que je peux faire", "ouvrirDecouverte"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]].forEach(function (x) {
+    [["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Objectifs", "ouvrirObjectifs"], ["Mission rapide", "ouvrirMission"], ["Défis du jour", "ouvrirDefisDuJour"], ["Grand défi du jour", "ouvrirDefiDuJour"], ["Journal", "ouvrirJournal"], ["Journal de bord", "ouvrirJournalDeBord"], ["Trophées", "ouvrirTrophees"], ["Ce que je peux faire", "ouvrirDecouverte"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]].forEach(function (x) {
       if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return;   // balade tranquille : pas de combat, pas d'échange
       if (typeof window[x[1]] === "function") u_bouton(PRINCIPAUX[x[1]] ? b : reste, x[0], fermerPuis(function () { window[x[1]](); }));
     });
     u_bouton(b, "Réglages", function () { page = "reglages"; u_dessiner(); });
-    plusBt = u_bouton(b, plusOuvert ? "Moins ▲" : "Plus ▼", function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "block" : "none"; plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼"; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
+    var pointDefis = (typeof window.defisJourRestants === "function" && window.defisJourRestants() > 0) ? " ●" : "";   // Codeur 331 : un point quand il reste des défis du jour
+    plusBt = u_bouton(b, plusOuvert ? "Moins ▲" : "Plus ▼" + pointDefis, function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "block" : "none"; plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼" + pointDefis; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
     plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); plusBt.setAttribute("aria-controls", "u_plus");
     reste.style.display = plusOuvert ? "block" : "none"; b.appendChild(reste);
     if (typeof window.generiqueDisponible === "function" && window.generiqueDisponible()) u_bouton(reste, "Revoir le générique", fermerPuis(function () { window.ouvrirGenerique(false); }));
@@ -545,6 +547,11 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     sc.value = reglages.conseils ? "oui" : "non";
     sc.addEventListener("change", function () { reglages.conseils = sc.value === "oui"; u_ecrire(); });
     l.appendChild(sc); b.appendChild(l);
+    l = u_el("div", { "class": "u_ligne" }, "<label>Moments d'action en combat (toucher au bon moment pour un Super coup ou pour parer)</label>");   // Codeur 334
+    var sma = u_el("select", { "data-r": "momentsAction" }, '<option value="oui">Oui</option><option value="non">Non</option>');
+    sma.value = reglages.momentsAction !== false ? "oui" : "non";
+    sma.addEventListener("change", function () { reglages.momentsAction = sma.value === "oui"; u_ecrire(); });
+    l.appendChild(sma); b.appendChild(l);
     l = u_el("div", { "class": "u_ligne" }, "<label>Guide sonore (petit son près d'une créature rare, d'un objet caché ou d'un panneau)</label>");
     var sg = u_el("select", { "data-r": "guideSonore" }, '<option value="oui">Oui</option><option value="non">Non</option>');
     sg.value = reglages.guideSonore ? "oui" : "non";

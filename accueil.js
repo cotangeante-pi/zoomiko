@@ -334,6 +334,9 @@
         var fini = false;
         try {
           if (typeof etat === "undefined" || etat !== "pre" || (typeof joueur === "undefined") || !joueur) { g.style.display = "none"; return; }
+          // Codeur 329 : une seule bulle d'aide à la fois : l'invite « E » et le conseil (conseils.js) passent avant ce guide ; il attend (son temps ne compte pas) et revient ensuite
+          var inv = document.getElementById("invite"), autre = (inv && !inv.classList.contains("cache") && inv.textContent) || document.querySelector(".cs-bulle.cs-pre");
+          if (autre) { g.style.display = "none"; return; }
           g.style.display = "flex"; libre += 150;
           if (x0 === null) { x0 = joueur.position.x; z0 = joueur.position.z; }
           if (Math.hypot(joueur.position.x - x0, joueur.position.z - z0) > 12 || libre > 25000) fini = true;

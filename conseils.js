@@ -25,6 +25,8 @@
         : "Une créature sauvage est tout près ! Quand « Appuie sur E pour affronter » s'affiche en bas, appuie sur la touche E pour commencer un combat."; } },
     { id: "attaque", ou: "combat", quand: function (c) { return c.choix; }, texte: function () {
       return "À toi de jouer ! Touche une attaque pour la lancer. Une attaque du bon élément fait plus de dégâts : regarde les couleurs et les petits symboles."; } },
+    { id: "momentsAction", ou: "combat", quand: function (c) { return c.choix && dejaVu("attaque") && typeof reglages !== "undefined" && reglages.momentsAction !== false; }, texte: function () {
+      return (tactile() ? "Touche l'écran" : "Clique ou appuie sur Espace") + " quand l'anneau se referme sur l'adversaire : Super coup, plus de dégâts ! Quand un « ! » apparaît sur ta créature, fais pareil pour parer. Si tu rates, rien de grave."; } },
     { id: "panier", ou: "combat", quand: function (c) { return c.choix && c.sauvage && c.advFatigue; }, texte: function () {
       return "La créature est bien fatiguée. C'est le bon moment pour « Lancer un panier » et essayer de l'attraper. Plus elle est fatiguée, plus c'est facile !"; } },
     { id: "soin", ou: "pre", quand: function (c) { return c.equipeFatiguee && c.tPre > 2 && !c.balade; }, texte: function () {
@@ -38,7 +40,7 @@
 
   var vu = {};                       // conseils vus pendant cette session (au cas où la partie n'est pas encore là)
   var bulle = null, courant = null;  // élément affiché, conseil affiché
-  var tPre = 0, tJeu = 0, derniere = -99, temps = 0, tMontre = 0, depart = null;
+  var tPre = 0, tJeu = 0, derniere = -99, temps = 0, tMontre = 0, depart = null, perdu = 0;   // Codeur 329 : perdu = temps où la bulle était cachée derrière l'invite E (ne compte pas dans son âge)
   var initFait = false;
 
   function tactile() {
@@ -88,7 +90,7 @@
   }
   function montrer(c) {
     css(); cacher();
-    courant = c; tMontre = temps; depart = null;
+    courant = c; tMontre = temps; depart = null; perdu = 0;
     try { depart = { x: joueur.position.x, z: joueur.position.z }; } catch (e) { /* rien */ }
     var zz = /ts-/.test(document.documentElement.className) ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1) : 1;
     bulle = document.createElement("div");
@@ -151,13 +153,14 @@
       if (partie && (partie.mission || partie.missionsFaites) && !dejaVu("mission")) noter("mission");
     } catch (x) { /* rien */ }
     if (bulle) {
+      if (bulle.style.display === "none") perdu += dt;
       mesurer();
       // la bulle disparaît (sans être comptée comme vue) si la situation change
       var ok = courant && ((courant.ou === "pre" && e === "pre") || (courant.ou === "combat" && e === "combat" && !(typeof combat !== "undefined" && combat && combat.fini)));
       if (!ok) cacher();
       else if (courant.ou === "combat" && !contexte().choix) fermer(true);   // le joueur a joué : le conseil a servi
       else if (courant.ou === "pre") {   // Codeur 152 : un conseil hors combat ne reste plus indéfiniment (il bloquait Camille) : il se ferme seul après 25 s, ou après 6 s si le joueur s'est éloigné de 5 m (il a compris)
-        var age = temps - tMontre, bouge = false;
+        var age = temps - tMontre - perdu, bouge = false;
         try { bouge = !!(depart && joueur && Math.hypot(joueur.position.x - depart.x, joueur.position.z - depart.z) > 5); } catch (x) { /* rien */ }
         if (age > 25 || (bouge && age > 6)) fermer(true);
       }
@@ -174,11 +177,21 @@
     }
   }
 
+  // Codeur 329 : une seule bulle d'aide à la fois en exploration. Priorité : invite « E » > conseil > guide « Une créature t'attend » (accueil.js).
+  // Le conseil caché derrière l'invite ne perd rien : il reste là (son âge est gelé) et se réaffiche quand l'invite part ; le guide fait de même (accueil.js).
+  function arbitrer() {
+    if (!bulle || !bulle.classList.contains("cs-pre")) return;
+    var iv = document.getElementById("invite"), occupe = !!(iv && !iv.classList.contains("cache") && iv.textContent);
+    var d = occupe ? "none" : "";
+    if (bulle.style.display !== d) { bulle.style.display = d; mesurer(); }
+  }
+
   window.conseilsEtat = function () { return { actif: actif(), bulle: courant ? courant.id : null, vus: Object.assign({}, vu), tPre: tPre, tJeu: tJeu, depuis: temps - derniere }; };
   window.initConseils = function () {
     if (initFait) return; initFait = true;
     var t0 = performance.now();
     setInterval(function () { var t = performance.now(); pas(Math.min(1, (t - t0) / 1000)); t0 = t; }, 500);
+    setInterval(arbitrer, 120);
   };
   window.initConseils();
 })();

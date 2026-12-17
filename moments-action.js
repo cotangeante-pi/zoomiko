@@ -1,0 +1,125 @@
+// moments-action.js : Codeur 334 (chantier 3 de l'éval. 3) : un peu d'action dans le combat au tour par tour d'exploration.
+//   Coup réussi : quand MA créature attaque, un anneau se resserre sur l'adversaire ; un toucher / clic / Espace au bon moment
+//     = « Super coup ! » (dégâts x 1,25). Raté : dégâts normaux, aucune pénalité.
+//   Parade : quand l'adversaire attaque, un « ! » et un anneau apparaissent sur MA créature ; bon moment = « Paré ! » (dégâts x 0,6).
+//   Fenêtre : 0,4 s (±0,2 s autour de la fermeture de l'anneau). Un seul essai par moment (taper dix fois ne sert à rien).
+//   Réglage : reglages.momentsAction (Réglages, « Moments d'action »), activé par défaut. L'arène (temps réel) et le duo n'utilisent pas ce fichier.
+// API : MOMENTS.actif(), MOMENTS.coup(objetCible) -> Promise<bool>, MOMENTS.parade(objetCreature) -> Promise<bool>, MOMENTS.etat() (essais).
+"use strict";
+(function () {
+  var COUP = 0.9, PARADE = 0.8, DEMI = 0.2;   // secondes : fermeture de l'anneau, demi-fenêtre
+  var cours = null;                           // moment en cours
+  var BONUS = 1.25, PARE = 0.6;
+
+  function actif() {
+    try { return typeof reglages === "undefined" || reglages.momentsAction !== false; } catch (e) { return true; }
+  }
+  function css() {
+    if (document.getElementById("ma_css")) return;
+    var s = document.createElement("style"); s.id = "ma_css";
+    s.textContent =
+      ".ma-zone{position:fixed;left:0;top:0;width:0;height:0;z-index:25;pointer-events:none}" +
+      ".ma-cible{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:5px dashed rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(40,90,160,.55)}" +
+      ".ma-anneau{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:7px solid #ffd54a;box-shadow:0 0 12px rgba(255,213,74,.9);will-change:transform}" +
+      ".ma-anneau.ma-bon{border-color:#4fd16a;box-shadow:0 0 16px rgba(79,209,106,.95)}" +
+      ".ma-anneau.ma-parade{border-color:#6fc3ff;box-shadow:0 0 12px rgba(111,195,255,.9)}" +
+      ".ma-anneau.ma-parade.ma-bon{border-color:#4fd16a;box-shadow:0 0 16px rgba(79,209,106,.95)}" +
+      ".ma-anneau.ma-fini{opacity:.25}" +
+      ".ma-signe{position:absolute;transform:translate(-50%,-100%);font:900 44px/1 system-ui,sans-serif;color:#fff;background:#2f8fd8;border:4px solid #fff;border-radius:50%;width:58px;height:58px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:ma-saut .5s ease-in-out infinite alternate}" +
+      ".ma-signe.ma-bon{background:#3fb95a}" +
+      "@keyframes ma-saut{from{margin-top:0}to{margin-top:-8px}}" +
+      ".ma-texte{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:900 34px/1 system-ui,sans-serif;color:#fff7c2;-webkit-text-stroke:2px #2c5f2e;paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.4);animation:ma-monte 1s ease-out forwards}" +
+      "@keyframes ma-monte{0%{opacity:0;margin-top:14px}15%{opacity:1}100%{opacity:0;margin-top:-34px}}" +
+      "@media (max-height:520px){.ma-cible,.ma-anneau{width:64px;height:64px;margin:-32px 0 0 -32px}.ma-signe{width:44px;height:44px;font-size:32px}.ma-texte{font-size:26px}}";
+    document.head.appendChild(s);
+  }
+  // position à l'écran d'une créature de combat : centre du corps et dessus de la tête
+  function ecran(o) {
+    try {
+      var b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3());
+      var h = new THREE.Vector3(c.x, b.max.y, c.z);
+      var p = c.clone().project(camera), q = h.clone().project(camera);
+      var W = innerWidth, H = innerHeight;
+      var x = Math.max(40, Math.min(W - 40, (p.x + 1) / 2 * W)), y = Math.max(40, Math.min(H - 40, (1 - p.y) / 2 * H));
+      var yh = Math.max(60, Math.min(H - 40, (1 - q.y) / 2 * H));
+      return { x: x, y: y, yh: Math.min(yh, y - 30) };
+    } catch (e) { return { x: innerWidth / 2, y: innerHeight / 3, yh: innerHeight / 3 - 50 }; }
+  }
+  function texte(zone, s, x, y) {
+    var t = document.createElement("div"); t.className = "ma-texte"; t.textContent = s;
+    t.style.left = x + "px"; t.style.top = y + "px"; zone.appendChild(t);
+    setTimeout(function () { try { t.remove(); } catch (e) { /* rien */ } }, 1100);
+  }
+  function surUI(t) { return !!(t && t.closest && t.closest("button,#bas-combat,.fiche,.cs-bulle,.fenetre,a,select,input")); }
+
+  // lance un moment ; renvoie une promesse : vrai si le joueur a touché dans la fenêtre
+  function lancer(genre, objet) {
+    if (!actif() || !objet || cours) return Promise.resolve(false);
+    css();
+    var T = (genre === "parade" ? PARADE : COUP) * 1000, D = DEMI * 1000;
+    var pos = ecran(objet);
+    var zone = document.createElement("div"); zone.className = "ma-zone"; zone.setAttribute("aria-hidden", "true");
+    var cible = document.createElement("div"); cible.className = "ma-cible"; cible.style.left = pos.x + "px"; cible.style.top = pos.y + "px";
+    var an = document.createElement("div"); an.className = "ma-anneau" + (genre === "parade" ? " ma-parade" : ""); an.style.left = pos.x + "px"; an.style.top = pos.y + "px";
+    zone.appendChild(cible); zone.appendChild(an);
+    var signe = null;
+    if (genre === "parade") {
+      signe = document.createElement("div"); signe.className = "ma-signe"; signe.textContent = "!";
+      signe.style.left = pos.x + "px"; signe.style.top = pos.yh + "px"; zone.appendChild(signe);
+    }
+    document.body.appendChild(zone);
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* rien */ }
+    var t0 = performance.now(), fin = false, raf = 0, reussi = false, essaye = false, minuteur = 0;
+    var m = { genre: genre, ok: false };
+    function maj() {
+      if (fin) return;
+      var t = performance.now() - t0;
+      var s = 1 + Math.max(0, (T - t) / T) * 1.9;            // 2,9 -> 1
+      an.style.transform = "scale(" + s.toFixed(3) + ")";
+      var dedans = t >= T - D && t <= T + D;
+      an.classList.toggle("ma-bon", dedans && !essaye); if (signe) signe.classList.toggle("ma-bon", dedans && !essaye);
+      raf = requestAnimationFrame(maj);
+    }
+    function toucher() {
+      if (fin || essaye) return;
+      essaye = true;
+      var t = performance.now() - t0;
+      if (t >= T - D && t <= T + D) {
+        reussi = true; m.ok = true;
+        texte(zone, genre === "parade" ? "Paré !" : "Super coup !", pos.x, pos.yh);
+        an.classList.add("ma-bon");
+        terminer(450);
+      } else { an.classList.add("ma-fini"); an.classList.remove("ma-bon"); }
+    }
+    var onPtr = function (e) { if (surUI(e.target)) return; toucher(); };
+    var onKey = function (e) {
+      if (e.key === " " || e.code === "Space") { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === "keydown" && !e.repeat) toucher(); }
+    };
+    window.addEventListener("pointerdown", onPtr, true);
+    window.addEventListener("keydown", onKey, true); window.addEventListener("keyup", onKey, true);
+    var resolu;
+    var promesse = new Promise(function (r) { resolu = r; });
+    function terminer(delai) {
+      if (fin) return; fin = true; cancelAnimationFrame(raf); clearTimeout(minuteur);
+      window.removeEventListener("pointerdown", onPtr, true);
+      window.removeEventListener("keydown", onKey, true); window.removeEventListener("keyup", onKey, true);
+      cours = null; resolu(reussi);
+      setTimeout(function () { try { zone.remove(); } catch (e) { /* rien */ } }, delai || 150);
+    }
+    cours = { fermer: function () { terminer(0); }, genre: genre, t0: t0, T: T, D: D };
+    maj();
+    minuteur = setTimeout(function () { if (!essaye && !fin) { an.classList.add("ma-fini"); } terminer(250); }, T + D);
+    return promesse;
+  }
+  // un combat qui s'arrête (fuite, K.-O.) : on nettoie
+  function arreter() { if (cours) cours.fermer(); }
+
+  window.MOMENTS = {
+    actif: actif,
+    coup: function (cible) { return lancer("coup", cible); },
+    parade: function (creature) { return lancer("parade", creature); },
+    arreter: arreter,
+    etat: function () { return cours ? { genre: cours.genre, depuis: performance.now() - cours.t0, T: cours.T, D: cours.D } : null; },
+    BONUS: BONUS, PARE: PARE, FENETRE: DEMI * 2,
+  };
+})();

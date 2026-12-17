@@ -33,7 +33,7 @@
   const AIDES = {
     clavier: "ZQSD ou flèches : bouger · Espace ou clic (la souris vise) : attaque · E : super · Maj : esquive",
     manette: "Stick gauche : bouger · stick droit : viser et tirer · A ou R2 : attaque · X ou L2 : super · B : esquive",
-    tactile: "Joystick : bouger · bouton Attaque : touche pour tirer, glisse pour viser · SUPER quand il brille · en bas, tes créatures du relais (la suivante entre après un K.O.)"
+    tactile: "Joystick : bouger · Attaque : tirer · SUPER quand il brille"
   };
   function majAide() {
     const M = C.M; if (!M || !M.ui) return;
@@ -85,9 +85,9 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
 @media (max-height: 560px) { #ar-ui .ar-fen { padding: 6px; } #ar-ui .ar-boite { padding: 8px 14px; } #ar-ui .ar-boite h1 { font-size: 22px; margin: 0; } #ar-ui .ar-vs { margin: 6px 0; } #ar-ui .ar-eq { gap: 3px; } #ar-ui .ar-p { padding: 3px 8px; font-size: 13px; } #ar-ui .ar-boite p { margin: 2px 0; font-size: 14px; } #ar-ui .ar-choix h2 { margin: 2px 0; } }
 @media (max-width: 460px) { #ar-ui .ar-fen { padding: 6px; } #ar-ui .ar-boite { padding: 12px 12px; } #ar-ui .ar-p { padding: 4px 8px; } #ar-ui .ar-vs { gap: 6px; margin: 8px 0; } }
 #ar-ui.ac-on .ar-super { display: none !important; }
-#ar-ui.ac-on .ar-aide { bottom: 292px; font-size: 11px; padding: 3px 8px; max-width: 62%; line-height: 1.2; pointer-events: none; }
+#ar-ui.ac-on .ar-aide { bottom: 6px; font-size: 11px; padding: 3px 8px; max-width: calc(100% - 20px); line-height: 1.2; white-space: nowrap; pointer-events: none; }   /* Codeur 330 : aide tactile compacte tout en bas (sous le joystick et les boutons), sur une ligne */
 #ar-ui #ar-ctl { position: absolute; inset: 0; pointer-events: none; touch-action: none; -webkit-touch-callout: none; --ab: 46px; --at: 108px; --st: 84px; --et: 62px; --jr: 130px; --zt: 210px; --zw: 40%; --pl: 196px; }
-@media (orientation: landscape) and (max-height: 560px) { #ar-ui #ar-ctl { --ab: 22px; --at: 98px; --st: 78px; --et: 58px; --jr: 120px; --zt: 175px; --zw: 46%; --pl: 22px; } #ar-ui.ac-on .ar-aide { bottom: 124px; } }
+@media (orientation: landscape) and (max-height: 560px) { #ar-ui #ar-ctl { --ab: 22px; --at: 98px; --st: 78px; --et: 58px; --jr: 120px; --zt: 175px; --zw: 46%; --pl: 22px; } #ar-ui.ac-on .ar-aide { bottom: 4px; max-width: calc(100% - 340px); } }
 #ar-ctl .ac-zone { position: absolute; left: 0; width: var(--zw); top: var(--zt); bottom: 0; pointer-events: auto; touch-action: none; }
 #ar-ctl .ac-joy { position: absolute; left: calc(26px + env(safe-area-inset-left, 0px)); bottom: calc(var(--ab) - 4px); width: var(--jr); height: var(--jr); border-radius: 50%; background: rgba(255,255,255,.14); border: 3px solid rgba(255,255,255,.45); pointer-events: none; opacity: .8; }
 #ar-ctl .ac-joy.on { opacity: 1; background: rgba(255,255,255,.2); }

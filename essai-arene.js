@@ -38,7 +38,9 @@
     if (!pretJeu) { if (++essais > 400) { clearInterval(attente); retour(); } return; }
     clearInterval(attente);
     try {
-      if (noms.length !== 3 || noms.some(n => !FICHE[n])) { retour(); return; }
+      if (noms.length < 1 || noms.some(n => !FICHE[n])) { retour(); return; }
+      const reste = Object.keys(FICHE).filter(n => !noms.includes(n));   // Codeur 330 : moins de 3 noms : on complète au hasard
+      while (noms.length < 3 && reste.length) noms.push(reste.splice(Math.floor(Math.random() * reste.length), 1)[0]);
       const eq = noms.map(n => nouvelleCreature(n, niv));
       partie = completerPartie({ equipe: eq, paniers: 10 });   // partie jetable : rien n'est écrit (voir plus haut)
       const d = document.getElementById("depart"); if (d) d.classList.add("cache");

@@ -18,12 +18,14 @@ function noterVue(nom) {
   const v = k_liste("vues"); k_liste("capturees");
   if (v[nom]) return;
   v[nom] = true; sauver();
+  if (typeof collectionPlusTard === "function") collectionPlusTard();   // Codeur 332
 }
 function noterCapturee(nom) {
   if (!partie || !nom) return;
   const v = k_liste("vues"), c = k_liste("capturees");
   if (v[nom] && c[nom]) return;
   v[nom] = true; c[nom] = true; sauver();
+  if (typeof collectionPlusTard === "function") collectionPlusTard();   // Codeur 332
 }
 function k_etat(nom) { return k_liste("capturees")[nom] ? 2 : k_liste("vues")[nom] ? 1 : 0; }
 
@@ -227,7 +229,7 @@ function k_dessinerListe() {
     const ordre = zs.slice().sort((a, b) => (a.id === ici ? -1 : 0) - (b.id === ici ? -1 : 0));
     zonesHtml = '<div id="k_zones" role="group" aria-label="Zones du carnet">' + ordre.map(z => {
       const n = z.noms.filter(x => k_etat(x) >= 1).length;
-      return `<button class="k_f k_z ${z.id === za ? "on" : ""}" data-z="${z.id}" aria-pressed="${z.id === za}">${z.id === ici ? "📍 " : ""}${z.nom}<small> ${n}/${z.noms.length}</small></button>`;
+      return `<button class="k_f k_z ${z.id === za ? "on" : ""}" data-z="${z.id}" aria-pressed="${z.id === za}">${z.id === ici ? "📍 " : ""}${typeof collectionMedailles === "function" && collectionMedailles(z.id).length ? "🏅 " : ""}${z.nom}<small> ${n}/${z.noms.length}</small></button>`;
     }).join("") + `<button class="k_f k_z ${za === "*" ? "on" : ""}" data-z="*" aria-pressed="${za === "*"}">Toutes<small> ${vues}/${CREATURES.length}</small></button></div>`;
   }
   let liste = CREATURES.map((c, i) => ({ c, i })).filter(({ c }) => (!dansZone || dansZone.has(c.nom)) && (k_filtre === "Tous" || (c.elements || [c.element]).includes(k_filtre)));
@@ -242,7 +244,7 @@ function k_dessinerListe() {
   k_fenetre.querySelector("#k_boite").innerHTML = `
     <div id="k_haut"><h2>Carnet</h2><span id="k_compte">Vues : ${vues} / ${CREATURES.length} &nbsp;·&nbsp; Capturées : ${caps} / ${CREATURES.length}${typeof panneauxLus === "function" ? ` &nbsp;·&nbsp; Panneaux lus : ${panneauxLus(partie)} / ${NB_PANNEAUX_NATURE}` : ""}</span><button class="k_btn" id="k_troph">Trophées</button><button class="k_btn" id="k_fermer">Fermer</button></div>
     ${k_rangees()}
-    ${k_onglet !== "creatures" ? "" : zonesHtml + compteZone + `<div id="k_filtres">${filtres}</div>`}
+    ${k_onglet !== "creatures" ? "" : (typeof collectionBandeau === "function" ? collectionBandeau() : "") + zonesHtml + compteZone + `<div id="k_filtres">${filtres}</div>`}
     <div id="k_corps">${k_html(k_onglet) !== null ? k_html(k_onglet) : `<div id="k_grille">${cases}</div>`}</div>`;
   k_ouverte = null;
   try { const fa = k_fenetre.querySelector(".k_fa.on"); if (fa && fa.scrollIntoView) fa.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { /* rien */ }
@@ -350,7 +352,8 @@ function k_touche(e) {
 function k_toucheHaut(e) { if (k_fenetre) e.stopPropagation(); }
 function ouvrirCarnet() {
   if (k_fenetre) return;
-  k_css(); k_memoire(); k_zoneF = null;   // Codeur 316 : le carnet s'ouvre sur la zone actuelle
+  k_css(); k_memoire(); k_zoneF = null;
+  if (typeof collectionVerifier === "function") collectionVerifier();   // Codeur 332   // Codeur 316 : le carnet s'ouvre sur la zone actuelle
   k_etatAvant = typeof etat === "undefined" ? null : etat;
   etat = "carnet";
   k_fenetre = document.createElement("div"); k_fenetre.id = "k_fond";

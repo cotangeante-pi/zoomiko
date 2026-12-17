@@ -103,7 +103,8 @@
     var l = el("div", { "class": "mc_ligne" });
     var e = el("button", { type: "button", "class": "mc_etoile" + (c.favori ? " on" : ""), "aria-label": (c.favori ? "Retirer des favoris : " : "Mettre en favori : ") + nomC(c), "aria-pressed": c.favori ? "true" : "false" }, c.favori ? "★" : "☆");
     e.addEventListener("click", function () { basculerFavori(c); dessiner(); });
-    var txt = "<b>" + esc(nomC(c)) + "</b> niv. " + c.niv + (c.surnom ? " <small>(" + esc(c.nom) + ")</small>" : "") +
+    var famOk = typeof collectionFamilleComplete === "function" && collectionFamilleComplete(c.nom);   // Codeur 332 : étoile sur les familles complètes
+    var txt = "<b>" + esc(nomC(c)) + "</b>" + (famOk ? ' <span title="Famille complète" aria-label="Famille complète">⭐</span>' : "") + " niv. " + c.niv + (c.surnom ? " <small>(" + esc(c.nom) + ")</small>" : "") +
       (c.rare ? ' <span class="mc_tag">couleur rare</span>' : "") + (c.accessoire ? ' <span class="mc_tag">' + esc(nomAcc(c)) + "</span>" : "") +
       "<br>" + pastille(elements(c)) + " " + coeurs(c) +
       '<div class="mc_pv"><div style="width:' + pct + '%"></div></div><small>' + Math.max(0, c.pv) + " / " + max + " PV</small>";

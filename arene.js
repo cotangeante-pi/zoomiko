@@ -377,6 +377,8 @@
     if (!M) return;
     const m = M; M = null;
     for (const f of m.tous) { try { if (f.g.parent) f.g.parent.remove(f.g); } catch (e) { /* rien */ } }
+    // Codeur 333 : les géométries des créatures (modèle + pièces fusionnées) étaient oubliées : ~50 de plus à chaque match enchaîné
+    for (const f of m.tous) { try { f.g.traverse(y => { if (y.geometry && !y.geometry.userData.partage && y.geometry.dispose) y.geometry.dispose(); }); } catch (e) { /* rien */ } }
     try { m.carte.liberer(); } catch (e) { /* rien */ }
     for (const p of m.anneaux) p.mesh.material.dispose(); for (const p of m.arcs) p.mesh.material.dispose(); for (const p of m.eclairs) p.mesh.material.dispose();
     for (const z of (m.zigs || [])) { z.mHalo.dispose(); z.mCoeur.dispose(); }   // Codeur 310
@@ -581,7 +583,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (M.modeDef.init) M.modeDef.init(M);
     M.ui.rec.style.display = M.mode === "recolte" ? "" : "none"; M.ui.racine.classList.toggle("rec", M.mode === "recolte");
     M.ui.super.style.display = ""; M.ui.temps.style.display = ""; M.ui.aide.style.display = "";
-    M.ui.aide.textContent = tactile() ? "Joystick : bouger · gros bouton : attaque · SUPER quand la jauge est pleine" : "ZQSD / flèches : bouger · Espace ou clic : attaque · E : super · Maj : esquive";
+    M.ui.aide.textContent = tactile() ? "Joystick : bouger · Attaque : tirer · SUPER quand il brille" : "ZQSD / flèches : bouger · Espace ou clic : attaque · E : super · Maj : esquive";
     try { if (typeof activerSon === "function") activerSon(); } catch (e) { /* rien */ }
   }
   function message(texte) {
@@ -598,7 +600,16 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     const W = window.innerWidth, H = window.innerHeight, tac = tactile(), port = H > W;
     // Codeur 322 : marges tactiles paysage : colonnes de cartes (haut gauche / droite), joystick et boutons (bas) ; arrivée du bandeau haut
     const paysT = tac && !port, mx = paysT ? 36 : 30, mh = port ? 64 : 58, mb = tac ? (port ? 300 : 178) : 56;   // paysage tactile : au-dessus de l'aide (bandeau du bas) et des boutons
-    const ml = paysT ? 168 : mx, mr = paysT ? 168 : mx;   // en paysage tactile : on reste entre les cartes d'équipe (gauche / droite)
+    let ml = paysT ? 168 : mx, mr = paysT ? 168 : mx;   // en paysage tactile : on reste entre les cartes d'équipe (gauche / droite)
+    // Codeur 330 : en paysage, marges MESURÉES sur les colonnes de cartes (avec la mini-carte) : les flèches ne passent plus dessous
+    if (!port) {
+      const nw = performance.now();
+      if (!M.ui.flMarge || nw - M.ui.flMarge.t > 400 || M.ui.flMarge.W !== W) {
+        const rg = M.ui.g.getBoundingClientRect(), rd = M.ui.d.getBoundingClientRect();
+        M.ui.flMarge = { t: nw, W, l: rg.width ? rg.right + 26 : 0, r: rd.width ? W - rd.left + 26 : 0 };
+      }
+      ml = Math.max(ml, M.ui.flMarge.l, mx); mr = Math.max(mr, M.ui.flMarge.r, mx);
+    }
     if (jeu) { camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert(); }
     const poser = (u, e, ally) => {
       let montre = false;
@@ -613,6 +624,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
           const d = Math.hypot(e.x - M.hum.x, e.z - M.hum.z), sc = ally ? 1 : d < 14 ? 1.3 : d < 28 ? 1.05 : 0.85;
           u.a.style.transform = `translate(${px.toFixed(0)}px,${py.toFixed(0)}px) translate(-50%,-50%) scale(${sc})`;
           u.i.style.transform = `rotate(${ang.toFixed(3)}rad)`;
+          u.px = px; u.py = py; u.d = d; u.al = ally;
           const txt = Math.round(d) + " m"; if (txt !== u.txt) { u.txt = txt; u.sp.textContent = txt; }
           if (!ally) u.a.classList.toggle("proche", d < 14);
           montre = true;
@@ -622,6 +634,14 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     };
     M.slots[1].forEach((sl, n) => poser(F[n], sl.actif, false));
     if (M.ui.flAl) M.slots[0].forEach((sl, n) => poser(M.ui.flAl[n], sl.actif && sl.actif !== M.hum ? sl.actif : null, true));
+    // Codeur 330 : deux flèches trop proches (étiquettes qui se chevauchent) = une seule, « ×2 » ; une flèche alliée sous une rouge disparaît
+    const grouper = L => { const vus = L.filter(u => u.disp);
+      for (let i = 0; i < vus.length; i++) { const u = vus[i]; if (!u.disp) continue; let n = 1, dm = u.d;
+        for (let j = i + 1; j < vus.length; j++) { const v = vus[j]; if (!v.disp || Math.hypot(v.px - u.px, v.py - u.py) > 62) continue; n++; dm = Math.min(dm, v.d); v.disp = false; v.a.style.display = "none"; }
+        if (n > 1) { const t = "×" + n + " · " + Math.round(dm) + " m"; if (t !== u.txt) { u.txt = t; u.sp.textContent = t; } }
+      } };
+    grouper(F); if (M.ui.flAl) grouper(M.ui.flAl);
+    if (M.ui.flAl) for (const w of M.ui.flAl) if (w.disp && F.some(u => u.disp && Math.hypot(w.px - u.px, w.py - u.py) < 62)) { w.disp = false; w.a.style.display = "none"; }
   }
   // Codeur 323 : mini-carte (canvas 2D, ~10 images/s) : contour du terrain, rochers et buissons simplifiés, moi (doré), alliés (bleu), ennemis (rouge, seulement vus : e.vu[0])
   function majMini(dt) {
@@ -677,7 +697,9 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     const reste = Math.max(0, (M.modeDef.duree || REG.dureeMax) - M.dureeJeu), mm = Math.floor(reste / 60), ss = Math.floor(reste % 60);
     const tt = mm + ":" + String(ss).padStart(2, "0");
     if (M.ui.tempsTxt !== tt) { M.ui.tempsTxt = tt; M.ui.temps.textContent = tt; }
-    if (M.ui.aide.style.display !== "none" && M.dureeJeu > (tactile() ? 3.5 : 9)) M.ui.aide.style.opacity = "0";   // Codeur 301 : en tactile l'aide part plus vite
+    if (h && M.ui.aideX0 === undefined && M.phase === "jeu") M.ui.aideX0 = [h.x, h.z];
+    const bouge = h && M.ui.aideX0 && Math.hypot(h.x - M.ui.aideX0[0], h.z - M.ui.aideX0[1]) > 2.5;   // Codeur 330 : l'aide part au premier mouvement
+    if (M.ui.aide.style.display !== "none" && (bouge || M.dureeJeu > (tactile() ? 3.5 : 9))) M.ui.aide.style.opacity = "0";   // Codeur 301 : en tactile l'aide part plus vite
   }
 
   // ---------- commandes tactiles (joystick + boutons) ----------

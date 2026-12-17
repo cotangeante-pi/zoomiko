@@ -88,6 +88,7 @@ h1 a { font-size:14px; color:var(--accent); }
 #essaiGo:disabled { opacity:.45; cursor:default; }
 body.essai #grille { padding-bottom:110px; }
 body.essai .tuile { position:relative; }
+#essaiNote:empty { display:none; }
 .tuile .rang { display:none; position:absolute; top:4px; left:4px; width:30px; height:30px; border-radius:50%; background:#2d6cdf; color:#fff; font-weight:800; font-size:18px; line-height:30px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .tuile.choisie { border-color:#2d6cdf; box-shadow:0 0 0 3px rgba(45,108,223,.35); }
 .tuile.choisie .rang { display:block; }
@@ -118,6 +119,7 @@ body.essai .tuile { position:relative; }
   <div class="choix" id="essaiChoix"></div>
   <label class="doux" for="essaiNiv">Niveau</label>
   <select id="essaiNiv" aria-label="Niveau des créatures"><option value="20">20</option><option value="35">35</option><option value="50" selected>50</option><option value="75">75</option><option value="100">100</option></select>
+  <span class="doux" id="essaiNote" role="status" aria-live="polite" style="flex:1 1 160px;font-size:13px"></span>
   <button type="button" id="essaiGo" disabled>Essayer en arène</button>
 </div>
 
@@ -515,7 +517,9 @@ function majEssai() {
     if (nom) { const p = el("button", "puce", (i + 1) + ". " + nom + "  \u2715"); p.type = "button"; p.setAttribute("aria-label", "Retirer " + nom); p.addEventListener("click", () => basculerEssai(nom)); zone.appendChild(p); }
     else zone.appendChild(el("span", "vide", (i + 1) + ". choisis une créature"));
   }
-  essaiGo.disabled = essaiChoix.length !== 3;
+  essaiGo.disabled = essaiChoix.length < 1;   // Codeur 330 : 1, 2 ou 3 créatures suffisent (le reste est complété au hasard)
+  const nn = essaiChoix.length, ne = document.getElementById("essaiNote");
+  ne.textContent = nn < 1 ? "" : nn === 3 ? "" : nn === 2 ? "1 créature sera tirée au hasard pour compléter." : "2 créatures seront tirées au hasard pour compléter.";
   sessionEcrire("galerie-essai-choix", JSON.stringify(essaiChoix)); sessionEcrire("galerie-essai-niv", essaiNiv.value);
 }
 function basculerEssai(nom) {
@@ -534,16 +538,19 @@ codeBoite.addEventListener("submit", e => {
   e.preventDefault();
   if (codeChamp.value.trim() === CODE_ESSAI) {
     essaiOn = true; sessionEcrire("galerie-essai-ok", "1"); fermerCode(); majEssai();
-    document.getElementById("compte").textContent = "Essai en arène ouvert : touche 3 créatures, puis « Essayer en arène ».";
+    document.getElementById("compte").textContent = "Essai en arène ouvert : touche 1 à 3 créatures (les autres sont tirées au hasard), puis « Essayer en arène ».";
   } else { codeMsg.textContent = "Code incorrect, essaie encore."; codeChamp.select(); }
 });
 essaiNiv.addEventListener("change", majEssai);
 essaiGo.addEventListener("click", lancerEssai);
 codeChamp.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); fermerCode(); bEssai.focus(); } });
 function lancerEssai() {
-  if (!essaiOn || essaiChoix.length !== 3) return;
+  if (!essaiOn || essaiChoix.length < 1) return;
   sessionEcrire("galerie-essai-ok", "1");
-  location.href = "index.html?direct=1&niv=" + encodeURIComponent(essaiNiv.value) + "&essai=" + essaiChoix.map(encodeURIComponent).join(",");
+  // Codeur 330 : moins de 3 créatures choisies : on complète avec des créatures au hasard (jamais deux fois la même)
+  const noms = essaiChoix.slice(), tous = Object.keys(FICHE).filter(n => !noms.includes(n));
+  while (noms.length < 3 && tous.length) noms.push(tous.splice(Math.floor(Math.random() * tous.length), 1)[0]);
+  location.href = "index.html?direct=1&niv=" + encodeURIComponent(essaiNiv.value) + "&essai=" + noms.map(encodeURIComponent).join(",");
 }
 // restauration (retour d'un match, ou page rechargée dans le même onglet)
 if (sessionLire("galerie-essai-ok") === "1") {

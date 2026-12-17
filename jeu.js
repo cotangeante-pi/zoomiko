@@ -92,6 +92,7 @@ function xpPourNiveau(niv, c) {
 
 // Codeur 315 : le conseil de combat (« À toi de jouer ! ») en haut de l'écran, sous la barre de l'adversaire, pour ne plus couvrir ma créature
 (function () { const st = document.createElement("style"); st.textContent = "body.cb315 .cs-bulle{bottom:auto !important;top:96px;left:16px;transform:none;width:min(300px,calc(100% - 32px));padding:8px 12px;font-size:13px;opacity:.94}@media (max-width:520px) and (orientation:portrait){body.cb315 .cs-bulle{top:98px;width:calc(100% - 32px);padding:5px 10px;font-size:11.5px;line-height:1.3;opacity:.82;border-width:2px}body.cb315 .cs-bulle .cs-bt{margin-top:3px;gap:6px}body.cb315 .cs-bulle button{min-height:30px;padding:3px 14px;font-size:13px}body.cb315 .cs-bulle .cs-non{padding:4px 6px;min-height:30px;font-size:12px}}@media (max-height:520px) and (orientation:landscape){html body.cb315 .cs-bulle:not(.cs-pre){top:6px;left:50%;transform:translateX(-50%);width:calc(100% - 520px);min-width:300px;padding:4px 10px;font-size:11px;line-height:1.25;opacity:.9;border-width:2px;border-radius:12px}html body.cb315 .cs-bulle:not(.cs-pre) .cs-bt{margin-top:3px;gap:8px}html body.cb315 .cs-bulle:not(.cs-pre) button{min-height:28px;padding:2px 14px;font-size:12px}html body.cb315 .cs-bulle:not(.cs-pre) .cs-non{padding:2px 6px;min-height:28px;font-size:11px}}"; document.head.appendChild(st); })();
+(function () { const st = document.createElement("style"); st.textContent = "@media (max-height:520px) and (orientation:landscape){html body #bas-combat{bottom:6px;width:min(780px,calc(100% - 24px))}html body #message{padding:3px 10px;min-height:0;font-size:13px;line-height:1.25;margin-bottom:4px;border-radius:9px}html body #actions{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px}html body #actions button{padding:3px 8px;font-size:13px;line-height:1.15;border-radius:8px}html body #actions button small{font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #autres{margin-top:5px;gap:5px}html body #autres button{padding:4px 6px;font-size:13px;border-radius:8px}html body #sac{margin-top:4px;gap:5px}html body #sac button{padding:3px 6px;font-size:12px}html body #equipe-combat{margin-bottom:4px;gap:5px}html body #equipe-combat button{padding:4px 8px;font-size:13px}html body #combat-hud .fiche:not(.duo){width:200px;padding:3px 10px;font-size:13px;line-height:1.3;border-radius:10px}html body #combat-hud #fiche-moi:not(.duo){top:6px;left:10px}html body #combat-hud #fiche-adv:not(.duo){top:6px;right:10px}html body #combat-hud .fiche:not(.duo) div{font-size:11px !important}html body #combat-hud .fiche:not(.duo) .barre,html body #combat-hud .fiche:not(.duo) [class*=barre]{height:7px}html body.cb315:has(.cs-bulle:not(.cs-pre)) #message{visibility:hidden}html body.cb315 .cs-bulle:not(.cs-pre){top:auto !important;bottom:calc(9px + var(--cb329, 90px)) !important;left:50%;transform:translateX(-50%);width:min(780px,calc(100% - 24px));min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:10px}html body.cb315 .cs-bulle:not(.cs-pre)>div:first-child{flex:1 1 auto}html body.cb315 .cs-bulle:not(.cs-pre) .cs-bt{margin-top:0;flex:0 0 auto;flex-wrap:nowrap}html body.cb315 .cs-bulle:not(.cs-pre) .cs-non{max-width:120px;line-height:1.15;text-align:left}}"; document.head.appendChild(st); })();
 
 // ---------- 2. Sauvegarde (seulement dans ce navigateur) ----------
 
@@ -1176,7 +1177,7 @@ function demarrerCombat(opt) {
   etat = "combat";
   if (typeof approcheCacher === "function") approcheCacher();   // approche.js
   document.getElementById("invite").classList.add("cache");
-  combatCameraPrete = false;
+  combatCameraPrete = false; cbZoom = 1; cbMes = 0;
   $("autres").classList.remove("cache"); $("btn-changer").classList.remove("cache");
   const equipeAdv = opt.equipe.slice();
   const adv = equipeAdv.shift();
@@ -1352,9 +1353,13 @@ async function attaquer(qui, nomAtt) {
   await dire(`${nomCombattant(qui)} utilise ${nomAtt} !`, 700);
   sonEffet("attaque-" + (at.element || "neutre"));
   const cb = combat; cb.act[qui] = "attaque"; cb.t0[qui] = performance.now() / 1000;
+  // Codeur 334 : moment d'action (anneau sur l'adversaire pour mon coup, « ! » sur ma créature pour parer) ; seulement les attaques qui font des dégâts et ne ratent pas
+  const rate = !!at.puissance && Math.random() * 100 >= at.precision;
+  const momentAction = at.puissance && !rate && window.MOMENTS && MOMENTS.actif() ? (qui === "moi" ? MOMENTS.coup(combat.objets.adv) : MOMENTS.parade(combat.objets.moi)) : null;
   const saut = bondir(combat.objets[qui], combat.objets[autre].position);
   const fait = await effet("jouerAttaque", combat.objets[qui], combat.objets[autre], nomAtt);
   await saut;
+  const reussiAction = momentAction ? await momentAction : false;
   verifCombat(cb);
   if (!fait) await pause(100);
   cb.act[qui] = "repos";
@@ -1364,7 +1369,7 @@ async function attaquer(qui, nomAtt) {
     majFiches();
     return false;
   }
-  if (Math.random() * 100 >= at.precision) { await dire("Raté !", 900); return false; }
+  if (rate || (!at.puissance && Math.random() * 100 >= at.precision)) { await dire("Raté !", 900); return false; }
   const elLanceur = elementsDe(lanceur.nom), elCible = elementsDe(cible.nom);
   const eff = efficacite(at.element, elCible);
   const stab = elLanceur.includes(at.element) ? 1.5 : 1;
@@ -1372,6 +1377,7 @@ async function attaquer(qui, nomAtt) {
   let mult = stab * eff * (0.85 + Math.random() * 0.15);
   if (typeof modifMeteo === "function" && combat.meteo) mult *= modifMeteo(at.element, combat.meteo);
   if (qui === "moi" && typeof bonusAmitie === "function") mult *= bonusAmitie(lanceur).degats;
+  if (reussiAction) mult *= qui === "moi" ? MOMENTS.BONUS : MOMENTS.PARE;   // Codeur 334 : Super coup x 1,25 / Paré x 0,6
   const degats = Math.max(1, Math.floor(base * mult));
   cible.pv = Math.max(0, cible.pv - degats);
   try { if (window.SENSATION) SENSATION.coupClassique(combat.objets[autre], degats, eff, combat.objets[qui], stats(cible).pv); } catch (e) { /* retours de coup : facultatifs */ }   // Codeur 290 (sensation.js)
@@ -1690,6 +1696,7 @@ async function fuir() {
 
 function finCombat(gagne) {
   if (!combat || combat.fini) return;
+  try { if (window.MOMENTS) MOMENTS.arreter(); } catch (e) { /* Codeur 334 : moment d'action en cours */ }
   const c = combat;
   c.fini = true;
   if (gagne) { joieJusqua = performance.now() / 1000 + 3.5; setTimeout(criCompagnon, 600); }
@@ -1804,7 +1811,7 @@ function demarrerCombatDuo(opt) {
   etat = "combat";
   if (typeof approcheCacher === "function") approcheCacher();   // approche.js
   document.getElementById("invite").classList.add("cache");
-  combatCameraPrete = false;
+  combatCameraPrete = false; cbZoom = 1; cbMes = 0;
   const equipeAdv = opt.equipe.slice();
   combat = { duo: true, mode: opt.mode, sauvage: opt.sauvage || null, dresseur: opt.dresseur || null, surFin: opt.surFin || null,
     objets: {}, act: { moi: "repos", adv: "repos" }, t0: { moi: 0, adv: 0 }, occupe: true, fini: false, meteo: meteoDeCombat(),
@@ -2385,7 +2392,8 @@ function majCompagnonPos(dt) {
 
 const cbB = new THREE.Vector3(), cbPm = new THREE.Vector3(), cbPa = new THREE.Vector3(), cbD = new THREE.Vector3();
 const cbQ = new THREE.Quaternion(), cbBox = new THREE.Box3(), cbV = new THREE.Vector3();   // Codeur 324 : mesure de la forme de ma créature pour la caméra de combat
-let vueDecalee = 0;
+let vueDecalee = 0, cb329H = -1, CB329_ZOOM = 1.18, cbZoom = 1, cbMes = 0;
+const cbPr = new THREE.Vector3();
 function boucle() {
   requestAnimationFrame(boucle);
   if (!pret) return;   // pendant le chargement l'écran est caché : on ne dessine rien (grosse économie)
@@ -2401,7 +2409,7 @@ function boucle() {
     vieuxEtat = etat;
   }
   // en combat, on remonte l'image de 14 % : ma créature ne passe plus derrière la boîte de message et les boutons
-  const decale = etat === "combat" ? (window.innerHeight < 520 && window.innerWidth > window.innerHeight * 1.6 ? 0.24 : 0.14) : 0;   // Codeur 324 : téléphone en paysage, les boutons occupent le bas : l image monte davantage pour que ma créature reste visible au-dessus de la question
+  const decale = etat === "combat" ? (window.innerHeight < 520 && window.innerWidth > window.innerHeight * 1.6 ? 0.17 : 0.14) : 0;   // Codeur 324 : téléphone en paysage, les boutons occupent le bas : l image monte davantage pour que ma créature reste visible au-dessus de la question
   if (decale !== vueDecalee || (decale && (camera.view && camera.view.fullHeight !== window.innerHeight))) {
     vueDecalee = decale;
     if (decale) camera.setViewOffset(window.innerWidth, window.innerHeight, 0, Math.round(window.innerHeight * decale), window.innerWidth, window.innerHeight);
@@ -2409,6 +2417,8 @@ function boucle() {
   }
   // Codeur 315 : en combat, le conseil (conseils.js) passe en haut de l'écran : il ne couvre plus ma créature
   if (document.body) document.body.classList.toggle("cb315", etat === "combat");
+  // Codeur 329 : paysage bas, hauteur du menu sans la question (le conseil se pose juste au-dessus des attaques, à la place de la question)
+  if (etat === "combat" && document.body) { const bc = document.getElementById("bas-combat"), mq = document.getElementById("message"); if (bc && mq) { const h = Math.max(0, bc.offsetHeight - mq.offsetHeight - 4); if (h !== cb329H) { cb329H = h; document.body.style.setProperty("--cb329", (h + 6) + "px"); } } }
   if (etat === "combat") {
     if (!grotteActive) ambiance.maj(dt, t, arene.position);
     // derrière l'épaule de ma créature, qui regarde l'adversaire (2 contre 2 : un peu plus loin et plus haut, pour voir les quatre)
@@ -2454,6 +2464,23 @@ function boucle() {
         const cote2 = 4 + grand * 1.7, dOff = cote2 * (0.45 + 0.5 * (1 - Math.min(1, ha / grand)));
         voulu.set(pm.x + d.x * dOff - d.z * cote2, a.y + 3.3 + grand * 0.7, pm.z + d.z * dOff + d.x * cote2);
       }
+    }
+    // Codeur 329 : la caméra recule autour du point visé quand ma créature ne tient pas dans le cadre.
+    // Paysage bas (téléphone couché) : les créatures n'ont que la partie haute de l'écran, recul fixe. Portrait : on mesure en direct les bouts de ma créature (axe long, tête et queue) et on recule jusqu'à ce qu'elle tienne (Chartroi, 6 m, n'est plus coupé à gauche).
+    const paysBas = window.innerHeight < 520 && window.innerWidth > window.innerHeight * 1.6, portrait = window.innerWidth < window.innerHeight * 0.8;
+    if (portrait && !duo && moi && moi.userData.w && (!cbMes || t - cbMes > 0.35)) {
+      cbMes = t; const u = moi.userData, W = window.innerWidth, lw = u.wv || u.w, lp = u.pv || u.pr, lg = Math.max(lw, lp), hv = u.hv || u.h;
+      moi.getWorldQuaternion(cbQ); moi.getWorldPosition(cbB);
+      cbV.set(lp > lw ? 0 : 1, 0, lp > lw ? 1 : 0).applyQuaternion(cbQ).multiplyScalar(lg / 2);
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+      for (const sg of [-1, 1]) for (const yy of [0, hv]) { cbPr.set(cbB.x + cbV.x * sg, cbB.y + yy, cbB.z + cbV.z * sg).project(camera); const px = (cbPr.x + 1) / 2 * W, py = (1 - cbPr.y) / 2 * window.innerHeight; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); }
+      if (x0 < 14 || x1 > W - 14 || y0 < 112) cbZoom = Math.min(2.6, cbZoom * 1.12);
+      else if (cbZoom > 1 && x0 > 60 && x1 < W - 60 && y0 > 150) cbZoom = Math.max(1, cbZoom / 1.05);
+    }
+    const kz = (paysBas ? (hm0 > 6 ? CB329_ZOOM * 1.3 : CB329_ZOOM) : 1) * (portrait && !duo ? cbZoom : 1);
+    if (kz !== 1 && !duo) {
+      const vx = hm0 > 6 ? pm.x + (pa.x - pm.x) * 0.5 : pa.x + (pm.x - pa.x) * (ecart ? 0.12 : poidsMoi), vz = hm0 > 6 ? pm.z + (pa.z - pm.z) * 0.5 : pa.z + (pm.z - pa.z) * (ecart ? 0.12 : poidsMoi);
+      voulu.x = vx + (voulu.x - vx) * kz; voulu.z = vz + (voulu.z - vz) * kz; voulu.y = a.y + (voulu.y - a.y) * kz;
     }
     fonduJoueur(1);
     if (!combatCameraPrete) { camera.position.copy(voulu); combatCameraPrete = true; }
