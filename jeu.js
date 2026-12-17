@@ -91,7 +91,7 @@ function xpPourNiveau(niv, c) {
 }
 
 // Codeur 315 : le conseil de combat (« À toi de jouer ! ») en haut de l'écran, sous la barre de l'adversaire, pour ne plus couvrir ma créature
-(function () { const st = document.createElement("style"); st.textContent = "body.cb315 .cs-bulle{bottom:auto !important;top:96px;left:16px;transform:none;width:min(300px,calc(100% - 32px));padding:8px 12px;font-size:13px;opacity:.94}@media (max-width:520px) and (orientation:portrait){body.cb315 .cs-bulle{top:98px;width:calc(100% - 32px);padding:5px 10px;font-size:11.5px;line-height:1.3;opacity:.82;border-width:2px}body.cb315 .cs-bulle .cs-bt{margin-top:3px;gap:6px}body.cb315 .cs-bulle button{min-height:30px;padding:3px 14px;font-size:13px}body.cb315 .cs-bulle .cs-non{padding:4px 6px;min-height:30px;font-size:12px}}"; document.head.appendChild(st); })();
+(function () { const st = document.createElement("style"); st.textContent = "body.cb315 .cs-bulle{bottom:auto !important;top:96px;left:16px;transform:none;width:min(300px,calc(100% - 32px));padding:8px 12px;font-size:13px;opacity:.94}@media (max-width:520px) and (orientation:portrait){body.cb315 .cs-bulle{top:98px;width:calc(100% - 32px);padding:5px 10px;font-size:11.5px;line-height:1.3;opacity:.82;border-width:2px}body.cb315 .cs-bulle .cs-bt{margin-top:3px;gap:6px}body.cb315 .cs-bulle button{min-height:30px;padding:3px 14px;font-size:13px}body.cb315 .cs-bulle .cs-non{padding:4px 6px;min-height:30px;font-size:12px}}@media (max-height:520px) and (orientation:landscape){html body.cb315 .cs-bulle:not(.cs-pre){top:6px;left:50%;transform:translateX(-50%);width:calc(100% - 520px);min-width:300px;padding:4px 10px;font-size:11px;line-height:1.25;opacity:.9;border-width:2px;border-radius:12px}html body.cb315 .cs-bulle:not(.cs-pre) .cs-bt{margin-top:3px;gap:8px}html body.cb315 .cs-bulle:not(.cs-pre) button{min-height:28px;padding:2px 14px;font-size:12px}html body.cb315 .cs-bulle:not(.cs-pre) .cs-non{padding:2px 6px;min-height:28px;font-size:11px}}"; document.head.appendChild(st); })();
 
 // ---------- 2. Sauvegarde (seulement dans ce navigateur) ----------
 
@@ -1110,13 +1110,15 @@ const POS_COMBAT = { moi: new THREE.Vector3(-3.5, 0.2, 1.5), adv: new THREE.Vect
 const COTE_OPPOSE = { moi: "adv", adv: "moi", m0: "cA", m1: "cA", a0: "cM", a1: "cM" };
 function placerCombattant(c, cote) {
   const o = modele(c.nom, optsModele(c));
+  o.userData.fusionNon = true;   // Codeur 327 : un modèle de combat vit quelques secondes puis est retiré : monde-fusion.js ne doit jamais le fusionner (ses doubles fantômes restaient et s'empilaient)
   const p = POS_COMBAT[cote];
   const cr = Math.cos(arene.rotation.y), sr = Math.sin(arene.rotation.y); // l'arène est tournée : les places aussi
   const rx = v => v.x * cr + v.z * sr, rz = v => -v.x * sr + v.z * cr;
   o.position.set(arene.position.x + rx(p), arene.position.y + p.y, arene.position.z + rz(p));
-  o.userData.h = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y;
+  const boite = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+  o.userData.h = boite.y; o.userData.w = boite.x; o.userData.pr = boite.z;   // Codeur 324 : largeur et profondeur (avant lookAt : le modèle est de face) pour choisir l'angle de la caméra de combat
   const plafondH = c.nom === "Colossium" ? 13 : 8;   // Codeur 307 : Colossium (62 m) garde un plafond propre, 13 m : clairement plus grand que Titanor (8 m), les autres géants restent à 8 m
-  if (o.userData.h > plafondH) { o.scale.multiplyScalar(plafondH / o.userData.h); o.userData.h = plafondH; }   // Codeur 267 : un géant (Colossium, 15 m) est ramené à 8 m : il tient à côté de l'adversaire ; la caméra recule déjà avec la hauteur
+  if (o.userData.h > plafondH) { const k = plafondH / o.userData.h; o.scale.multiplyScalar(k); o.userData.h = plafondH; o.userData.w *= k; o.userData.pr *= k; }   // Codeur 267 : un géant (Colossium, 15 m) est ramené à 8 m : il tient à côté de l'adversaire ; la caméra recule déjà avec la hauteur
   const a = POS_COMBAT[COTE_OPPOSE[cote]];
   o.lookAt(arene.position.x + rx(a), o.position.y, arene.position.z + rz(a));
   scene.add(o);
@@ -2382,6 +2384,7 @@ function majCompagnonPos(dt) {
 }
 
 const cbB = new THREE.Vector3(), cbPm = new THREE.Vector3(), cbPa = new THREE.Vector3(), cbD = new THREE.Vector3();
+const cbQ = new THREE.Quaternion(), cbBox = new THREE.Box3(), cbV = new THREE.Vector3();   // Codeur 324 : mesure de la forme de ma créature pour la caméra de combat
 let vueDecalee = 0;
 function boucle() {
   requestAnimationFrame(boucle);
@@ -2398,7 +2401,7 @@ function boucle() {
     vieuxEtat = etat;
   }
   // en combat, on remonte l'image de 14 % : ma créature ne passe plus derrière la boîte de message et les boutons
-  const decale = etat === "combat" ? 0.14 : 0;
+  const decale = etat === "combat" ? (window.innerHeight < 520 && window.innerWidth > window.innerHeight * 1.6 ? 0.24 : 0.14) : 0;   // Codeur 324 : téléphone en paysage, les boutons occupent le bas : l image monte davantage pour que ma créature reste visible au-dessus de la question
   if (decale !== vueDecalee || (decale && (camera.view && camera.view.fullHeight !== window.innerHeight))) {
     vueDecalee = decale;
     if (decale) camera.setViewOffset(window.innerWidth, window.innerHeight, 0, Math.round(window.innerHeight * decale), window.innerWidth, window.innerHeight);
@@ -2419,12 +2422,31 @@ function boucle() {
     const monde2 = (v, out) => out.set(a.x + v.x * c + v.z * s, a.y + v.y, a.z - v.x * s + v.z * c);
     const pm = monde2(POS_COMBAT[duo ? "cM" : "moi"], cbPm), pa = monde2(POS_COMBAT[duo ? "cA" : "adv"], cbPa);
     const d = cbD.copy(pa).sub(pm).setY(0).normalize();
+    let poidsMoi = 0.22;   // Codeur 324 : part de ma créature dans le point visé (0 = l'adversaire, 1 = moi)
     // écran étroit (téléphone en portrait) : on recule et on monte pour garder les deux créatures entières
     const kAsp = duo ? Math.min(3.2, Math.max(1, 1.3 / Math.max(0.2, window.innerWidth / window.innerHeight))) : 1;
     if (duo) voulu.set(pm.x - d.x * (7.2 + hm * 0.8) * kAsp - d.z * 1.2, a.y + (4.4 + hm * 0.8) * (1 + (kAsp - 1) * 0.6), pm.z - d.z * (7.2 + hm * 0.8) * kAsp + d.x * 1.2);
     else {
       const hc = Math.max(hm, ha > 4 ? ha * 0.6 : 0);   // si c'est l'adversaire qui est géant : on recule aussi un peu
-      const recul = 6 + hc * 0.85, haut = 3.3 + hc * 0.6, cote = ecart ? 3 + grand * 1.1 : 3.4;   // Codeur 315 : 3/4 (avant 1,4 : ma créature vue de dos = une boule)
+      poidsMoi = 0.22;
+      let recul = 6 + hc * 0.85, haut = 3.3 + hc * 0.6, cote = ecart ? 3 + grand * 1.1 : 3.4;
+      // Codeur 324 : l'angle de la caméra dépend de la FORME de ma créature (boîte englobante) pour qu'on voie son profil / son visage et pas un disque de dos.
+      // Rond (largeur ~ hauteur) : très de côté et plus haut ; long (profondeur > largeur) : de profil ; large / ailé : de 3/4 ; haut et mince : un peu de côté. Sur écran étroit (portrait) l'angle reste plus faible pour garder les deux créatures dans le cadre.
+      if (!ecart && hm0 <= 6 && moi && moi.userData.w) {
+        const u = moi.userData;
+        // la boîte est remesurée en direct (certains modèles se complètent après leur pose), modèle remis de face le temps de la mesure, au plus 2 fois par seconde
+        if (!u.tBoite || t - u.tBoite > 0.5) {
+          u.tBoite = t; const q = cbQ.copy(moi.quaternion); moi.quaternion.set(0, 0, 0, 1); moi.updateMatrixWorld(true);
+          const bs = cbBox.setFromObject(moi).getSize(cbV); if (bs.y > 0.05) { u.hv = bs.y; u.wv = bs.x; u.pv = bs.z; }
+          moi.quaternion.copy(q); moi.updateMatrixWorld(true);
+        }
+        const lh = u.hv || u.h, lw = u.wv || u.w, lp = u.pv || u.pr, lg = Math.max(lw, lp), rond = lg / Math.max(0.1, lh) >= 0.85;
+        const asp = window.innerWidth / window.innerHeight, thMax = 28 + 47 * Math.min(1, Math.max(0, (asp - 0.45) / 0.9));
+        const th = Math.min(thMax, rond ? 72 : lp > lw * 1.25 ? 75 : lw > lp * 1.25 ? 55 : 45) * Math.PI / 180;
+        const R = Math.hypot(recul, cote) * (rond ? 0.92 : 1) * (1 + 0.1 * Math.max(0, lg - 2)) * (asp < 1 ? 1 + (1 - asp) * 0.3 : 1);   // plus grande = un peu plus loin
+        poidsMoi = Math.min(0.7, 0.22 + 0.28 * Math.sin(th) + (asp < 1 ? (1 - asp) * 0.5 : 0));   // de côté, on vise le milieu entre les deux : ma créature n'est pas coupée à gauche de l'écran
+        recul = R * Math.cos(th); cote = R * Math.sin(th); if (rond) haut += 0.5 + (1 - Math.min(1, asp)) * 0.8;
+      }
       voulu.set(pm.x - d.x * recul - d.z * cote, a.y + haut, pm.z - d.z * recul + d.x * cote);
       // Codeur 307 : c'est MA créature qui est géante (Colossium 13 m, Titanor 8 m) : derrière elle on ne verrait que son dos et pas l'adversaire.
       // La caméra passe sur le côté, un peu du côté de l'adversaire (vue de 3/4 face), assez loin pour garder la tête entière
@@ -2439,7 +2461,7 @@ function boucle() {
     if (duo) camera.lookAt((pm.x + pa.x * 1.6) / 2.6, a.y - 0.4 + ha * 0.3, (pm.z + pa.z * 1.6) / 2.6);
     else if (hm0 > 6) camera.lookAt(pm.x + (pa.x - pm.x) * 0.5, a.y - 0.4 + grand * 0.45, pm.z + (pa.z - pm.z) * 0.5);   // Codeur 307 : ma créature géante
     else if (ecart) camera.lookAt(pa.x + (pm.x - pa.x) * 0.12, a.y - 0.4 + grand * 0.25, pa.z + (pm.z - pa.z) * 0.12);   // vise entre les deux
-    else camera.lookAt(pa.x + (pm.x - pa.x) * 0.22, a.y - 0.6 + ha * 0.3, pa.z + (pm.z - pa.z) * 0.22); // Codeur 315 : un peu vers ma créature (vue de 3/4) ; on vise un peu bas : les créatures restent au-dessus des boutons
+    else camera.lookAt(pa.x + (pm.x - pa.x) * poidsMoi, a.y - 0.6 + ha * 0.3, pa.z + (pm.z - pa.z) * poidsMoi); // Codeur 315 : un peu vers ma créature (vue de 3/4) ; on vise un peu bas : les créatures restent au-dessus des boutons
     // Codeur 298 : les buissons du bord de l'arène qui sont près de la caméra (les grosses boules au premier plan) sont cachés
     for (const bu of aBuissons) { bu.getWorldPosition(cbB); bu.visible = Math.hypot(cbB.x - camera.position.x, cbB.z - camera.position.z) > 16; }
     if (duo) animerDuo(t);

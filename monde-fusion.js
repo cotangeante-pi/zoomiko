@@ -13,7 +13,7 @@
 
 const FUSION_MONDE = (function () {
   const TAILLE_CASE = 128, ATTENTE_MS = 1000, PERIODE_MS = 250, LIMITE_BOITE = 60;
-  const F = { actif: !/[?&]sansfusion/.test(location.search), recs: new Map(), cases: new Map(), matieres: new Map(), img: 0, derniereScene: null, nbConstr: 0, msTotal: 0, msMax: 0, nbEnfants: -1, tScan: 0, tVeille: 0, pas: 0, pret: false };
+  const F = { actif: !/[?&]sansfusion/.test(location.search), recs: new Map(), cases: new Map(), matieres: new Map(), img: 0, derniereScene: null, nbConstr: 0, msTotal: 0, msMax: 0, nbEnfants: -1, tScan: 0, tVeille: 0, pas: 0, pret: false, parques: new Set(), caches: new Map() };
 
   // ----- signature d'un groupe : change dès qu'un descendant bouge, apparaît, disparaît ou se cache -----
   function signature(rec) {
@@ -24,12 +24,13 @@ const FUSION_MONDE = (function () {
       const mt = o.material; if (mt && mt.color) a += (mt.color.getHex() + (mt.emissive ? mt.emissive.getHex() * 3 : 0) + (mt.opacity || 0) * 7) * 0.0001;
       const p = o.position, s = o.scale, q = o.quaternion;
       a += (vis ? 1 : 0.37) * (p.x * 1.3 + p.y * 2.9 + p.z * 4.1 + s.x * 5.3 + s.y * 6.7 + s.z * 7.9 + q.x * 3.1 + q.y * 3.7 + q.z * 4.3 + q.w * 4.9);
-      b += (vis ? 2 : 0.5) * (p.x * 0.7 - p.y * 1.7 + p.z * 2.3 - s.x * 3.1 + s.y * 3.3 - s.z * 3.7 + q.x * 1.9 - q.y * 2.1 + q.z * 2.7 - q.w * 2.9 + n * 0.013);
+      b += (vis ? 2 : 0.5) * (p.x * 0.7 - p.y * 1.7 + p.z * 2.3 - s.x * 3.1 + s.y * 3.3 - s.z * 3.7 + q.x * 1.9 - q.y * 2.1 + q.z * 2.7 - q.w * 2.9);   // pas de terme lié à l'ordre : les pièces écartées sont ajoutées après les autres
     };
     for (let p = g; p && p !== scene; p = p.parent) terme(p, true);   // la racine et ses parents (leur visibilité est suivie à part : les modules cachent les groupes lointains)
     if (rec.direct) { for (const o of g.children) if (o.isMesh) terme(o, o.visible); }
     else g.traverse(o => { if (o !== g) terme(o, o.visible); });
-    return a + "|" + b + "|" + n;
+    if (rec.det) for (const d of rec.det) terme(d.o, d.o.visible);   // pièces retirées de la scène (Codeur 325) : toujours surveillées
+    return a.toFixed(4) + "|" + b.toFixed(4) + "|" + n;
   }
   function visibleChaine(g) { for (let p = g; p && p !== scene; p = p.parent) if (!p.visible) return false; return true; }
 
@@ -70,9 +71,80 @@ const FUSION_MONDE = (function () {
     return liste;
   }
 
+  // Codeur 325 : les originaux fusionnés (et les nœuds cachés depuis un moment) sont RETIRÉS de la liste d'enfants de leur parent (donc de la scène,
+  // du parcours du rendu et des comptes) mais gardent leur .parent : leurs matrices, leurs positions du monde et leurs modifications continuent de marcher.
+  // Dès que quelqu'un touche à un pièce retirée (parent.remove, clear, visible = true sur un nœud rangé), elle revient à sa place.
+  function surveiller(p) {
+    if (p.userData.fzSurv) { p.userData.fzSurv++; return; }
+    p.userData.fzSurv = 1;
+    p.remove = function (...a) { for (const o of a) rendreObjet(o); return THREE.Object3D.prototype.remove.apply(this, a); };
+    p.clear = function () { for (const o of this.userData.fzKids ? [...this.userData.fzKids] : []) rendreObjet(o); return THREE.Object3D.prototype.clear.call(this); };
+  }
+  function nePlusSurveiller(p) {
+    if (!p.userData.fzSurv || --p.userData.fzSurv > 0) return;
+    delete p.userData.fzSurv; delete p.remove; delete p.clear; delete p.userData.fzKids;
+  }
+  function rendreObjet(o) {   // quelqu'un veut cet objet : retour à sa place
+    if (!o || !o.userData) return;
+    if (o.userData.fzPark) desparquer(o, false);
+    else if (o.userData.fzRec) { const r = o.userData.fzRec; defusionner(r, false); }
+  }
+  function ajouterEnfantRange(p, o) { (p.userData.fzKids || (p.userData.fzKids = new Set())).add(o); }
   function ecarter(rec, oui) {
+    if (oui) {
+      const det = [];
+      for (const o of rec.meshes) { const p = o.parent; if (!p) continue; const i = p.children.indexOf(o); if (i >= 0) det.push({ o, p, i }); }
+      for (const d of det) {
+        const i = d.p.children.indexOf(d.o); if (i < 0) continue;
+        d.p.children.splice(i, 1); d.o.userData.fzRec = rec; surveiller(d.p); ajouterEnfantRange(d.p, d.o);
+      }
+      rec.det = det;
+    } else if (rec.det) {
+      const det = rec.det.slice().sort((a, b) => a.i - b.i); rec.det = null;
+      for (const d of det) {
+        delete d.o.userData.fzRec;
+        if (d.p.userData.fzKids) d.p.userData.fzKids.delete(d.o);
+        if (d.o.parent === d.p && d.p.children.indexOf(d.o) < 0) d.p.children.splice(Math.min(d.i, d.p.children.length), 0, d.o);
+        nePlusSurveiller(d.p);
+      }
+    }
     for (const o of rec.meshes) o.layers.set(oui ? 1 : 0);
     rec.ecarte = oui;
+  }
+  // nœuds cachés depuis plus de 1,5 s (groupes lointains cachés par un module, créatures sauvages invisibles) : rangés hors de la scène
+  function parquer(o) {
+    const p = o.parent; if (!p) return;
+    const i = p.children.indexOf(o); if (i < 0) return;
+    p.children.splice(i, 1);
+    o.userData.fzPark = { p, i }; F.parques.add(o); surveiller(p); ajouterEnfantRange(p, o);
+    Object.defineProperty(o, "visible", { configurable: true, enumerable: true, get() { return false; }, set(v) { if (v) desparquer(o, true); } });
+  }
+  function desparquer(o, montrer) {
+    const inf = o.userData.fzPark; if (!inf) return;
+    delete o.userData.fzPark; F.parques.delete(o); delete o.visible;
+    o.visible = !!montrer;
+    const p = inf.p;
+    if (p.userData.fzKids) p.userData.fzKids.delete(o);
+    if (o.parent === p && p.children.indexOf(o) < 0) p.children.splice(Math.min(inf.i, p.children.length), 0, o);
+    nePlusSurveiller(p);
+  }
+  function contientMaillage(o) { if (o.isMesh) return true; for (const c of o.children) if (contientMaillage(c)) return true; return false; }
+  function contientLumiere(o) { if (o.isLight) return true; for (const c of o.children) if (contientLumiere(c)) return true; return false; }
+  function parcours(o, now, nouveau, aRanger) {
+    for (const c of o.children) {
+      if (c.userData.fusionNon || c.isLight || c === camera) continue;
+      const r = F.recs.get(c); if (r && r.etat === "fusionne") continue;
+      if (c.visible === false) {
+        const t = F.caches.get(c) || now; nouveau.set(c, t);
+        if (now - t >= 1500 && contientMaillage(c) && !contientLumiere(c)) aRanger.push(c);
+      } else if (c.children.length) parcours(c, now, nouveau, aRanger);
+    }
+  }
+  function rangerCaches(now) {
+    const nouveau = new Map(), aRanger = [];
+    parcours(scene, now, nouveau, aRanger);
+    F.caches = nouveau;
+    for (const c of aRanger) { parquer(c); F.caches.delete(c); }
   }
   function caseDe(g) {
     const p = new THREE.Vector3(); g.getWorldPosition(p);
@@ -176,6 +248,7 @@ const FUSION_MONDE = (function () {
 
   // ----- un passage (toutes les 250 ms) -----
   function passage(now) {
+    rangerCaches(now);
     if (scene.children.length !== F.nbEnfants) scanner();
     let budget = 10;   // au plus 10 groupes passent à « fusionné » par passage
     for (const rec of [...F.recs.values()]) {
@@ -290,19 +363,28 @@ const FUSION_MONDE = (function () {
   const attente = setInterval(() => { if (brancher()) clearInterval(attente); }, 100);
   F.rendre = function () {   // tout remettre comme avant
     for (const rec of F.recs.values()) if (rec.ecarte) ecarter(rec, false);
+    for (const o of [...F.parques]) desparquer(o, false);
+    F.caches.clear();
     for (const c of F.cases.values()) liberer(c);
     F.cases.clear(); F.recs.clear(); F.nbEnfants = -1; F.pret = false;
   };
   F.diag = function () {   // pour les essais : l'état de chaque groupe
     return [...F.recs.values()].map(r => ({ etat: r.etat, meshes: r.meshes.length, tous: (() => { let n = 0; r.g.traverse(o => { if (o.isMesh) n++; }); return n; })(), prof: r.prof, direct: !!r.direct, visible: r.g.visible, ch: r.changes, cles: Object.keys(r.g.userData || {}).join(","), x: Math.round(r.g.position.x), z: Math.round(r.g.position.z) }));
   };
+  F.activer = function (oui) {   // essais : coupe ou remet la fusion (tout revient à l'état d'origine quand on la coupe)
+    oui = oui !== false; if (oui === F.actif) return F.actif;
+    F.actif = oui; if (!oui) F.rendre();
+    return F.actif;
+  };
+  F.desactiver = function () { return F.activer(false); };
   F.cles = () => [...F.matieres.keys()];
   F.stats = function () {
     let fus = 0, dyn = 0, ec = 0, dbl = 0;
     for (const r of F.recs.values()) { if (r.etat === "fusionne") { fus++; ec += r.meshes.length; } else if (r.etat === "dyn") dyn++; }
     for (const c of F.cases.values()) dbl += c.doubles.length;
-    return { constructions: F.nbConstr, msMax: Math.round(F.msMax), msTotal: Math.round(F.msTotal), groupes: F.recs.size, fusionnes: fus, dynamiques: dyn, doubles: dbl, originauxEcartes: ec };
+    return { actif: F.actif, rangesHors: F.parques.size, constructions: F.nbConstr, msMax: Math.round(F.msMax), msTotal: Math.round(F.msTotal), groupes: F.recs.size, fusionnes: fus, dynamiques: dyn, doubles: dbl, originauxEcartes: ec };
   };
   // les réglages de la caméra : la couche 1 n'est jamais activée, donc les originaux écartés ne sont pas dessinés (ni dans les ombres)
   return F;
 })();
+window.FUSION_MONDE = FUSION_MONDE;   // Codeur 325 : un « const » global n'est pas une propriété de window ; exposé pour les essais (stats(), activer(), desactiver())

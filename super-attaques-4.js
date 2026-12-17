@@ -7,7 +7,12 @@
   if (!W.SUPERS || !W.SUPERS.ajouter) { console.error("super-attaques-4 : super-attaques-1.js doit être chargé avant"); return; }
   if (W.SUPERS.v4) return;
   W.SUPERS.v4 = true;
-  const S = W.SUPERS.ajouter;
+  // Codeur 327 : si super-attaques-3.js n'a pas pu se charger (réseau coupé), ses gabarits (chaine, embuscade, bondir) manquent : repli propre sur un gabarit de -1, sans message
+  const REPLI = { chaine: "salve", embuscade: "ruee", bondir: "ruee" };
+  const S = function (petite, nom, gab, params, quand, pt) {
+    const ok = W.SUPERS.DEF[gab] || (W.SUPERS.ALIAS && W.SUPERS.ALIAS[gab]);
+    return W.SUPERS.ajouter(petite, nom, ok ? gab : (REPLI[gab] || "nova"), ok ? params : { c: params && params.c, c2: params && params.c2 }, quand, pt);
+  };
 
   // Narvalgel (narval) : charge de corne de glace, une traînée de givre qui ralentit, un éclat de froid à l'arrivée
   S("Narvalgel", "Charge de corne de glace", "ruee", { c: 0x9fd8ff, c2: 0xeaf8ff, m: 1.9, traine: "zone", zr: 1.3, zm: 0.12, zl: 1.2, fin: { r: 4.6, m: 0.8, push: 8, lent: 1.2, vagues: 1 } });

@@ -324,7 +324,10 @@
       partie.guidePrairie = true;
       var g = document.createElement("div"); g.id = "acc_guide"; g.setAttribute("role", "status");
       g.innerHTML = '<span class="acc_fl" aria-hidden="true">&#9650;</span><span>Une créature t&#39;attend dans la prairie : suis la flèche !</span>';
-      var st = document.createElement("style"); st.textContent = "#acc_guide{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;max-width:min(92vw,440px);display:flex;align-items:center;gap:10px;background:#fff8dc;color:#33410f;border:3px solid #e2b23a;border-radius:16px;padding:6px 14px;font:700 16px system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.3);pointer-events:none}.acc_fl{display:inline-block;font-size:30px;line-height:1;color:#2f7a2b;transition:transform .15s linear}";
+      var st = document.createElement("style"); st.textContent = "#acc_guide{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;max-width:min(92vw,440px);display:flex;align-items:center;gap:10px;background:#fff8dc;color:#33410f;border:3px solid #e2b23a;border-radius:16px;padding:6px 14px;font:700 16px system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.3);pointer-events:none}.acc_fl{display:inline-block;font-size:30px;line-height:1;color:#2f7a2b;transition:transform .15s linear}" +
+        // Codeur 324 : sur téléphone le conseil ne couvre ni la mini-carte, ni les Pièces, ni le lieu : portrait = sous les Pièces, à gauche de la mini-carte ; paysage = en haut entre la carte de ma créature et les boutons ? et menu
+        "@media (max-width:520px) and (orientation:portrait){#acc_guide{left:12px;top:112px;transform:none;max-width:calc(100% - 160px);padding:5px 10px;font-size:14px;gap:8px}.acc_fl{font-size:24px}}" +
+        "@media (max-height:520px) and (orientation:landscape){#acc_guide{left:228px;top:8px;transform:none;max-width:calc(100% - 228px - 120px);padding:4px 10px;font-size:14px}.acc_fl{font-size:24px}}";
       g.appendChild(st); document.body.appendChild(g);
       var fl = g.querySelector(".acc_fl"), x0 = null, z0 = null, libre = 0;
       var iv = setInterval(function () {

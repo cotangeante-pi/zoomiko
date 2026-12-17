@@ -6,7 +6,7 @@
 window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Rivetin": 0.455,   // Codeur 303 : famille Supergiga (235) renforcée en stats ; facteurs mesurés (BUGS.md)
   "Engrenot": 0.513,
-  "Titanor": 0.767,
+  "Titanor": 0.757,   // Codeur 326 : 0,767 -> 0,757 (1 contre 1 contre Solgriffe mesuré 66 % sur 600 matchs)
   "Aiglorial": 0.786,
   "Aigrenuage": 1.599,
   "Aigrettin": 1.365,
@@ -36,7 +36,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Azurin": 1.602,
   "Bambouli": 0.835,
   "Banquisard": 0.978,
-  "Banquisor": 0.784,
+  "Banquisor": 0.82,   // Codeur 326 : 0,784 -> 0,82 (seul contre 3 : 43 % sur 351 matchs)
   "Barbillon": 0.994,
   "Barbotor": 1.018,
   "Barrageur": 1.051,
@@ -113,7 +113,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Chouettin": 0.657,
   "Chromaure": 0.796,
   "Chromel": 0.806,
-  "Chromérion": 0.638,
+  "Chromérion": 0.70,   // Codeur 326 : 0,638 -> 0,70 (seul contre 3 : 45 % sur 350 matchs)
   "Chrysanite": 1.639,
   "Chrysazur": 1.635,
   "Chênarque": 0.793,

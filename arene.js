@@ -59,7 +59,7 @@
     soinBuisson: 0.012,   // un blessé qui se repose dans un buisson, sans être vu, regagne 2,5 % de vie par seconde (jusqu'à 60 %)
     iaAncienne: false,    // Codeur 287 : vrai = l'ancienne IA de ce fichier (pour comparer en simulation) ; faux = arene-ia.js (3 niveaux)
     vsOrdinaire: { Titanor: { inflige: 0.8, subi: 2.2 } },   // Codeur 319 : multiplicateurs de dégâts de Titanor face aux créatures ordinaires (pas face aux Majestueux / Supergiga : son 1 contre 1 ne bouge pas)
-    groupeGros: { 2: { inflige: 1, subi: 1 }, 3: { inflige: 0.65, subi: 2 } },   // Codeur 319 : multiplicateurs de dégâts infligés / subis par une grosse créature (Majestueux / Supergiga) selon le nombre de grosses dans son équipe (2, 3) ; 1 = rien
+    groupeGros: { 2: { inflige: 1, subi: 1 }, 3: { inflige: 0.6, subi: 2 } },   // Codeur 326 : 0,65 -> 0,6 (3 Majestueux ensemble 89 % -> ~80-84 %) ; Codeur 319 : multiplicateurs de dégâts infligés / subis par une grosse créature (Majestueux / Supergiga) selon le nombre de grosses dans son équipe (2, 3) ; 1 = rien
     mixte: { actif: true, portee: 13, poing: 1.0, eclair: 0.75, plafondColossium: 14, saut: { 3: 0.5, 4: 0.5 } },   // Codeur 310 : Supergiga : actif = faux : retour à l'ancien comportement (poing seul, 9 m ; pour comparer en simulation) ; portée de l'éclair (m), multiplicateurs de dégâts du poing / de l'éclair (avant : le seul coup était de près, x1) ; taille max de Colossium en arène (m) (9 m pour les autres)
     vueFurtif: 3.4,       // Codeur 287 : un créature « invisible » (voile, embuscade) n'est vue par l'IA ennemie que de moins de 3,4 m (on voit le buisson bouger)
   };
@@ -419,6 +419,8 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
 #ar-ui .ar-sc { font-size: 18px; padding: 10px 16px; min-height: 52px; } #ar-ui .ar-sc small { display:inline; color: inherit; margin: 0; }
 #ar-ui .ar-pick { display:block; width:100%; font: inherit; color: inherit; border: 3px solid transparent; cursor:pointer; } #ar-ui .ar-pick.sel { border-color: #e2b23a; background:#dff0cf; } #ar-ui .ar-pick:focus-visible { outline: 4px solid #e2b23a; }
 #ar-ui .ar-ord { display:inline-block; min-width: 38px; text-align:center; background:#c9d3c0; color:#1f2a1f; border-radius: 8px; padding: 1px 7px; margin-right: 6px; font-weight: 800; font-size: 14px; } #ar-ui .ar-pick.sel .ar-ord { background:#2f7a2b; color:#fff; }
+#ar-ui .ar-mini { display: none; margin-top: 2px; border-radius: 10px; border: 2px solid rgba(255,255,255,.75); background: rgba(20,40,24,.6); box-shadow: 0 2px 6px rgba(0,0,0,.35); pointer-events: none; }   /* Codeur 323 : mini-carte sous la colonne des adversaires */
+#ar-ui .ar-note { margin: 0; color: #3d4a38; text-align: left; } #ar-ui .ar-note small { font-size: 13px; }
 #ar-ui .ar-rel { font-size: 13px; text-align:left; background:#f1f4ec; border-radius: 10px; padding: 4px 9px; margin-top: 4px; } #ar-ui .ar-rel.adv { background:#f8ebe4; }
 #ar-ui .ar-c b { font-size: 14px; } #ar-ui .ar-c .ar-k { display:inline-block; background:#ffe14a; color:#222; border-radius:5px; padding:0 5px; margin-right:5px; font-weight:700; font-size:12px; }
 #ar-ui .ar-bv { height: 7px; border-radius: 4px; background: rgba(255,255,255,.25); margin-top: 3px; overflow: hidden; }
@@ -439,9 +441,9 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
 #ar-ui .ar-msg span { background: rgba(20,40,24,.78); border-radius: 10px; padding: 3px 12px; }
 #ar-ui .ar-fen { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background: rgba(10,25,12,.55); pointer-events:auto; padding: 12px; overflow:auto; }
 #ar-ui .ar-boite { background: rgba(250,252,246,.96); color: #1f2a1f; border-radius: 18px; padding: 18px 22px; max-width: 760px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.4); text-align:center; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
-#ar-ui .ar-def { display: none; margin: 0 auto 4px; width: fit-content; max-width: 92%; padding: 1px 12px; border-radius: 10px; background: rgba(250,252,246,.97); box-shadow: 0 0 8px 6px rgba(250,252,246,.97); font-size: 13px; font-weight: 800; color: #2f5d2b; animation: ar-def 1s ease-in-out infinite alternate; } @keyframes ar-def { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
-#ar-ui .ar-boite.def .ar-def { display: block; }
-#ar-ui .ar-bas { position: sticky; bottom: -18px; margin: 8px -22px -18px; padding: 8px 12px 12px; background: linear-gradient(rgba(250,252,246,0), rgba(250,252,246,.98) 22%); z-index: 2; }
+#ar-ui .ar-def { display: block; visibility: hidden; margin: 0 auto 2px; height: 20px; line-height: 20px; font-size: 13px; font-weight: 800; color: #2f5d2b; cursor: pointer; animation: ar-def 1s ease-in-out infinite alternate; } @keyframes ar-def { from { transform: translateY(-2px); } to { transform: translateY(2px); } }   /* Codeur 323 : l'indice a sa place réservée dans la barre du bas (il ne recouvre plus le texte) */
+#ar-ui .ar-boite.def .ar-def { visibility: visible; }
+#ar-ui .ar-bas { position: sticky; bottom: -18px; margin: 8px -22px -18px; padding: 4px 12px 12px; background: rgba(250,252,246,1); box-shadow: 0 -6px 10px -4px rgba(40,60,40,.25); z-index: 2; }
 #ar-ui .ar-fl { position: absolute; left: 0; top: 0; display: none; flex-direction: column; align-items: center; pointer-events: none; will-change: transform; z-index: 2; }
 #ar-ui .ar-fl i { display:block; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 30px solid #f2683f; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
 #ar-ui .ar-fl span { margin-top: 2px; background: rgba(150,40,20,.85); border: 2px solid #fff; border-radius: 9px; padding: 0 6px; font-size: 12px; font-weight: 800; white-space: nowrap; }
@@ -511,6 +513,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       (eq === 0 ? M.ui.g : M.ui.d).appendChild(c);
       M.ui.cartes[eq * 3 + sl.s] = { c, nom: c.querySelector("b"), niv: c.querySelector("small"), pips: pips.children, pv: c.querySelector(".ar-bv > i"), sup: c.querySelector(".ar-bs > i"), dernier: -1, dernierS: -1, etat: "", cur: null, pk: "" };
     });
+    M.ui.mini = document.createElement("canvas"); M.ui.mini.className = "ar-mini"; M.ui.d.appendChild(M.ui.mini); M.ui.miniT = 0; M.ui.miniStat = null;
     if (tactile()) construireTactile();
     ecranAvant();
   }
@@ -521,12 +524,12 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     const rel = (sl, adv) => `<div class="ar-rel${adv ? " adv" : ""}">${sl.relais.map(f => `<b>${esc(nomDe(f))}</b> <small>niv. ${f.niv}</small>`).join(" › ")}</div>`;
     const modes = Object.keys(ARENE.modes).map(k => `<button class="ar-ch" type="button" data-mode="${k}">${esc(ARENE.modes[k].nom)}</button>`).join("");
     const cartes = `<button class="ar-ch" type="button" data-carte="hasard">Au hasard</button>` + Object.keys(ARENE_CARTES).map(k => `<button class="ar-ch" type="button" data-carte="${k}">${esc(ARENE_CARTES[k].nom)}</button>`).join("");
-    const allies = M.slots[0].slice(1), advs = M.slots[1];
+    const allies = M.slots[0].slice(1), advs = M.slots[1], repos = sl0.relais.length > REG.relais.taille;
     M.ui.fen.innerHTML = `<div class="ar-fen"><div class="ar-boite">
       <h1>${esc(M.options.titre || "Arène")}</h1>${M.options.infoAvant ? `<p>${M.options.infoAvant}</p>` : ""}
       ${M.options.sansChoix ? "" : `<div class="ar-choix"><h2>Le mode</h2>${modes}</div><div class="ar-choix"><h2>La carte</h2>${cartes}</div>`}
       <p class="ar-desc" id="ar-desc"></p>
-      <div class="ar-vs"><div class="ar-eq"><h2>${sl0.relais.length > 1 ? "Tes créatures : touche-les dans l'ordre où elles entrent" + (REG.relais.taille < sl0.relais.length ? " (les " + REG.relais.taille + " premières jouent, l'autre se repose)" : "") : "Ta créature"}</h2>${sl0.relais.map((f, i) => `<button class="ar-p ar-pick" type="button" data-i="${i}">${ligne(f, false)}</button>`).join("")}${allies.length ? `<h2>Tes deux alliés (l'ordinateur)</h2>${allies.map(sl => rel(sl, false)).join("")}` : `<p><small>Tu joues seul contre trois !</small></p>`}</div><div class="ar-big">contre</div><div class="ar-eq"><h2>${advs.length} adversaires (l'ordinateur)</h2>${advs.map(sl => rel(sl, true)).join("")}<p><small>Une seule créature par combattant sur le terrain : quand elle est K.O., la suivante arrive.</small></p></div></div>
+      <div class="ar-vs"><div class="ar-eq"><h2>${sl0.relais.length > 1 ? "Tes créatures : touche-les dans l'ordre où elles entrent" : "Ta créature"}</h2>${repos ? `<p class="ar-note"><small>${NOMBRES[REG.relais.taille].replace(/^./, c => c.toUpperCase())} créature${REG.relais.taille > 1 ? "s" : ""} jouent, l'autre reste au repos : elle ne joue pas ce match, mais elle gagne quand même de l'expérience.</small></p>` : ""}${sl0.relais.map((f, i) => `<button class="ar-p ar-pick" type="button" data-i="${i}">${ligne(f, false)}</button>`).join("")}${allies.length ? `<h2>Tes deux alliés (l'ordinateur)</h2>${allies.map(sl => rel(sl, false)).join("")}` : `<p><small>Tu joues seul contre trois !</small></p>`}</div><div class="ar-big">contre</div><div class="ar-eq"><h2>${advs.length} adversaires (l'ordinateur)</h2>${advs.map(sl => rel(sl, true)).join("")}<p><small>${REG.relais.taille > 1 ? "Chacun a " + NOMBRES[REG.relais.taille] + " créatures, mais une seule sur le terrain : quand elle est K.O., la suivante arrive." : "Chacun a une seule créature."}</small></p></div></div>
       <p><small>Niveau des adversaires : ${NOMS_IA[M.iaNiveau] || "normal"}</small></p>
       <p><small>${tactile() ? "Joystick à gauche pour bouger ; boutons à droite : attaque, super, esquive." : "ZQSD ou flèches : bouger · Espace ou clic : attaquer · E : super · Maj : esquive"}</small></p>
       <div class="ar-bas"><div class="ar-def" id="ar-def">▼ Fais défiler : il y a la suite (tes alliés)</div><button class="ar-bt v" id="ar-go" type="button">Commencer</button><button class="ar-bt" id="ar-ret" type="button">Retour</button></div></div></div>`;
@@ -620,8 +623,39 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     M.slots[1].forEach((sl, n) => poser(F[n], sl.actif, false));
     if (M.ui.flAl) M.slots[0].forEach((sl, n) => poser(M.ui.flAl[n], sl.actif && sl.actif !== M.hum ? sl.actif : null, true));
   }
+  // Codeur 323 : mini-carte (canvas 2D, ~10 images/s) : contour du terrain, rochers et buissons simplifiés, moi (doré), alliés (bleu), ennemis (rouge, seulement vus : e.vu[0])
+  function majMini(dt) {
+    const cv = M.ui.mini; if (!cv) return;
+    const voir = (M.phase === "jeu" || M.phase === "compte") && !!M.hum && !M.evo && !!M.carte && !!M.carte.demi;
+    if (voir !== !!M.ui.miniVu) { M.ui.miniVu = voir; cv.style.display = voir ? "block" : "none"; }
+    if (!voir) return;
+    M.ui.miniT += dt; if (M.ui.miniT < 0.1) return; M.ui.miniT = 0;
+    const W = window.innerWidth, H = window.innerHeight, grand = Math.min(W, H) >= 560 && W >= 760 && !tactile(), pays = tactile() && W > H, S = grand ? 124 : pays ? 72 : 80;
+    const cible = pays ? M.ui.g : M.ui.d; if (cv.parentNode !== cible) cible.appendChild(cv);   // paysage tactile : sous les cartes de gauche (à droite il y a les boutons)
+    cv.style.alignSelf = pays ? "flex-start" : "";   // petite en tactile et en portrait
+    const A = M.carte.demi.a, B = M.carte.demi.b, k = (S - 4) / (2 * Math.max(A, B)), w = Math.round(2 * A * k) + 4, h = Math.round(2 * B * k) + 4;
+    if (cv.width !== w || cv.height !== h || !M.ui.miniStat || M.ui.miniStat.carte !== M.carte) {   // la couche fixe : terrain, rochers, buissons (refaite si la carte ou la taille change)
+      cv.width = w; cv.height = h; cv.style.width = w + "px"; cv.style.height = h + "px";
+      const st = document.createElement("canvas"); st.width = w; st.height = h; const g = st.getContext("2d");
+      const px = x => 2 + (x + A) * k, pz = z => 2 + (z + B) * k;
+      g.fillStyle = "#7fae62"; const pas = Math.max(1, Math.floor(Math.min(w, h) / 70));
+      for (let j = 0; j < h; j += pas) for (let i = 0; i < w; i += pas) { const x = (i + pas / 2 - 2) / k - A, z = (j + pas / 2 - 2) / k - B; if (M.carte.dedans(x, z, 0)) g.fillRect(i, j, pas, pas); }
+      g.fillStyle = "rgba(40,100,40,.9)"; for (const u of M.carte.buissons) { g.beginPath(); g.arc(px(u.x), pz(u.z), Math.max(2, u.r * k), 0, 6.283); g.fill(); }
+      g.fillStyle = "#6b6358"; for (const u of M.carte.obstacles) { g.beginPath(); g.arc(px(u.x), pz(u.z), Math.max(1.5, u.r * k), 0, 6.283); g.fill(); }
+      M.ui.miniStat = { carte: M.carte, can: st, k, A, B };
+    }
+    const T = M.ui.miniStat, g = cv.getContext("2d"), kk = T.k;
+    g.clearRect(0, 0, cv.width, cv.height); g.drawImage(T.can, 0, 0);
+    const pt = (f, col, r, bord) => { const x = 2 + (f.x + T.A) * kk, z = 2 + (f.z + T.B) * kk; g.beginPath(); g.arc(x, z, r, 0, 6.283); g.fillStyle = col; g.fill(); g.lineWidth = 1.5; g.strokeStyle = bord; g.stroke(); };
+    for (const f of M.tous) {
+      if (f.ko || f === M.hum || f.equipe !== 1 || !f.vu[0]) continue;   // un ennemi caché dans un buisson n'apparaît pas
+      pt(f, "#f2483f", 3.5, "#fff");
+    }
+    for (const f of M.tous) if (!f.ko && f !== M.hum && f.equipe === 0) pt(f, "#3f9bff", 3.5, "#fff");
+    pt(M.hum, "#ffd23a", 4.5, "#5a3a00");
+  }
   function majInterface() {
-    majFleches();
+    majFleches(); majMini(M.dtUi || 0.016);
     for (let eq = 0; eq < 2; eq++) for (const sl of M.slots[eq]) {
       const u = M.ui.cartes[eq * 3 + sl.s], f = sl.actif || sl.dernier || sl.relais[0], fini = !candidats(sl).length && !sl.actif;
       if (u.cur !== f) { u.cur = f; u.nom.textContent = nomDe(f); u.niv.textContent = "niv. " + f.niv; }
@@ -1696,7 +1730,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     majCamera(dtBrut, t);
     majHauts(dtBrut);
     if (M.rec) majGraines(dtBrut, t);
-    majInterface();
+    M.dtUi = dt; majInterface();
     rendre(t0);
   }
   // les gros décors (rochers, arbres du terrain) deviennent transparents quand ils cachent une créature, vu de la caméra
@@ -1875,12 +1909,13 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   }
 
   // ---------- accès publics ----------
+  const NOMBRES = ["aucune", "une", "deux", "trois"];   // Codeur 323 : les textes du relais viennent de REG.relais.taille
   const ARENE = {
     reglages: REG, choisirEquipeAdverse, statsArene, superAttaque, SUPER_DE, simuler, niveauIA,
     // un mode = { nom, texte, victoire, defaite, duree, init(M), maj(M, dt), surKO(M, f, src), fini(M) -> null | 0 | 1 (équipe gagnante) }
     modes: {
       dernier: {
-        nom: "Le dernier debout", texte: "Chaque combattant a trois créatures qui se relaient : quand l'une est à bout de forces, elle rentre se reposer, sans mal, et la suivante la remplace. L'équipe qui a encore une créature en réserve gagne.",
+        nom: "Le dernier debout", get texte() { const n = REG.relais.taille; return n > 1 ? "Chaque combattant joue avec " + NOMBRES[n] + " créatures qui se relaient : quand l'une est à bout de forces, elle rentre se reposer, sans mal, et la suivante la remplace. L'équipe qui a encore une créature en réserve gagne." : "Chaque combattant joue avec une seule créature. L'équipe qui a encore une créature debout gagne."; },
         victoire: "Ton équipe est la dernière debout.", defaite: "Ce n'est que partie remise : une autre équipe, une autre chance.", duree: REG.dureeMax,
         fini(Mm) {
           const vivants = [restantes(0), restantes(1)];   // Codeur 305 : créatures pas encore K.O. (sur le terrain ou en réserve)
