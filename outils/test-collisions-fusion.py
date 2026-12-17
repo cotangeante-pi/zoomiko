@@ -87,6 +87,23 @@ def lancer(b, url, tag):
         px, pz = course(sx, sz, cap, 90)
         R["zones"][nom] = {"dist": round(math.hypot(px - z[0], pz - z[1]), 2), "B": round(B, 2), "pos": [round(px, 2), round(pz, 2)]}
         log(tag, "zone", nom, R["zones"][nom])
+    if tag == "fus":   # Codeur 328 : aucun double orphelin (groupes retirés, sous-groupes d'un parent retiré, géométries libérées)
+        pg.evaluate("joueur.position.set(%f,sol(%f,%f),%f)" % (dep[0], dep[0], dep[1], dep[1])); images(pg, 10)
+        R["orph_avant"] = pg.evaluate("(()=>{const s=FUSION_MONDE.stats();return [s.fusionnes,s.doubles,FUSION_MONDE.orphelins()]})()")
+        pg.evaluate("""(()=>{window.__T=[];const mk=(x,z)=>{const g=new THREE.Group();for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0x3366ff+i*90}));m.position.set(i*0.5,0.5+i*0.2,0);g.add(m)}g.position.set(x,sol(x,z),z);return g};
+          const x0=joueur.position.x+20,z0=joueur.position.z+20;
+          for(let k=0;k<4;k++){const g=mk(x0+k*6,z0);scene.add(g);window.__T.push(['remove',g])}
+          for(let k=0;k<4;k++){const h=new THREE.Group();const g=mk(0,0);h.add(g);h.position.set(x0+k*6,sol(x0,z0+8),z0+8);scene.add(h);window.__T.push(['parent',h,g])}
+          for(let k=0;k<4;k++){const g=mk(x0+k*6,z0+16);scene.add(g);window.__T.push(['libere',g])}
+          for(let k=0;k<4;k++){const g=mk(x0+k*6,z0+24);scene.add(g);window.__T.push(['visible',g])}})()""")
+        images(pg, 90)
+        R["orph_pendant"] = pg.evaluate("(()=>{const s=FUSION_MONDE.stats();return [s.fusionnes,s.doubles,FUSION_MONDE.orphelins()]})()")
+        pg.evaluate("""(()=>{for(const t of window.__T){const g=t[1];if(t[0]==='remove')scene.remove(g);else if(t[0]==='parent')scene.remove(g);else if(t[0]==='libere'){scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}else g.visible=false}})()""")
+        images(pg, 12)
+        R["orph_apres"] = pg.evaluate("(()=>{const s=FUSION_MONDE.stats();let ds=0;for(const o of scene.children)if(o.userData&&o.userData.fusionDouble)ds++;return [s.fusionnes,s.doubles,FUSION_MONDE.orphelins(),ds]})()")
+        pg.evaluate("""(()=>{for(const t of window.__T){const g=t[1];if(g.parent)g.parent.remove(g)}})()"""); images(pg, 10)
+        R["orph_fin"] = pg.evaluate("(()=>{const s=FUSION_MONDE.stats();return [s.fusionnes,s.doubles,FUSION_MONDE.orphelins()]})()")
+        log(tag, "orphelins", R["orph_avant"], R["orph_pendant"], R["orph_apres"], R["orph_fin"])
     if tag == "fus":   # l'interface : activer(false) remet la scène d'origine
         R["api"] = pg.evaluate("[typeof FUSION_MONDE.stats, typeof FUSION_MONDE.activer, typeof FUSION_MONDE.desactiver]")
         pg.evaluate("joueur.position.set(%f,sol(%f,%f),%f)" % (dep[0], dep[0], dep[1], dep[1])); images(pg, 30)
@@ -106,13 +123,18 @@ def verifier(A, B):
         a, b = A["trajets"][n], B["trajets"][n]; d = max(abs(a[0] - b[0]), abs(a[1] - b[1]))
         # une course libre (rien ne l'arrête) dépend de l'image où la touche est vue (+-2 images = +-1,1 m) : seule une course arrêtée par un obstacle ou le bord prouve les collisions
         libre = n in A.get("libres", []) or n in B.get("libres", [])
-        tol = 1.2 if libre else TOL
+        tol = 2.2 if libre else TOL   # Codeur 328 : +-2 images de chaque côté = 4 images = 2,2 m au plus (mesuré : 1,5 à 1,6 m entre deux exécutions)
         t("trajet %s : même arrêt (+-%.1f m%s)" % (n, tol, ", course libre" if libre else ""), d <= tol, "avec %s sans %s (écart %.2f)" % ([round(v, 1) for v in a], [round(v, 1) for v in b], d))
     for n in A["zones"]:
         a, b = A["zones"][n], B["zones"].get(n)
         if isinstance(a, str) or isinstance(b, str): print("  --   zone %s : %s / %s" % (n, a, b)); continue
         bloque = a["dist"] >= a["B"] - 1.0
         t("zone fermée « %s » : bloque toujours, même arrêt" % n, bloque and abs(a["pos"][0] - b["pos"][0]) <= TOL and abs(a["pos"][1] - b["pos"][1]) <= TOL, "arrêt à %s m du centre (bord %s) / sans %s" % (a["dist"], a["B"], b["dist"]))
+    if "orph_avant" in A:
+        av, pe, ap, fi = A["orph_avant"], A["orph_pendant"], A["orph_apres"], A["orph_fin"]
+        t("groupes de passage : fusionnés pendant (+8 ou plus)", pe[0] >= av[0] + 8, "avant %s pendant %s" % (av[:2], pe[:2]))
+        t("aucun double orphelin après remove / parent retiré / géométrie libérée", ap[2] == {"groupesHorsScene": 0, "doublesSansGroupe": 0} and fi[2] == {"groupesHorsScene": 0, "doublesSansGroupe": 0} and av[2] == {"groupesHorsScene": 0, "doublesSansGroupe": 0}, "après %s fin %s" % (ap, fi))
+        t("les 16 groupes ajoutés puis retirés ne laissent aucune fiche fusionnée (+-3)", abs(ap[0] - (pe[0] - 16)) <= 3 and abs(fi[0] - (pe[0] - 16)) <= 3 and ap[3] <= pe[1], "pendant %d après %d fin %d ; doubles dans la scène après %d" % (pe[0], ap[0], fi[0], ap[3]))
     t("FUSION_MONDE exposé (stats, activer, desactiver)", A.get("api") == ["function"] * 3, str(A.get("api")))
     t("fusion active : groupes fusionnés > 0", bool(A["fusion"]) and A["fusion"]["fusionnes"] > 0, str(A["fusion"]))
     d = A.get("desactiver") or {}

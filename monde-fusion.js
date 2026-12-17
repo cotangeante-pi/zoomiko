@@ -32,6 +32,7 @@ const FUSION_MONDE = (function () {
     if (rec.det) for (const d of rec.det) terme(d.o, d.o.visible);   // pièces retirées de la scène (Codeur 325) : toujours surveillées
     return a.toFixed(4) + "|" + b.toFixed(4) + "|" + n;
   }
+  function dansScene(g) { for (let p = g; p; p = p.parent) if (p === scene) return true; return false; }   // Codeur 328 : le groupe est-il encore (indirectement) dans la scène ?
   function visibleChaine(g) { for (let p = g; p && p !== scene; p = p.parent) if (!p.visible) return false; return true; }
 
   // ----- les maillages d'un groupe qu'on peut fusionner -----
@@ -239,6 +240,25 @@ const FUSION_MONDE = (function () {
     const k = rec.case; rec.meshes = []; salir(k);
     rec.etat = definitif ? "dyn" : "obs"; rec.sig = null; rec.t0 = 0;
   }
+  // Codeur 328 : le groupe a quitté la scène (retiré, libéré, parent retiré...) : ses originaux reviennent dans leur groupe, son double disparaît à la prochaine construction du carré.
+  // Avant, on testait seulement `g.parent` : un sous-groupe d'un modèle retiré (coupé par couper()) gardait son parent, restait « fusionné » et son double flottait dans la scène.
+  function retirer(rec) {
+    if (rec.ecarte) ecarter(rec, false);
+    if (rec.etat === "fusionne") salir(rec.case);
+    rec.meshes = []; rec.etat = "dyn"; rec.sig = null;
+    for (const [k, r] of F.recs) if (r === rec) { F.recs.delete(k); break; }   // oublié : s'il revient dans la scène, scanner() le reprend à zéro
+  }
+  // un groupe fusionné dont une géométrie est libérée (dispose) : on le défait aussitôt
+  function surveillerGeometrie(rec) {
+    for (const o of rec.meshes) {
+      const geo = o.geometry, u = geo.userData;
+      if (!u.fzRecs) {
+        u.fzRecs = new Set();
+        geo.addEventListener("dispose", () => { const l = [...u.fzRecs]; u.fzRecs.clear(); for (const r of l) if (r.etat === "fusionne") { if (dansScene(r.g)) defusionner(r, false); else retirer(r); } });
+      }
+      u.fzRecs.add(rec);
+    }
+  }
   function devenirDynamique(rec) {
     rec.changes++;
     const fin = rec.changes > 2;
@@ -252,9 +272,9 @@ const FUSION_MONDE = (function () {
     if (scene.children.length !== F.nbEnfants) scanner();
     let budget = 10;   // au plus 10 groupes passent à « fusionné » par passage
     for (const rec of [...F.recs.values()]) {
-      if (rec.etat === "dyn") continue;
       const g = rec.g;
-      if (!g.parent) { if (rec.ecarte) ecarter(rec, false); salir(rec.case); rec.meshes = []; rec.etat = "dyn"; continue; }
+      if (rec.etat === "dyn") { if (!dansScene(g)) retirer(rec); continue; }   // Codeur 328 : un groupe animé retiré de la scène est oublié (plus de fiche qui traîne)
+      if (!dansScene(g)) { retirer(rec); continue; }   // Codeur 328 : plus dans la scène (lui-même ou un de ses parents a été retiré) : le double disparaît
       const s = signature(rec);
       if (rec.etat === "fusionne") { if (s !== rec.sig) devenirDynamique(rec); continue; }
       // observation
@@ -270,6 +290,7 @@ const FUSION_MONDE = (function () {
       if (m.length < 3) { rec.etat = "dyn"; continue; }   // trop petit pour que ça vaille la peine
       budget--;
       rec.meshes = m; rec.case = caseDe(g); rec.etat = "fusionne";
+      surveillerGeometrie(rec);
       if (!F.cases.has(rec.case)) F.cases.set(rec.case, { doubles: [], sale: true });
       F.cases.get(rec.case).sale = true; ecarter(rec, true);
     }
@@ -281,7 +302,7 @@ const FUSION_MONDE = (function () {
     const now = performance.now();
     if (!F.pret) { try { F.pret = !!pret && scene.children.length > 300; } catch (e) { F.pret = false; } if (F.pret) { scanner(); F.tVeille = now; } return; }
     if (now - F.tVeille >= PERIODE_MS) { F.tVeille = now; passage(now); }
-    for (const rec of F.recs.values()) if (rec.etat === "fusionne" && !visibleChaine(rec.g)) defusionner(rec, false);   // un module a caché le groupe : ses originaux reprennent la main tout de suite
+    for (const rec of [...F.recs.values()]) if (rec.etat === "fusionne") { if (!dansScene(rec.g)) retirer(rec); else if (!visibleChaine(rec.g)) defusionner(rec, false); }   // Codeur 328 : sorti de la scène = double retiré à l'image suivante, sans attendre le passage de 250 ms   // un module a caché le groupe : ses originaux reprennent la main tout de suite
     for (const [k, c] of F.cases) if (c.sale) { construireCase(k); break; }   // une case reconstruite par image au plus
     const loin = scene.fog ? scene.fog.far + 4 : 1e9;
     camera.getWorldPosition(pc);
@@ -378,6 +399,13 @@ const FUSION_MONDE = (function () {
   };
   F.desactiver = function () { return F.activer(false); };
   F.cles = () => [...F.matieres.keys()];
+  // Codeur 328 : contrôle « aucun double orphelin » : groupes fusionnés qui ne sont plus dans la scène, carrés qui gardent des doubles sans groupe fusionné pour les nourrir
+  F.orphelins = function () {
+    let hors = 0, sansGroupe = 0; const vivants = new Set();
+    for (const r of F.recs.values()) if (r.etat === "fusionne") { if (!dansScene(r.g)) hors++; else vivants.add(r.case); }
+    for (const [k, c] of F.cases) if (c.doubles.length && !vivants.has(k) && !c.sale) sansGroupe += c.doubles.length;
+    return { groupesHorsScene: hors, doublesSansGroupe: sansGroupe };
+  };
   F.stats = function () {
     let fus = 0, dyn = 0, ec = 0, dbl = 0;
     for (const r of F.recs.values()) { if (r.etat === "fusionne") { fus++; ec += r.meshes.length; } else if (r.etat === "dyn") dyn++; }
