@@ -1,6 +1,6 @@
 // Les 577 créatures du jeu : les 188 d'origine (180 + 8 rares à deux éléments, rare2, ne pas réordonner), puis les 3es stades, puis les nouvelles familles (voir CREATURES-200.md, CREATURES.md et ATTAQUES.md).
 // Champs : stade (1 à 4), nstades (nombre de stades de la famille), famille (n° 1 à 235), rang (faible / normale / forte / majestueux / supergiga), evolue_en / niveau_evolution, evolue_de ;
-// Totaux de départ par rang : faible 200, normale 300, forte 360, majestueux 650, supergiga 750 (Codeur 255 : les 6 anciennes familles majestueuses sont devenues fortes ; 14 Majestueux inventés n° 201 à 214 ; 20 végétales n° 215 à 234 ; Supergiga n° 235, unique).
+// Totaux de départ par rang : faible 200, normale 300, forte 360, majestueux 650, supergiga 750 (Codeur 255 : les 6 anciennes familles majestueuses sont devenues fortes ; 14 Majestueux inventés n° 201 à 214 ; 20 végétales n° 215 à 234 ; Colossal n° 235, unique).
 // pour les nouvelles : habitat (texte), zones (noms de zones du monde où elle vit), nocturne (true : sort la nuit).
 // attaques : [niveau où elle est apprise, nom]. Une créature garde au plus 4 attaques :
 // la grande attaque de l'élément (niveau 24, après l'évolution) remplace la petite.
@@ -25973,14 +25973,14 @@ function estMajestueux(nom) { const f = CREATURES_PAR_NOM[nom]; return !!f && f.
 function facteurExperience(nom) {
   const f = CREATURES_PAR_NOM[nom];
   if (!f) return 1;
-  return ({ 3: 1.1, 4: 1.2 }[f.nstades] || 1) * (f.rang === "majestueux" ? 1.5 : 1) * (f.rang === "supergiga" ? 2 : 1);   // le Supergiga : expérience x2
+  return ({ 3: 1.1, 4: 1.2 }[f.nstades] || 1) * (f.rang === "majestueux" ? 1.5 : 1) * (f.rang === "supergiga" ? 2 : 1);   // le Colossal : expérience x2
 }
 // une « petite forme » qu'on peut croiser partout, donner à un dresseur ou tirer au hasard (ni rare à deux éléments, ni une des 8 nouvelles familles majestueuses,
 // qui ont leur propre rencontre très rare : voir sauvages.js)
 function petiteCourante(c) { return !!c && c.stade === 1 && !c.rare2 && c.rang !== "majestueux" && c.rang !== "supergiga"; }
 // nom du stade, pour l'affichage : « petite forme », « grande forme », « 3e stade »…
 function nomDuStade(c) { return c.rare2 ? "rare" : c.stade === 1 ? "petite forme" : c.stade === 2 ? "grande forme" : c.stade + "e stade"; }
-// le Supergiga (famille unique, robot géant) : jamais sauvage dans les tirages ordinaires, une seule rencontre par sauvegarde (voir SUPERGIGA dans sauvages.js)
+// le Colossal (famille unique, robot géant) : jamais sauvage dans les tirages ordinaires, une seule rencontre par sauvegarde (voir SUPERGIGA dans sauvages.js)
 function estSupergiga(nom) { const f = CREATURES_PAR_NOM[nom]; return !!f && f.rang === "supergiga"; }
 // nom du rang, pour l'affichage
 function nomDuRang(c) { return c.rang === "majestueux" ? "majestueux" : c.rang === "supergiga" ? "supergiga" : c.rang || ""; }

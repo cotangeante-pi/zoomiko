@@ -34,7 +34,7 @@
     "Glace": function (c, O, k, al) { O.note(c, "sine", 2700 * k, 0.05, 0.3 * al, 0.025, 3000 * k); O.note(c, "sine", 3600 * k, 0.15, 0.28 * al, 0.02, 3900 * k); }
   };
 
-  // la voix du robot géant (Supergiga et ses formes) : bips métalliques, plus graves et plus longs au 4e stade
+  // la voix du robot géant (Colossal et ses formes) : bips métalliques, plus graves et plus longs au 4e stade
   function robot(c, O, stade, k) {
     const f = 330 * k * [1.15, 1, 0.78, 0.55][Math.min(4, stade) - 1], n = 2 + stade;
     const fl = O.filtre(c, "lowpass", 1700, 1.2);

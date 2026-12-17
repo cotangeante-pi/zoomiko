@@ -74,6 +74,7 @@
   function a(nom) { return typeof window[nom] === "function"; }
   function aujourdhui(boite) {
     const D = window.DEFIS_DU_JOUR, p = D && D.etat ? D.etat() : null;
+    try { if (window.FIDELITE) window.FIDELITE.carte(boite); } catch (e) { console.error(e); }   // Codeur 363 : jours de jeu du mois (fidelite.js)
     boite.appendChild(t_el("div", "qf-h", "Les 3 défis du jour"));
     if (p && p.defis) p.defis.forEach(function (d) {
       const l = t_el("div", "qf-l" + (d.ok ? " ok" : ""), "<span></span><b>" + (d.ok ? "&#10004; fait" : d.prog + " / " + d.but) + "</b>");

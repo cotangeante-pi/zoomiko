@@ -1,6 +1,6 @@
-// super-attaques-3.js : SUPER ATTAQUES D'ARÈNE propres à chaque famille, éléments ÉLECTRIQUE, MÉTAL et GLACE + le SUPERGIGA (Codeur 281, phase E).
+// super-attaques-3.js : SUPER ATTAQUES D'ARÈNE propres à chaque famille, éléments ÉLECTRIQUE, MÉTAL et GLACE + les COLOSSAUX (Codeur 281, phase E).
 // Chargé APRÈS super-attaques-1.js (SUPERS.ajouter, gabarits, palette) et super-attaques-2.js (s'il est là). Même principe : S(petiteForme, nom, gabarit, réglages, quand, portéeIA).
-// 72 supers (23 Électrique, 24 Métal, 25 Glace : anciennes familles, nouvelles, végétales et Majestueux) + « Tempête d'acier » du Supergiga (famille Rivetin, 4 stades).
+// 72 supers (23 Électrique, 24 Métal, 25 Glace : anciennes familles, nouvelles, végétales et Majestueux) + « Tempête d'acier » du Colossal (famille Rivetin, 4 stades).
 // 7 gabarits nouveaux, définis ici (SUPERS.DEF.<nom> donne les réglages par défaut) :
 //   cri        (une onde sonore autour de soi : dégâts, poussée ; en plus : étourdit `stun` s, révèle les cachés `reveal` s, ralentit, secoue la caméra `sec`)
 //   vol        (le lanceur « chipe » un bonus : vole `jauge` points de jauge de super à l'ennemi touché et se soigne un peu `soin`)
@@ -8,7 +8,7 @@
 //   chaine     (éclair en chaîne : saute d'un ennemi à l'autre `n` fois, dégâts qui diminuent un peu, étourdit un instant)
 //   orage      (coups de foudre / glaçons qui tombent : avertissement au sol, colonne de lumière, dégâts, étourdissement ou ralentissement)
 //   embuscade  (le lanceur devient discret et plus rapide quelques instants, puis bondit sur l'ennemi le plus proche)
-//   tempete    (Supergiga : se cabre et se charge, frappe le sol des deux poings, ondes de choc en anneaux, fissures, éclairs du ciel en zigzag, débris, dôme électrique pour Colossium ; Codeur 312)
+//   tempete    (Colossal : se cabre et se charge, frappe le sol des deux poings, ondes de choc en anneaux, fissures, éclairs du ciel en zigzag, débris, dôme électrique pour Colossium ; Codeur 312)
 // Étourdissement : l'ennemi ne se déplace plus et n'attaque plus pendant quelques instants (petites étoiles au-dessus de lui).
 // Rien n'est créé pendant le jeu : les colonnes, arcs et anneaux sont des réserves faites une fois par match (comme dans super-attaques-1.js).
 (function () {
@@ -223,7 +223,7 @@
     }
   }
 
-  // ---------- tempete : « Tempête d'acier » du Supergiga ----------
+  // ---------- tempete : « Tempête d'acier » du Colossal ----------
   // Codeur 312 : tout le visuel est refait (les dégâts, la poussée, l'étourdissement, le ralentissement et les rayons des ondes sont ceux du Codeur 281 ; seul le départ des ondes est décalé de la durée de la charge).
   //   1. CHARGE (0,5 à 0,6 s) : le robot se cabre (le modèle lit objet.userData.superPose, voir modeles-majestueux.js), bobines qui s'allument, boule d'énergie qui grossit, anneaux qui se resserrent, arcs qui crépitent autour de lui, léger grondement de la caméra
   //   2. FRAPPE : les deux poings sur le sol : flash, colonne de lumière, onde de choc en anneaux (les ondes du jeu), fissures lumineuses qui rayonnent, arcs au ras du sol, débris de métal, étincelles bleues et dorées, secousse de caméra
@@ -610,6 +610,6 @@
   S("Banquillon", "Banquise qui s'élève",      "mare",    { c: C.GLACE, c2: C.NEIGE, d: 4.5, r: 5, dur: 5, m: 0.26, lent: 2.0 });
   S("Givrinou",   "Tourbillon d'aurore",       "rayon",   { c: C.GIVRE, c2: C.ROSE, len: 9, w: 1.4, dur: 2.0, balaie: 6.283, m: 0.22, ti: 0.12, lent: 1.2 }, "defense", 7);
 
-  // ---------- SUPERGIGA : Rivetin > Engrenot > Titanor > Colossium (Métal + Électrique) ----------
+  // ---------- COLOSSAL : Rivetin > Engrenot > Titanor > Colossium (Métal + Électrique) ----------
   S("Rivetin",    "Tempête d'acier",           "tempete", { c: C.AZUR, c2: C.NEIGE, ou: "soi", r: 6.5, m: 0.42, push: 7, stun: 0.5, lent: 1.0 }, "groupe", 6.5);
 })();

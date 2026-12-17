@@ -1232,7 +1232,7 @@ function lancerCombatSauvage(creature, sauvage, surFin) {
   if (enBalade()) { if (sauvage && sauvage.objet) observerSauvage(sauvage); else messageTemporaire("Pas de combat en balade : tu observes, puis elle repart.", 4500); return false; }
   if (etat !== "pre") return false;
   if (typeof creature === "string") creature = nouvelleCreature(creature, 5);
-  if (typeof estSupergiga === "function" && estSupergiga(creature.nom) && partie) partie.supergigaVu = true;   // Codeur 255 : la rencontre unique du Supergiga est consommée dès que le combat commence
+  if (typeof estSupergiga === "function" && estSupergiga(creature.nom) && partie) partie.supergigaVu = true;   // Codeur 255 : la rencontre unique du Colossal est consommée dès que le combat commence
   // rare : une deuxième créature sauvage se joint au combat (2 contre 2), seulement si j'ai deux créatures en forme
   if (sauvage && sauvage.objet && !grotteActive && !(typeof estMajestueux === "function" && (estMajestueux(creature.nom) || estSupergiga(creature.nom))) && Math.random() < 0.05 && partie.equipe.filter(c => c.pv > 0).length >= 2) {
     const copain = nouvelleCreature(copainDuo(creature.nom), Math.max(2, creature.niv - 1));
@@ -1636,7 +1636,7 @@ async function lancerPanier(type) {
   await dire(`Tu lances un panier vers ${adv.nom}…`, 700);
   const o = combat.objets.adv;
   const mult = type === "panierTresBon" ? 2.5 : type === "panierBon" ? 1.6 : 1;
-  const chance = Math.min(0.95, (0.15 + 0.75 * (1 - adv.pv / s.pv)) * mult * (typeof estMajestueux === "function" && estMajestueux(adv.nom) ? 0.5 : typeof estSupergiga === "function" && estSupergiga(adv.nom) ? 0.3 : 1));   // Codeur 255 : le Supergiga se capture encore plus difficilement (x0,3)   // Codeur 247 : un majestueux se capture deux fois moins facilement
+  const chance = Math.min(0.95, (0.15 + 0.75 * (1 - adv.pv / s.pv)) * mult * (typeof estMajestueux === "function" && estMajestueux(adv.nom) ? 0.5 : typeof estSupergiga === "function" && estSupergiga(adv.nom) ? 0.3 : 1));   // Codeur 255 : le Colossal se capture encore plus difficilement (x0,3)   // Codeur 247 : un majestueux se capture deux fois moins facilement
   const reussi = Math.random() < chance;
   const depart = combat.objets.moi.position.clone(); depart.y += 1.2;
   if (!(await effet("jouerPanier", depart, o, reussi))) for (let i = 0; i < 3; i++) { await secouer(o); await pause(250); }

@@ -30,7 +30,7 @@ function noterCapturee(nom) {
 function k_etat(nom) { return k_liste("capturees")[nom] ? 2 : k_liste("vues")[nom] ? 1 : 0; }
 
 // Codeur 262 : le rang (insigne) et la fiche des nouvelles familles (fiches-familles.js) ; les 90 premières familles gardent fiches.js
-const k_RANGS = { faible: ["faible", "#7a8a74"], normale: ["normale", "#3f7f8f"], forte: ["forte", "#a0522d"], majestueux: ["Majestueux", "#b8860b"], supergiga: ["Supergiga", "#7a2f8f"] };
+const k_RANGS = { faible: ["faible", "#7a8a74"], normale: ["normale", "#3f7f8f"], forte: ["forte", "#a0522d"], majestueux: ["Majestueux", "#b8860b"], supergiga: ["Colossal", "#7a2f8f"] };
 function k_insigneRang(c) {
   const r = k_RANGS[c.rang]; if (!r) return "";
   return `<span class="k_rang" title="Rang : ${r[0]}" style="display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:${r[1]};color:#fff;font-size:13px;font-weight:700;vertical-align:middle">${r[0]}</span>`;

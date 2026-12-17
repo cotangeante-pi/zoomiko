@@ -319,7 +319,7 @@ Les majestueux (rang « majestueux ») apprennent au dernier stade, à son nivea
 | Eidillon | Glace | **Bain de duvet** | il se gonfle de duvet et amortit |
 | Otarillon | Glace | **Bond d'otarie** | elle bondit et retombe sur l'autre |
 
-## Mise à jour du 15/12 soir (Codeur 255) : attaques des Majestueux inventés, des végétales et du Supergiga
+## Mise à jour du 15/12 soir (Codeur 255) : attaques des Majestueux inventés, des végétales et du Colossal
 
 Total : **267 attaques** (238 − 8 des familles réelles retirées + 14 + 20 + 3 + 0). Les 8 attaques retirées : Bond du tigre, Souffle géant, Gorgée géante, Claquement de mâchoires, Bond du puma, Envergure géante, Coup de cou, Saut d'orque. Chaque nouvelle famille a **son attaque à elle** (puissance 75, précision 95, sans effet, niveau 12, de l'élément de la famille). Les 6 anciennes familles « majestueuses » (devenues fortes) n'apprennent plus Prestance ni Charge majestueuse ; ces deux attaques restent pour les 14 Majestueux inventés.
 
@@ -360,7 +360,7 @@ Total : **267 attaques** (238 − 8 des familles réelles retirées + 14 + 20 + 
 | Joubinou (normale) | Pierre | **Rosette de pierre** | elle se ferme en rosette dure et pousse |
 | Prêlinou (faible) | Métal | **Tige luisante** | il fouette de sa tige luisante |
 
-Le Supergiga (Rivetin, Engrenot, Titanor, Colossium) a **3 attaques à lui**, toutes de Métal :
+Le Colossal (Rivetin, Engrenot, Titanor, Colossium) a **3 attaques à lui**, toutes de Métal :
 
 | Attaque | Puissance | Précision | Apprise | Ce qu'elle fait |
 |---|---|---|---|---|

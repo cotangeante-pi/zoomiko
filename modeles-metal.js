@@ -1,7 +1,7 @@
 // Les modèles 3D de l'élément MÉTAL : 12 nouvelles familles (n° 177 à 188 de CREATURES-200.md) à tous leurs stades, et le 3e stade de
 // Boulonnet (Enclumastre), Cuivrot (Cuivrarque) et Étainot (Dosargent). Codeur 256 : première version ; Codeur 275 : phase G
 // (créatures plus belles : pattes articulées, têtes expressives, palettes variées, reflets, parties nouvelles à chaque stade).
-// Les Majestueux de l'élément (Chromérion…) et le Supergiga (Rivetin…) ne sont PAS faits ici.
+// Les Majestueux de l'élément (Chromérion…) et le Colossal (Rivetin…) ne sont PAS faits ici.
 // Chargé APRÈS modeles.js (voir index.html et galerie.html). Mode d'emploi : l'en-tête de modeles.js (ajouterEspeces, stades, formes).
 // Formes de ce fichier (tout est dans une fonction, rien n'est global) : quadMetal (mammifère à quatre pattes : épaule/cuisse, genou ou jarret,
 // sabot / doigts / pied d'éléphant ; sert au raton, au chat, à l'oryx, au buffle, au ragondin, au rhinocéros et au lynx), gorilleMetal,

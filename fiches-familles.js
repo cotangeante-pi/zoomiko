@@ -1,5 +1,5 @@
 // Les fiches du carnet des familles n° 91 à 235 (Codeur 262) : où vit le vrai animal (ou la vraie plante), ce qu'il mange, et une anecdote VRAIE.
-// Les 14 Majestueux et le Supergiga sont INVENTÉS : leur fiche est une légende douce, annoncée comme telle.
+// Les 14 Majestueux et le Colossal sont INVENTÉS : leur fiche est une légende douce, annoncée comme telle.
 // FICHES_FAMILLES[NomDuPremierStade] = { habitat, mange, anecdote } : la fiche vaut pour tous les stades de la famille (carnet.js).
 "use strict";
 
@@ -147,6 +147,6 @@ const FICHES_FAMILLES = {
   "Écaillot": { habitat: "Dans les rochers et les vieilles mines, dit la légende.", mange: "Des herbes et des fruits sauvages.", anecdote: "Légende inventée pour le jeu : on raconte que ses écailles brillent comme du métal poli." },
   Givrinou: { habitat: "Dans les forêts calmes sous la neige, dit la légende.", mange: "Des baies d'hiver et des petits fruits.", anecdote: "Légende inventée pour le jeu : on raconte que ses trois queues laissent des étoiles de givre derrière lui." },
   Banquillon: { habitat: "Sur la banquise et les côtes glacées, dit la légende.", mange: "Des poissons et des coquillages.", anecdote: "Légende inventée pour le jeu : on raconte que ses grandes défenses dessinent des chemins dans la glace." },
-  // ---- le Supergiga : INVENTÉ pour le jeu
+  // ---- le Colossal : INVENTÉ pour le jeu
   Rivetin: { habitat: "Dans la vieille mine, dit la légende.", mange: "Un peu d'huile et beaucoup de câlins.", anecdote: "Légende inventée pour le jeu : on raconte qu'il est tout petit au début, puis qu'il grandit, grandit, et devient un géant très gentil." }
 };

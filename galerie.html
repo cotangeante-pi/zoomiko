@@ -204,7 +204,7 @@ const FICHE = Object.fromEntries(CREATURES.map(c => [c.nom, c]));
 const NUM = Object.fromEntries(CREATURES.map((c, i) => [c.nom, i + 1]));
 const MAXSTAT = { pv: 1, attaque: 1, defense: 1, vitesse: 1 };
 CREATURES.forEach(c => { for (const k in MAXSTAT) MAXSTAT[k] = Math.max(MAXSTAT[k], c.stats[k]); });
-// Force = total PV + Attaque + Défense + Vitesse (les valeurs de creatures.js ; le tri « du plus fort au moins fort » met le Supergiga, puis les Majestueux, en tête)
+// Force = total PV + Attaque + Défense + Vitesse (les valeurs de creatures.js ; le tri « du plus fort au moins fort » met le Colossal, puis les Majestueux, en tête)
 const force = c => c.stats.pv + c.stats.attaque + c.stats.defense + c.stats.vitesse;
 const meilleureAttaque = c => c.attaques.reduce((m, [, n]) => Math.max(m, (ATTAQUES[n] && ATTAQUES[n].puissance) || 0), 0);
 function parForce(a, b) { return force(b.c) - force(a.c) || meilleureAttaque(b.c) - meilleureAttaque(a.c) || a.c.nom.localeCompare(b.c.nom, "fr"); }
@@ -263,7 +263,7 @@ const tuiles = CREATURES.map((c, i) => {
   b.setAttribute("aria-label", "Numéro " + (i + 1) + ", " + c.nom + ", " + elementsDe(c).join(" et "));
   const cv = document.createElement("canvas"); cv.width = cv.height = 8;
   b.appendChild(cv);
-  b.appendChild(el("span", "num", "n° " + (i + 1) + (c.stade >= 2 ? " · " + nomDuStade(c) : c.rare2 ? " · rare" : "") + (c.rang === "majestueux" ? " · majestueux" : c.rang === "supergiga" ? " · SUPERGIGA" : "")));
+  b.appendChild(el("span", "num", "n° " + (i + 1) + (c.stade >= 2 ? " · " + nomDuStade(c) : c.rare2 ? " · rare" : "") + (c.rang === "majestueux" ? " · majestueux" : c.rang === "supergiga" ? " · COLOSSAL" : "")));
   b.appendChild(el("span", "nom", c.nom));
   b.appendChild(el("span", "force", "Force " + force(c)));
   const els = el("span", "els"); elementsDe(c).forEach(e => els.appendChild(pastille(e))); b.appendChild(els);

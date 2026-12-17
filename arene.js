@@ -58,9 +58,10 @@
     graines: { objectif: 10, tenue: 10, maxEnJeu: 16, intervalle: 2.2, retour: 7, duree: 150 },   // mode Récolte
     soinBuisson: 0.012,   // un blessé qui se repose dans un buisson, sans être vu, regagne 2,5 % de vie par seconde (jusqu'à 60 %)
     iaAncienne: false,    // Codeur 287 : vrai = l'ancienne IA de ce fichier (pour comparer en simulation) ; faux = arene-ia.js (3 niveaux)
-    vsOrdinaire: { Titanor: { inflige: 0.8, subi: 2.2 } },   // Codeur 319 : multiplicateurs de dégâts de Titanor face aux créatures ordinaires (pas face aux Majestueux / Supergiga : son 1 contre 1 ne bouge pas)
+    vsOrdinaire: { Titanor: { inflige: 0.8, subi: 2.2 }, Colossium: { inflige: 1, subi: 1.3 } },   // Codeur 361 : Colossium encaisse 30 % de plus des ordinaires (il a été renforcé face aux Majestueux : 0,44 -> 0,475 ; ~60 % contre 3 relais ordinaires, comme avant)
+    //   Codeur 319 : multiplicateurs de dégâts de Titanor face aux créatures ordinaires (pas face aux Majestueux / Supergiga : son 1 contre 1 ne bouge pas)
     groupeGros: { 2: { inflige: 1, subi: 1 }, 3: { inflige: 0.6, subi: 2 } },   // Codeur 326 : 0,65 -> 0,6 (3 Majestueux ensemble 89 % -> ~80-84 %) ; Codeur 319 : multiplicateurs de dégâts infligés / subis par une grosse créature (Majestueux / Supergiga) selon le nombre de grosses dans son équipe (2, 3) ; 1 = rien
-    mixte: { actif: true, portee: 13, poing: 1.0, eclair: 0.75, plafondColossium: 14, saut: { 3: 0.5, 4: 0.5 } },   // Codeur 310 : Supergiga : actif = faux : retour à l'ancien comportement (poing seul, 9 m ; pour comparer en simulation) ; portée de l'éclair (m), multiplicateurs de dégâts du poing / de l'éclair (avant : le seul coup était de près, x1) ; taille max de Colossium en arène (m) (9 m pour les autres)
+    mixte: { actif: true, portee: 13, poing: 1.0, eclair: 0.75, plafondColossium: 11.5, rayonColossium: 2.4, saut: { 3: 0.5, 4: 0.5 } },   // Codeur 310 : Supergiga : actif = faux : retour à l'ancien comportement (poing seul, 9 m ; pour comparer en simulation) ; portée de l'éclair (m), multiplicateurs de dégâts du poing / de l'éclair (avant : le seul coup était de près, x1) ; taille max de Colossium en arène (m) (9 m pour les autres) ; Codeur 361 : 14 m -> 11,5 m et rayon de collision plafonné à rayonColossium (3,6 -> 2,4 m) : on passe entre les murs et les buissons
     momentParfait: { actif: true, superGain: 10, ralenti: 0.2, echelle: 0.4 },
     superParfaite: { actif: true, bonus: 1.15, duree: 1.3 },   // Codeur 340 : « Super parfaite ! » : super lancée au bon moment de l'anneau (moments-action.js, ±0,3 s) : +15 % de dégâts de la super ; seulement la créature DU JOUEUR, jamais les bots ni les simulations   // Codeur 337 : « Esquive parfaite ! » : seulement pour la créature DU JOUEUR (jamais les bots ni les simulations) : un coup qui tombe pendant ton esquive = aucun dégât, +10 de super, ralenti visuel de 0,2 s (vitesse x 0,4)
     vueFurtif: 3.4,       // Codeur 287 : un créature « invisible » (voile, embuscade) n'est vue par l'IA ennemie que de moins de 3,4 m (on voit le buisson bouger)
@@ -142,6 +143,7 @@
       dist, elems, element: elems[0], style: fiche.style, mixte: REG.mixte.actif ? MIXTE[nom] || 0 : 0,
     };
   }
+  function rayonMaxArene(nom, h) { return nom === "Colossium" && REG.mixte.actif ? REG.mixte.rayonColossium : (h > 11 ? 3.6 : h > 7 ? 3.0 : 2.0); }   // Codeur 361 : plafond du rayon de collision selon la taille ; Colossium moins encombrant
   function plafondTaille(nom) { return nom === "Colossium" && REG.mixte.actif ? REG.mixte.plafondColossium : 9; }   // Codeur 310
   function nomDe(f) { return f.nomAffiche || f.nom; }
 
@@ -193,7 +195,7 @@
     const b = new THREE.Box3().setFromObject(f.m), sz = b.getSize(new THREE.Vector3());
     const plafond = plafondTaille(def.nom);
     if (sz.y > plafond) { f.m.scale.setScalar(e * plafond / sz.y); b.setFromObject(f.m); b.getSize(sz); }   // Codeur 267 : un géant est ramené à 9 m de haut ; Codeur 310 : Colossium seul à 14 m (la caméra s'éloigne pour lui : majCamera)
-    f.r = clamp(Math.max(sz.x, sz.z) * 0.36, 0.75, sz.y > 11 ? 3.6 : sz.y > 7 ? 3.0 : 2.0);
+    f.r = clamp(Math.max(sz.x, sz.z) * 0.36, 0.75, rayonMaxArene(def.nom, sz.y));
     f.h = Math.max(1, sz.y);
     f.reach = 1.9 + f.r * 0.7 + (f.mixte ? 1.2 + 0.5 * (f.mixte - 1) : 0);   // Codeur 310 : le poing du Supergiga porte plus loin
     // ombre, anneau d'équipe, barre de vie (billboard), marque du joueur
@@ -1709,7 +1711,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3());
     const plafond = plafondTaille(nom);
     if (sz.y > plafond) { m.scale.setScalar(REG.echelle * plafond / sz.y); b.setFromObject(m); b.getSize(sz); }
-    const r = clamp(Math.max(sz.x, sz.z) * 0.36, 0.75, sz.y > 11 ? 3.6 : sz.y > 7 ? 3.0 : 2.0), h = Math.max(1, sz.y);
+    const r = clamp(Math.max(sz.x, sz.z) * 0.36, 0.75, rayonMaxArene(nom, sz.y)), h = Math.max(1, sz.y);
     try { m.traverse(y => { if (y.geometry && !y.geometry.userData.partage && y.geometry.dispose) y.geometry.dispose(); }); } catch (e) { /* rien */ }
     return (tailles[nom] = { r, h });
   }
@@ -1984,7 +1986,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   // ---------- accès publics ----------
   const NOMBRES = ["aucune", "une", "deux", "trois"];   // Codeur 323 : les textes du relais viennent de REG.relais.taille
   const ARENE = {
-    reglages: REG, choisirEquipeAdverse, statsArene, superAttaque, SUPER_DE, simuler, niveauIA,
+    reglages: REG, choisirEquipeAdverse, statsArene, superAttaque, SUPER_DE, simuler, niveauIA, tailleSim,
     // un mode = { nom, texte, victoire, defaite, duree, init(M), maj(M, dt), surKO(M, f, src), fini(M) -> null | 0 | 1 (équipe gagnante) }
     modes: {
       dernier: {

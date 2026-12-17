@@ -70,7 +70,7 @@ const S_MAJESTUEUX = {
   "Givrinou": { ok: (h, saison) => saison === "hiver" || saison === null },        // le renard à trois queues (Givralune) : l'hiver
   "Banquillon": { ok: (h) => h < 10 },                                             // le morse-mammouth (Banquisor) : le matin
 };
-// ---------- LE SUPERGIGA (Codeur 255) : robot géant, famille unique (Rivetin -> Engrenot -> Titanor -> Colossium) ----------
+// ---------- LE COLOSSAL (Codeur 255) : robot géant, famille unique (Rivetin -> Engrenot -> Titanor -> Colossium) ----------
 // Une seule rencontre possible par sauvegarde (partie.supergigaVu passe à vrai quand le combat commence), JAMAIS dans les tirages ordinaires.
 // TOUT CE QUI SE CHANGE EST ICI : le MOMENT (apres), l'ENDROIT (zone), la CHANCE à chaque apparition dans la zone, la créature et son niveau.
 const SUPERGIGA = {
@@ -126,7 +126,7 @@ function s_construireTable(zones) {
   const fiches = (typeof FICHES !== "undefined") ? FICHES : {};
   for (const c of CREATURES) {
     if (c.stade !== 1 || c.rare2) continue;   // les rares à deux éléments ont leur propre tirage (s_tirerRare2)
-    if (c.rang === "supergiga") continue;   // le Supergiga : rencontre unique (SUPERGIGA), jamais dans la table ordinaire
+    if (c.rang === "supergiga") continue;   // le Colossal : rencontre unique (SUPERGIGA), jamais dans la table ordinaire
     if (S_MAJESTUEUX[c.nom]) {   // une nouvelle famille majestueuse : tirage à part (s_tirerMajestueux), pas dans la liste courante
       for (const zn of c.zones || []) { const z = zones.find(z => z.nom === zn); if (z) { if (!SV.majest.has(zn)) SV.majest.set(zn, []); SV.majest.get(zn).push(c); } }
       continue;

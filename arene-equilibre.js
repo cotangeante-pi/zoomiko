@@ -168,7 +168,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Coccibrase": 1.221,
   "Coccinou": 1.205,
   "Colombor": 1.463,
-  "Colossium": 0.44,   // Codeur 353 : 0,485 -> 0,44 (82 % seul depuis l'IA normal plus lente, cible ~63 %)
+  "Colossium": 0.475,   // Codeur 361 : 0,44 -> 0,475 (taille réduite en arène : 11,5 m, rayon 2,4) : seul contre 3 Majestueux (forme finale) ~58 % ; contre les ordinaires il est freiné par REG.vsOrdinaire (arene.js, subi x1,3) ; avant : Codeur 353 : 0,485 -> 0,44 (82 % seul depuis l'IA normal plus lente, cible ~63 %)
   "Coqueflamme": 1.053,
   "Coquelinou": 1.475,
   "Coquelirouge": 1.665,

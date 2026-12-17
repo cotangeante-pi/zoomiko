@@ -3,7 +3,7 @@
 // Rien n'est édité ailleurs : tout passe par des crochets posés depuis ce fichier.
 //   - exploration : enveloppe autour de window.jouerAttaque (effets.js) ; window.modele est enveloppée pour noter le nom de la créature dans objet.userData.nomZ ;
 //   - arène : détection du début de chaque coup de base (f.atkT qui repart, f.atkFait faux) dans l'enveloppe de rendu.render, et ARENE.surEvenement("coup") pour l'impact réel ;
-//   - le Supergiga (f.mixte, rang supergiga) garde ses animations (Codeurs 310 et 312) : il n'est jamais touché ici.
+//   - le Colossal (f.mixte, rang supergiga) garde ses animations (Codeurs 310 et 312) : il n'est jamais touché ici.
 // NIVEAUX (niveauDe(nom)) : 1 = stade 1 / rang faible ; 2 = stade 2 ; 3 = stade 3 ou rang forte ; 4 = stade 4 ; 5 = Majestueux.
 //   1 : élan adapté à la forme + petite trace ; 2 : + traînée colorée de l'élément + petit impact ; 3 : enchaînement en 2 temps, particules, anneau d'impact, légère secousse ;
 //   4 : pose, aura de l'élément, trail lumineux, impact stylé, secousse ; 5 : + halo doré et ralenti d'une fraction de seconde à l'impact.
@@ -26,7 +26,7 @@
 
   // ---------------- niveau, élément, graine ----------------
   function fiche(nom) { try { return typeof CREATURES_PAR_NOM !== "undefined" ? CREATURES_PAR_NOM[nom] : null; } catch (e) { return null; } }
-  function niveauDe(nom) {   // 0 = pas pour nous (Supergiga), 1 à 5
+  function niveauDe(nom) {   // 0 = pas pour nous (Colossal), 1 à 5
     const c = fiche(nom); if (!c) return 1;
     if (c.rang === "supergiga") return 0;
     if (c.rang === "majestueux") return 5;

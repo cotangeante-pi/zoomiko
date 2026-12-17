@@ -1,10 +1,10 @@
-// Les modèles 3D des 14 MAJESTUEUX INVENTÉS (familles n° 201 à 214 de CREATURES-200.md § 0) et du SUPERGIGA (Rivetin -> Engrenot -> Titanor -> Colossium).
+// Les modèles 3D des 14 MAJESTUEUX INVENTÉS (familles n° 201 à 214 de CREATURES-200.md § 0) et du COLOSSAL (Rivetin -> Engrenot -> Titanor -> Colossium).
 // Chargé APRÈS modeles.js (voir index.html et galerie.html). Mode d'emploi : l'en-tête de modeles.js (ajouterEspeces, stades, formes).
 // Chaque famille a SA forme, créée ICI (FORMES.xxx / ANIM.xxx) ; le numéro du stade (1 à 4) est lu directement dans la forme, qui ajoute
 // des pièces à chaque stade (crinière, cornes, voiles, plaques, couronne…). Tout est dans une fonction : rien n'est ajouté aux noms globaux.
 //   felin (Solgriffe), herbi6 (Magmacorne, six pattes), voilier (Voilazur), loutrehippo (Cascadelle), tortuecerf (Mousseron-Roi),
 //   taurequartz (Granitaure), fouisseur (Dunarque), taupe4 (Taupegéant), oiseau4 (Ventaile, quatre ailes), nuageux (Nimbulon),
-//   galop (Fulgalop), griffon (Chromérion), renard3 (Givralune, trois queues), morsemammouth (Banquisor), robot (le Supergiga).
+//   galop (Fulgalop), griffon (Chromérion), renard3 (Givralune, trois queues), morsemammouth (Banquisor), robot (le Colossal).
 // Les lueurs (braises, fissures, yeux du robot, taches de Voilazur) ont un matériau « émissif » léger (matLueur).
 "use strict";
 
@@ -1046,11 +1046,11 @@ FORMES.morsemammouth = (o, grand, st) => {
 ANIM.morsemammouth = animer("quad");
 
 // =====================================================================================================
-// LE SUPERGIGA (MÉTAL + ÉLECTRIQUE) : Rivetin -> Engrenot -> Titanor -> Colossium (de plus en plus colossal : échelle 0,8 / 0,85 / 1,75 ; épaules en plaques d'acier et d'or, bobines et arcs électriques bleu-blanc). Robot original, mignon et rassurant : gros yeux bleus lumineux, rondeurs,
+// LE COLOSSAL (MÉTAL + ÉLECTRIQUE) : Rivetin -> Engrenot -> Titanor -> Colossium (de plus en plus colossal : échelle 0,8 / 0,85 / 1,75 ; épaules en plaques d'acier et d'or, bobines et arcs électriques bleu-blanc). Robot original, mignon et rassurant : gros yeux bleus lumineux, rondeurs,
 // acier clair et touches d'orange ; Rivetin roule, Engrenot a deux jambes et des bras-pinces, Titanor de larges épaules et des réacteurs,
 // Colossium des plaques dorées et une antenne-couronne.
 // =====================================================================================================
-// Codeur 312 : acier du Supergiga plus riche (reflet net : specular + shininess ; l'or brille plus fort ; une très légère lueur propre empêche les ombres de virer au noir). Partagé, un matériau par couleur.
+// Codeur 312 : acier du Colossal plus riche (reflet net : specular + shininess ; l'or brille plus fort ; une très légère lueur propre empêche les ombres de virer au noir). Partagé, un matériau par couleur.
 const _ACIER = new Map();
 function matAcier(c) {
   let m = _ACIER.get(c);
@@ -1470,7 +1470,7 @@ FORMES.robot = (o, grand, st) => {
   return g;
 };
 ANIM.robot = animer("bipede");
-// les arcs électriques et les lueurs du Supergiga bougent à chaque image : on se greffe sur animerModele (même horloge t)
+// les arcs électriques et les lueurs du Colossal bougent à chaque image : on se greffe sur animerModele (même horloge t)
 // Codeur 312 : animations propres au robot, par-dessus l'animation « bipède » de base (même convention : userData.anim, rotations des pièces nommées patteAvG / patteAvD / patteArG / patteArD / tete / corps) :
 //   repos   : respiration mécanique (le torse gonfle d'un coup net), tête qui balaie par à-coups (servo), bras qui s'ouvrent un peu, jambes qui se calent, pistons et étincelles
 //   marche  : pas lourd et appuyé (plus le stade est haut, plus c'est lent et pesant), balancement des épaules, bras qui contre-balancent, tassement à chaque appui
@@ -1538,7 +1538,7 @@ ANIM.robot = animer("bipede");
   };
 }
 
-// ---------- l'enregistrement des 14 familles et du Supergiga : forme + options (les stades sont dans les formes) ----------
+// ---------- l'enregistrement des 14 familles et du Colossal : forme + options (les stades sont dans les formes) ----------
 ajouterEspeces({
   Braisonnet: ["felin", {}],
   Lavelet: ["herbi6", {}],

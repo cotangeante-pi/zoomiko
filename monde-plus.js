@@ -8,7 +8,7 @@
 //  3. OUVERTURE PAR LES RANGS D'ARÈNE : les zones hautes (PORTES) sont fermées par une barrière douce (éboulis, pont à réparer, barrière) avec un gardien
 //     gentil ; elles s'ouvrent avec le rang Couronne du village indiqué (areneLigue.rangDe(cle) >= 3), ou la ligue de l'histoire gagnée, ou le mode balade.
 //     Une ancienne sauvegarde qui avait déjà été dans la zone (brouillard de la carte) garde l'accès. Les rencontres des Majestueux demandent 3 Couronnes
-//     (ou la ligue de l'histoire, ou en avoir déjà vu un). La condition du Supergiga (sauvages.js) n'est PAS changée.
+//     (ou la ligue de l'histoire, ou en avoir déjà vu un). La condition du Colossal (sauvages.js) n'est PAS changée.
 // REGLAGES : MONDE_PLUS_REGLAGES (en bas) : RESP (délais de réapparition), PORTES (zone -> village et décor), dresseurs, etc.
 // DONNÉES : partie.monde2 = { trouves {id: date}, lieux {id:1}, ouvertes {zone:1}, vues {id:1}, migre, majOk }.
 "use strict";

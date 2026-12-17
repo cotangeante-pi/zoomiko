@@ -15,7 +15,7 @@ Contrôle fait de mémoire, sans recherche web : aucun de ces noms n'est, à ma 
 7. **Créaterra** : « créature » + « terre » ; une terre pleine de créatures. Se prononce presque pareil en anglais.
 8. **Pattes et Racines** : les animaux (pattes) et les plantes (racines), les deux moitiés de la collection.
 9. **Zoomi** : très court, rigolo, évoque les animaux (zoo) et un ami (« -mi ») ; facile pour un petit.
-10. **Supergiga et Cie** : clin d'oeil au robot géant, drôle pour un enfant ; un peu long. (Supergiga est un nom du jeu lui-même.)
+10. **Colossaux et Cie** : clin d'oeil au robot géant, drôle pour un enfant ; un peu long. (Colossal est un nom du jeu lui-même.)
 11. **Colline aux Créatures** : image simple d'un lieu de départ ; en anglais « Creature Hill ».
 12. **Nidouille** : mélange de « nid » et de « douille » (douillet) ; un nom tendre, mais plus difficile à comprendre en anglais.
 13. **Équipe Sauvage** : l'équipe de trois créatures de l'arène 3 contre 3. En anglais « Wild Team ».
