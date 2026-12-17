@@ -41,10 +41,10 @@
 (function () {
   // ---------- réglages d'équilibrage (tout est ici) ----------
   const REG = {
-    dureeMax: 360,        // secondes : si personne ne gagne, l'équipe qui a le plus de créatures restantes (puis de vie) gagne (180 avant le relais du Codeur 305)
+    dureeMax: 330,        // secondes : si personne ne gagne, l'équipe qui a le plus de créatures restantes (puis de vie) gagne (180 avant le relais du Codeur 305, 360 jusqu'au Codeur 314 : 330 = moins de 5 % des matchs y arrivent)
     compte: 3,            // compte à rebours
     pvFacteur: 5.5,       // vie d'arène = pv du jeu x 5,5
-    degatFacteur: 0.4,    // dégâts = atk² / (atk + déf) x 0,4 x multiplicateur (1,15 avant le Codeur 287 : les matchs duraient 30 s au lieu de 60 à 120 s)
+    degatFacteur: 0.75,   // dégâts = atk² / (atk + déf) x 0,75 x multiplicateur (1,15 avant le Codeur 287, 0,4 jusqu'au Codeur 314 : en relais les matchs duraient 220 s, 0,75 donne environ 120 à 130 s)
     coupMax: 0.30,        // un coup de base n'enlève jamais plus de 30 % de la vie max
     superMax: 0.5,        // une super attaque, jamais plus de 50 %
     multDist: 0.9, multMelee: 1.15,
@@ -58,7 +58,9 @@
     graines: { objectif: 10, tenue: 10, maxEnJeu: 16, intervalle: 2.2, retour: 7, duree: 150 },   // mode Récolte
     soinBuisson: 0.012,   // un blessé qui se repose dans un buisson, sans être vu, regagne 2,5 % de vie par seconde (jusqu'à 60 %)
     iaAncienne: false,    // Codeur 287 : vrai = l'ancienne IA de ce fichier (pour comparer en simulation) ; faux = arene-ia.js (3 niveaux)
-    mixte: { actif: true, portee: 13, poing: 1.0, eclair: 0.75, plafondColossium: 14 },   // Codeur 310 : Supergiga : actif = faux : retour à l'ancien comportement (poing seul, 9 m ; pour comparer en simulation) ; portée de l'éclair (m), multiplicateurs de dégâts du poing / de l'éclair (avant : le seul coup était de près, x1) ; taille max de Colossium en arène (m) (9 m pour les autres)
+    vsOrdinaire: { Titanor: { inflige: 0.8, subi: 2.2 } },   // Codeur 319 : multiplicateurs de dégâts de Titanor face aux créatures ordinaires (pas face aux Majestueux / Supergiga : son 1 contre 1 ne bouge pas)
+    groupeGros: { 2: { inflige: 1, subi: 1 }, 3: { inflige: 0.65, subi: 2 } },   // Codeur 319 : multiplicateurs de dégâts infligés / subis par une grosse créature (Majestueux / Supergiga) selon le nombre de grosses dans son équipe (2, 3) ; 1 = rien
+    mixte: { actif: true, portee: 13, poing: 1.0, eclair: 0.75, plafondColossium: 14, saut: { 3: 0.5, 4: 0.5 } },   // Codeur 310 : Supergiga : actif = faux : retour à l'ancien comportement (poing seul, 9 m ; pour comparer en simulation) ; portée de l'éclair (m), multiplicateurs de dégâts du poing / de l'éclair (avant : le seul coup était de près, x1) ; taille max de Colossium en arène (m) (9 m pour les autres)
     vueFurtif: 3.4,       // Codeur 287 : un créature « invisible » (voile, embuscade) n'est vue par l'IA ennemie que de moins de 3,4 m (on voit le buisson bouger)
   };
   const SUPER_DE = { "Feu": "onde", "Eau": "onde", "Glace": "onde", "Plante": "nova", "Terre": "nova", "Air": "nova", "Électrique": "eclair", "Pierre": "charge", "Métal": "charge", "Neutre": "nova" };
@@ -436,7 +438,17 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
 #ar-ui .ar-msg { position:absolute; top: 52px; left:50%; transform: translateX(-50%); text-align:center; font-size: 16px; display:flex; flex-direction:column; gap:4px; align-items:center; }
 #ar-ui .ar-msg span { background: rgba(20,40,24,.78); border-radius: 10px; padding: 3px 12px; }
 #ar-ui .ar-fen { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background: rgba(10,25,12,.55); pointer-events:auto; padding: 12px; overflow:auto; }
-#ar-ui .ar-boite { background: rgba(250,252,246,.96); color: #1f2a1f; border-radius: 18px; padding: 18px 22px; max-width: 760px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.4); text-align:center; }
+#ar-ui .ar-boite { background: rgba(250,252,246,.96); color: #1f2a1f; border-radius: 18px; padding: 18px 22px; max-width: 760px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.4); text-align:center; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+#ar-ui .ar-def { display: none; margin: 0 auto 4px; width: fit-content; max-width: 92%; padding: 1px 12px; border-radius: 10px; background: rgba(250,252,246,.97); box-shadow: 0 0 8px 6px rgba(250,252,246,.97); font-size: 13px; font-weight: 800; color: #2f5d2b; animation: ar-def 1s ease-in-out infinite alternate; } @keyframes ar-def { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
+#ar-ui .ar-boite.def .ar-def { display: block; }
+#ar-ui .ar-bas { position: sticky; bottom: -18px; margin: 8px -22px -18px; padding: 8px 12px 12px; background: linear-gradient(rgba(250,252,246,0), rgba(250,252,246,.98) 22%); z-index: 2; }
+#ar-ui .ar-fl { position: absolute; left: 0; top: 0; display: none; flex-direction: column; align-items: center; pointer-events: none; will-change: transform; z-index: 2; }
+#ar-ui .ar-fl i { display:block; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 30px solid #f2683f; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+#ar-ui .ar-fl span { margin-top: 2px; background: rgba(150,40,20,.85); border: 2px solid #fff; border-radius: 9px; padding: 0 6px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+#ar-ui .ar-fl.al { z-index: 1; opacity: .85; }
+#ar-ui .ar-fl.al i { border-left-width: 9px; border-right-width: 9px; border-bottom: 18px solid #4aa0ff; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+#ar-ui .ar-fl.al span { margin-top: 1px; background: rgba(25,70,140,.8); border: 1px solid #fff; border-radius: 7px; padding: 0 4px; font-size: 10px; font-weight: 700; }
+#ar-ui .ar-fl.proche i { animation: ar-pls .5s ease-in-out infinite alternate; } @keyframes ar-pls { from { opacity: .65; } to { opacity: 1; } }
 #ar-ui .ar-boite h1 { margin: 0 0 4px; font-size: 28px; } #ar-ui .ar-boite p { margin: 4px 0; font-size: 15px; }
 #ar-ui .ar-vs { display:grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items:center; margin: 12px 0; }
 #ar-ui .ar-vs .ar-big { font-size: 26px; font-weight: 800; color:#b8862a; }
@@ -452,6 +464,18 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
 #ar-ui .ar-ch.sel { background: #2f7a2b; color: #fff; border-color: #e2b23a; } #ar-ui .ar-ch:focus-visible { outline: 4px solid #e2b23a; }
 #ar-ui .ar-desc { font-size: 14px; color: #3d4a38; min-height: 2.4em; margin: 2px 0 4px; }
 #ar-ui.rec .ar-msg { top: 190px; }
+@media (max-width: 520px) and (orientation: portrait) {
+  #ar-ui .ar-pile { top: 6px; gap: 3px; } #ar-ui .ar-g { left: 5px; } #ar-ui .ar-d { right: 5px; }
+  #ar-ui .ar-c { min-width: 0; width: 132px; box-sizing: border-box; padding: 2px 6px; font-size: 11px; border-radius: 8px; }
+  #ar-ui .ar-c > div:first-child { display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+  #ar-ui .ar-c b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; } #ar-ui .ar-c small { display: none; } #ar-ui .ar-c .ar-k { font-size: 10px; padding: 0 3px; margin-right: 3px; }
+  #ar-ui .ar-pips { margin-left: auto; padding-left: 3px; } #ar-ui .ar-pips i { width: 7px; height: 7px; }
+  #ar-ui .ar-bv { height: 5px; margin-top: 2px; } #ar-ui .ar-bs { height: 3px; margin-top: 2px; }
+  #ar-ui .ar-haut { top: 6px; font-size: 17px; padding: 2px 9px; border-radius: 9px; }
+  #ar-ui .ar-msg { top: 118px; font-size: 13px; } #ar-ui .ar-cr { top: 150px; } #ar-ui .ar-cr b { font-size: 44px; } #ar-ui .ar-rec { top: 38px; font-size: 13px; }
+  #ar-ui .ar-centre { top: 34%; font-size: 56px; }
+  #ar-ui .ar-fl span { font-size: 11px; padding: 0 4px; }
+}
 #ar-ui .ar-rec { position:absolute; top: 46px; left: 50%; transform: translateX(-50%); display:flex; gap: 8px; align-items:center; font-size: 17px; font-weight: 800; }
 #ar-ui .ar-rec span { background: rgba(20,40,24,.78); border-radius: 10px; padding: 3px 12px; } #ar-ui .ar-rec .r0 { border-bottom: 4px solid #4aa8ff; } #ar-ui .ar-rec .r1 { border-bottom: 4px solid #ff6a4a; }
 #ar-ui .ar-cr { position:absolute; top: 84px; left: 50%; transform: translateX(-50%); text-align:center; font-weight: 800; border-radius: 16px; padding: 4px 22px 6px; box-shadow: 0 4px 14px rgba(0,0,0,.4); display:none; white-space: nowrap; }
@@ -468,13 +492,17 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   function construireInterface() {
     const r = document.createElement("div"); r.id = "ar-ui"; document.body.appendChild(r); M.ui.racine = r;
     r.innerHTML = `<div class="ar-pile ar-g" id="ar-g"></div><div class="ar-pile ar-d" id="ar-d"></div><div class="ar-haut" id="ar-temps" style="display:none"></div>
-      <div class="ar-rec" id="ar-rec" style="display:none"></div><div class="ar-cr" id="ar-cr"></div><div class="ar-msg" id="ar-msg"></div><div class="ar-centre" id="ar-centre"></div><div class="ar-super" id="ar-super" style="display:none">SUPER<div class="ar-rail"><i></i></div></div>
+      <div class="ar-rec" id="ar-rec" style="display:none"></div><div class="ar-cr" id="ar-cr"></div><div class="ar-msg" id="ar-msg"></div><div class="ar-centre" id="ar-centre"></div><div id="ar-fls"></div><div class="ar-super" id="ar-super" style="display:none">SUPER<div class="ar-rail"><i></i></div></div>
       <div class="ar-aide" id="ar-aide" style="display:none"></div><div id="ar-fen"></div>`;
     const q = id => r.querySelector("#" + id);
     M.ui.g = q("ar-g"); M.ui.d = q("ar-d"); M.ui.temps = q("ar-temps"); M.ui.msg = q("ar-msg"); M.ui.centre = q("ar-centre"); M.ui.super = q("ar-super");
     M.ui.superBarre = M.ui.super.querySelector("i"); M.ui.aide = q("ar-aide"); M.ui.fen = q("ar-fen"); M.ui.rec = q("ar-rec"); M.ui.cr = q("ar-cr");
     M.ui.suite = document.createElement("div"); M.ui.suite.className = "ar-suite"; M.ui.suite.style.display = "none"; r.appendChild(M.ui.suite);
     M.ui.cartes = [];
+    M.ui.fls = q("ar-fls"); M.ui.fleches = [];   // Codeur 318 : une flèche de bord d'écran par adversaire
+    M.slots[1].forEach(() => { const a = document.createElement("div"); a.className = "ar-fl"; a.innerHTML = "<i></i><span></span>"; M.ui.fls.appendChild(a); M.ui.fleches.push({ a, i: a.firstChild, sp: a.lastChild, txt: "", disp: false }); });
+    M.ui.flAl = [];   // Codeur 322 : flèches alliées (bleues, petites, sans pulsation) vers mes alliés hors champ
+    M.slots[0].forEach(() => { const a = document.createElement("div"); a.className = "ar-fl al"; a.innerHTML = "<i></i><span></span>"; M.ui.fls.appendChild(a); M.ui.flAl.push({ a, i: a.firstChild, sp: a.lastChild, txt: "", disp: false }); });
     for (let eq = 0; eq < 2; eq++) M.slots[eq].forEach(sl => {   // Codeur 305 : une carte par combattant (sa créature du moment + ses points de relais)
       const c = document.createElement("div"); c.className = "ar-c";
       c.innerHTML = `<div><span class="ar-k"></span><b></b> <small></small><span class="ar-pips"></span></div><div class="ar-bv"><i></i></div><div class="ar-bs"><i></i></div>`;
@@ -501,7 +529,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       <div class="ar-vs"><div class="ar-eq"><h2>${sl0.relais.length > 1 ? "Tes créatures : touche-les dans l'ordre où elles entrent" + (REG.relais.taille < sl0.relais.length ? " (les " + REG.relais.taille + " premières jouent, l'autre se repose)" : "") : "Ta créature"}</h2>${sl0.relais.map((f, i) => `<button class="ar-p ar-pick" type="button" data-i="${i}">${ligne(f, false)}</button>`).join("")}${allies.length ? `<h2>Tes deux alliés (l'ordinateur)</h2>${allies.map(sl => rel(sl, false)).join("")}` : `<p><small>Tu joues seul contre trois !</small></p>`}</div><div class="ar-big">contre</div><div class="ar-eq"><h2>${advs.length} adversaires (l'ordinateur)</h2>${advs.map(sl => rel(sl, true)).join("")}<p><small>Une seule créature par combattant sur le terrain : quand elle est K.O., la suivante arrive.</small></p></div></div>
       <p><small>Niveau des adversaires : ${NOMS_IA[M.iaNiveau] || "normal"}</small></p>
       <p><small>${tactile() ? "Joystick à gauche pour bouger ; boutons à droite : attaque, super, esquive." : "ZQSD ou flèches : bouger · Espace ou clic : attaquer · E : super · Maj : esquive"}</small></p>
-      <button class="ar-bt v" id="ar-go" type="button">Commencer</button><button class="ar-bt" id="ar-ret" type="button">Retour</button></div></div>`;
+      <div class="ar-bas"><div class="ar-def" id="ar-def">▼ Fais défiler : il y a la suite (tes alliés)</div><button class="ar-bt v" id="ar-go" type="button">Commencer</button><button class="ar-bt" id="ar-ret" type="button">Retour</button></div></div></div>`;
     // l'ordre d'entrée : on touche les créatures dans l'ordre voulu (1re, 2e, 3e) ; une pression de plus recommence ; la manette : croix = qui entre en premier
     M.depart = { base: sl0.relais.slice(), choisis: [] };
     const majOrdre = () => {
@@ -535,6 +563,11 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     for (const b of M.ui.fen.querySelectorAll("[data-mode]")) b.addEventListener("click", () => { M.mode = b.dataset.mode; M.modeDef = ARENE.modes[M.mode]; M.options.mode = M.mode; maj(); });
     for (const b of M.ui.fen.querySelectorAll("[data-carte]")) b.addEventListener("click", () => { changerCarte(b.dataset.carte); maj(); });
     maj();
+    {   // Codeur 322 : indice « il y a la suite » tant que la boîte n'est pas défilée jusqu'en bas
+      const bt = M.ui.fen.querySelector(".ar-boite"), ind = () => bt.classList.toggle("def", bt.scrollHeight - bt.scrollTop - bt.clientHeight > 24);
+      bt.addEventListener("scroll", ind); window.addEventListener("resize", ind); setTimeout(ind, 30); setTimeout(ind, 400);
+      M.ui.fen.querySelector("#ar-def").addEventListener("click", () => bt.scrollBy({ top: bt.clientHeight * 0.7, behavior: "smooth" }));
+    }
     M.ui.fen.querySelector("#ar-go").addEventListener("click", demarrerCompte);
     M.ui.fen.querySelector("#ar-ret").addEventListener("click", () => quitter(false));
     setTimeout(() => { if (M && M.phase === "avant") { try { M.ui.fen.querySelector("#ar-go").focus(); } catch (e) { /* rien */ } } }, 50);
@@ -554,7 +587,41 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     while (M.ui.msg.children.length > 3) M.ui.msg.removeChild(M.ui.msg.firstChild);
     setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 3200);
   }
+  // Codeur 318 : flèches au bord de l'écran vers les adversaires hors champ (taille et distance selon la proximité)
+  const vFl = new THREE.Vector3();
+  function majFleches() {
+    const F = M.ui.fleches; if (!F) return;
+    const jeu = (M.phase === "jeu" || M.phase === "compte") && M.hum && !M.evo;
+    const W = window.innerWidth, H = window.innerHeight, tac = tactile(), port = H > W;
+    // Codeur 322 : marges tactiles paysage : colonnes de cartes (haut gauche / droite), joystick et boutons (bas) ; arrivée du bandeau haut
+    const paysT = tac && !port, mx = paysT ? 36 : 30, mh = port ? 64 : 58, mb = tac ? (port ? 300 : 178) : 56;   // paysage tactile : au-dessus de l'aide (bandeau du bas) et des boutons
+    const ml = paysT ? 168 : mx, mr = paysT ? 168 : mx;   // en paysage tactile : on reste entre les cartes d'équipe (gauche / droite)
+    if (jeu) { camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert(); }
+    const poser = (u, e, ally) => {
+      let montre = false;
+      if (jeu && u && e && !e.ko && e.vu[0]) {
+        vFl.set(e.x, e.h * 0.5, e.z).project(camera);
+        const sx = (vFl.x * 0.5 + 0.5) * W, sy = (-vFl.y * 0.5 + 0.5) * H, derriere = vFl.z > 1;
+        if (derriere || sx < 10 || sx > W - 10 || sy < 10 || sy > H - 10) {
+          let dx = sx - W / 2, dy = sy - H / 2; if (derriere) { dx = -dx; dy = -dy; }
+          const cx = (ml + W - mr) / 2, cy = (mh + H - mb) / 2, ex = (W - ml - mr) / 2, ey = (H - mh - mb) / 2;
+          const kk = Math.min(Math.abs(dx) > 1e-3 ? ex / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-3 ? ey / Math.abs(dy) : 1e9);
+          const px = cx + dx * kk, py = cy + dy * kk, ang = Math.atan2(dy, dx) + Math.PI / 2;
+          const d = Math.hypot(e.x - M.hum.x, e.z - M.hum.z), sc = ally ? 1 : d < 14 ? 1.3 : d < 28 ? 1.05 : 0.85;
+          u.a.style.transform = `translate(${px.toFixed(0)}px,${py.toFixed(0)}px) translate(-50%,-50%) scale(${sc})`;
+          u.i.style.transform = `rotate(${ang.toFixed(3)}rad)`;
+          const txt = Math.round(d) + " m"; if (txt !== u.txt) { u.txt = txt; u.sp.textContent = txt; }
+          if (!ally) u.a.classList.toggle("proche", d < 14);
+          montre = true;
+        }
+      }
+      if (u && montre !== u.disp) { u.disp = montre; u.a.style.display = montre ? "flex" : "none"; }
+    };
+    M.slots[1].forEach((sl, n) => poser(F[n], sl.actif, false));
+    if (M.ui.flAl) M.slots[0].forEach((sl, n) => poser(M.ui.flAl[n], sl.actif && sl.actif !== M.hum ? sl.actif : null, true));
+  }
   function majInterface() {
+    majFleches();
     for (let eq = 0; eq < 2; eq++) for (const sl of M.slots[eq]) {
       const u = M.ui.cartes[eq * 3 + sl.s], f = sl.actif || sl.dernier || sl.relais[0], fini = !candidats(sl).length && !sl.actif;
       if (u.cur !== f) { u.cur = f; u.nom.textContent = nomDe(f); u.niv.textContent = "niv. " + f.niv; }
@@ -772,6 +839,23 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   function pousser(dst, dx, dz, force) { dst.kx += dx * force; dst.kz += dz * force; }
   function soigner(dst, pv) { if (!dst.ko) { dst.pv = Math.min(dst.pvMax, dst.pv + pv); particules(dst.x, dst.z, 0x7fe08a, 6, 1.5, 3); } }
   function ralentir(dst, s) { dst.lent = Math.max(dst.lent, s); }
+  function gros(f) { if (f.gros === undefined) { const c = typeof CREATURES_PAR_NOM !== "undefined" && CREATURES_PAR_NOM[f.nom]; f.gros = !!c && (c.rang === "majestueux" || c.rang === "supergiga"); } return f.gros; }
+  function multVsOrdinaire(src, dst) {   // Codeur 319 : réglage propre aux grosses créatures face à des ordinaires (REG.vsOrdinaire[nom] = { inflige, subi }) ; Grosse contre grosse : rien
+    const t = REG.vsOrdinaire; if (!t) return 1;
+    let m = 1; const a = t[src.nom], b = t[dst.nom];
+    if (a && a.inflige !== 1 && !gros(dst)) m *= a.inflige;
+    if (b && b.subi !== 1 && !gros(src)) m *= b.subi;
+    if (REG.groupeGros) {   // Codeur 319 : plusieurs grosses créatures dans la même équipe (3 Majestueux ensemble) : elles frappent moins fort et encaissent plus (REG.groupeGros[nombre] = { inflige, subi })
+      if (gros(src)) { const g = REG.groupeGros[nGros(src.equipe)]; if (g) m *= g.inflige; }
+      if (gros(dst)) { const g = REG.groupeGros[nGros(dst.equipe)]; if (g) m *= g.subi; }
+    }
+    return m;
+  }
+  function nGros(eq) {
+    if (!M.ng || M.ng.s !== M.slots) M.ng = { s: M.slots, v: [] };
+    if (M.ng.v[eq] === undefined) M.ng.v[eq] = M.slots[eq].filter(sl => sl.relais[0] && gros(sl.relais[0])).length;
+    return M.ng.v[eq];
+  }
   function blesser(src, dst, mult) {
     if (dst.ko || dst.inv > 0) return 0;
     let ef = 1, el = src.elem;
@@ -779,6 +863,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (src.elems.length > 1) for (const e2 of src.elems) ef = Math.max(ef, efficaciteArene(e2, dst.elems));
     const A = src.atk, D = dst.def;
     let d = A * A / (A + D) * REG.degatFacteur * clamp(Math.pow(12 / Math.max(1, src.niv), 0.4), 0.45, 1.3) * mult * ef * (src.dist ? REG.multDist : REG.multMelee) * (src.iaDeg || 1) * (0.92 + Math.random() * 0.16);
+    d *= multVsOrdinaire(src, dst);   // Codeur 319
     d = Math.min(d, dst.pvMax * (mult > 1.5 ? REG.superMax : REG.coupMax));
     d = Math.max(d, dst.pvMax * 0.012);
     dst.pv -= d; src.degats += d; dst.flash = 0.16; dst.revele = Math.max(dst.revele, 0.6);
@@ -1054,7 +1139,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (n >= 3) {   // Titanor et Colossium : l'éclair saute sur un 2e adversaire proche (moitié de dégâts)
       let c2 = null, bd = 7;
       for (const e of ennemis(f)) { if (e.ko || e === cible) continue; const d = Math.hypot(e.x - cible.x, e.z - cible.z); if (d < bd) { bd = d; c2 = e; } }
-      if (c2) { zigzagFx(cible.x, y2, cible.z, c2.x, Math.max(0.6, c2.h * 0.55), c2.z, n - 1); if (blesser(f, c2, REG.mixte.eclair * 0.5) > 0) pousser(c2, f.ax, f.az, 1.2); particules(c2.x, c2.z, 0xffffff, 6, 5, 4); }
+      if (c2) { zigzagFx(cible.x, y2, cible.z, c2.x, Math.max(0.6, c2.h * 0.55), c2.z, n - 1); if (blesser(f, c2, REG.mixte.eclair * ((REG.mixte.saut || {})[n] ?? 0.5)) > 0) pousser(c2, f.ax, f.az, 1.2); particules(c2.x, c2.z, 0xffffff, 6, 5, 4); }
     }
     if (n >= 2) secousseMixte(f, 0.5);
   }
@@ -1404,8 +1489,16 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     else { let n = 0; for (const f of M.eq[0]) if (!f.ko) { cx += f.x; cz += f.z; n++; } if (n) { cx /= n; cz /= n; } else { cx = M.hum.x; cz = M.hum.z; } }
     const asp = window.innerWidth / Math.max(1, window.innerHeight), k = asp < 1.4 ? Math.pow(1.4 / asp, 0.8) : 1;
     // Codeur 310 : un géant dirigé par le joueur (Colossium, 14 m) : la caméra monte et recule pour garder sa tête dans l'image (+4,2 m de haut et +3 m de recul par mètre au-dessus de 9 m, et le regard monte un peu)
-    const gCible = M.hum && !M.hum.ko ? Math.max(0, M.hum.h - 9) : 0; M.cam.g = (M.cam.g || 0) + (gCible - (M.cam.g || 0)) * Math.min(1, dt * 3);
-    const h = REG.camH * k + M.cam.g * 4.2, d = REG.camD * k + M.cam.g * 3.0;
+    // Codeur 318 : le géant le plus proche (le mien ou un ennemi à moins de 30 m) règle l'inclinaison : plus il est grand, plus la caméra recule (et monte moins vite) pour qu'on voie sa forme et non un bloc vu d'en haut
+    let hG = M.hum && !M.hum.ko ? M.hum.h : 0, proche = null, dp = 1e9;
+    if (M.hum && M.eq && M.eq[1]) for (const e of M.eq[1]) { if (e.ko || !e.vu[0]) continue; const d = Math.hypot(e.x - M.hum.x, e.z - M.hum.z); if (d < dp) { dp = d; proche = e; } if (d < 30 && e.h > hG) hG = e.h; }
+    const gCible = Math.max(0, hG - 9); M.cam.g = (M.cam.g || 0) + (gCible - (M.cam.g || 0)) * Math.min(1, dt * 3);
+    // Codeur 318 : un peu plus haut et plus loin (voir plus d'espace) et regard avancé vers l'ennemi le plus proche (jusqu'à 7 m)
+    const h = REG.camH * k * 1.1 + M.cam.g * 3.4, d = REG.camD * k * 1.25 + M.cam.g * 5.6;
+    let ax = 0, az = 0;
+    if (proche && (M.phase === "jeu" || M.phase === "compte") && M.hum && !M.hum.ko) { ax = (proche.x - M.hum.x) * 0.25; az = (proche.z - M.hum.z) * 0.25; const n = Math.hypot(ax, az); if (n > 7) { ax *= 7 / n; az *= 7 / n; } }
+    M.cam.ax = (M.cam.ax || 0) + (ax - (M.cam.ax || 0)) * Math.min(1, dt * 2); M.cam.az = (M.cam.az || 0) + (az - (M.cam.az || 0)) * Math.min(1, dt * 2);
+    cx += M.cam.ax; cz += M.cam.az;
     cx = clamp(cx, -M.carte.demi.a + 12, M.carte.demi.a - 12); cz = clamp(cz, -M.carte.demi.b + 6, M.carte.demi.b - 4);
     if (!M.cam.pret) { M.cam.x = camCible.x = 0; M.cam.z = camCible.z = 0; M.cam.pret = true; M.cam.kx = 0; }
     // pendant le compte à rebours : on descend doucement vers la créature
@@ -1413,7 +1506,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     M.cam.x += (cx - M.cam.x) * kk; M.cam.z += (cz - M.cam.z) * kk;
     let sec = 0; if (M.secousse > 0) { M.secousse -= dt; sec = M.secousse * 0.4; }
     camera.position.set(M.cam.x + (sec ? (Math.random() - 0.5) * sec : 0), h, M.cam.z + d);
-    camera.lookAt(M.cam.x, M.cam.g * 1.0, M.cam.z - 1.5);
+    camera.lookAt(M.cam.x, M.cam.g * 1.6, M.cam.z - 1.5);
   }
 
   // ---------- fin du match ----------

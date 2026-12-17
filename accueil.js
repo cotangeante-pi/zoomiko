@@ -276,7 +276,79 @@
     dessiner();
     A.ms = Math.round(performance.now() - t00);
   };
+  // ---- Codeur 316 (évaluation 1, chantier 8 : accroche du début) ----
+  // 1. Cartes de choix de départ : un petit aperçu 3D (vue-3d.js, vue3DApercu) au-dessus du texte de chaque carte (jeu.js les fabrique, on les complète ici).
+  function apercuCartes() {
+    var c = $("choix-depart"); if (!c || typeof window.vue3DApercu !== "function") return;
+    Array.prototype.forEach.call(c.querySelectorAll(".carte-choix"), function (b) {
+      if (b.querySelector(".acc_apercu") || !b.dataset.nom) return;
+      var u = ""; try { u = window.vue3DApercu(b.dataset.nom, 140); } catch (e) { u = ""; }
+      if (!u) return;
+      var im = document.createElement("img"); im.className = "acc_apercu"; im.src = u; im.width = 112; im.height = 112; im.alt = "Aperçu de " + b.dataset.nom;
+      im.style.cssText = "display:block;margin:0 auto 4px;width:112px;height:112px;object-fit:contain;pointer-events:none";
+      b.insertBefore(im, b.firstChild);
+    });
+  }
+  (function () {
+    function brancher() {
+      var c = $("choix-depart"); if (!c) return;
+      if (window.MutationObserver) new MutationObserver(function () { if (!c.querySelector(".acc_apercu")) apercuCartes(); }).observe(c, { childList: true });
+      apercuCartes();
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", brancher); else brancher();
+  })();
+  // 2. L'invite « soigner ton équipe à la maison » seulement si une créature est blessée (jeu.js, chercherInvite : on l'enveloppe une fois jeu.js chargé).
+  function equipeBlessee() {
+    try {
+      if (typeof partie === "undefined" || !partie || !partie.equipe) return true;
+      return partie.equipe.some(function (c) { return c && typeof c.pv === "number" && c.pv < stats(c).pv; });
+    } catch (e) { return true; }
+  }
+  window.equipeBlessee = equipeBlessee;   // Codeur 321 : réutilisée par jeu.js et villages.js (invites « soigner »)
+  var inviteBranchee = false;
+  function brancherInvite() {
+    if (inviteBranchee || typeof window.chercherInvite !== "function") return;
+    inviteBranchee = true;
+    var orig = window.chercherInvite;
+    window.chercherInvite = function () {
+      var r = orig.apply(this, arguments);
+      try { if (r && typeof soignerEquipe === "function" && r.faire === soignerEquipe && !equipeBlessee()) return null; } catch (e) { /* rien */ }
+      return r;
+    };
+  }
+  // 3. Guide vers la prairie au tout début d'une nouvelle partie : une flèche qui montre la créature sauvage la plus proche (la première rencontre, posée devant le joueur par jeu.js),
+  //    qui disparaît dès qu'on a avancé de 12 m, qu'on est tout près d'elle, ou après 25 s de jeu libre. Cachée pendant l'histoire, les fenêtres et les combats.
+  function guidePrairie() {
+    try {
+      if (typeof partie === "undefined" || !partie || partie.conseilsDebut !== true || partie.guidePrairie) return;
+      partie.guidePrairie = true;
+      var g = document.createElement("div"); g.id = "acc_guide"; g.setAttribute("role", "status");
+      g.innerHTML = '<span class="acc_fl" aria-hidden="true">&#9650;</span><span>Une créature t&#39;attend dans la prairie : suis la flèche !</span>';
+      var st = document.createElement("style"); st.textContent = "#acc_guide{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;max-width:min(92vw,440px);display:flex;align-items:center;gap:10px;background:#fff8dc;color:#33410f;border:3px solid #e2b23a;border-radius:16px;padding:6px 14px;font:700 16px system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.3);pointer-events:none}.acc_fl{display:inline-block;font-size:30px;line-height:1;color:#2f7a2b;transition:transform .15s linear}";
+      g.appendChild(st); document.body.appendChild(g);
+      var fl = g.querySelector(".acc_fl"), x0 = null, z0 = null, libre = 0;
+      var iv = setInterval(function () {
+        var fini = false;
+        try {
+          if (typeof etat === "undefined" || etat !== "pre" || (typeof joueur === "undefined") || !joueur) { g.style.display = "none"; return; }
+          g.style.display = "flex"; libre += 150;
+          if (x0 === null) { x0 = joueur.position.x; z0 = joueur.position.z; }
+          if (Math.hypot(joueur.position.x - x0, joueur.position.z - z0) > 12 || libre > 25000) fini = true;
+          var best = null, bd = 1e9, L = typeof listeSauvages === "function" ? listeSauvages() : [];
+          for (var i = 0; i < L.length; i++) { var q = L[i]; if (q.milieu !== "sol") continue; var d = Math.hypot(q.x - joueur.position.x, q.z - joueur.position.z); if (d < bd) { bd = d; best = q; } }
+          if (best && bd < 6) fini = true;
+          if (best) {
+            var dx = best.x - joueur.position.x, dz = best.z - joueur.position.z, c = cap;
+            var ang = Math.atan2(-dx * Math.cos(c) + dz * Math.sin(c), dx * Math.sin(c) + dz * Math.cos(c));
+            fl.style.transform = "rotate(" + ang + "rad)";
+          }
+        } catch (e) { fini = true; }
+        if (fini) { clearInterval(iv); g.remove(); }
+      }, 150);
+    } catch (e) { /* rien */ }
+  }
   window.accueilFin = function () {
+    brancherInvite(); setTimeout(guidePrairie, 600);
     if (!A.visible) return;
     A.visible = false;
     try { if (sonsOk() && SONS._musiqueEnCours() === "accueil") SONS.arreterMusique(1.5); } catch (e) { /* rien */ }   // fondu, puis la musique de la zone prend la suite

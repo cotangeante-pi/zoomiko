@@ -543,6 +543,7 @@ function construireUn(scene, monde, vil, index) {
     // soigneuse
     const inf = ajouterPnj("Mamie Prunelle", soins.porte.x + 1.4, soins.porte.z, { robe: true, corps: 0xffffff, chapeau: "rien" }, false, "soin");
     action(() => ({ x: vil.x + soins.porte.x, z: vil.z + soins.porte.z }), "Appuie sur E pour soigner ton équipe", () => ecranSoins(V), 3.5);
+    V.actions[V.actions.length - 1].si = () => typeof equipeBlessee !== "function" || equipeBlessee();   // Codeur 321 : seulement si une créature est blessée ou K.O.
     // boutique
     const marchand = ajouterPnj("Monsieur Basile", boutique.porte.x - 0.2, boutique.porte.z + 0.4, { chapeau: "casquette", couvre: 0xd8443a, robe: false }, false, "boutique");
     action(() => ({ x: vil.x + boutique.porte.x, z: vil.z + boutique.porte.z }), "Appuie sur E pour entrer dans la boutique", () => ecranBoutique(V), 3.5);
@@ -1030,6 +1031,7 @@ function actionProche(joueurPos) {
   for (const V of etatV) {
     if (Math.hypot(joueurPos.x - V.vil.x, joueurPos.z - V.vil.z) > 40) continue;
     for (const a of V.actions) {
+      if (a.si && !a.si()) continue;
       const p = a.get();
       const d = Math.hypot(joueurPos.x - p.x, joueurPos.z - p.z);
       if (d <= a.r && d / a.r < md) { md = d / a.r; meilleure = a; }
@@ -1373,4 +1375,6 @@ function ecranArene(V) {
 window.construireVillages = construireVillages;
 window.majVillages = majVillages;
 window.actionProche = actionProche;
+// Codeur 315 : la liste des actions de village (texte, position, rayon), pour que jeu.js puisse comparer la distance d'une créature sauvage (première rencontre, priorité de l'invite)
+window.actionsVillages = function () { const L = []; for (const V of etatV) for (const a of V.actions) { try { const p = a.get(); L.push({ texte: a.texte, x: p.x, z: p.z, r: a.r }); } catch (e) { /* rien */ } } return L; };
 })();

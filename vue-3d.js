@@ -304,6 +304,35 @@
     if (typeof touches !== "undefined") for (var k in touches) touches[k] = false;
   }
 
+  // Codeur 316 : petit aperçu 3D (image) d'une créature, pour les cartes de choix de départ. Un seul rendu, sans toucher à la vue 3D ouverte ni à la sauvegarde ;
+  // le moteur WebGL temporaire est libéré tout de suite. vue3DApercu(nom, taille) -> url "data:image/png" ou "" (WebGL absent, modèle inconnu).
+  var apercus = {};
+  window.vue3DApercu = function (nom, taille) {
+    taille = taille || 160;
+    var cle = nom + "|" + taille; if (apercus[cle] !== undefined) return apercus[cle];
+    var url = "", cv = null, r = null, sc = null, obj = null;
+    try {
+      cv = document.createElement("canvas"); cv.width = cv.height = taille;
+      r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "low-power", preserveDrawingBuffer: true });
+      r.setPixelRatio(1); r.setSize(taille, taille, false); r.setClearColor(0x000000, 0);
+      sc = new THREE.Scene();
+      sc.add(new THREE.HemisphereLight(0xffffff, 0x8aa088, 0.95));
+      var sn = new THREE.DirectionalLight(0xfff2d8, 0.85); sn.position.set(3, 6, 4); sc.add(sn);
+      obj = modele(nom);
+      var grp = new THREE.Group(); grp.add(obj); grp.rotation.y = 0.55; sc.add(grp);
+      obj.updateMatrixWorld(true);
+      var b = new THREE.Box3().setFromObject(obj), ctr = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+      obj.position.x -= ctr.x; obj.position.z -= ctr.z; obj.position.y -= b.min.y;
+      var diag = Math.sqrt(sz.x * sz.x + sz.y * sz.y + sz.z * sz.z), rad = Math.max(0.25, 0.5 * diag);
+      var cam = new THREE.PerspectiveCamera(36, 1, 0.05, 400), d = rad / Math.sin(18 * Math.PI / 180) * 0.82;
+      cam.position.set(0, sz.y * 0.5 + Math.sin(0.22) * d, Math.cos(0.22) * d); cam.lookAt(0, sz.y * 0.48, 0);
+      r.render(sc, cam);
+      url = cv.toDataURL("image/png");
+    } catch (e) { url = ""; }
+    try { if (obj) libererObjet(obj); } catch (e) { /* rien */ }
+    try { if (r) { r.dispose(); if (r.forceContextLoss) r.forceContextLoss(); } } catch (e) { /* rien */ }
+    apercus[cle] = url; return url;
+  };
   window.ouvrirVue3D = ouvrir;
   window.fermerVue3D = fermer;
   window.vue3DOuverte = function () { return !!fond; };

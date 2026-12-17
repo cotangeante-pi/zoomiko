@@ -90,6 +90,9 @@ function xpPourNiveau(niv, c) {
   return nom && typeof facteurExperience === "function" ? Math.round(12 * niv * facteurExperience(nom)) : 12 * niv;
 }
 
+// Codeur 315 : le conseil de combat (« À toi de jouer ! ») en haut de l'écran, sous la barre de l'adversaire, pour ne plus couvrir ma créature
+(function () { const st = document.createElement("style"); st.textContent = "body.cb315 .cs-bulle{bottom:auto !important;top:96px;left:16px;transform:none;width:min(300px,calc(100% - 32px));padding:8px 12px;font-size:13px;opacity:.94}@media (max-width:520px) and (orientation:portrait){body.cb315 .cs-bulle{top:98px;width:calc(100% - 32px);padding:5px 10px;font-size:11.5px;line-height:1.3;opacity:.82;border-width:2px}body.cb315 .cs-bulle .cs-bt{margin-top:3px;gap:6px}body.cb315 .cs-bulle button{min-height:30px;padding:3px 14px;font-size:13px}body.cb315 .cs-bulle .cs-non{padding:4px 6px;min-height:30px;font-size:12px}}"; document.head.appendChild(st); })();
+
 // ---------- 2. Sauvegarde (seulement dans ce navigateur) ----------
 
 const CLE = "nouveau-jeu-sauvegarde-1";
@@ -541,7 +544,12 @@ function ecranDepart() {
     b.addEventListener("click", () => {
       activerSon();
       try { const ancienne = localStorage.getItem(CLE); if (ancienne) localStorage.setItem("nouveau-jeu-sauvegarde-avant-nouvelle", ancienne); } catch (e) { /* rien */ }   // copie de secours de la partie remplacée
-      partie = completerPartie({ equipe: [nouvelleCreature(b.dataset.nom, 5)], paniers: 10 });
+      const dep = nouvelleCreature(b.dataset.nom, 5);
+      // Codeur 315 : une attaque de plus au départ (la suivante de sa fiche, apprise plus tard) : 3 choix dès le premier combat au lieu de 2
+      try {
+        if (dep.attaques.length < 3) { const suite = FICHE[dep.nom].attaques.find(([n, a]) => n > 5 && !dep.attaques.includes(a)); if (suite) dep.attaques.push(suite[1]); }
+      } catch (e) { /* un petit plus : jamais une erreur */ }
+      partie = completerPartie({ equipe: [dep], paniers: 10 });
       partie.depart = b.dataset.nom;
       partie.mode = modeChoisi;
       partie.look = lookValide(lookChoisi);
@@ -609,7 +617,28 @@ function cacherDehors() {
   }
 }
 function montrerDehors() { for (const o of cacheDehors) o.visible = true; cacheDehors = []; }
+// Codeur 315 : une créature sauvage plus proche que le panneau / l'action de village (grand défi, boutique...) passe avant :
+// sinon, la toute première rencontre (créature amenée près du village) ouvrait le grand défi au lieu du combat.
 function chercherInvite() {
+  const a = chercherInviteBase();
+  if (grotteActive || !joueur) return a;
+  const p = joueur.position, s = sauvageProche(p);
+  if (!s || (a && a.sauvage)) return a;
+  const ds = Math.hypot(p.x - s.x, p.z - s.z);
+  let autre = 1e9;
+  if (a) {
+    for (const pn of panneaux) if (pn.texte === a.texte) autre = Math.min(autre, Math.hypot(p.x - pn.x, p.z - pn.z));
+    if (typeof actionsVillages === "function") for (const q of actionsVillages()) if (q.texte === a.texte) autre = Math.min(autre, Math.hypot(p.x - q.x, p.z - q.z));
+    if (autre >= 1e9) {
+      if (/^Regarder dans le nid/.test(a.texte) && ds <= 4) autre = 1e9 - 1e6;   // Codeur 321 : à 4 m ou moins, la créature passe avant le nid
+      else return a;
+    }
+    // (une invite d'un autre genre (potager, pêche...) : on ne touche à rien)
+    if (ds > autre + 3) return a;   // 3 m de faveur pour la créature : le grand défi est large (4,2 m), la créature ne l'est pas
+  }
+  return enBalade() ? inviteObserver(s) : { texte: `Appuie sur E pour affronter ${s.nom} (niv. ${s.niv})${s.rare ? " ★ rare" : ""}`, faire: () => lancerCombatSauvage(creatureDuSauvage(s), s), sauvage: s };
+}
+function chercherInviteBase() {
   const p = joueur.position;
   if (typeof entreeProche === "function") {
     const a = entreeProche(p);
@@ -807,7 +836,7 @@ function chercherInvite() {
     if (reste > 0) return { texte: `Cet arbre est déjà cueilli (encore ${Math.ceil(reste / 1000)} s)`, faire: () => {} };
     return { texte: "Appuie sur E pour cueillir", faire: () => { cueilli[fr] = performance.now() + 90000; ouvrirCueillette(); } };
   }
-  if (Math.hypot(p.x - monde.maison.x, p.z - monde.maison.z) < 6) return { texte: "Appuie sur E pour soigner ton équipe à la maison", faire: soignerEquipe };
+  if (Math.hypot(p.x - monde.maison.x, p.z - monde.maison.z) < 6 && (typeof equipeBlessee !== "function" || equipeBlessee())) return { texte: "Appuie sur E pour soigner ton équipe à la maison", faire: soignerEquipe };
   if (typeof ouvrirPeche === "function" && bordDEau(p.x, p.z)) {
     const lieu = monde.zoneA(p.x, p.z) === "plage" ? "plage" : "etang";
     return { texte: "Appuie sur E pour pêcher", faire: () => ouvrirPeche(lieu) };
@@ -2375,6 +2404,8 @@ function boucle() {
     if (decale) camera.setViewOffset(window.innerWidth, window.innerHeight, 0, Math.round(window.innerHeight * decale), window.innerWidth, window.innerHeight);
     else camera.clearViewOffset();
   }
+  // Codeur 315 : en combat, le conseil (conseils.js) passe en haut de l'écran : il ne couvre plus ma créature
+  if (document.body) document.body.classList.toggle("cb315", etat === "combat");
   if (etat === "combat") {
     if (!grotteActive) ambiance.maj(dt, t, arene.position);
     // derrière l'épaule de ma créature, qui regarde l'adversaire (2 contre 2 : un peu plus loin et plus haut, pour voir les quatre)
@@ -2393,7 +2424,7 @@ function boucle() {
     if (duo) voulu.set(pm.x - d.x * (7.2 + hm * 0.8) * kAsp - d.z * 1.2, a.y + (4.4 + hm * 0.8) * (1 + (kAsp - 1) * 0.6), pm.z - d.z * (7.2 + hm * 0.8) * kAsp + d.x * 1.2);
     else {
       const hc = Math.max(hm, ha > 4 ? ha * 0.6 : 0);   // si c'est l'adversaire qui est géant : on recule aussi un peu
-      const recul = 6 + hc * 0.85, haut = 3.3 + hc * 0.6, cote = ecart ? 3 + grand * 1.1 : 1.4;
+      const recul = 6 + hc * 0.85, haut = 3.3 + hc * 0.6, cote = ecart ? 3 + grand * 1.1 : 3.4;   // Codeur 315 : 3/4 (avant 1,4 : ma créature vue de dos = une boule)
       voulu.set(pm.x - d.x * recul - d.z * cote, a.y + haut, pm.z - d.z * recul + d.x * cote);
       // Codeur 307 : c'est MA créature qui est géante (Colossium 13 m, Titanor 8 m) : derrière elle on ne verrait que son dos et pas l'adversaire.
       // La caméra passe sur le côté, un peu du côté de l'adversaire (vue de 3/4 face), assez loin pour garder la tête entière
@@ -2408,7 +2439,7 @@ function boucle() {
     if (duo) camera.lookAt((pm.x + pa.x * 1.6) / 2.6, a.y - 0.4 + ha * 0.3, (pm.z + pa.z * 1.6) / 2.6);
     else if (hm0 > 6) camera.lookAt(pm.x + (pa.x - pm.x) * 0.5, a.y - 0.4 + grand * 0.45, pm.z + (pa.z - pm.z) * 0.5);   // Codeur 307 : ma créature géante
     else if (ecart) camera.lookAt(pa.x + (pm.x - pa.x) * 0.12, a.y - 0.4 + grand * 0.25, pa.z + (pm.z - pa.z) * 0.12);   // vise entre les deux
-    else camera.lookAt(pa.x, a.y - 0.6 + ha * 0.3, pa.z); // on vise un peu bas : les créatures restent au-dessus des boutons
+    else camera.lookAt(pa.x + (pm.x - pa.x) * 0.22, a.y - 0.6 + ha * 0.3, pa.z + (pm.z - pa.z) * 0.22); // Codeur 315 : un peu vers ma créature (vue de 3/4) ; on vise un peu bas : les créatures restent au-dessus des boutons
     // Codeur 298 : les buissons du bord de l'arène qui sont près de la caméra (les grosses boules au premier plan) sont cachés
     for (const bu of aBuissons) { bu.getWorldPosition(cbB); bu.visible = Math.hypot(cbB.x - camera.position.x, cbB.z - camera.position.z) > 16; }
     if (duo) animerDuo(t);
@@ -2502,7 +2533,10 @@ function commencer() {
   rafraichirEgarees();
   if (typeof initExploration === "function" && !explorationPrete) { explorationPrete = true; initExploration(scene, monde); }
   if (typeof initMission === "function") initMission();
-  if (partie && partie.conseilsDebut === true && !partie.premiereRencontre) premiereRencontre();
+  if (partie && partie.conseilsDebut === true && !partie.premiereRencontre) {   // Codeur 321 : le départ regarde la première créature (la prairie), pas la maison
+    const c1 = premiereRencontre();
+    if (c1 && !okPos) cap = Math.atan2(c1.x - joueur.position.x, c1.z - joueur.position.z);
+  }
   aide(aidePre());
 }
 // Codeur 291 (Poki, 30 premières secondes) : dans une NOUVELLE partie, une petite créature calme de la prairie est amenée à une douzaine de mètres devant le joueur,
@@ -2515,17 +2549,25 @@ function premiereRencontre() {
     if (!L.length) return;
     const jx = joueur.position.x, jz = joueur.position.z, pref = L.filter(s => s.zone && (s.zone.element === "Plante" || s.zone.element === "Terre"));
     const c = (pref.length ? pref : L)[0];
-    for (let k = 0; k < 40; k++) {
-      const a = cap + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35, d = 12 + (k > 12 ? 3 : 0) + (k > 26 ? 3 : 0);
+    // Codeur 315 : 1er passage = loin des panneaux / actions de village / maison (sinon E ouvre le grand défi) ; 2e passage = comme avant (l'invite préfère alors la créature)
+    for (let kk = 0; kk < 80; kk++) {
+      const k = kk % 40, strict = kk < 40;
+      const a = cap + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35, d = 12 + 4 * Math.floor(k / 10);
       const x = jx + Math.sin(a) * d, z = jz + Math.cos(a) * d;
       if (monde.dansLEau(x, z) || s_obstacle(x, z, 1.2) || Math.abs(x) > monde.taille - 5 || Math.abs(z) > monde.taille - 5) continue;
       // Codeur 298 : la créature doit être VISIBLE (pas derrière la maison) : rien sur le trajet joueur -> créature
       let degage = true;
       for (let q = 2; q < d; q += 2) if (s_obstacle(jx + Math.sin(a) * q, jz + Math.cos(a) * q, 2.2)) { degage = false; break; }
       if (!degage) continue;
+      // Codeur 315 : jamais collée à un panneau, une action de village ou une maison (sinon E ouvre le grand défi)
+      let proche = false;
+      if (strict) for (const pn of panneaux) if (Math.hypot(x - pn.x, z - pn.z) < 7) { proche = true; break; }
+      if (strict && !proche && typeof actionsVillages === "function") for (const q of actionsVillages()) if (Math.hypot(x - q.x, z - q.z) < q.r + 2) { proche = true; break; }
+      if (strict && !proche && monde.maison && Math.hypot(x - monde.maison.x, z - monde.maison.z) < 7) proche = true;
+      if (proche) continue;
       c.x = x; c.z = z; c.dom = { x, z }; c.y0 = monde.hauteurSol(x, z); c.etat = "repos"; c.cible = null; c.chrono = 3;
       s_placer(c, 0, 0);
-      return;
+      return c;
     }
   } catch (e) { /* la première rencontre est un petit plus : jamais une erreur */ }
 }

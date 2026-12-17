@@ -428,6 +428,7 @@ function s_apparaitre1(zone, point) {
   if (zone.grotte) { s.grotte = zone.grotte; s.rayon = 3; s.alt = 0; }
   objet.rotation.y = s.ang;
   s_placer(s, 0, 0);
+  objet.visible = false;   // Codeur 317 : invisible tant que majSauvages n'a pas décidé (accueil : jamais appelée, les 3 200 maillages étaient tous dessinés)
   SV.groupe.add(objet);
   SV.liste.push(s);
   return s;

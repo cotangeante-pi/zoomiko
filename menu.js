@@ -218,7 +218,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
       "#u_boite{background:rgba(255,255,255,.96);border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:calc(100% - 8px);overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4);color:#1f2a1f;font-size:16px}" +
       "#u_boite h1{margin:0 0 10px;font-size:24px}#u_boite h2{margin:0 0 8px;font-size:19px}" +
       ".u_gros{display:block;width:100%;font:inherit;font-size:17px;font-weight:600;padding:13px 14px;margin:8px 0;border:none;border-radius:12px;background:#f0f3ec;cursor:pointer;text-align:left;color:inherit;min-height:48px}" +
-      ".u_gros:hover,.u_gros:focus{outline:3px solid #3f8f3a}.u_gros.u_v{background:#2f7a2b;color:#fff}.u_gros.u_r{background:#c94a3a;color:#fff}" +
+      ".u_gros:hover,.u_gros:focus{outline:3px solid #3f8f3a}.u_gros.u_v{background:#2f7a2b;color:#fff}.u_gros.u_r{background:#c94a3a;color:#fff}.u_gros.u_plusbt{background:#e9eee4;text-align:center;font-weight:700}.u_plus{margin-top:2px}" +
       ".u_gros:disabled{opacity:.6;cursor:default}" +
       ".u_ligne{display:flex;align-items:center;gap:10px;margin:10px 0}.u_ligne label{flex:0 0 150px;font-weight:600}.u_ligne input[type=range]{flex:1;min-height:30px}" +
       ".u_ligne select,.u_ligne input[type=text]{font:inherit;padding:8px;border-radius:8px;border:2px solid #ccd;flex:1;min-width:0}" +
@@ -318,6 +318,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     if (desactive) b.disabled = true;
     b.addEventListener("click", f); boite.appendChild(b); return b;
   }
+  var plusOuvert = false;   // Codeur 316 : le bloc « Plus » du menu pause est replié à chaque ouverture
   var avisT = null;
   function u_aviser(t) {
     var a = document.getElementById("u_avis");
@@ -400,21 +401,27 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     if (typeof window.photoProfil === "function" && window.photoProfil()) b.appendChild(u_el("img", { src: window.photoProfil(), alt: "Ma photo de profil", style: "width:64px;height:auto;border-radius:10px;border:3px solid #e2b23a;float:right;margin:-44px 0 0 8px" }));
     var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
     var premier = u_bouton(b, "Reprendre", window.fermerMenu, "u_v");
+    // Codeur 316 (évaluation 1, M4) : menu de débutant = 6 boutons principaux + « Plus » qui déplie tout le reste (rien ne disparaît)
     u_bouton(b, "Équipe", function () { page = "equipe"; u_dessiner(); });
+    var PRINCIPAUX = { ouvrirMesCreatures: 1, ouvrirCarnet: 1, ouvrirCarte: 1 };
+    var plusBt = null, reste = u_el("div", { id: "u_plus", "class": "u_plus" });
     [["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Objectifs", "ouvrirObjectifs"], ["Mission rapide", "ouvrirMission"], ["Défi du jour", "ouvrirDefiDuJour"], ["Journal", "ouvrirJournal"], ["Journal de bord", "ouvrirJournalDeBord"], ["Trophées", "ouvrirTrophees"], ["Ce que je peux faire", "ouvrirDecouverte"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]].forEach(function (x) {
       if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return;   // balade tranquille : pas de combat, pas d'échange
-      if (typeof window[x[1]] === "function") u_bouton(b, x[0], fermerPuis(function () { window[x[1]](); }));
+      if (typeof window[x[1]] === "function") u_bouton(PRINCIPAUX[x[1]] ? b : reste, x[0], fermerPuis(function () { window[x[1]](); }));
     });
-    if (typeof window.generiqueDisponible === "function" && window.generiqueDisponible()) u_bouton(b, "Revoir le générique", fermerPuis(function () { window.ouvrirGenerique(false); }));
-    if (typeof window.ouvrirAideIllustree === "function") u_bouton(b, "Comment jouer", fermerPuis(function () { window.ouvrirAideIllustree(); }));
-    u_bouton(b, "Guide", function () { try { window.open("GUIDE.html", "_blank"); } catch (e) { /* rien */ } });   // Codeur 134 : GUIDE.html dans un nouvel onglet
     u_bouton(b, "Réglages", function () { page = "reglages"; u_dessiner(); });
-    if (typeof window.ouvrirParents === "function") u_bouton(b, "Pour les parents", fermerPuis(function () { window.ouvrirParents(); }));
-    u_bouton(b, "Sauvegarder", function () {
+    plusBt = u_bouton(b, plusOuvert ? "Moins ▲" : "Plus ▼", function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "block" : "none"; plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼"; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
+    plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); plusBt.setAttribute("aria-controls", "u_plus");
+    reste.style.display = plusOuvert ? "block" : "none"; b.appendChild(reste);
+    if (typeof window.generiqueDisponible === "function" && window.generiqueDisponible()) u_bouton(reste, "Revoir le générique", fermerPuis(function () { window.ouvrirGenerique(false); }));
+    if (typeof window.ouvrirAideIllustree === "function") u_bouton(reste, "Comment jouer", fermerPuis(function () { window.ouvrirAideIllustree(); }));
+    u_bouton(reste, "Guide", function () { try { window.open("GUIDE.html", "_blank"); } catch (e) { /* rien */ } });   // Codeur 134 : GUIDE.html dans un nouvel onglet
+    if (typeof window.ouvrirParents === "function") u_bouton(reste, "Pour les parents", fermerPuis(function () { window.ouvrirParents(); }));
+    u_bouton(reste, "Sauvegarder", function () {
       try { if (typeof sauver === "function") sauver(); u_aviser("Partie sauvegardée"); } catch (e) { u_aviser("Sauvegarde impossible"); }
     });
-    if (typeof window.ouvrirSauvegardeFichier === "function") u_bouton(b, "Ma partie dans un fichier", fermerPuis(function () { window.ouvrirSauvegardeFichier(); }));
-    u_bouton(b, "Nouvelle partie", function () { page = "nouvelle"; u_dessiner(); }, "u_r");
+    if (typeof window.ouvrirSauvegardeFichier === "function") u_bouton(reste, "Ma partie dans un fichier", fermerPuis(function () { window.ouvrirSauvegardeFichier(); }));
+    u_bouton(reste, "Nouvelle partie", function () { page = "nouvelle"; u_dessiner(); }, "u_r");
     premier.focus();
   }
   function u_pageNouvelle() {

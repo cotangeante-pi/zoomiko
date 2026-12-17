@@ -2,7 +2,7 @@
 // Globales : ouvrirCarnet(), noterVue(nom), noterCapturee(nom). Besoin de : CREATURES, ATTAQUES, FICHES, partie, sauver, pastille, COULEUR, etat.
 "use strict";
 
-let k_fenetre = null, k_etatAvant = null, k_filtre = "Tous", k_ouverte = null, k_onglet = "creatures", k_dernier = {}, k_extra = [], k_memoLue = false;
+let k_fenetre = null, k_etatAvant = null, k_filtre = "Tous", k_ouverte = null, k_onglet = "creatures", k_dernier = {}, k_extra = [], k_memoLue = false, k_zoneF = null;   // Codeur 316 : k_zoneF = zone choisie pour la liste des créatures (null = pas encore choisie : la zone actuelle), "*" = toutes
 const k_ELEMENTS = ["Feu", "Eau", "Plante", "Pierre", "Terre", "Air", "Électrique", "Métal", "Glace"];
 
 function k_liste(cle) {
@@ -158,6 +158,11 @@ function k_css() {
     html[class*=ts-] .k_fams { padding: 4px 10px 0; } html[class*=ts-] .k_fa { padding: 0 6px; }
     html[class*=ts-] .k_onglets { flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; padding: 4px 10px 0; scrollbar-width: none; } html[class*=ts-] .k_o { flex: 0 0 auto; white-space: nowrap; }
     html[class*=ts-] #k_filtres { flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; padding: 4px 10px; scrollbar-width: none; } html[class*=ts-] .k_f { flex: 0 0 auto; } }
+  #k_zones { display: flex; gap: 6px; padding: 8px 16px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; flex-shrink: 0; }
+  .k_f.k_z { flex: 0 0 auto; white-space: nowrap; border-color: #cfd8c8; background: #fff; padding: 6px 12px; font-size: 14px; font-weight: 600; min-height: 36px; }
+  .k_f.k_z small { font-weight: 400; color: #4f5f4c; } .k_f.k_z.on { background: #2f7a2b; border-color: #1d5a1a; color: #fff; } .k_f.k_z.on small { color: #e4f3e0; }
+  #k_cz { padding: 6px 16px 0; font-size: 14px; color: #1f4f1c; flex-shrink: 0; }
+  @media (max-width: 600px), (pointer: coarse) and (max-height: 700px) { .k_f.k_z { min-height: calc(44px / var(--z, 1)); box-sizing: border-box; } #k_zones { padding: 6px 10px 0; } #k_cz { padding: 4px 10px 0; font-size: 12px; } }
   .k_zone { margin: 0 0 16px; }
   .k_zone h3 { margin: 0 0 6px; font-size: 17px; }
   .k_zone .k_nb { font-size: 13px; color: #3f6a3c; font-weight: 600; margin: 0 0 6px; }
@@ -188,22 +193,56 @@ function k_css() {
   document.head.appendChild(s);
 }
 
+// ---- Codeur 316 (évaluation 1, M5) : la liste des créatures s'ouvre par zone (zone actuelle d'abord), avec « vues / attrapées » pour la zone ----
+function k_zonesListe() {   // [{ id (nom court de la zone), nom (affiché), noms: [créatures] }]
+  let hab = []; try { hab = typeof habitatsCarnet === "function" ? habitatsCarnet() : []; } catch (e) { hab = []; }
+  // Codeur 321 : les 3 créatures de départ (S_DEPARTS) ne vivent dans aucune zone : on les compte dans la zone du pré (la 1re zone), pour que « vues » de la zone suive le total
+  const dep = typeof S_DEPARTS !== "undefined" ? S_DEPARTS.filter(n => typeof FICHE === "undefined" || FICHE[n]) : [];
+  return hab.map((z, i) => ({ id: z.zone, nom: typeof ZONES !== "undefined" && typeof ZONES[i] === "string" ? ZONES[i] : z.zone, noms: i === 0 ? z.noms.concat(dep.filter(n => z.noms.indexOf(n) < 0)) : z.noms }));
+}
+function k_zoneIci() {   // nom court de la zone où se trouve le joueur (ou null)
+  try { if (typeof zoneCourante !== "undefined" && zoneCourante) return zoneCourante; } catch (e) { /* rien */ }
+  try { if (typeof monde !== "undefined" && monde && typeof joueur !== "undefined" && joueur) return monde.zoneA(joueur.position.x, joueur.position.z); } catch (e) { /* rien */ }
+  return null;
+}
+function k_zoneActive(zs) {   // zone réellement affichée : le choix, sinon la zone actuelle, sinon toutes
+  const ok = id => id === "*" || zs.some(z => z.id === id);
+  if (k_zoneF && ok(k_zoneF)) return k_zoneF;
+  const ici = k_zoneIci();
+  return ici && zs.some(z => z.id === ici) ? ici : "*";
+}
+
 function k_dessinerListe() {
   try { if (typeof VOIX !== "undefined") VOIX.arreter(); } catch (e) { /* rien */ }
   const vues = CREATURES.filter(c => k_etat(c.nom) >= 1).length;
   const caps = CREATURES.filter(c => k_etat(c.nom) === 2).length;
+  const zs = k_zonesListe(), za = k_zoneActive(zs), ici = k_zoneIci();
+  const zone = za === "*" ? null : zs.find(z => z.id === za);
+  const dansZone = zone ? new Set(zone.noms) : null;
   const filtres = ["Tous", ...k_ELEMENTS].map(e => e === "Tous"
     ? `<button class="k_f tous ${k_filtre === e ? "on" : ""}" data-f="Tous">Tous</button>`
     : `<button class="k_f ${k_filtre === e ? "on" : ""}" data-f="${e}">${pastille(e)}</button>`).join("");
-  const cases = CREATURES.map((c, i) => ({ c, i })).filter(({ c }) => k_filtre === "Tous" || (c.elements || [c.element]).includes(k_filtre)).map(({ c, i }) => {
+  let zonesHtml = "";
+  if (zs.length) {
+    const ordre = zs.slice().sort((a, b) => (a.id === ici ? -1 : 0) - (b.id === ici ? -1 : 0));
+    zonesHtml = '<div id="k_zones" role="group" aria-label="Zones du carnet">' + ordre.map(z => {
+      const n = z.noms.filter(x => k_etat(x) >= 1).length;
+      return `<button class="k_f k_z ${z.id === za ? "on" : ""}" data-z="${z.id}" aria-pressed="${z.id === za}">${z.id === ici ? "📍 " : ""}${z.nom}<small> ${n}/${z.noms.length}</small></button>`;
+    }).join("") + `<button class="k_f k_z ${za === "*" ? "on" : ""}" data-z="*" aria-pressed="${za === "*"}">Toutes<small> ${vues}/${CREATURES.length}</small></button></div>`;
+  }
+  let liste = CREATURES.map((c, i) => ({ c, i })).filter(({ c }) => (!dansZone || dansZone.has(c.nom)) && (k_filtre === "Tous" || (c.elements || [c.element]).includes(k_filtre)));
+  if (dansZone) liste = liste.sort((a, b) => (k_etat(b.c.nom) > 0) - (k_etat(a.c.nom) > 0));   // les créatures déjà vues d'abord
+  const cases = liste.map(({ c, i }) => {
     const e = k_etat(c.nom), num = "N° " + String(i + 1).padStart(3, "0");
     if (!e) return `<div class="k_case pas"><span class="num">${num}</span><b>???</b></div>`;
     return `<button class="k_case" data-nom="${c.nom}"><span class="num">${num}</span><b>${c.nom}</b>${pastille(c.elements || c.element)}${e === 2 ? ' <span class="cap">capturée</span>' : ""}</button>`;
   }).join("");
+  const zv = zone ? zone.noms.filter(n => k_etat(n) >= 1).length : vues, zc = zone ? zone.noms.filter(n => k_etat(n) === 2).length : caps, zt = zone ? zone.noms.length : CREATURES.length;
+  const compteZone = k_onglet === "creatures" ? `<div id="k_cz"><b>${zone ? zone.nom : "Toutes les zones"}</b> : ${zv} vue${zv > 1 ? "s" : ""} / ${zt} &nbsp;·&nbsp; ${zc} attrapée${zc > 1 ? "s" : ""} / ${zt}${zv < zt ? " &nbsp;·&nbsp; encore " + (zt - zv) + " à découvrir" : " &nbsp;·&nbsp; bravo, toute la zone !"}</div>` : "";
   k_fenetre.querySelector("#k_boite").innerHTML = `
     <div id="k_haut"><h2>Carnet</h2><span id="k_compte">Vues : ${vues} / ${CREATURES.length} &nbsp;·&nbsp; Capturées : ${caps} / ${CREATURES.length}${typeof panneauxLus === "function" ? ` &nbsp;·&nbsp; Panneaux lus : ${panneauxLus(partie)} / ${NB_PANNEAUX_NATURE}` : ""}</span><button class="k_btn" id="k_troph">Trophées</button><button class="k_btn" id="k_fermer">Fermer</button></div>
     ${k_rangees()}
-    ${k_onglet !== "creatures" ? "" : `<div id="k_filtres">${filtres}</div>`}
+    ${k_onglet !== "creatures" ? "" : zonesHtml + compteZone + `<div id="k_filtres">${filtres}</div>`}
     <div id="k_corps">${k_html(k_onglet) !== null ? k_html(k_onglet) : `<div id="k_grille">${cases}</div>`}</div>`;
   k_ouverte = null;
   try { const fa = k_fenetre.querySelector(".k_fa.on"); if (fa && fa.scrollIntoView) fa.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { /* rien */ }
@@ -297,6 +336,7 @@ function k_clic(e) {
   else if (b.id === "k_retour") k_dessinerListe();
   else if (b.dataset.fam) { k_choisirFamille(b.dataset.fam); k_dessinerListe(); k_refocus('[data-fam="' + b.dataset.fam + '"]'); }
   else if (b.dataset.onglet) { k_onglet = b.dataset.onglet; k_dessinerListe(); k_refocus('[data-onglet="' + b.dataset.onglet + '"]'); }
+  else if (b.dataset.z) { k_zoneF = b.dataset.z; k_dessinerListe(); k_refocus('[data-z="' + b.dataset.z + '"]'); }
   else if (b.dataset.f) { k_filtre = b.dataset.f; k_dessinerListe(); }
   else if (b.dataset.nom) k_dessinerFiche(b.dataset.nom);
 }
@@ -310,7 +350,7 @@ function k_touche(e) {
 function k_toucheHaut(e) { if (k_fenetre) e.stopPropagation(); }
 function ouvrirCarnet() {
   if (k_fenetre) return;
-  k_css(); k_memoire();
+  k_css(); k_memoire(); k_zoneF = null;   // Codeur 316 : le carnet s'ouvre sur la zone actuelle
   k_etatAvant = typeof etat === "undefined" ? null : etat;
   etat = "carnet";
   k_fenetre = document.createElement("div"); k_fenetre.id = "k_fond";
