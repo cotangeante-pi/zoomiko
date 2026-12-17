@@ -25751,10 +25751,10 @@ const CREATURES = [
   "evolue_en": "Engrenot",
   "niveau_evolution": 20,
   "stats": {
-   "pv": 225,
-   "attaque": 213,
-   "defense": 200,
-   "vitesse": 112
+   "pv": 420,
+   "attaque": 340,
+   "defense": 330,
+   "vitesse": 65
   },
   "apparence": "petit robot rond et acier qui roule, gros yeux bleus lumineux, touches d'orange",
   "attaques": [
@@ -25799,10 +25799,10 @@ const CREATURES = [
   "niveau_evolution": 38,
   "evolue_de": "Rivetin",
   "stats": {
-   "pv": 304,
-   "attaque": 287,
-   "defense": 270,
-   "vitesse": 152
+   "pv": 450,
+   "attaque": 375,
+   "defense": 350,
+   "vitesse": 70
   },
   "apparence": "robot sur deux jambes, bras-pinces, gros yeux bleus, acier et orange",
   "attaques": [
@@ -25851,10 +25851,10 @@ const CREATURES = [
   "niveau_evolution": 50,
   "evolue_de": "Engrenot",
   "stats": {
-   "pv": 383,
-   "attaque": 361,
-   "defense": 340,
-   "vitesse": 191
+   "pv": 460,
+   "attaque": 420,
+   "defense": 380,
+   "vitesse": 75
   },
   "apparence": "grand robot aux épaules larges, réacteurs dans le dos, gros yeux bleus",
   "attaques": [
@@ -25881,6 +25881,10 @@ const CREATURES = [
    [
     24,
     "Charge blindée"
+   ],
+   [
+    30,
+    "Coup de foudre"
    ]
   ],
   "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois la grande ligue gagnée",

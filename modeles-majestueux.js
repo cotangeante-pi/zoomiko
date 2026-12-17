@@ -1050,6 +1050,17 @@ ANIM.morsemammouth = animer("quad");
 // acier clair et touches d'orange ; Rivetin roule, Engrenot a deux jambes et des bras-pinces, Titanor de larges épaules et des réacteurs,
 // Colossium des plaques dorées et une antenne-couronne.
 // =====================================================================================================
+// Codeur 312 : acier du Supergiga plus riche (reflet net : specular + shininess ; l'or brille plus fort ; une très légère lueur propre empêche les ombres de virer au noir). Partagé, un matériau par couleur.
+const _ACIER = new Map();
+function matAcier(c) {
+  let m = _ACIER.get(c);
+  if (!m) {
+    const or = c === 0xe6b73c || c === 0xf8d870 || c === 0xffaa44 || c === 0xf08a24;
+    m = new THREE.MeshPhongMaterial({ color: c, specular: or ? 0xfff0b8 : 0xa9c0dc, shininess: or ? 160 : 115, emissive: or ? 0x1c1300 : 0x060c16 });
+    _ACIER.set(c, m);
+  }
+  return m;
+}
 FORMES.robot = (o, grand, st) => {
   const g = new THREE.Group(), s = st || 1, i = s - 1;
   const ST = 0x74849a, ST2 = 0x46546a, SOM = 0x1b2636, OR = 0xf08a24, OR2 = 0xffaa44, GO = 0xe6b73c, GO2 = 0xf8d870, BLE = 0x38b0ff, BLA = 0xf4f8fc;
@@ -1081,11 +1092,11 @@ FORMES.robot = (o, grand, st) => {
     const sa = (p, r, ep, c, x, y, z, rx, rz, glow) => { const m = anneau(p, r * K, ep * K, c, x * K, y * K, z * K, rx, rz, true); if (glow) m.material = pulse(c) ? PM(c, 0.9) : matLueur(c, 0.8); return m; };
     // des blocs anguleux : acier sombre ; liseré d'or
     const bxx = (p, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) => {
-      const m = _m(GB(), c, true); m.scale.set(w * K, h * K, d * K); m.position.set(x * K, y * K, z * K); m.rotation.set(rx, ry, rz); p.add(m); return m;
+      const m = _m(GB(), c, true); m.material = matAcier(c); m.scale.set(w * K, h * K, d * K); m.position.set(x * K, y * K, z * K); m.rotation.set(rx, ry, rz); p.add(m); return m;
     };
     const brd = (p, x, y, z, w, d, rz = 0) => bxx(p, GO, x, y, z, w, 0.055, d, 0, 0, rz);
     // un arc électrique ANIMÉ : une ligne brisée bleu-blanc qui change à chaque instant (robotMaj redessine les segments)
-    const ARCS = [];
+    const ARCS = [], PIST = [], SPK = [];
     const arc = (p, a, b, seed, amp, n = 4, ep = 0.028) => {
       const meshes = [];
       for (let j = 0; j < n; j++) { const m = _m(GA(), j % 2 ? EL : 0xffffff, false); m.material = matLueur(j % 2 ? EL : 0xffffff, 0.95); m.castShadow = false; p.add(m); meshes.push(m); }
@@ -1094,12 +1105,13 @@ FORMES.robot = (o, grand, st) => {
     const hh = x => { const v = Math.sin(x * 12.9898) * 43758.5453; return v - Math.floor(v); };
     const TA = new THREE.Vector3(), TB = new THREE.Vector3(), TD = new THREE.Vector3();
     g.userData.robotMaj = t => {
+      const chg = g.userData.robotCharge || 0, rate = g.userData.robotRate || 1;
       for (const R of ARCS) {
-        const bk = Math.floor(t * 13 + R.seed * 3.1), n = R.meshes.length, vis = hh(bk * 1.37 + R.seed) > 0.16;
+        const bk = Math.floor(t * 13 + R.seed * 3.1), n = R.meshes.length, vis = hh(bk * 1.37 + R.seed) > 0.16 * (1 - chg), ampc = 1 + chg * 1.6;
         TA.set(R.A[0], R.A[1], R.A[2]);
         for (let j = 1; j <= n; j++) {
           const m = R.meshes[j - 1], u = j / n, e = j < n ? 1 : 0;
-          const fx = e * R.amp * (hh(bk * 1.7 + j * 7.3 + R.seed * 12.9) * 2 - 1), fy = e * R.amp * (hh(bk * 2.3 + j * 3.7 + R.seed * 5.1) * 2 - 1), fz = e * R.amp * 0.6 * (hh(bk * 0.9 + j * 5.1 + R.seed) * 2 - 1);
+          const fx = e * R.amp * ampc * (hh(bk * 1.7 + j * 7.3 + R.seed * 12.9) * 2 - 1), fy = e * R.amp * ampc * (hh(bk * 2.3 + j * 3.7 + R.seed * 5.1) * 2 - 1), fz = e * R.amp * ampc * 0.6 * (hh(bk * 0.9 + j * 5.1 + R.seed) * 2 - 1);
           TB.set(R.A[0] + (R.B[0] - R.A[0]) * u + fx, R.A[1] + (R.B[1] - R.A[1]) * u + fy, R.A[2] + (R.B[2] - R.A[2]) * u + fz);
           TD.subVectors(TB, TA); const len = TD.length() || 0.001;
           m.visible = vis; m.position.set((TA.x + TB.x) / 2, (TA.y + TB.y) / 2, (TA.z + TB.z) / 2);
@@ -1107,8 +1119,17 @@ FORMES.robot = (o, grand, st) => {
           m.quaternion.setFromUnitVectors(_Y, TD.multiplyScalar(1 / len)); TA.copy(TB);
         }
       }
-            let kk = 0; for (const m of PMAT.values()) m.emissiveIntensity = 0.4 + 0.8 * (0.55 + 0.45 * Math.sin(t * 3.2 + (kk++) * 1.3));
-      if (g.userData.robotTourne) for (const r of g.userData.robotTourne) r.rotation.z = t * 1.6;
+            let kk = 0; for (const m of PMAT.values()) m.emissiveIntensity = (0.4 + 0.8 * (0.55 + 0.45 * Math.sin(t * (3.2 + 2.5 * rate * chg + 1.2 * (rate - 1)) + (kk++) * 1.3))) * (1 + 2.4 * chg);
+      if (g.userData.robotTourne) for (const r of g.userData.robotTourne) r.rotation.z = t * (1.6 + 4 * chg);
+      // Codeur 312 : pistons qui coulissent (petits à l'arrêt, plus nets en marche) et étincelles dorées qui montent des bobines
+      for (const P of PIST) { const off = Math.sin(t * 1.9 * rate + P.ph) * P.amp * (0.5 + 0.5 * Math.min(rate, 2)); P.m.position.y += off - P.last; P.last = off; }
+      for (let j = 0; j < SPK.length; j++) {
+        const S = SPK[j], ph = t * 0.95 * rate + j * 0.37, cyc = ph - Math.floor(ph), on = hh(Math.floor(ph) * 3.7 + j * 1.9) > (chg > 0.3 ? 0.1 : 0.5), m = S.m;
+        if (!on || cyc > 0.7) { m.visible = false; continue; }
+        const q = cyc / 0.7, ox = S.dx * q, oy = (q * 1.5 - 1.1 * q * q) * S.up, oz = S.dz * q;
+        m.visible = true; m.position.x += ox - S.lx; m.position.y += oy - S.ly; m.position.z += oz - S.lz; S.lx = ox; S.ly = oy; S.lz = oz;
+        m.scale.setScalar(S.s * (1 - q * 0.8));
+      }
     };
     // la tête : casque biseauté (pan incliné + arête dorée), grande visière lumineuse qui entoure les côtés (visible de profil)
     const SOM2 = 0x1b2636, DKc = 0x4c5a6e, DKc2 = 0x36424f;
@@ -1131,7 +1152,7 @@ FORMES.robot = (o, grand, st) => {
       // TITANOR : géant de métal à la silhouette en V nette ; plaques anguleuses (boîtes) acier sombre bordées d'or
       const DK = 0x4c5a6e, DK2 = 0x36424f, R4 = s === 4;
       const bx = (p, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) => {
-        const m = _m(GB(), c, true); m.scale.set(w * K, h * K, d * K); m.position.set(x * K, y * K, z * K); m.rotation.set(rx, ry, rz); p.add(m); return m;
+        const m = _m(GB(), c, true); m.material = matAcier(c); m.scale.set(w * K, h * K, d * K); m.position.set(x * K, y * K, z * K); m.rotation.set(rx, ry, rz); p.add(m); return m;
       };
       const bord = (p, x, y, z, w, d, rz = 0) => bx(p, GO, x, y, z, w, 0.055, d, 0, 0, rz);        // un liseré d'or
       // les jambes : larges et solides
@@ -1312,7 +1333,7 @@ FORMES.robot = (o, grand, st) => {
       // RIVETIN / ENGRENOT : même style que Titanor (blocs anguleux acier sombre bordés d'or, œil-noyau bleu, visière, bandes bleues, antenne à étincelle)
       const DK = 0x4c5a6e, DK2 = 0x36424f, EL = 0xcfeeff, EL2 = 0x4ab8ff, E2 = s === 2;
       const bx = (p, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) => {
-        const m = _m(GB(), c, true); m.scale.set(w * K, h * K, d * K); m.position.set(x * K, y * K, z * K); m.rotation.set(rx, ry, rz); p.add(m); return m;
+        const m = _m(GB(), c, true); m.material = matAcier(c); m.scale.set(w * K, h * K, d * K); m.position.set(x * K, y * K, z * K); m.rotation.set(rx, ry, rz); p.add(m); return m;
       };
       const bord = (p, x, y, z, w, d, rz = 0) => bx(p, GO, x, y, z, w, 0.055, d, 0, 0, rz);
       const yb = E2 ? 1.5 : 0.78, ws = E2 ? 1.2 : 1.0;                                    // hauteur et largeur du tronc
@@ -1390,8 +1411,8 @@ FORMES.robot = (o, grand, st) => {
       // évents dorés et pistons sur le torse (de chaque côté du noyau) ; câbles gros comme des bras de la tête aux épaules
       for (const sx of [-1, 1]) {
         for (let d = 0; d < 3; d++) { bxx(g, GO, sx * tw * 0.8, ty + (0.18 - 0.16 * d) * u * 1.2, tf, tw * 0.3, 0.05 * u, 0.04); bxx(g, D3, sx * tw * 0.8, ty + (0.1 - 0.16 * d) * u * 1.2, tf, tw * 0.3, 0.07 * u, 0.04); }
-        st2(g, 0.07 * u, 0.07 * u, 0.9 * u, GO, sx * tw * 1.04, ty + 0.12 * u, tf * 0.7, 0, 0);
-        st2(g, 0.045 * u, 0.045 * u, 0.7 * u, EL3, sx * tw * 1.04, ty + 0.12 * u, tf * 0.7 + 0.1 * u, 0, 0).material = PM(EL3, 0.9);
+        { const p1 = st2(g, 0.07 * u, 0.07 * u, 0.9 * u, GO, sx * tw * 1.04, ty + 0.12 * u, tf * 0.7, 0, 0), p2 = st2(g, 0.045 * u, 0.045 * u, 0.7 * u, EL3, sx * tw * 1.04, ty + 0.12 * u, tf * 0.7 + 0.1 * u, 0, 0);
+          p2.material = PM(EL3, 0.9); PIST.push({ m: p1, last: 0, amp: 0.05 * u * K, ph: sx }, { m: p2, last: 0, amp: 0.1 * u * K, ph: sx + 1.6 }); }
         sl(g, [sx * hw * 0.35, hy2 - hh2 * 0.4, -0.1], [sx * (px + 0.1 * u), py + 0.4 * u, -0.05], 0.045 * u, 0.045 * u, D3, 6);
         sl(g, [sx * hw * 0.42, hy2 - hh2 * 0.5, -0.05], [sx * (px - 0.1 * u), py + 0.5 * u, 0.2], 0.03 * u, 0.03 * u, EL3, 6).material = PM(EL3, 0.8);
       }
@@ -1420,20 +1441,100 @@ FORMES.robot = (o, grand, st) => {
         bxx(g, D1, sx * tw * 0.72, [0, 0.95, 1.15, 2.0][i], 0.02, tw * 0.75, 0.22 * u, 0.78 * u * 0.9, 0, 0, sx * 0.1);
         brd(g, sx * tw * 0.72, [0, 0.95, 1.15, 2.0][i] + 0.11 * u, 0.02, tw * 0.77, 0.8 * u * 0.9, sx * 0.1);
       }
+      // ===== Codeur 312 : FINITIONS : liserés lumineux, arêtes claires qui accrochent la lumière, joints de panneaux, rivets, étincelles =====
+      {
+        const AR = 0xc9d8ec, LIS = (x, y, z, w, h, d, rz = 0) => { const m = bxx(g, EL3, x, y, z, w, h, d, 0, 0, rz); m.material = PM(EL3, 0.9); m.castShadow = false; return m; };
+        for (const sx of [-1, 1]) {
+          const w1 = (0.5 + 0.1 * s) * u, ex = sx * (px + 0.35 * u);
+          LIS(ex, py + 0.3 * u, 0.02 + 0.43 * u, w1 * 0.84, 0.035 * u, 0.02, sx * -0.12);                 // liseré bleu sur la face de l'épaulière
+          bxx(g, AR, ex, py + 0.44 * u, 0.02 + 0.42 * u, w1 * 1.0, 0.025 * u, 0.025 * u, 0, 0, sx * -0.12);   // arête claire en haut de l'épaulière
+          for (let d = 0; d < 3; d++) sb(g, 0.04 * u, GO2, ex + sx * (d - 1) * 0.12 * u, py + 0.3 * u, 0.02 + 0.44 * u, 1, 1, 0.6);   // rivets dorés
+          LIS(sx * tw * 0.52, ty, tf + 0.02, 0.03 * u, 0.62 * u, 0.02);                                      // liserés verticaux de la poitrine
+          for (let d = 0; d < 2; d++) bxx(g, D3, sx * tw * 0.8, ty + (0.3 - 0.6 * d) * u, tf + 0.005, tw * 0.5, 0.02 * u, 0.02);   // joints de panneaux
+          bxx(g, AR, sx * tw * 0.8, ty + 0.46 * u, tf + 0.01, tw * 0.5, 0.02 * u, 0.02);                      // arête claire du haut du torse
+          LIS(sx * hw * 0.62, hy2 - hh2 * 0.46, hf - 0.02, hw * 0.16, 0.03 * u, 0.02);                          // liserés sous la visière
+        }
+        LIS(0, ty - 0.52 * u, tf + 0.02, tw * 0.9, 0.025 * u, 0.02);                                         // ceinture lumineuse
+        const org = [[-(px + 0.35 * u), py + 0.8 * u, 0.02], [px + 0.35 * u, py + 0.8 * u, 0.02], [-hw * 0.95, hy2 + 0.95 * u * (s >= 3 ? 1 : 0.3), -0.2], [hw * 0.95, hy2 + 0.95 * u * (s >= 3 ? 1 : 0.3), -0.2]];
+        if (s === 4) org.push([0, hy2 + 1.25, 0.0], [0, ty + 0.9, -0.9]);
+        org.forEach((o3, j) => {
+          const m = _m(GB(), 0xffe9a0, false); m.material = matLueur(0xffe9a0, 1); m.castShadow = false; m.receiveShadow = false;
+          m.position.set(o3[0] * K, o3[1] * K, o3[2] * K); g.add(m);
+          SPK.push({ m, lx: 0, ly: 0, lz: 0, dx: (j % 2 ? 1 : -1) * 0.25 * u * K, dz: (j % 3 - 1) * 0.15 * u * K, up: 0.55 * u * K, s: 0.045 * u * K });
+        });
+      }
     }
   }
-  g.userData.m = { piv };
+  g.userData.m = { piv }; g.userData.robotStade = s;
   if (g.userData.robotMaj) g.userData.robotMaj(0.3);
   return g;
 };
 ANIM.robot = animer("bipede");
 // les arcs électriques et les lueurs du Supergiga bougent à chaque image : on se greffe sur animerModele (même horloge t)
+// Codeur 312 : animations propres au robot, par-dessus l'animation « bipède » de base (même convention : userData.anim, rotations des pièces nommées patteAvG / patteAvD / patteArG / patteArD / tete / corps) :
+//   repos   : respiration mécanique (le torse gonfle d'un coup net), tête qui balaie par à-coups (servo), bras qui s'ouvrent un peu, jambes qui se calent, pistons et étincelles
+//   marche  : pas lourd et appuyé (plus le stade est haut, plus c'est lent et pesant), balancement des épaules, bras qui contre-balancent, tassement à chaque appui
+//   attaque : garde basse, buste penché vers l'avant, bras levés prêts à frapper, tête baissée vers l'adversaire (le poing lui-même est dessiné par l'arène)
+//   super   : objet.userData.superPose = { age, tc, stade } (posé et avancé par super-attaques-3.js) : se cabre, bras au ciel, bobines qui se chargent, puis frappe le sol des deux poings et se redresse
 {
   const _anim = animerModele;
+  const lis = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+  const mel = (a, b, k) => a + (b - a) * k;
+  const rot = (e, x, y, z, k) => { if (!e) return; const r = e.g.rotation; r.set(mel(r.x, x, k), mel(r.y, y, k), mel(r.z, z, k)); };
   animerModele = function (objet, t, action, vitesse) {
     _anim(objet, t, action, vitesse);
     const u = objet && objet.userData && objet.userData.anim;
-    if (u && u.g && u.g.userData.robotMaj) u.g.userData.robotMaj(t);
+    if (!u || !u.g || !u.g.userData.robotMaj) return;
+    const ud = u.g.userData, I = u.idx, s = ud.robotStade || 1, v = vitesse > 0 ? vitesse : 1, hK = [1.56, 1.27, 1.19, 5.0][(ud.robotStade || 1) - 1] * (u.esc || 1);   // hK : la grandeur du modèle (les mouvements du corps entier en dépendent)
+    const sp = objet.userData.superPose, AvG = I.patteAvG, AvD = I.patteAvD, ArG = I.patteArG, ArD = I.patteArD, te = I.tete, co = I.corps;
+    let rx = 0, ry = 0, rz = 0, dy = 0, dz = 0, ch = 0, rate = 1, ab = false;
+    if (sp) {
+      // ----- la super « Tempête d'acier » : charge (se cabre), frappe, repos -----
+      const a = sp.age, tc = sp.tc || 0.5, f1 = lis(a / (tc * 0.85)), fr = lis((a - tc) / 0.11), ret = lis((a - tc - 0.55) / 0.8), pes = 1 - ret;
+      ch = a < tc ? f1 : Math.max(0, 1 - (a - tc) / 0.7);
+      rate = 1 + 3 * ch;
+      const trem = a < tc ? 0.018 * Math.sin(a * 70) * f1 : 0;
+      const kA = a < tc ? f1 : pes;                                  // poids de la pose sur l'animation de base
+      const levee = -2.55 + 0.07 * Math.sin(a * 9), frappe = -0.2, brasX = (a < tc ? levee : mel(levee, frappe, fr * fr)) ;
+      const brasZ = (a < tc ? 0.5 * f1 : 0.5 * (1 - fr) + 0.1 * fr);
+      const bras = [AvG, AvD];
+      for (let q = 0; q < 2; q++) { const e = bras[q]; if (!e) continue; const sg = e.bx >= 0 ? 1 : -1; rot(e, brasX + trem, 0, sg * brasZ, kA); }
+      rot(te, a < tc ? -0.35 * f1 : mel(-0.35, 0.3, fr), 0, 0, kA);
+      rot(ArG, 0.18 * (a < tc ? f1 : 1 - fr * 0.6), 0, -0.06, kA); rot(ArD, -0.12 * (a < tc ? f1 : 1 - fr * 0.6), 0, 0.06, kA);
+      rx = (a < tc ? -0.2 * f1 : mel(-0.2, 0.3, fr)) * pes + (a >= tc ? 0.06 * Math.sin((a - tc) * 24) * Math.exp(-(a - tc) * 5) : 0);
+      dy = (a < tc ? 0.05 * f1 : -0.07 * fr * pes) * hK; ab = true;
+      dz = (a >= tc ? 0.08 * fr * pes : 0) * hK;
+      ry = 0;
+      if (co && a >= tc) { const k = Math.exp(-(a - tc) * 7) * Math.sin((a - tc) * 40); co.g.scale.set(1 + 0.03 * k, 1 - 0.04 * k, 1 + 0.03 * k); }
+    } else if (action === "marche") {
+      const w = t * [6, 5.2, 4.4, 3.5][s - 1] * v, A = [0.5, 0.46, 0.4, 0.34][s - 1], sn = Math.sin(w), ap = Math.pow(Math.abs(sn), 3);
+      if (ArG) ArG.g.rotation.set(sn * A, 0, 0); if (ArD) ArD.g.rotation.set(-sn * A, 0, 0);
+      if (AvG) AvG.g.rotation.set(-sn * A * 0.75, 0, 0.1 + 0.05 * ap); if (AvD) AvD.g.rotation.set(sn * A * 0.75, 0, -0.1 - 0.05 * ap);
+      rot(te, -0.04 * sn * sn + 0.05 * Math.sin(2 * w + 1.2), -0.09 * sn, 0, 1);
+      rz = 0.05 * sn; rx = 0.07 + 0.015 * Math.cos(2 * w); ry = -0.035 * sn;
+      dy = -0.035 * ap * hK; ab = true;
+      rate = 1.6;
+      if (co) co.g.scale.set(1, 1 - 0.012 * (1 - ap), 1);
+    } else if (action === "attaque") {
+      const f = (t * 1.4 * v) % 1, a = Math.sin(Math.PI * f), q = a * a * (3 - 2 * a);
+      rx = 0.14 * q; ry = 0; rz = 0;
+      rot(AvG, -0.55 - 0.5 * q, 0, -0.3, 1); rot(AvD, -0.55 - 0.5 * q, 0, 0.3, 1);
+      rot(ArG, 0.12, 0, -0.1, 1); rot(ArD, -0.1, 0, 0.1, 1);
+      rot(te, 0.22 * q, 0, 0, 1);
+      dy = -0.03 * q * hK; dz = 0.03 * q * hK; ab = true; rate = 2.4;
+    } else if (action === "repos") {
+      const b = Math.sin(t * 1.15 * v), hit = Math.max(0, Math.sin(t * 1.15 * v - 0.4)), souf = hit * hit;
+      if (co) co.g.scale.set(1 + 0.012 * souf, 1 + 0.02 * souf, 1 + 0.012 * souf);
+      const serv = Math.tanh(3 * Math.sin(t * 0.5 * v + s));                // la tête balaie par à-coups, comme un servomoteur
+      rot(te, 0.03 * Math.sin(t * 0.8 * v), 0.3 * serv, 0, 1);
+      if (AvG) { AvG.g.rotation.set(0.03 * Math.sin(t * 1.3 * v), 0, 0.05 + 0.03 * souf); } if (AvD) { AvD.g.rotation.set(0.03 * Math.sin(t * 1.3 * v + 2), 0, -0.05 - 0.03 * souf); }
+      rot(ArG, 0.02 * Math.sin(t * 0.7 * v), 0, 0, 1); rot(ArD, -0.02 * Math.sin(t * 0.7 * v), 0, 0, 1);
+      rx = 0.006 * b; dy = 0.006 * souf * hK; ab = true; rate = 1;
+    }
+    ud.robotCharge = ch; ud.robotRate = rate;
+    u.g.rotation.set(rx, ry, rz);
+    if (ab) u.g.position.set(0, u.gy + dy, dz);   // ces actions remplacent le petit rebond de base
+    ud.robotMaj(t);
   };
 }
 

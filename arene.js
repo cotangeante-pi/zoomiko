@@ -41,7 +41,7 @@
 (function () {
   // ---------- réglages d'équilibrage (tout est ici) ----------
   const REG = {
-    dureeMax: 180,        // secondes : si personne ne gagne, l'équipe qui a le plus de vie gagne
+    dureeMax: 360,        // secondes : si personne ne gagne, l'équipe qui a le plus de créatures restantes (puis de vie) gagne (180 avant le relais du Codeur 305)
     compte: 3,            // compte à rebours
     pvFacteur: 5.5,       // vie d'arène = pv du jeu x 5,5
     degatFacteur: 0.4,    // dégâts = atk² / (atk + déf) x 0,4 x multiplicateur (1,15 avant le Codeur 287 : les matchs duraient 30 s au lieu de 60 à 120 s)
@@ -52,17 +52,27 @@
     esqDuree: 0.22, esqDist: 4.4, esqRecharge: 1.6,
     porteeDist: 9.5, vitProj: 17,
     vue: 7.5,             // distance à laquelle on repère quelqu'un caché dans un buisson
-    relais: { taille: 3, delai: 1.4, choix: 6 },   // Codeur 305 : créatures par relais ; secondes avant l'entrée de la suivante ; temps pour choisir sa suivante
+    relais: { taille: 2, delai: 1.4, choix: 6 },   // Codeur 305 : créatures qui jouent par combattant (2 : match d'environ 3,5 min ; 3 : environ 5,5 min ; 1 : l'ancien 3 contre 3) ;  secondes avant l'entrée de la suivante ; temps pour choisir sa suivante
     camH: 21, camD: 12, fov: 45,   // caméra plus proche (Codeur 266)
     echelle: 1.45,        // taille des créatures en arène (1,1 avant le Codeur 266)
     graines: { objectif: 10, tenue: 10, maxEnJeu: 16, intervalle: 2.2, retour: 7, duree: 150 },   // mode Récolte
     soinBuisson: 0.012,   // un blessé qui se repose dans un buisson, sans être vu, regagne 2,5 % de vie par seconde (jusqu'à 60 %)
     iaAncienne: false,    // Codeur 287 : vrai = l'ancienne IA de ce fichier (pour comparer en simulation) ; faux = arene-ia.js (3 niveaux)
+    mixte: { actif: true, portee: 13, poing: 1.0, eclair: 0.75, plafondColossium: 14 },   // Codeur 310 : Supergiga : actif = faux : retour à l'ancien comportement (poing seul, 9 m ; pour comparer en simulation) ; portée de l'éclair (m), multiplicateurs de dégâts du poing / de l'éclair (avant : le seul coup était de près, x1) ; taille max de Colossium en arène (m) (9 m pour les autres)
     vueFurtif: 3.4,       // Codeur 287 : un créature « invisible » (voile, embuscade) n'est vue par l'IA ennemie que de moins de 3,4 m (on voit le buisson bouger)
   };
   const SUPER_DE = { "Feu": "onde", "Eau": "onde", "Glace": "onde", "Plante": "nova", "Terre": "nova", "Air": "nova", "Électrique": "eclair", "Pierre": "charge", "Métal": "charge", "Neutre": "nova" };
   const DIST_ELEM = { "Feu": 1, "Eau": 1, "Plante": 1, "Électrique": 1, "Glace": 1, "Air": 1 };   // éléments qui attaquent de loin (sauf style costaud / mur / lent et dur / endurant)
   const STYLES_MELEE = { "costaud": 1, "mur": 1, "lent et dur": 1, "endurant": 1 };
+  // Codeur 310 : RÈGLE « près ou loin » (une seule, simple) : attaque de LOIN = élément Feu / Eau / Plante / Électrique / Glace / Air (DIST_ELEM, premier élément),
+  // sauf si le style est costaud / mur / lent et dur / endurant (STYLES_MELEE : ils tapent de près) ; ET, pour varier, les formes de BESTIAIRE_PRES / BESTIAIRE_LOIN
+  // ci-dessous passent outre la règle (un oiseau costaud ne tape pas au corps à corps, un guépard électrique ne crache pas d'éclairs...). Tout le reste = de près.
+  // Les listes portent sur la PETITE forme : toute la famille suit (formeDeBase). Mesure avant / après : voir BUGS.md (Codeur 310).
+  // SUPERGIGA (Rivetin, Engrenot, Titanor, Colossium) : les DEUX (MIXTE) : éclair en zigzag au-delà de la portée du poing, GROS POING de métal en dessous.
+  const BESTIAIRE_LOIN = new Set(["Mouettin", "Cigognot", "Chouettin", "Hibouton", "Pélicot", "Oisonnet", "Flamingot", "Eidillon", "Corneillon", "Choucaillou", "Héronin", "Ibisel", "Clochin", "Cacatin",   // oiseaux : ils crachent, soufflent, lancent des plumes (même costauds ou endurants)
+    "Glandou", "Cactinou", "Bulleau", "Boueton", "Sabloux", "Grenatin", "Fossilou"]);                                                                                                           // lanceurs : glands, épines, bulles, boue, sable, cailloux (donne aussi des tireurs à la Pierre, à la Terre et au Métal)
+  const BESTIAIRE_PRES = new Set(["Pétardou", "Éclairot", "Pardillon", "Servalou", "Mangouti", "Zigzou", "Voltinet", "Étincelou", "Musquet", "Huskillon", "Oncillon", "Tourbillot", "Ronciel", "Poulamber", "Roussipan", "Okapinou", "Capyrin", "Gazillon", "Dendrillon", "Braisonnet", "Fontinou", "Delphinot", "Macanet", "Bourdillon", "Roussetin"]);   // fauves, bondisseurs et chargeurs : griffes, cornes, dents, pas de projectiles
+  const MIXTE = { "Rivetin": 1, "Engrenot": 2, "Titanor": 3, "Colossium": 4 };   // nom -> stade (1 à 4) : plus il est haut, plus c'est spectaculaire
   const COUL_DEF = { "Feu": 0xe0603a, "Eau": 0x3a86d8, "Plante": 0x4fae46, "Pierre": 0x8d8a83, "Terre": 0xa0703f, "Air": 0xbfe3f2, "Électrique": 0xf2cf3a, "Métal": 0xa9b3bd, "Glace": 0xd8f1fb, "Neutre": 0xbbbbbb };
   const coul = el => (typeof COULEUR !== "undefined" && COULEUR[el]) || COUL_DEF[el] || 0xffffff;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -116,7 +126,8 @@
     const s = stats({ nom, niv });
     const vitN = clamp(fiche.stats.vitesse / 150, 0.15, 1);
     const elems = fiche.elements || [fiche.element];
-    const dist = !STYLES_MELEE[fiche.style] && !!DIST_ELEM[elems[0]];
+    const base = typeof formeDeBase === "function" ? formeDeBase(nom) : nom;
+    const dist = BESTIAIRE_LOIN.has(base) ? true : BESTIAIRE_PRES.has(base) ? false : !STYLES_MELEE[fiche.style] && !!DIST_ELEM[elems[0]];   // Codeur 310 : le bestiaire d'abord, la règle sinon
     // Codeur 287 : facteur d'équilibrage par famille (arene-equilibre.js, window.ARENE_EQUILIBRE) : la vie et l'attaque en reçoivent chacune le facteur à la puissance 0,8
     const tabEq = window.ARENE_EQUILIBRE, kEq = tabEq ? (tabEq[nom] || tabEq[typeof formeDeBase === "function" ? formeDeBase(nom) : nom] || 1) : 1, kr = Math.pow(kEq, 0.8);
     const rangF = typeof CREATURES_PAR_NOM !== "undefined" && CREATURES_PAR_NOM[nom] ? CREATURES_PAR_NOM[nom].rang : "", grosse = rangF === "majestueux" || rangF === "supergiga";   // les Majestueux et le Supergiga ont aussi leur défense réglée (très haute : sinon rien ne les entame)
@@ -124,9 +135,10 @@
       pv: Math.round(s.pv * REG.pvFacteur * kr), atk: s.attaque * kr, def: s.defense * (grosse ? kr : 1),
       vit: 4.8 + 3.2 * vitN,                    // mètres par seconde (de 5,3 à 8)
       cd: 0.62 + (1 - vitN) * 0.36,             // secondes entre deux coups de base
-      dist, elems, element: elems[0], style: fiche.style,
+      dist, elems, element: elems[0], style: fiche.style, mixte: REG.mixte.actif ? MIXTE[nom] || 0 : 0,
     };
   }
+  function plafondTaille(nom) { return nom === "Colossium" && REG.mixte.actif ? REG.mixte.plafondColossium : 9; }   // Codeur 310
   function nomDe(f) { return f.nomAffiche || f.nom; }
 
   // ---------- l'équipe adverse : tirée parmi les petites formes courantes, au niveau de l'équipe du joueur ----------
@@ -156,7 +168,7 @@
       id: equipe * 9 + idx * 3 + (rang || 0), equipe, idx, rang: rang || 0, attente: false, eliminee: false, nom: def.nom, niv: def.niv, c: c || null,
       nomAffiche: c && typeof nomAffiche === "function" ? nomAffiche(c) : def.nom,
       famille: typeof formeDeBase === "function" ? formeDeBase(def.nom) : def.nom,
-      pvMax: s.pv, pv: s.pv, atk: s.atk, def: s.def, vit: s.vit, cdBase: s.cd, dist: s.dist, elems: s.elems, elem: s.element, style: s.style,
+      pvMax: s.pv, pv: s.pv, atk: s.atk, def: s.def, vit: s.vit, cdBase: s.cd, dist: s.dist, mixte: s.mixte, elems: s.elems, elem: s.element, style: s.style,
       x: 0, z: 0, vx: 0, vz: 0, kx: 0, kz: 0, dir: equipe === 0 ? Math.PI / 2 : -Math.PI / 2, mx: 0, mz: 0,
       cd: 0.4 + Math.random() * 0.5, atkT: 0, atkFait: true, ax: 0, az: 1, esqT: 0, esqCd: 0, dx: 0, dz: 0, inv: 0, super: 0, ko: false, koT: 0,
       revele: 0, lent: 0, flash: 0, cache: false, vu: [true, true], humain: false, cible: null, penseT: Math.random() * 0.2, strafe: Math.random() < 0.5 ? 1 : -1, strafeT: 1 + Math.random() * 2,
@@ -166,7 +178,7 @@
     };
     if (M.sim) {   // Codeur 287 : simulation sans dessin : pas de modèle 3D, la taille vient d'une mesure faite une fois par créature
       const T = tailleSim(def.nom);
-      f.m = new THREE.Group(); f.g = new THREE.Group(); f.r = T.r; f.h = T.h; f.reach = 1.9 + f.r * 0.7;
+      f.m = new THREE.Group(); f.g = new THREE.Group(); f.r = T.r; f.h = T.h; f.reach = 1.9 + f.r * 0.7 + (f.mixte ? 1.2 + 0.5 * (f.mixte - 1) : 0);
       f.ombre = new THREE.Group(); f.anneau = new THREE.Group(); f.barre = new THREE.Group();
       return f;
     }
@@ -175,10 +187,11 @@
     f.g = new THREE.Group(); f.g.add(f.m);
     const e = REG.echelle; f.m.scale.setScalar(e);
     const b = new THREE.Box3().setFromObject(f.m), sz = b.getSize(new THREE.Vector3());
-    if (sz.y > 9) { f.m.scale.setScalar(e * 9 / sz.y); b.setFromObject(f.m); b.getSize(sz); }   // Codeur 267 : un géant (Colossium) est ramené à 9 m de haut (la caméra de l'arène reste la même)
-    f.r = clamp(Math.max(sz.x, sz.z) * 0.36, 0.75, sz.y > 7 ? 3.0 : 2.0);
+    const plafond = plafondTaille(def.nom);
+    if (sz.y > plafond) { f.m.scale.setScalar(e * plafond / sz.y); b.setFromObject(f.m); b.getSize(sz); }   // Codeur 267 : un géant est ramené à 9 m de haut ; Codeur 310 : Colossium seul à 14 m (la caméra s'éloigne pour lui : majCamera)
+    f.r = clamp(Math.max(sz.x, sz.z) * 0.36, 0.75, sz.y > 11 ? 3.6 : sz.y > 7 ? 3.0 : 2.0);
     f.h = Math.max(1, sz.y);
-    f.reach = 1.9 + f.r * 0.7;
+    f.reach = 1.9 + f.r * 0.7 + (f.mixte ? 1.2 + 0.5 * (f.mixte - 1) : 0);   // Codeur 310 : le poing du Supergiga porte plus loin
     // ombre, anneau d'équipe, barre de vie (billboard), marque du joueur
     f.ombre = new THREE.Mesh(R.gDisque, R.mOmbre); f.ombre.rotation.x = -Math.PI / 2; f.ombre.position.y = 0.04; f.ombre.scale.set(f.r * 1.05, f.r * 1.05, 1);
     f.anneau = new THREE.Mesh(R.gAnneau, equipe === 0 ? R.mAnn0 : R.mAnn1); f.anneau.rotation.x = -Math.PI / 2; f.anneau.position.y = 0.06; f.anneau.scale.set(f.r * 1.3, f.r * 1.3, 1);
@@ -224,14 +237,14 @@
     const team0 = [mon];
     if (!options.seul) {
       const al = options.alliees || [];
-      for (let s = 1; s < 3; s++) { const r = al[s - 1]; team0.push(r && r.length ? r.slice(0, 3).map(d => ({ nom: d.nom, niv: d.niv, c: null })) : relaiDe(null, moy)); }
+      for (let s = 1; s < 3; s++) { const r = al[s - 1]; team0.push(r && r.length ? r.slice(0, REG.relais.taille).map(d => ({ nom: d.nom, niv: d.niv, c: null })) : relaiDe(null, moy)); }
     }
     let adv = typeof options.adverses === "function" ? options.adverses() : options.adverses;   // Codeur 268 : une fonction est rappelée à chaque match (ligue, « Rejouer »)
     if (!adv || !adv.length) adv = choisirEquipeAdverse(troph);
     const team1 = [];
     for (let s = 0; s < 3; s++) {
       const a = adv[s];
-      if (Array.isArray(a)) team1.push(a.slice(0, 3).map(d => ({ nom: d.nom, niv: d.niv, c: null })));
+      if (Array.isArray(a)) team1.push(a.slice(0, REG.relais.taille).map(d => ({ nom: d.nom, niv: d.niv, c: null })));
       else if (a) team1.push(relaiDe(a, a.niv));
       else team1.push(relaiDe(null, moy));
     }
@@ -264,13 +277,14 @@
     for (const eq of M.slots) for (const sl of eq) {
       sl.actif = null; sl.entree = null;
       sl.relais.forEach((f, r) => { f.rang = r; f.eliminee = false; mettreAttente(f); });
-      poserEnJeu(sl.relais[0], true);
+      reposer(sl); poserEnJeu(sl.relais[0], true);
     }
   }
+  function reposer(sl) { for (const f of sl.relais) if (f.rang >= REG.relais.taille) f.eliminee = true; }   // au-delà de REG.relais.taille, une créature se repose : elle ne joue pas (et ne compte pas)
   function ordonnerRelais(sl, ordre) {   // (avant le match) l'ordre choisi : la première entre tout de suite
     sl.relais = ordre.slice(); sl.relais.forEach((f, r) => { f.rang = r; });
     for (const f of sl.relais) { f.eliminee = false; mettreAttente(f); }
-    poserEnJeu(sl.relais[0], true);
+    reposer(sl); poserEnJeu(sl.relais[0], true);
   }
 
   // ---------- la partie ----------
@@ -363,6 +377,7 @@
     for (const f of m.tous) { try { if (f.g.parent) f.g.parent.remove(f.g); } catch (e) { /* rien */ } }
     try { m.carte.liberer(); } catch (e) { /* rien */ }
     for (const p of m.anneaux) p.mesh.material.dispose(); for (const p of m.arcs) p.mesh.material.dispose(); for (const p of m.eclairs) p.mesh.material.dispose();
+    for (const z of (m.zigs || [])) { z.mHalo.dispose(); z.mCoeur.dispose(); }   // Codeur 310
     if (m.ui.racine && m.ui.racine.parentNode) m.ui.racine.parentNode.removeChild(m.ui.racine);
     if (m.ui.tact && m.ui.tact.parentNode) m.ui.tact.parentNode.removeChild(m.ui.tact);
     document.body.classList.remove("en-arene");
@@ -464,7 +479,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       const c = document.createElement("div"); c.className = "ar-c";
       c.innerHTML = `<div><span class="ar-k"></span><b></b> <small></small><span class="ar-pips"></span></div><div class="ar-bv"><i></i></div><div class="ar-bs"><i></i></div>`;
       c.querySelector(".ar-k").textContent = eq === 1 ? "Eux" : sl.s === 0 ? "Toi" : "Allié";
-      const pips = c.querySelector(".ar-pips"); for (let i = 0; i < sl.relais.length; i++) pips.appendChild(document.createElement("i"));
+      const pips = c.querySelector(".ar-pips"); for (let i = 0; i < Math.min(sl.relais.length, REG.relais.taille); i++) pips.appendChild(document.createElement("i"));
       (eq === 0 ? M.ui.g : M.ui.d).appendChild(c);
       M.ui.cartes[eq * 3 + sl.s] = { c, nom: c.querySelector("b"), niv: c.querySelector("small"), pips: pips.children, pv: c.querySelector(".ar-bv > i"), sup: c.querySelector(".ar-bs > i"), dernier: -1, dernierS: -1, etat: "", cur: null, pk: "" };
     });
@@ -474,7 +489,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
 
   function ecranAvant() {
     const sl0 = M.slots[0][0];
-    const ligne = (f, adv) => `<span class="ar-ord"></span><b>${esc(nomDe(f))}</b> ${typeof pastille === "function" ? pastille(f.elems.length > 1 ? f.elems : f.elem) : esc(f.elem)}<br><small>niveau ${f.niv} · ${f.dist ? "attaque de loin" : "attaque de près"}${f.c ? "" : adv ? "" : " · invitée"}</small>`;
+    const ligne = (f, adv) => `<span class="ar-ord"></span><b>${esc(nomDe(f))}</b> ${typeof pastille === "function" ? pastille(f.elems.length > 1 ? f.elems : f.elem) : esc(f.elem)}<br><small>niveau ${f.niv} · ${f.mixte ? "éclair de loin, poing de près" : f.dist ? "attaque de loin" : "attaque de près"}${f.c ? "" : adv ? "" : " · invitée"}</small>`;
     const rel = (sl, adv) => `<div class="ar-rel${adv ? " adv" : ""}">${sl.relais.map(f => `<b>${esc(nomDe(f))}</b> <small>niv. ${f.niv}</small>`).join(" › ")}</div>`;
     const modes = Object.keys(ARENE.modes).map(k => `<button class="ar-ch" type="button" data-mode="${k}">${esc(ARENE.modes[k].nom)}</button>`).join("");
     const cartes = `<button class="ar-ch" type="button" data-carte="hasard">Au hasard</button>` + Object.keys(ARENE_CARTES).map(k => `<button class="ar-ch" type="button" data-carte="${k}">${esc(ARENE_CARTES[k].nom)}</button>`).join("");
@@ -483,7 +498,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       <h1>${esc(M.options.titre || "Arène")}</h1>${M.options.infoAvant ? `<p>${M.options.infoAvant}</p>` : ""}
       ${M.options.sansChoix ? "" : `<div class="ar-choix"><h2>Le mode</h2>${modes}</div><div class="ar-choix"><h2>La carte</h2>${cartes}</div>`}
       <p class="ar-desc" id="ar-desc"></p>
-      <div class="ar-vs"><div class="ar-eq"><h2>${sl0.relais.length > 1 ? "Tes créatures : touche-les dans l'ordre où elles entrent" : "Ta créature"}</h2>${sl0.relais.map((f, i) => `<button class="ar-p ar-pick" type="button" data-i="${i}">${ligne(f, false)}</button>`).join("")}${allies.length ? `<h2>Tes deux alliés (l'ordinateur)</h2>${allies.map(sl => rel(sl, false)).join("")}` : `<p><small>Tu joues seul contre trois !</small></p>`}</div><div class="ar-big">contre</div><div class="ar-eq"><h2>${advs.length} adversaires (l'ordinateur)</h2>${advs.map(sl => rel(sl, true)).join("")}<p><small>Une seule créature par combattant sur le terrain : quand elle est K.O., la suivante arrive.</small></p></div></div>
+      <div class="ar-vs"><div class="ar-eq"><h2>${sl0.relais.length > 1 ? "Tes créatures : touche-les dans l'ordre où elles entrent" + (REG.relais.taille < sl0.relais.length ? " (les " + REG.relais.taille + " premières jouent, l'autre se repose)" : "") : "Ta créature"}</h2>${sl0.relais.map((f, i) => `<button class="ar-p ar-pick" type="button" data-i="${i}">${ligne(f, false)}</button>`).join("")}${allies.length ? `<h2>Tes deux alliés (l'ordinateur)</h2>${allies.map(sl => rel(sl, false)).join("")}` : `<p><small>Tu joues seul contre trois !</small></p>`}</div><div class="ar-big">contre</div><div class="ar-eq"><h2>${advs.length} adversaires (l'ordinateur)</h2>${advs.map(sl => rel(sl, true)).join("")}<p><small>Une seule créature par combattant sur le terrain : quand elle est K.O., la suivante arrive.</small></p></div></div>
       <p><small>Niveau des adversaires : ${NOMS_IA[M.iaNiveau] || "normal"}</small></p>
       <p><small>${tactile() ? "Joystick à gauche pour bouger ; boutons à droite : attaque, super, esquive." : "ZQSD ou flèches : bouger · Espace ou clic : attaquer · E : super · Maj : esquive"}</small></p>
       <button class="ar-bt v" id="ar-go" type="button">Commencer</button><button class="ar-bt" id="ar-ret" type="button">Retour</button></div></div>`;
@@ -494,7 +509,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       M.ui.fen.querySelectorAll(".ar-pick").forEach((b, i) => {
         const f = M.depart.base[i], k = ch.indexOf(f);
         b.classList.toggle("sel", k >= 0);
-        b.querySelector(".ar-ord").textContent = k >= 0 ? (k === 0 ? "1re" : (k + 1) + "e") : "?";
+        b.querySelector(".ar-ord").textContent = k >= REG.relais.taille ? "repos" : k >= 0 ? (k === 0 ? "1re" : (k + 1) + "e") : "?";
       });
     };
     const appliquer = () => {   // l'ordre = les choisies, puis les autres dans l'ordre de l'équipe
@@ -549,7 +564,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       if (Math.abs(sf - u.dernierS) > 0.01) { u.dernierS = sf; u.sup.style.width = clamp(sf * 100, 0, 100).toFixed(0) + "%"; }   // Codeur 301 : jamais de barre négative (Supergiga à -60)
       const e = (fini ? "ko " : !sl.actif ? "att " : "") + (f.humain ? "actif " : "") + (f.super >= 100 && !f.ko ? "pret" : "");
       if (e !== u.etat) { u.etat = e; u.c.className = "ar-c " + e; }
-      let pk = ""; for (const g of sl.relais) pk += g.eliminee ? "k" : g === sl.actif ? "a" : "o";
+      let pk = ""; for (const g of sl.relais) if (g.rang < REG.relais.taille) pk += g.eliminee ? "k" : g === sl.actif ? "a" : "o";
       if (pk !== u.pk) { u.pk = pk; for (let i = 0; i < pk.length; i++) u.pips[i].className = pk[i] === "k" ? "ko" : pk[i] === "a" ? "act" : "on"; }
     }
     const h = M.hum;
@@ -661,13 +676,13 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   }
 
   // ---------- effets : particules, anneaux, éclairs, projectiles ----------
-  function particules(x, z, hex, n, vit, haut) {
+  function particules(x, z, hex, n, vit, haut, gros) {
     const mat = matBasique(hex);
     for (let k = 0; k < n; k++) {
       const p = libre(M.parts); if (!p) return;
       const a = Math.random() * 6.283, v = (vit || 4) * (0.4 + Math.random() * 0.8);
       p.act = true; p.mesh.visible = true; p.mesh.material = mat; p.mesh.position.set(x, 0.6 + Math.random() * 0.5, z);
-      p.vx = Math.cos(a) * v; p.vz = Math.sin(a) * v; p.vy = (haut || 3) * (0.5 + Math.random()); p.g = 9; p.vie = p.max = 0.45 + Math.random() * 0.3; p.s = 0.8 + Math.random() * 0.7;
+      p.vx = Math.cos(a) * v; p.vz = Math.sin(a) * v; p.vy = (haut || 3) * (0.5 + Math.random()); p.g = 9; p.vie = p.max = 0.45 + Math.random() * 0.3; p.s = (0.8 + Math.random() * 0.7) * (gros || 1);
       p.mesh.scale.setScalar(p.s);
     }
   }
@@ -728,6 +743,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       e.vie -= dt; if (e.vie <= 0) { e.act = false; e.mesh.visible = false; continue; }
       e.mesh.material.opacity = e.vie / 0.25; const w = 0.12 + 0.12 * Math.random(); e.mesh.scale.x = w; e.mesh.scale.y = w;
     }
+    majPoings(dt); majZigs(dt);
     for (const p of M.proj) if (p.act) {
       p.vie -= dt; if (p.vie <= 0) { p.act = false; p.mesh.visible = false; continue; }
       p.x += p.vx * dt; p.z += p.vz * dt; p.mesh.position.x = p.x; p.mesh.position.z = p.z; p.spin += dt * 9; p.mesh.rotation.set(p.spin, p.spin * 0.7, 0);
@@ -817,7 +833,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     z.style.display = ""; majSuiteSel(); majSuiteTexte(REG.relais.choix);
   }
   function majSuiteSel() { const z = M.ui.suite; if (!z || !M.choixSuite) return; z.querySelectorAll(".ar-sc").forEach((b, i) => b.classList.toggle("sel", i === M.choixSuite.sel)); }
-  function majSuiteTexte(t) { const o = M.ui.suite && M.ui.suite.querySelector("#ar-st"); if (o) o.textContent = (tactile() ? "Touche une créature" : "Touche 1, 2 ou 3, ou flèches et Entrée") + " · sinon la première entre dans " + Math.max(0, Math.ceil(t)) + " s"; }
+  function majSuiteTexte(t) { const o = M.ui.suite && M.ui.suite.querySelector("#ar-st"); if (o) o.textContent = (tactile() ? "Touche une créature" : "Touche " + (M.choixSuite ? M.choixSuite.cands.map((g, i) => i + 1).join(" ou ") : "1") + ", ou flèches et Entrée") + " · sinon la première entre dans " + Math.max(0, Math.ceil(t)) + " s"; }
   function bougerSuite(d) { const c = M.choixSuite; if (!c) return; c.sel = (c.sel + d + c.cands.length) % c.cands.length; majSuiteSel(); }
   function confirmerSuite(i) {
     const c = M.choixSuite; if (!c || !c.sl.entree) return;
@@ -840,22 +856,207 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (f.cd > 0 || f.atkT > 0 || f.esqT > 0 || f.ko || f.fonceT > 0) return false;
     const n = Math.hypot(ax, az) || 1; f.ax = ax / n; f.az = az / n; f.dir = Math.atan2(f.ax, f.az);
     f.cd = f.cdBase * (0.9 + Math.random() * 0.2); f.atkT = 0.36; f.atkFait = false; f.revele = Math.max(f.revele, 1.1);
-    if (!f.dist) { f.kx += f.ax * 6.5; f.kz += f.az * 6.5; }
+    if (f.mixte) { choisirMixte(f); if (f.modeAtk === "poing") { f.atkT = POING.impact + 0.22; lancerPoing(f); } else particules(f.x, f.z, 0x9fe4ff, 4, 2, 2); }   // Codeur 310 : Supergiga : poing de près, éclair de loin, selon la distance
+    else if (!f.dist) { f.kx += f.ax * 6.5; f.kz += f.az * 6.5; }
+    if (f.mixte) son(f.modeAtk === "poing" ? "attaque-metal" : "attaque-electrique"); else
     son("attaque-" + ({ "Feu": "feu", "Eau": "eau", "Plante": "plante", "Pierre": "pierre", "Terre": "terre", "Air": "air", "Électrique": "electrique", "Métal": "metal", "Glace": "glace" }[f.elem] || "neutre"));
     return true;
   }
   function frapper(f) {   // le moment du coup (un peu après le début du geste)
     f.atkFait = true;
     evenement("attaque", { f });
+    if (f.mixte && f.modeAtk === "eclair") { eclairZigzag(f); return; }
     if (f.dist) { projectile(f, { dx: f.ax, dz: f.az, mult: 1, rayon: 0.75 }); return; }
-    arcFx(f, f.ax, f.az);
+    const poing = f.mixte && f.modeAtk === "poing";
+    if (!poing) arcFx(f, f.ax, f.az);
+    let touche = false;
     for (const e of ennemis(f)) {
       if (e.ko) continue;
       const dx = e.x - f.x, dz = e.z - f.z, d = Math.hypot(dx, dz);
       if (d > f.reach + e.r) continue;
       if (d > 0.01 && (dx * f.ax + dz * f.az) / d < 0.42) continue;
-      if (blesser(f, e, 1) > 0) pousser(e, f.ax, f.az, 3.2);
+      if (blesser(f, e, poing ? REG.mixte.poing : 1) > 0) { pousser(e, f.ax, f.az, poing ? 5 + 1.5 * f.mixte : 3.2); touche = true; if (poing) impactPoing(f, e); }
     }
+    if (poing && !touche) impactPoing(f, null);
+  }
+
+  // ---------- Codeur 310 : le SUPERGIGA a les deux attaques : éclair en zigzag (de loin) et gros poing de métal (de près) ----------
+  // Le choix se fait tout seul à la distance (la même touche pour le joueur, l'IA appelle attaquer comme les autres) : cible à portée du poing (reach) -> poing, sinon éclair.
+  // Plus le stade est haut (f.mixte 1 à 4 : Rivetin, Engrenot, Titanor, Colossium), plus c'est grand : poing plus gros, éclair plus épais avec plus de branches, secousse plus forte ; Titanor et Colossium font aussi sauter l'éclair sur un 2e adversaire proche.
+  const POING = { impact: 0.52, fin: 0.98 };   // secondes après le début du geste : le moment de l'impact, la fin du geste (le bras revient)
+  function cibleDevant(f, portee) {   // l'adversaire le plus proche dans la direction visée (cône), avec sa distance au bord
+    let b = null, bd = 1e9;
+    for (const e of ennemis(f)) {
+      if (e.ko) continue;
+      const dx = e.x - f.x, dz = e.z - f.z, d = Math.hypot(dx, dz); if (d > portee) continue;
+      if (d > 0.01 && (dx * f.ax + dz * f.az) / d < 0.5) continue;
+      if (d < bd) { bd = d; b = e; }
+    }
+    return b;
+  }
+  function choisirMixte(f) {
+    const e = cibleDevant(f, REG.mixte.portee + 3);
+    f.modeAtk = e && Math.hypot(e.x - f.x, e.z - f.z) <= f.reach + e.r + 0.3 ? "poing" : "eclair";
+    f.poingCible = e;
+  }
+  function secousseMixte(f, k) {   // petite secousse de caméra (si les mouvements réduits et SENSATION le permettent)
+    try { if (typeof mouvementsReduits === "function" && mouvementsReduits()) return; if (window.SENSATION && window.SENSATION.actif === false) return; } catch (e) { return; }
+    M.secousse = Math.max(M.secousse || 0, k * (0.2 + 0.07 * f.mixte));
+  }
+  function matsMixte() {
+    if (R.mix) return R.mix;
+    const P = (c, sh) => new THREE.MeshPhongMaterial({ color: c, shininess: sh || 70, specular: 0x99aabb });
+    return (R.mix = { acier: P(0xa3b4c8, 90), sombre: P(0x46525f, 40), or: P(0xe3b53a, 100), bleu: new THREE.MeshBasicMaterial({ color: 0x7fd8ff }) });
+  }
+  function poingNouveau() {   // un bras (boîte étirée) + une main fermée (paume, quatre doigts, pouce, manchette dorée) : une MAIN, pas une arme
+    const X = matsMixte(), g = new THREE.Group(), bras = new THREE.Mesh(R.gBoite, X.sombre), main = new THREE.Group();
+    const bx = (mat, w, h, l, x, y, z) => { const m = new THREE.Mesh(R.gBoite, mat); m.scale.set(w, h, l); m.position.set(x, y, z); main.add(m); return m; };
+    bx(X.acier, 1, 0.82, 0.8, 0, 0, 0.1);                                          // paume
+    for (let i = 0; i < 4; i++) { bx(X.acier, 0.22, 0.3, 0.5, -0.375 + i * 0.25, 0.1, 0.62); bx(X.sombre, 0.24, 0.07, 0.5, -0.375 + i * 0.25, -0.07, 0.62); }   // doigts repliés + creux
+    bx(X.acier, 0.32, 0.3, 0.55, 0.62, -0.1, 0.25);                                // pouce
+    for (let i = 0; i < 4; i++) bx(X.or, 0.17, 0.12, 0.17, -0.375 + i * 0.25, 0.3, 0.74);   // 4 petits boutons dorés sur les articulations
+    bx(X.or, 1.12, 0.94, 0.2, 0, 0, -0.38);                                        // manchette dorée
+    bx(X.bleu, 0.5, 0.14, 0.22, 0, 0.05, -0.38);                                   // petite bande bleue lumineuse
+    g.add(bras, main); g.visible = false; M.sc.add(g);
+    return { act: false, g, bras, main, f: null, t: 0, hit: false };
+  }
+  function lancerPoing(f) {
+    if (M.sim) return;
+    M.poings = M.poings || [];
+    let p = M.poings.find(q => !q.act);
+    if (!p && M.poings.length < 4) { p = poingNouveau(); M.poings.push(p); }
+    if (!p) return;
+    p.act = true; p.f = f; p.t = 0; p.cible = f.poingCible; p.g.visible = true; p.ix = f.x; p.iy = 0; p.iz = f.z;
+    p.s = Math.max(0.7, f.h * (0.27 + 0.035 * f.mixte));   // la taille de la main : 1,3 m (Rivetin) jusqu'à 5,5 m (Colossium)
+  }
+  function orienter(m, dx, dy, dz) { m.rotation.order = "YXZ"; m.rotation.y = Math.atan2(dx, dz); m.rotation.x = -Math.atan2(dy, Math.hypot(dx, dz)); m.rotation.z = 0; }   // +z de la boîte vers (dx, dy, dz), sans dépendre de la matrice du monde
+  const ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
+  function majPoings(dt) {
+    if (!M.poings) return;
+    for (const p of M.poings) if (p.act) {
+      const f = p.f; p.t += dt;
+      if (!f || f.ko || f.attente || p.t > POING.fin) { p.act = false; p.g.visible = false; continue; }
+      const ux = f.ax, uz = f.az, qx = -uz, qz = ux, s = p.s, t = p.t;
+      const sx = f.x + qx * f.r * 0.8, sz = f.z + qz * f.r * 0.8, sy = f.h * 0.62;   // l'épaule
+      // la cible : l'adversaire visé (suivi), poussée à la portée du poing ; sinon devant
+      const e = p.cible && !p.cible.ko ? p.cible : null;
+      let tx, tz, ty;
+      if (e) { const dx = e.x - f.x, dz = e.z - f.z, d = Math.hypot(dx, dz) || 1, dd = Math.min(d, f.reach + e.r); tx = f.x + dx / d * (dd - e.r * 0.35); tz = f.z + dz / d * (dd - e.r * 0.35); ty = Math.max(s * 0.55, e.h * 0.72); }
+      else { tx = f.x + ux * (f.reach * 0.9); tz = f.z + uz * (f.reach * 0.9); ty = Math.max(s * 0.6, f.h * 0.3); }
+      let x, y, z, k = 1;
+      const ax0 = sx + ux * s * 0.2, ay0 = sy - s * 0.9, az0 = sz + uz * s * 0.2;           // main au repos, le long du corps
+      const bx0 = sx - ux * s * 1.1, by0 = sy + s * 0.55, bz0 = sz - uz * s * 1.1;           // main reculée et levée (l'élan)
+      const tEl = POING.impact - 0.13;
+      if (t < tEl) { const a = ease(t / tEl); x = ax0 + (bx0 - ax0) * a; y = ay0 + (by0 - ay0) * a; z = az0 + (bz0 - az0) * a; k = 0.75 + 0.25 * a; }
+      else if (t < POING.impact) { const a = Math.pow((t - tEl) / (POING.impact - tEl), 2); x = bx0 + (tx - bx0) * a; y = by0 + (ty - by0) * a; z = bz0 + (tz - bz0) * a; }
+      else if (t < POING.impact + 0.2) { x = tx; y = ty; z = tz; const tr = (POING.impact + 0.2 - t); x += (Math.random() - 0.5) * 0.06 * s * tr * 4; y += (Math.random() - 0.5) * 0.06 * s * tr * 4; }
+      else { const a = ease((t - POING.impact - 0.2) / (POING.fin - POING.impact - 0.2)); x = tx + (ax0 - tx) * a; y = ty + (ay0 - ty) * a; z = tz + (az0 - tz) * a; k = 1 - 0.25 * a; }
+      p.main.position.set(x, y, z); p.main.scale.setScalar(s * k); orienter(p.main, ux, 0, uz);
+      // le bras : de l'épaule au poignet
+      const wx = x - ux * s * 0.5, wy = y, wz = z - uz * s * 0.5;
+      const L = Math.hypot(wx - sx, wy - sy, wz - sz) || 0.01;
+      p.bras.position.set((wx + sx) / 2, (wy + sy) / 2, (wz + sz) / 2); orienter(p.bras, wx - sx, wy - sy, wz - sz); p.bras.scale.set(s * 0.62 * k, s * 0.62 * k, L);
+      p.g.visible = true;
+    }
+  }
+  function impactPoing(f, e) {   // au moment de l'impact : onde au sol, étincelles, secousse
+    if (M.sim) return;
+    const n = f.mixte;
+    const x = e ? e.x : f.x + f.ax * f.reach, z = e ? e.z : f.z + f.az * f.reach;
+    anneauFx(x, z, 2.2 + 1.1 * n, 0xffffff, 0.35, 0.4); anneauFx(x, z, 1.4 + 0.8 * n, 0x7fd8ff, 0.5, 0.2);
+    const G = 1 + 0.5 * n;   // les étincelles grossissent avec le stade
+    particules(x, z, 0xfff2a0, 8 + 4 * n, 7 + n, 5, G); particules(x, z, 0x9fe4ff, 8 + 3 * n, 6, 6, G); particules(x, z, 0xffffff, 4 + 2 * n, 9, 4, G);
+    secousseMixte(f, 1);
+  }
+
+  // ----- l'éclair en zigzag : une file de petites boîtes qui bifurque ; il « file » jusqu'à la cible en 0,12 s puis scintille -----
+  function zigNouveau() {
+    const NSEG = 60, g = new THREE.Group();
+    const mHalo = new THREE.MeshBasicMaterial({ color: 0x3b9bff, transparent: true, opacity: 0.75, depthWrite: false }), mCoeur = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, depthWrite: false });
+    const halos = [], coeurs = [];
+    for (let i = 0; i < NSEG; i++) { const h = new THREE.Mesh(R.gBoite, mHalo), c = new THREE.Mesh(R.gBoite, mCoeur); h.visible = c.visible = false; g.add(h, c); halos.push(h); coeurs.push(c); }
+    M.sc.add(g);
+    return { act: false, g, halos, coeurs, mHalo, mCoeur, segs: [], t: 0 };
+  }
+  function zigzagFx(x1, y1, z1, x2, y2, z2, n) {   // n = stade (1 à 4) : plus de branches, plus épais
+    if (M.sim) return;
+    M.zigs = M.zigs || [];
+    let z = M.zigs.find(q => !q.act);
+    if (!z && M.zigs.length < 5) { z = zigNouveau(); M.zigs.push(z); }
+    if (!z) return;
+    const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1, L = Math.hypot(dx, dy, dz) || 0.01, hl = Math.hypot(dx, dz) || 0.01;
+    const px = -dz / hl, pz = dx / hl;   // le côté (horizontal)
+    const nb = clamp(Math.round(L / 1.0), 6, 18), amp = 0.5 + 0.12 * n + L * 0.02;
+    const pts = [[x1, y1, z1]];
+    for (let i = 1; i < nb; i++) {
+      const k = i / nb, o = (i % 2 ? 1 : -1) * amp * (0.55 + Math.random() * 0.7), v = (Math.random() - 0.5) * amp * 0.9;
+      pts.push([x1 + dx * k + px * o, y1 + dy * k + v, z1 + dz * k + pz * o]);
+    }
+    pts.push([x2, y2, z2]);
+    const segs = [];
+    const w0 = 0.17 + 0.06 * n;
+    for (let i = 0; i < nb; i++) segs.push({ a: pts[i], b: pts[i + 1], w: w0, k: i / nb });
+    const nbr = 2 + 2 * n;   // petites branches qui bifurquent
+    for (let q = 0; q < nbr && segs.length < 52; q++) {
+      const i = 1 + Math.floor(Math.random() * (nb - 1)), a = pts[i];
+      let ang = Math.atan2(dx, dz) + (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.8), cur = a;
+      const m = 2 + (Math.random() < 0.5 ? 1 : 0), len = (0.9 + Math.random() * 0.7) * (0.8 + 0.2 * n);
+      for (let j = 0; j < m && segs.length < 56; j++) {
+        ang += (Math.random() - 0.5) * 1.1;
+        const nx = [cur[0] + Math.sin(ang) * len, cur[1] + (Math.random() - 0.65) * len * 0.7, cur[2] + Math.cos(ang) * len];
+        segs.push({ a: cur, b: nx, w: w0 * 0.6, k: i / nb + j * 0.02 }); cur = nx;
+      }
+    }
+    z.act = true; z.t = 0; z.segs = segs; z.g.visible = true;
+    for (let i = 0; i < z.halos.length; i++) { z.halos[i].visible = z.coeurs[i].visible = false; }
+    z.mHalo.color.setHex(0x4aa8ff); z.mCoeur.color.setHex(0xffffff);
+  }
+  function majZigs(dt) {
+    if (!M.zigs) return;
+    const T0 = 0.12, T1 = 0.4;
+    for (const z of M.zigs) if (z.act) {
+      z.t += dt;
+      if (z.t >= T1) { z.act = false; z.g.visible = false; continue; }
+      const prog = Math.min(1, z.t / T0), fl = z.t < T0 ? 1 : (1 - (z.t - T0) / (T1 - T0)) * (0.65 + 0.35 * Math.random());
+      z.mHalo.opacity = 0.75 * fl; z.mCoeur.opacity = fl;
+      for (let i = 0; i < z.halos.length; i++) {
+        const sg = z.segs[i], h = z.halos[i], c = z.coeurs[i];
+        if (!sg || sg.k > prog) { h.visible = c.visible = false; continue; }
+        const ax = sg.a[0], ay = sg.a[1], az = sg.a[2], bx = sg.b[0], by = sg.b[1], bz = sg.b[2];
+        const L = Math.hypot(bx - ax, by - ay, bz - az) || 0.01, w = sg.w * (0.8 + 0.5 * Math.random());
+        for (const m of [h, c]) { m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); orienter(m, bx - ax, by - ay, bz - az); m.visible = true; }
+        h.scale.set(w * 3.8, w * 3.8, L * 1.04); c.scale.set(w, w, L * 1.08);
+      }
+    }
+  }
+  function eclairZigzag(f) {   // le coup de loin du Supergiga : touche le premier adversaire sur la ligne (largeur selon le stade), s'arrête aux rochers et aux arbres
+    const portee = REG.mixte.portee, n = f.mixte, y1 = f.h * 0.62;
+    let cible = null, bAlong = 1e9;
+    for (const e of ennemis(f)) {
+      if (e.ko) continue;
+      const dx = e.x - f.x, dz = e.z - f.z, along = dx * f.ax + dz * f.az, perp = Math.abs(dx * f.az - dz * f.ax);
+      if (along < 0 || along > portee + e.r || perp > e.r * 0.85 + 0.9 + 0.25 * n) continue;
+      if (!ligneLibre(f.x, f.z, e.x, e.z)) continue;
+      if (along < bAlong) { bAlong = along; cible = e; }
+    }
+    let x2, z2, y2;
+    if (cible) { x2 = cible.x; z2 = cible.z; y2 = Math.max(0.6, cible.h * 0.55); }
+    else {   // dans le vide : jusqu'à la portée, ou jusqu'au premier obstacle
+      let d = portee; const obs = M.carte.obstacles;
+      for (let q = 1.5; q <= portee; q += 0.5) { const px = f.x + f.ax * q, pz = f.z + f.az * q; let bute = false; for (let i = 0; i < obs.length; i++) if (Math.hypot(px - obs[i].x, pz - obs[i].z) < obs[i].r) { bute = true; break; } if (bute || !M.carte.dedans(px, pz, -0.5)) { d = q; break; } }
+      x2 = f.x + f.ax * d; z2 = f.z + f.az * d; y2 = 0.6;
+    }
+    zigzagFx(f.x + f.ax * f.r * 0.5, y1, f.z + f.az * f.r * 0.5, x2, y2, z2, n);
+    particules(f.x + f.ax * f.r, f.z + f.az * f.r, 0x9fe4ff, 4 + 2 * n, 4, 3);
+    if (!cible) { particules(x2, z2, 0x9fe4ff, 6, 4, 3); return; }
+    if (blesser(f, cible, REG.mixte.eclair) > 0) pousser(cible, f.ax, f.az, 2.2);
+    particules(x2, z2, 0xffffff, 6 + 2 * n, 6, 4); particules(x2, z2, 0x4aa8ff, 6, 5, 4); anneauFx(x2, z2, 1.6 + 0.4 * n, 0x7fd8ff, 0.3, 0.3);
+    if (n >= 3) {   // Titanor et Colossium : l'éclair saute sur un 2e adversaire proche (moitié de dégâts)
+      let c2 = null, bd = 7;
+      for (const e of ennemis(f)) { if (e.ko || e === cible) continue; const d = Math.hypot(e.x - cible.x, e.z - cible.z); if (d < bd) { bd = d; c2 = e; } }
+      if (c2) { zigzagFx(cible.x, y2, cible.z, c2.x, Math.max(0.6, c2.h * 0.55), c2.z, n - 1); if (blesser(f, c2, REG.mixte.eclair * 0.5) > 0) pousser(c2, f.ax, f.az, 1.2); particules(c2.x, c2.z, 0xffffff, 6, 5, 4); }
+    }
+    if (n >= 2) secousseMixte(f, 0.5);
   }
 
   // super attaque : le point d'accroche UNIQUE (phase E : window.SUPER_ATTAQUES[famille])
@@ -985,6 +1186,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
         const portee = f.reach + e.r;
         if (d > portee * 0.75) { mx = ux; mz = uz; } else { mx = -uz * f.strafe * 0.4; mz = ux * f.strafe * 0.4; }
         if (d <= portee) tir = true;
+        else if (f.mixte && d <= REG.mixte.portee * 0.95 && ligneLibre(f.x, f.z, e.x, e.z)) tir = true;   // Codeur 310 : le Supergiga lance l'éclair en s'approchant
       }
       // super
       const quand = f.super >= 100 && window.SUPER_QUAND && window.SUPER_QUAND[f.famille];   // Codeur 269 : « quand l'utiliser » de la super de la famille (super-attaques-*.js)
@@ -1201,7 +1403,9 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     else if (M.hum && !M.hum.ko) { cx = M.hum.x; cz = M.hum.z; }
     else { let n = 0; for (const f of M.eq[0]) if (!f.ko) { cx += f.x; cz += f.z; n++; } if (n) { cx /= n; cz /= n; } else { cx = M.hum.x; cz = M.hum.z; } }
     const asp = window.innerWidth / Math.max(1, window.innerHeight), k = asp < 1.4 ? Math.pow(1.4 / asp, 0.8) : 1;
-    const h = REG.camH * k, d = REG.camD * k;
+    // Codeur 310 : un géant dirigé par le joueur (Colossium, 14 m) : la caméra monte et recule pour garder sa tête dans l'image (+4,2 m de haut et +3 m de recul par mètre au-dessus de 9 m, et le regard monte un peu)
+    const gCible = M.hum && !M.hum.ko ? Math.max(0, M.hum.h - 9) : 0; M.cam.g = (M.cam.g || 0) + (gCible - (M.cam.g || 0)) * Math.min(1, dt * 3);
+    const h = REG.camH * k + M.cam.g * 4.2, d = REG.camD * k + M.cam.g * 3.0;
     cx = clamp(cx, -M.carte.demi.a + 12, M.carte.demi.a - 12); cz = clamp(cz, -M.carte.demi.b + 6, M.carte.demi.b - 4);
     if (!M.cam.pret) { M.cam.x = camCible.x = 0; M.cam.z = camCible.z = 0; M.cam.pret = true; M.cam.kx = 0; }
     // pendant le compte à rebours : on descend doucement vers la créature
@@ -1209,7 +1413,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     M.cam.x += (cx - M.cam.x) * kk; M.cam.z += (cz - M.cam.z) * kk;
     let sec = 0; if (M.secousse > 0) { M.secousse -= dt; sec = M.secousse * 0.4; }
     camera.position.set(M.cam.x + (sec ? (Math.random() - 0.5) * sec : 0), h, M.cam.z + d);
-    camera.lookAt(M.cam.x, 0, M.cam.z - 1.5);
+    camera.lookAt(M.cam.x, M.cam.g * 1.0, M.cam.z - 1.5);
   }
 
   // ---------- fin du match ----------
@@ -1232,7 +1436,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       const c = f.c; if (!c) { M.xp.push({ nom: nomDe(f), gain: 0, niveaux: 0, invitee: true }); continue; }
       let niveaux = 0; c.xp = (c.xp || 0) + gain;
       while (c.niv < 100 && c.xp >= xpPourNiveau(c.niv, c)) { c.xp -= xpPourNiveau(c.niv, c); const avant = stats(c).pv; c.niv++; c.pv = Math.min(stats(c).pv, c.pv + stats(c).pv - avant); niveaux++; }
-      const fiche = FICHE[c.nom], evo = !!(fiche && fiche.evolue_en && c.niv >= fiche.niveau_evolution);
+      const fiche = FICHE[c.nom], evo = !window.ESSAI_ARENE && !!(fiche && fiche.evolue_en && c.niv >= fiche.niveau_evolution);   // Codeur 310 : jamais d'évolution en mode essai (galerie, essai-arene.js)
       M.xp.push({ nom: nomDe(f), gain, niveaux, niv: c.niv, evo });
     }
     try { if (typeof sauver === "function") sauver(); } catch (e) { /* rien */ }
@@ -1304,8 +1508,9 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (tailles[nom]) return tailles[nom];
     const m = modele(nom); m.scale.setScalar(REG.echelle);
     const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3());
-    if (sz.y > 9) { m.scale.setScalar(REG.echelle * 9 / sz.y); b.setFromObject(m); b.getSize(sz); }
-    const r = clamp(Math.max(sz.x, sz.z) * 0.36, 0.75, sz.y > 7 ? 3.0 : 2.0), h = Math.max(1, sz.y);
+    const plafond = plafondTaille(nom);
+    if (sz.y > plafond) { m.scale.setScalar(REG.echelle * plafond / sz.y); b.setFromObject(m); b.getSize(sz); }
+    const r = clamp(Math.max(sz.x, sz.z) * 0.36, 0.75, sz.y > 11 ? 3.6 : sz.y > 7 ? 3.0 : 2.0), h = Math.max(1, sz.y);
     try { m.traverse(y => { if (y.geometry && !y.geometry.userData.partage && y.geometry.dispose) y.geometry.dispose(); }); } catch (e) { /* rien */ }
     return (tailles[nom] = { r, h });
   }

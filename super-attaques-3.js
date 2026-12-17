@@ -8,7 +8,7 @@
 //   chaine     (éclair en chaîne : saute d'un ennemi à l'autre `n` fois, dégâts qui diminuent un peu, étourdit un instant)
 //   orage      (coups de foudre / glaçons qui tombent : avertissement au sol, colonne de lumière, dégâts, étourdissement ou ralentissement)
 //   embuscade  (le lanceur devient discret et plus rapide quelques instants, puis bondit sur l'ennemi le plus proche)
-//   tempete    (Supergiga : plante les poings, ondes de choc en anneaux successifs, arcs bleu-blanc, secousse de caméra)
+//   tempete    (Supergiga : se cabre et se charge, frappe le sol des deux poings, ondes de choc en anneaux, fissures, éclairs du ciel en zigzag, débris, dôme électrique pour Colossium ; Codeur 312)
 // Étourdissement : l'ennemi ne se déplace plus et n'attaque plus pendant quelques instants (petites étoiles au-dessus de lui).
 // Rien n'est créé pendant le jeu : les colonnes, arcs et anneaux sont des réserves faites une fois par match (comme dans super-attaques-1.js).
 (function () {
@@ -47,7 +47,10 @@
     for (let i = 0; i < obs.length; i++) { const o = obs[i], dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), mini = o.r + 0.9; if (d < mini) { const q = d > 0.01 ? mini / d : 1; x = o.x + (d > 0.01 ? dx : 1) * q; z = o.z + (d > 0.01 ? dz : 0) * q; } }
     return [x, z];
   }
-  function secousse(M, s) { M.secousse = Math.max(M.secousse || 0, s); }
+  function secousse(M, s) {   // Codeur 312 : respecte « mouvements réduits » et SENSATION.actif (comme secousseMixte de arene.js)
+    try { if (typeof mouvementsReduits === "function" && mouvementsReduits()) return; if (W.SENSATION && W.SENSATION.actif === false) return; } catch (e) { return; }
+    M.secousse = Math.max(M.secousse || 0, s);
+  }
   function etourdir(M, t, s) {   // étourdit l'ennemi t pendant s secondes
     if (t.ko || s <= 0) return;
     const st = etat(M);
@@ -221,26 +224,252 @@
   }
 
   // ---------- tempete : « Tempête d'acier » du Supergiga ----------
+  // Codeur 312 : tout le visuel est refait (les dégâts, la poussée, l'étourdissement, le ralentissement et les rayons des ondes sont ceux du Codeur 281 ; seul le départ des ondes est décalé de la durée de la charge).
+  //   1. CHARGE (0,5 à 0,6 s) : le robot se cabre (le modèle lit objet.userData.superPose, voir modeles-majestueux.js), bobines qui s'allument, boule d'énergie qui grossit, anneaux qui se resserrent, arcs qui crépitent autour de lui, léger grondement de la caméra
+  //   2. FRAPPE : les deux poings sur le sol : flash, colonne de lumière, onde de choc en anneaux (les ondes du jeu), fissures lumineuses qui rayonnent, arcs au ras du sol, débris de métal, étincelles bleues et dorées, secousse de caméra
+  //   3. ÉCLAIRS : des éclairs bleu-blanc (parfois dorés) tombent du ciel en zigzag dans la zone (visuel seulement)
+  //   4. COLOSSIUM : un dôme électrique couvre la zone, des arcs courent dessus, puis une dernière pluie d'éclairs et un grand flash
+  // Plus le stade est haut, plus tout est grand et nombreux (TP). Durée totale : 2,0 s (Rivetin) à 2,45 s (Colossium). Réserves faites une fois par match (à la première Tempête), géométries partagées, tout est caché à la fin.
   DEF.tempete = { m: 0.42, push: 7, stun: 0.5, lent: 1.0, c: C.AZUR, c2: C.NEIGE };
+  const TP = [null,
+    { nb: 3, ciel: 3, fiss: 5, deb: 8, sec: 1.0, tc: 0.5, dome: false, fin: 1.5 },
+    { nb: 4, ciel: 5, fiss: 7, deb: 12, sec: 1.4, tc: 0.5, dome: false, fin: 1.6 },
+    { nb: 5, ciel: 8, fiss: 10, deb: 16, sec: 1.8, tc: 0.55, dome: false, fin: 1.7 },
+    { nb: 6, ciel: 14, fiss: 14, deb: 22, sec: 2.4, tc: 0.6, dome: true, fin: 1.85 }];
+  const EC = 0.22;   // secondes entre deux ondes (0,3 avant : plus serré pour tenir en 2,5 s)
+  const UP = new THREE.Vector3(0, 1, 0), vD = new THREE.Vector3(), vU = new THREE.Vector3(), vV = new THREE.Vector3();
+  const lisse = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+  function tpool(M) {
+    const st = etat(M); if (st.tp) return st.tp;
+    const sc = M.sc, T = st.tp = { seqs: [], bolts: [], slots: [], fiss: [], fn: 0, fa: -1, debris: [], flashs: [] };
+    if (!G3.sph) { G3.sph = new THREE.SphereGeometry(1, 14, 9); G3.dome = new THREE.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2); }
+    const bm = (c, o, add, wire) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, wireframe: !!wire });
+    const mk = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.visible = false; m.frustumCulled = false; sc.add(m); return m; };
+    T.halo = [bm(C.AZUR, 0.65, true), bm(C.OR, 0.7, true)]; T.core = bm(0xffffff, 1);
+    for (let i = 0; i < 190; i++) T.slots.push({ h: mk(G3.boite, T.halo[0]), c: mk(G3.boite, T.core), used: false });
+    for (let i = 0; i < 40; i++) T.bolts.push({ act: false, t: 0, dur: 0.3, w: 0.3, amp: 1, rj: 0, slots: null, pts: null, p: [0, 0, 0, 0, 0, 0] });
+    T.mFC = bm(0xfff3c0, 1, true); T.mFG = bm(C.AZUR, 0.55, true);
+    for (let i = 0; i < 36; i++) T.fiss.push({ g: mk(G3.boite, T.mFG), c: mk(G3.boite, T.mFC) });
+    const md = [new THREE.MeshPhongMaterial({ color: 0x9aa7b8, specular: 0xffffff, shininess: 90 }), new THREE.MeshPhongMaterial({ color: 0x46546a, specular: 0x99aabb, shininess: 60 }), new THREE.MeshPhongMaterial({ color: 0xe6b73c, specular: 0xfff0b8, shininess: 120, emissive: 0x2a1c00 })];
+    for (let i = 0; i < 36; i++) { const m = mk(G3.boite, md[i % 3]); m.castShadow = false; T.debris.push({ m, act: false, t: 0, life: 1, vx: 0, vy: 0, vz: 0, s: 1, wx: 0, wy: 0 }); }
+    for (let i = 0; i < 8; i++) { const m = mk(G3.disque, bm(0xffffff, 0.8, true)); m.rotation.x = -Math.PI / 2; T.flashs.push({ m, act: false, t: 0, dur: 0.3, R: 5, op: 0.7 }); }
+    T.glow = mk(G3.sph, bm(0x9fe4ff, 0.5, true)); T.glow2 = mk(G3.sph, bm(0xffffff, 0.6, true));
+    T.dome = mk(G3.dome, bm(C.AZUR, 0.2, true)); T.domeF = mk(G3.dome, bm(0xcfeeff, 0.4, true, true));
+    T.brule = mk(G3.disque, bm(0x0b1018, 0.5)); T.brule.rotation.x = -Math.PI / 2; T.bruleT = -1; T.bruleR = 4;
+    return T;
+  }
+  function segment(m, ax, ay, az, bx, by, bz, w) {
+    vD.set(bx - ax, by - ay, bz - az); const L = vD.length() || 0.01;
+    m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); m.quaternion.setFromUnitVectors(UP, vD.multiplyScalar(1 / L)); m.scale.set(w, L, w);
+  }
+  function rejoue(b) {   // les points intermédiaires d'un éclair en zigzag (retirés au sort)
+    const n = b.slots.length, P = b.p, pts = b.pts;
+    vD.set(P[3] - P[0], P[4] - P[1], P[5] - P[2]); vD.multiplyScalar(1 / (vD.length() || 1));
+    vU.set(-vD.z, 0, vD.x); if (vU.lengthSq() < 1e-4) vU.set(1, 0, 0); vU.normalize(); vV.crossVectors(vD, vU);
+    for (let k = 0; k <= n; k++) {
+      const u = k / n, off = b.amp * Math.sin(Math.PI * u) * (k & 1 ? 1 : 0.7), r1 = (Math.random() * 2 - 1) * off, r2 = (Math.random() * 2 - 1) * off * 0.6;
+      pts[k * 3] = P[0] + (P[3] - P[0]) * u + vU.x * r1 + vV.x * r2; pts[k * 3 + 1] = P[1] + (P[4] - P[1]) * u + vU.y * r1 + vV.y * r2; pts[k * 3 + 2] = P[2] + (P[5] - P[2]) * u + vU.z * r1 + vV.z * r2;
+    }
+  }
+  function eclair3(M, x1, y1, z1, x2, y2, z2, o) {   // un éclair en zigzag en 3D : o = { n (segments), amp, w (épaisseur), dur, or (halo doré) }
+    const T = tpool(M); let b = null;
+    for (let i = 0; i < T.bolts.length; i++) if (!T.bolts[i].act) { b = T.bolts[i]; break; }
+    if (!b) return;
+    const n = o.n || 8, got = [];
+    for (let i = 0; i < T.slots.length && got.length < n; i++) if (!T.slots[i].used) got.push(T.slots[i]);
+    if (got.length < 3) return;
+    for (const s of got) { s.used = true; s.h.material = T.halo[o.or ? 1 : 0]; s.h.visible = s.c.visible = true; }
+    b.act = true; b.t = 0; b.dur = o.dur || 0.35; b.w = o.w || 0.3; b.amp = o.amp || 1; b.rj = 0; b.slots = got; b.pts = new Float32Array((got.length + 1) * 3);
+    b.p[0] = x1; b.p[1] = y1; b.p[2] = z1; b.p[3] = x2; b.p[4] = y2; b.p[5] = z2; rejoue(b);
+  }
+  function majBolts(T, dt) {
+    for (let j = 0; j < T.bolts.length; j++) {
+      const b = T.bolts[j]; if (!b.act) continue; b.t += dt;
+      if (b.t >= b.dur) { b.act = false; for (const s of b.slots) { s.used = false; s.h.visible = s.c.visible = false; } continue; }
+      b.rj -= dt; if (b.rj <= 0) { b.rj = 0.055; rejoue(b); }
+      const k = b.t / b.dur, th = b.w * (k < 0.2 ? 1 : 1 - (k - 0.2) / 0.8 * 0.8) * (0.8 + 0.4 * Math.random()), vis = Math.random() > 0.1, P = b.pts;
+      for (let i = 0; i < b.slots.length; i++) {
+        const s = b.slots[i]; s.h.visible = s.c.visible = vis;
+        segment(s.c, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], P[i * 3 + 3], P[i * 3 + 4], P[i * 3 + 5], th);
+        s.h.position.copy(s.c.position); s.h.quaternion.copy(s.c.quaternion); s.h.scale.set(th * 3.6, s.c.scale.y, th * 3.6);
+      }
+    }
+  }
+  function flash(T, x, z, R, op, dur) {
+    for (const o of T.flashs) if (!o.act) { o.act = true; o.t = 0; o.dur = dur; o.R = R; o.op = op; o.m.visible = true; o.m.position.set(x, 0.09, z); o.m.scale.set(R * 0.5, R * 0.5, 1); return; }
+  }
+  function debris(T, x, z, vx, vz, vy, s) {
+    for (const o of T.debris) if (!o.act) {
+      o.act = true; o.t = 0; o.life = 0.9 + Math.random() * 0.4; o.vx = vx; o.vy = vy; o.vz = vz; o.s = s; o.wx = (Math.random() - 0.5) * 14; o.wy = (Math.random() - 0.5) * 14;
+      o.m.visible = true; o.m.position.set(x, 0.5, z); o.m.scale.set(s, s * (0.6 + Math.random() * 0.8), s * (0.8 + Math.random() * 0.6)); return;
+    }
+  }
+  function majTempeteFx(T, dt) {
+    for (const o of T.flashs) if (o.act) {
+      o.t += dt; if (o.t >= o.dur) { o.act = false; o.m.visible = false; continue; }
+      const k = o.t / o.dur; o.m.scale.set(o.R * (0.5 + 0.5 * Math.sqrt(k)), o.R * (0.5 + 0.5 * Math.sqrt(k)), 1); o.m.material.opacity = o.op * (1 - k) * (1 - k);
+    }
+    for (const o of T.debris) if (o.act) {
+      o.t += dt; if (o.t >= o.life) { o.act = false; o.m.visible = false; continue; }
+      o.vy -= 26 * dt; const m = o.m; m.position.x += o.vx * dt; m.position.z += o.vz * dt; m.position.y += o.vy * dt;
+      if (m.position.y < 0.12 && o.vy < 0) { m.position.y = 0.12; o.vy *= -0.35; o.vx *= 0.6; o.vz *= 0.6; o.wx *= 0.5; o.wy *= 0.5; }
+      m.rotation.x += o.wx * dt; m.rotation.y += o.wy * dt;
+    }
+    if (T.fa >= 0) {   // les fissures : elles brillent, vacillent, puis s'éteignent
+      T.fa += dt; const k = T.fa, o = k < 0.8 ? 1 : 1 - (k - 0.8) / 0.9;
+      if (o <= 0) { T.fa = -1; for (const q of T.fiss) q.g.visible = q.c.visible = false; }
+      else { const fl = 0.8 + 0.2 * Math.sin(k * 40) + (Math.random() < 0.1 ? -0.2 : 0); T.mFC.opacity = Math.max(0, Math.min(1, o * fl)); T.mFG.opacity = 0.6 * o * fl; }
+    }
+    if (T.bruleT >= 0) {
+      T.bruleT += dt; const k = T.bruleT; if (k > 1.8) { T.bruleT = -1; T.brule.visible = false; } else { T.brule.material.opacity = 0.5 * (k < 1.0 ? 1 : 1 - (k - 1.0) / 0.8); T.brule.scale.set(T.bruleR * Math.min(1, 0.5 + k * 3), T.bruleR * Math.min(1, 0.5 + k * 3), 1); }
+    }
+  }
+  function fissures(T, x, z, r0, R, n) {
+    T.fn = 0; T.fa = 0; for (const q of T.fiss) q.g.visible = q.c.visible = false;
+    for (let i = 0; i < n && T.fn + 2 <= T.fiss.length; i++) {
+      const an = (i / n) * 6.283 + (Math.random() - 0.5) * 0.35, L = R * (0.55 + 0.45 * Math.random()), c = Math.cos(an), s = Math.sin(an), px = -s, pz = c;
+      const kx = (Math.random() - 0.5) * L * 0.25, a = r0, m = r0 + L * 0.5, e = r0 + L;
+      const p = [[x + c * a, z + s * a], [x + c * m + px * kx, z + s * m + pz * kx], [x + c * e - px * kx * 0.6, z + s * e - pz * kx * 0.6]];
+      for (let j = 0; j < 2; j++) {
+        const q = T.fiss[T.fn++], w = 0.28 * (1 - j * 0.35);
+        // à plat : une boîte longue posée au sol, tournée vers le point suivant
+        const dx = p[j + 1][0] - p[j][0], dz = p[j + 1][1] - p[j][1], L2 = Math.hypot(dx, dz) || 0.01;
+        for (const mm of [q.c, q.g]) { mm.position.set((p[j][0] + p[j + 1][0]) / 2, 0.07, (p[j][1] + p[j + 1][1]) / 2); mm.rotation.set(0, Math.atan2(dx, dz), 0); mm.quaternion.setFromEuler(mm.rotation); mm.visible = true; }
+        q.c.scale.set(w, 0.05, L2); q.g.scale.set(w * 3.2, 0.03, L2 * 1.04);
+      }
+    }
+  }
+  function frappeCiel(M, T, x, z, st, or) {   // un éclair du ciel qui tombe en zigzag au point (x, z)
+    const A = api(), col = or ? C.OR : C.AZUR;
+    eclair3(M, x + (Math.random() - 0.5) * 5, 25, z + (Math.random() - 0.5) * 3, x, 0.1, z, { n: 9, amp: 1.5 + 0.2 * st, w: 0.26 + 0.05 * st, dur: 0.38, or });
+    if (st >= 3 && Math.random() < 0.7) { const bx = x + (Math.random() - 0.5) * 4, bz = z + (Math.random() - 0.5) * 4; eclair3(M, x + (Math.random() - 0.5) * 1.5, 9 + Math.random() * 4, z, bx, 0.1, bz, { n: 5, amp: 0.9, w: 0.14, dur: 0.3, or }); }
+    colonne(M, x, z, 0.9 + 0.25 * st, col, C.NEIGE);
+    A.anneau(x, z, 1.9 + 0.5 * st, 0xffffff, 0.35, 0.3); A.anneau(x, z, 1.1 + 0.3 * st, col, 0.45, 0.2);
+    A.particules(x, z, C.NEIGE, 5 + st, 5, 5); A.particules(x, z, col, 6, 6, 4); if (st >= 3) A.particules(x, z, C.OR, 4, 7, 5, 1.2);
+    flash(T, x, z, 1.8 + 0.5 * st, 0.55, 0.3); secousse(M, 0.28 + 0.06 * st);
+    if (st >= 2) { const an = Math.random() * 6.283, v = 4 + Math.random() * 3; debris(T, x, z, Math.cos(an) * v, Math.sin(an) * v, 6 + Math.random() * 4, 0.16 + 0.04 * st); }
+  }
+  function lancerVague(M, st, sq, k) {   // une onde de choc : exactement les réglages du Codeur 281 (rayon 5,2 + 1,1 par stade, +0,7 par onde ; vitesse 15 + 1,5 par onde)
+    const A = api(), f = sq.f, p = sq.p, e = sq.e, stade = sq.stade, x = sq.x, z = sq.z;
+    let w = null; for (let i = 0; i < st.vagues.length; i++) if (!st.vagues[i].act) { w = st.vagues[i]; break; } if (!w) return;
+    const R = sq.R0 + 0.7 * k, sp = 15 + 1.5 * k, or = stade >= 3 && k === sq.cfg.nb - 1;
+    w.act = true; w.f = f; w.x = x; w.z = z; w.t = 0; w.v = sp; w.R = R; w.m = p.m * e.p; w.push = p.push; w.stun = p.stun + 0.08 * stade; w.lent = p.lent; w.hit = {}; w.e = e; w.c = or ? C.OR : p.c; w.c2 = p.c2;
+    for (const m of [w.d, w.a]) m.material.color.setHex(or ? C.OR : k % 2 ? p.c2 : p.c); w.b.material.color.setHex(or ? C.NEIGE : k % 2 ? p.c : p.c2);
+    w.g.visible = true; w.g.position.set(x, 0.12, z); w.g.scale.set(f.r, 1, f.r);
+    secousse(M, 0.2 + 0.03 * stade);
+    for (let q = 0; q < 6; q++) { const an = (q / 6 + k * 0.09) * 6.283, L1 = R * 0.5; arc(M, x + Math.cos(an) * f.r, z + Math.sin(an) * f.r, x + Math.cos(an + 0.15) * L1, z + Math.sin(an + 0.15) * L1, q % 2 ? p.c2 : p.c, 0.2, 0.3, 0.5); }
+    A.particules(x, z, p.c, 8, 8, 3); A.particules(x, z, p.c2, 6, 9, 4);
+  }
+  function charge(M, T, sq, dt) {   // avant la frappe : boule d'énergie, arcs qui crépitent, anneaux qui se resserrent
+    const A = api(), f = sq.f, c = sq.cfg, k = sq.t / c.tc, sz = Math.max(0.7, f.h / 4), r = Math.max(1, f.r);
+    T.glow.visible = T.glow2.visible = true;
+    const pul = 0.9 + 0.1 * Math.sin(sq.t * 40);
+    T.glow.position.set(f.x, f.h * 0.58, f.z); T.glow.scale.setScalar(r * (0.3 + 1.0 * k) * pul); T.glow.material.opacity = 0.1 + 0.25 * k;
+    T.glow2.position.copy(T.glow.position); T.glow2.scale.setScalar(r * (0.12 + 0.45 * k) * pul); T.glow2.material.opacity = 0.2 + 0.35 * k;
+    if (!sq.r1) { sq.r1 = true; A.anneau(f.x, f.z, r * 0.9, C.AZUR, c.tc * 0.95, r * (4 + sq.stade)); }
+    if (!sq.r2 && sq.t > c.tc * 0.35) { sq.r2 = true; A.anneau(f.x, f.z, r * 0.9, C.OR, c.tc * 0.6, r * (3 + sq.stade)); }
+    if (sq.stade >= 3 && !sq.r3 && sq.t > c.tc * 0.6) { sq.r3 = true; A.anneau(f.x, f.z, r * 0.9, 0xffffff, c.tc * 0.4, r * (3 + sq.stade)); }
+    sq.ca -= dt;
+    if (sq.ca <= 0) {
+      sq.ca = 0.075 - 0.01 * sq.stade;
+      const nb = 1 + (sq.stade >> 1) + (k > 0.6 ? 1 : 0);
+      for (let i = 0; i < nb; i++) {
+        const an = Math.random() * 6.283, rr = r * (1.2 + Math.random() * 1.0), y1 = f.h * (0.08 + 0.8 * Math.random()), an2 = an + (Math.random() - 0.5) * 1.2;
+        eclair3(M, f.x + Math.cos(an) * rr, y1, f.z + Math.sin(an) * rr, f.x + Math.cos(an2) * r * 0.45, f.h * (0.4 + 0.3 * Math.random()), f.z + Math.sin(an2) * r * 0.45, { n: 5, amp: 0.3 * sz * (0.6 + k), w: 0.05 * sz + 0.04, dur: 0.14, or: Math.random() < 0.25 });
+      }
+      A.particules(f.x, f.z, Math.random() < 0.5 ? C.OR : C.NEIGE, 2, 3 + 2 * k, 3);
+    }
+  }
+  function frappe(M, T, sq) {   // le grand moment : les deux poings au sol
+    const A = api(), f = sq.f, c = sq.cfg, st = sq.stade, x = sq.x, z = sq.z, r = Math.max(1, f.r), R0 = sq.R0;
+    T.glow.visible = T.glow2.visible = false;
+    const fx = Math.sin(f.dir || 0), fz = Math.cos(f.dir || 0), sx = fz, sz2 = -fx, mains = [];
+    for (const sg of [-1, 1]) mains.push([x + fx * r * 0.9 + sx * sg * r * 0.75, z + fz * r * 0.9 + sz2 * sg * r * 0.75]);
+    secousse(M, c.sec);
+    try { if (W.SENSATION && W.SENSATION.jouer) { W.SENSATION.jouer("impact-fort"); if (st >= 3) W.SENSATION.jouer("super-lancee"); } } catch (er) { /* sons facultatifs */ }
+    for (const mp of mains) {
+      A.anneau(mp[0], mp[1], 2.6 + 0.9 * st + r * 0.4, 0xffffff, 0.4, 0.4); A.anneau(mp[0], mp[1], 1.8 + 0.7 * st + r * 0.3, C.AZUR, 0.55, 0.2);
+      A.particules(mp[0], mp[1], C.OR, 8 + 3 * st, 8, 6, 1.2 + 0.2 * st); A.particules(mp[0], mp[1], C.NEIGE, 6 + 2 * st, 7, 7, 1 + 0.2 * st); A.particules(mp[0], mp[1], C.AZUR, 6 + 2 * st, 9, 5, 1);
+      for (let q = 0; q < Math.ceil(c.deb / 2); q++) { const an = Math.random() * 6.283, v = 3 + Math.random() * (5 + st); debris(T, mp[0], mp[1], Math.cos(an) * v, Math.sin(an) * v, 8 + Math.random() * (5 + 2 * st), (0.22 + 0.07 * st) * (0.6 + Math.random() * 0.8) * Math.max(0.8, r / 2)); }
+    }
+    colonne(M, x, z, Math.max(2.4, r * 1.6), C.AZUR, 0xffffff);
+    flash(T, x, z, R0 * 0.85, 0.75, 0.4); flash(T, x, z, r * 3, 0.9, 0.2);
+    T.brule.visible = true; T.brule.position.set(x, 0.05, z); T.bruleT = 0; T.bruleR = r * 1.5 + st * 0.7;
+    fissures(T, x, z, r * 0.7, Math.min(R0 * 0.9, 4 + 2.3 * st), c.fiss);
+    const nb = 4 + 2 * st;
+    for (let q = 0; q < nb; q++) { const an = (q / nb) * 6.283 + Math.random() * 0.4, a = r * 0.9, b = r * 0.9 + (2.5 + 1.6 * st) * (0.6 + 0.6 * Math.random()); eclair3(M, x + Math.cos(an) * a, 0.3, z + Math.sin(an) * a, x + Math.cos(an) * b, 0.3, z + Math.sin(an) * b, { n: 6, amp: 0.55, w: 0.12 + 0.03 * st, dur: 0.45, or: q % 3 === 0 }); }
+    // les éclairs du ciel : d'abord près des ennemis (visuel seulement), puis au hasard dans la zone ; les derniers de Colossium forment une pluie finale
+    const ens = A.ennemis(f), pts = [], ts = c.tc; let kk = 0;
+    for (let i = 0; i < ens.length && pts.length < 2; i++) { const t = ens[i]; if (t.ko || Math.hypot(t.x - x, t.z - z) > R0 + 4) continue; pts.push([t.x + (Math.random() - 0.5) * 2.4, t.z + (Math.random() - 0.5) * 2.4]); }
+    sq.ciel = [];
+    for (let i = 0; i < c.ciel; i++) {
+      let pt = pts[i];
+      if (!pt) { const an = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * R0 * 0.95; pt = dansArene(M, x + Math.cos(an) * rr, z + Math.sin(an) * rr); }
+      const final = c.dome && i >= c.ciel - 5, t0 = final ? ts + 1.2 + (i - (c.ciel - 5)) * 0.06 : ts + 0.1 + (final ? 0 : kk++) * (c.dome ? 0.1 : 0.62 / c.ciel + 0.05);
+      sq.ciel.push({ t: t0, x: pt[0], z: pt[1], or: i % 3 === 2 || final, fait: false });
+    }
+  }
+  function tempeteMaj(M, dt, st) {
+    const T = st.tp; if (!T) return;
+    const A = api();
+    for (let i = T.seqs.length - 1; i >= 0; i--) {
+      const sq = T.seqs[i], f = sq.f, c = sq.cfg, tc = c.tc; sq.t += dt;
+      if (f.m && f.m.userData && f.m.userData.superPose) f.m.userData.superPose.age = sq.t;
+      if (sq.t >= tc + c.fin || (f.ko && sq.t > tc + 0.4)) {
+        T.seqs.splice(i, 1); T.glow.visible = T.glow2.visible = false; T.dome.visible = T.domeF.visible = false;
+        if (f.m && f.m.userData) f.m.userData.superPose = null; continue;
+      }
+      if (sq.t < tc) { charge(M, T, sq, dt); continue; }
+      if (!sq.frappe) { sq.frappe = true; frappe(M, T, sq); }
+      while (sq.wk < c.nb && sq.t >= tc + sq.wk * EC) { if (!f.ko) lancerVague(M, st, sq, sq.wk); sq.wk++; }
+      for (const q of sq.ciel) if (!q.fait && sq.t >= q.t) { q.fait = true; frappeCiel(M, T, q.x, q.z, sq.stade, q.or); }
+      if (c.dome) {   // Colossium : le dôme électrique
+        const a = sq.t - tc - 0.4, Rd = Math.min(sq.R0 * 0.85, 10);
+        if (a > 0 && a < 1.15) {
+          const g = lisse(a / 0.3), fl = 0.85 + 0.15 * Math.sin(a * 50), fin = a > 0.95 ? Math.max(0, 1 - (a - 0.95) / 0.2) : 1;
+          for (const m of [T.dome, T.domeF]) { m.visible = true; m.position.set(sq.x, 0, sq.z); m.scale.set(Rd * g, Rd * g * 0.8, Rd * g); }
+          T.dome.material.opacity = 0.2 * fl * fin; T.domeF.material.opacity = 0.35 * fl * fin;
+          sq.da -= dt;
+          if (sq.da <= 0 && g > 0.6) {
+            sq.da = 0.07;
+            for (let q = 0; q < 2; q++) {
+              const an = Math.random() * 6.283, an2 = an + (Math.random() - 0.5) * 0.9, ex = sq.x + Math.cos(an) * Rd * 0.97, ez = sq.z + Math.sin(an) * Rd * 0.97, mx = sq.x + Math.cos(an2) * Rd * 0.7, mz = sq.z + Math.sin(an2) * Rd * 0.7;
+              eclair3(M, sq.x, Rd * 0.8, sq.z, mx, Rd * 0.58, mz, { n: 4, amp: 0.9, w: 0.12, dur: 0.16 });
+              eclair3(M, mx, Rd * 0.58, mz, ex, 0.2, ez, { n: 4, amp: 0.9, w: 0.12, dur: 0.16, or: q === 1 });
+            }
+          }
+        } else T.dome.visible = T.domeF.visible = false;
+        if (!sq.grand && sq.t >= tc + 1.2) {   // le final : grand flash, anneaux, étincelles, secousse
+          sq.grand = true; secousse(M, 1.5);
+          flash(T, sq.x, sq.z, sq.R0 * 1.1, 0.95, 0.4); flash(T, sq.x, sq.z, 3 + f.r, 1, 0.25);
+          A.anneau(sq.x, sq.z, sq.R0 * 1.1, 0xffffff, 0.5, 1); A.anneau(sq.x, sq.z, sq.R0 * 0.8, C.OR, 0.6, 0.5);
+          A.particules(sq.x, sq.z, C.OR, 14, 11, 8, 1.6); A.particules(sq.x, sq.z, C.NEIGE, 12, 10, 9, 1.4); A.particules(sq.x, sq.z, C.AZUR, 12, 8, 7, 1.3);
+          try { if (W.SENSATION && W.SENSATION.jouer) W.SENSATION.jouer("super-lancee"); } catch (er) { /* facultatif */ }
+        }
+      }
+    }
+  }
   function cTempete(f, v, p, e, M) {
-    const st = etat(M), A = api(), stade = e.stade, nb = 2 + stade, ec = 0.3, x = f.x, z = f.z;
+    const st = etat(M), A = api(), stade = e.stade, cfg = TP[Math.max(1, Math.min(4, stade))], x = f.x, z = f.z;
     const R0 = 5.2 + 1.1 * (stade - 1);   // Codeur 287 : 7 + 1,6 par stade avant (jusqu'à 16,8 m : toute la hauteur du terrain) ; maintenant 5,2 à 8,5 m, et jusqu'à 12 m pour la dernière onde
-    f.atkT = 1.0; f.inv = Math.max(f.inv, 0.5); f.fonceT = 0;
-    // les poings plantés : un cratère lumineux sous lui, des arcs au sol, la caméra qui tremble
-    S1.zoneNouvelle(f, x, z, Math.max(3.4, f.r * 1.5) + stade * 0.4, { dur: 0.8 + nb * ec + 0.5, ti: 9, m: 0, fin: 0, c: p.c, c2: p.c2 }, e);
-    secousse(M, 0.55); A.particules(x, z, p.c2, 16, 8, 6); A.particules(x, z, p.c, 12, 6, 7);
-    for (let k = 0; k < nb; k++) {
-      A.plan(k * ec, () => {
-        if (f.ko) return;
-        let w = null; for (let i = 0; i < st.vagues.length; i++) if (!st.vagues[i].act) { w = st.vagues[i]; break; } if (!w) return;
-        const R = R0 + 0.7 * k, sp = 15 + 1.5 * k;
-        w.act = true; w.f = f; w.x = x; w.z = z; w.t = 0; w.v = sp; w.R = R; w.m = p.m * e.p; w.push = p.push; w.stun = p.stun + 0.08 * stade; w.lent = p.lent; w.hit = {}; w.e = e; w.c = p.c; w.c2 = p.c2;
-        for (const m of [w.d, w.a]) m.material.color.setHex(k % 2 ? p.c2 : p.c); w.b.material.color.setHex(k % 2 ? p.c : p.c2);
-        w.g.visible = true; w.g.position.set(x, 0.12, z); w.g.scale.set(f.r, 1, f.r);
-        secousse(M, 0.32 + 0.04 * stade);
-        for (let q = 0; q < 6; q++) { const an = (q / 6 + k * 0.09) * 6.283, L1 = R * 0.5; arc(M, x + Math.cos(an) * f.r, z + Math.sin(an) * f.r, x + Math.cos(an + 0.15) * L1, z + Math.sin(an + 0.15) * L1, q % 2 ? p.c2 : p.c, 0.2, 0.3, 0.5); }
-        A.particules(x, z, p.c, 8, 8, 3); A.particules(x, z, p.c2, 6, 9, 4);
-      });
+    f.atkT = cfg.tc + 0.9; f.inv = Math.max(f.inv, cfg.tc + 0.25); f.fonceT = 0;   // la charge le rend intouchable un instant (0,5 s avant ; 0,75 à 0,85 s maintenant)
+    // le cratère lumineux sous lui (le même qu'avant, mais il reste pendant la charge)
+    S1.zoneNouvelle(f, x, z, Math.max(3.4, f.r * 1.5) + stade * 0.4, { dur: cfg.tc + cfg.nb * EC + 0.6, ti: 9, m: 0, fin: 0, c: p.c, c2: p.c2 }, e);
+    if (!M.sim) {
+      const T = tpool(M);
+      for (let i = T.seqs.length - 1; i >= 0; i--) if (T.seqs[i].f === f) T.seqs.splice(i, 1);   // une seule Tempête à la fois par combattant
+      const sq = { f, p, e, stade, cfg, x, z, R0, t: 0, wk: 0, ca: 0, frappe: false, ciel: [], da: 0, grand: false };
+      T.seqs.push(sq);
+      if (f.m && f.m.userData) f.m.userData.superPose = { age: 0, tc: cfg.tc, stade };
+      secousse(M, 0.3);
+      A.particules(x, z, p.c2, 10, 5, 4); A.particules(x, z, C.OR, 8, 4, 5);
+    } else {   // simulation sans image : seulement les ondes (mêmes dégâts), lancées d'un coup selon l'horloge du jeu
+      for (let k = 0; k < cfg.nb; k++) {
+        A.plan(cfg.tc + k * EC, () => {
+          if (f.ko) return;
+          lancerVague(M, st, { f, p, e, stade, cfg, x, z, R0 }, k);
+        });
+      }
     }
     f.super = -60;   // temps de charge plus long : il faudra environ 60 % de coups en plus pour la refaire
   }
@@ -289,6 +518,7 @@
       o.m.material.opacity = (o.t < 0.06 ? 1 : 1 - (o.t - 0.06) / (o.dur - 0.06)) * (Math.random() < 0.3 ? 0.55 : 1);
     }
     majBonds(M, dt, st); majEmbs(M, dt, st); majVagues(M, dt, st);
+    if (st.tp) { majBolts(st.tp, dt); majTempeteFx(st.tp, dt); tempeteMaj(M, dt, st); }   // Codeur 312 : la Tempête d'acier
   }
   LAN.cri = cCri; LAN.vol = cVol; LAN.bondir = cBondir; LAN.chaine = cChaine; LAN.orage = cOrage; LAN.embuscade = cEmbuscade; LAN.tempete = cTempete;
   const prev = W.SUPERS_MAJ;

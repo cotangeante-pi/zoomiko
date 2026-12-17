@@ -2395,11 +2395,18 @@ function boucle() {
       const hc = Math.max(hm, ha > 4 ? ha * 0.6 : 0);   // si c'est l'adversaire qui est géant : on recule aussi un peu
       const recul = 6 + hc * 0.85, haut = 3.3 + hc * 0.6, cote = ecart ? 3 + grand * 1.1 : 1.4;
       voulu.set(pm.x - d.x * recul - d.z * cote, a.y + haut, pm.z - d.z * recul + d.x * cote);
+      // Codeur 307 : c'est MA créature qui est géante (Colossium 13 m, Titanor 8 m) : derrière elle on ne verrait que son dos et pas l'adversaire.
+      // La caméra passe sur le côté, un peu du côté de l'adversaire (vue de 3/4 face), assez loin pour garder la tête entière
+      if (hm0 > 6) {
+        const cote2 = 4 + grand * 1.7, dOff = cote2 * (0.45 + 0.5 * (1 - Math.min(1, ha / grand)));
+        voulu.set(pm.x + d.x * dOff - d.z * cote2, a.y + 3.3 + grand * 0.7, pm.z + d.z * dOff + d.x * cote2);
+      }
     }
     fonduJoueur(1);
     if (!combatCameraPrete) { camera.position.copy(voulu); combatCameraPrete = true; }
     else camera.position.lerp(voulu, Math.min(1, dt * (reduit() ? 2 : 4)));
     if (duo) camera.lookAt((pm.x + pa.x * 1.6) / 2.6, a.y - 0.4 + ha * 0.3, (pm.z + pa.z * 1.6) / 2.6);
+    else if (hm0 > 6) camera.lookAt(pm.x + (pa.x - pm.x) * 0.5, a.y - 0.4 + grand * 0.45, pm.z + (pa.z - pm.z) * 0.5);   // Codeur 307 : ma créature géante
     else if (ecart) camera.lookAt(pa.x + (pm.x - pa.x) * 0.12, a.y - 0.4 + grand * 0.25, pa.z + (pm.z - pa.z) * 0.12);   // vise entre les deux
     else camera.lookAt(pa.x, a.y - 0.6 + ha * 0.3, pa.z); // on vise un peu bas : les créatures restent au-dessus des boutons
     // Codeur 298 : les buissons du bord de l'arène qui sont près de la caméra (les grosses boules au premier plan) sont cachés

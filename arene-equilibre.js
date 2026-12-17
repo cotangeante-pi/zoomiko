@@ -4,6 +4,9 @@
 // Les statistiques de base (creatures.js) ne bougent pas ; ce réglage ne joue qu'en arène. Valeurs trouvées par simulation (4 tours de 3 500 matchs par stade) : voir BUGS.md, « Codeur 287 » ; recalibrées par les Codeurs 299 (stades 1 à 4) et 302 (Majestueux et Supergiga, un par un).
 // Pour refaire le réglage : index.html?arene_sim=1, ARENE.simuler(...) ; une nouvelle créature sans entrée garde 1.
 window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
+  "Rivetin": 0.43,   // Codeur 303 : famille Supergiga (235) renforcée en stats ; facteurs mesurés (BUGS.md)
+  "Engrenot": 0.48,
+  "Titanor": 1.03,
   "Aiglorial": 0.786,
   "Aigrenuage": 1.599,
   "Aigrettin": 1.365,
@@ -129,7 +132,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Coccibrase": 1.185,
   "Coccinou": 1.169,
   "Colombor": 1.463,
-  "Colossium": 0.585,
+  "Colossium": 0.59,
   "Coqueflamme": 1.091,
   "Coquelinou": 1.528,
   "Coquelirouge": 1.724,

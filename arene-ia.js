@@ -231,6 +231,7 @@
         else if (d > pm * 0.75) { const w = d > pm * 2 ? diriger(M, f, st, e.x, e.z) : { x: cx, z: cz }; mx = w.x; mz = w.z; }
         else { mx = -uz * st.strafe * 0.4; mz = ux * st.strafe * 0.4; }
         if (d <= pm) tir = true;
+        else if (f.mixte && d <= window.ARENE.reglages.mixte.portee * 0.95 && X.ligneLibre(f.x, f.z, e.x, e.z)) tir = true;   // Codeur 310 : le Supergiga lance son éclair en zigzag en s'approchant (de près : le poing)
       }
       // coéquipier à soigner : on s'en approche pour que la zone de soin l'atteigne
       if (st.soigner && !f.fuite && d > 3.5) { const a = st.soigner, T = ROLES_SOIN(f.famille), zr = (T && T.p.r || 4) * 0.7; const da = Math.hypot(a.x - f.x, a.z - f.z); if (da > zr) { const w = diriger(M, f, st, a.x, a.z); mx = w.x; mz = w.z; role = "soigne"; } }

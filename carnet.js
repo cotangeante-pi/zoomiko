@@ -268,6 +268,7 @@ function k_dessinerFiche(nom) {
       ${typeof observationsFiche === "function" ? observationsFiche(c) : ""}
     </div></div>`;
   k_ouverte = nom;
+  try { const poss = typeof vue3DPourNom === "function" ? vue3DPourNom(nom) : null, zf = k_fenetre.querySelector("#k_fiche"); if (poss && zf) { const bz = vue3DBouton(zf, poss, "k_btn", "k_voir3d"); if (bz) zf.insertBefore(bz, zf.children[1] || null); } } catch (e) { /* rien */ }   // Codeur 308 : « Voir en 3D » si on possède cette créature
   try {
     if (typeof VOIX !== "undefined") {
       VOIX.arreter();

@@ -513,21 +513,124 @@ function construirePortes() {
     let perso; try { perso = fabriquerPersonnage(0x4a8a4a, 0xd0a030); } catch (e) { perso = L.mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.7, 8), 0x4a8a4a, 0, 0.85, 0); }
     gg.add(perso); ajouter(gg, w.x, w.z, zone.yaw + PI);
     Z.garde = gg; E.spec.push({ id: "garde-" + nom, kind: "garde", x: w.x, z: w.z, g: gg, r: 5, zone: nom, porte: Z }); ajouterObstacles([{ x: w.x, z: w.z, r: 0.6 }]);
-    // la haie de rochers tout autour du disque (sauf devant la barrière et dans les villages)
-    const rngR = alea(graineDe("haie" + nom)), pas = 5.6 / B, demi = 8.5 / B;
-    for (let a = 0; a < PI * 2; a += pas * (0.85 + rngR() * 0.3)) {
-      const dxa = Math.atan2(Math.sin(a - zone.yaw2), Math.cos(a - zone.yaw2));
-      if (Math.abs(dxa) < demi) continue;
-      const rr = B - 1.2 + (rngR() - 0.5) * 1.6, x = zone.centre.x + Math.cos(a) * rr, z = zone.centre.z + Math.sin(a) * rr;
-      if (dansVillage(x, z, 3) || !surTerre(x, z, 0.1) || distChemin(x, z) < 4) continue;
-      Z.rocs.push({ x, z, s: 1.1 + rngR() * 1.1, ry: rngR() * 3, c: (P.cou || [0x8a8e90, 0x777c80])[rngR() < 0.5 ? 0 : 1] });
+    // la limite visible : haie / barrière / rochers tout le long du cercle bloqué (sauf devant la barrière de la porte et dans les villages)
+    try { Z.lim = construireLimite(Z); } catch (e) { console.error("limite de zone :", e); }
+  }
+}
+// ---------- la limite visible d'une zone fermée (Codeur 309) ----------
+// Une seule poignée de maillages instanciés par zone : poteaux + 2 lisses (ou rochers serrés) + panneaux « Zone fermée ».
+// Elle suit le cercle où blocage() arrête vraiment le joueur, et s'enfonce dans le sol quand la zone s'ouvre.
+const LIMITE_STYLE = {   // décor de la zone -> couleurs (poteau, lisse)
+  barriere: { poteau: 0x7a5028, lisse: 0x9a6a38 },
+  pont: { poteau: 0x6a4a28, lisse: 0xd8bc78 },     // corde claire
+  neige: { poteau: 0x8a6a48, lisse: 0xf0f4f8 },
+};
+const TEX_LIMITE = {};
+function texLimite(l1, l2, cle) {
+  l1 = l1 || "Zone fermée"; l2 = l2 === undefined ? "(couronne)" : l2; cle = cle || "zone";
+  if (TEX_LIMITE[cle] !== undefined) return TEX_LIMITE[cle] || null;
+  try {
+    const c = document.createElement("canvas"); c.width = 256; c.height = 96; const x = c.getContext("2d");
+    x.fillStyle = "#e8cf9a"; x.fillRect(0, 0, 256, 96); x.strokeStyle = "#a0301e"; x.lineWidth = 8; x.strokeRect(4, 4, 248, 88);
+    x.fillStyle = "#7a1e12"; x.font = "bold 34px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(l1, 128, l2 ? 36 : 48); x.font = "bold 26px sans-serif"; if (l2) x.fillText(l2, 128, 68);
+    TEX_LIMITE[cle] = new THREE.CanvasTexture(c);
+  } catch (e) { TEX_LIMITE[cle] = false; }
+  return TEX_LIMITE[cle] || null;
+}
+function construireLimite(Z) {
+  const { zone, P, B } = Z, cx = zone.centre.x, cz = zone.centre.z, rr = B - 0.15;
+  const roc = P.decor === "eboulis", pas = roc ? 2.0 : 2.4, n = Math.max(12, Math.ceil(PI * 2 * rr / pas)), da = PI * 2 / n, demi = 8.5 / B;
+  const rng = alea(graineDe("limite" + Z.nom)), pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = i * da, dxa = Math.atan2(Math.sin(a - zone.yaw2), Math.cos(a - zone.yaw2));
+    const x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
+    const ok = Math.abs(dxa) >= demi && !dansVillage(x, z, 0.6) && H(x, z) > eau(x, z) - 0.8;
+    pts.push({ a, x, z, y: H(x, z), ok });
+  }
+  const grp = new THREE.Group(); grp.name = "limite-" + Z.nom;
+  const st = LIMITE_STYLE[P.decor === "pont" && Z.nom === "neige" ? "neige" : P.decor] || LIMITE_STYLE.barriere;
+  const vus = pts.filter(p => p.ok);
+  const mk = (geo, mt, nb) => { const im = new THREE.InstancedMesh(geo, mt, Math.max(1, nb)); im.frustumCulled = false; im.count = 0; grp.add(im); return im; };
+  const poser = (im, pos, quat, sc, col) => { M4.compose(pos, quat, sc); const k = im.count++; im.setMatrixAt(k, M4); if (col !== undefined) im.setColorAt(k, C3.setHex(col)); };
+  const Q0 = new THREE.Quaternion(), U = new THREE.Vector3(), Vd = new THREE.Vector3(), AX = new THREE.Vector3(1, 0, 0);
+  if (roc) {
+    const imR = mk(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xffffff }), vus.length);
+    for (const p of vus) {
+      const s = 0.85 + rng() * 0.6, ry = rng() * 3, col = (P.cou || [0x8a8e90, 0x777c80])[rng() < 0.5 ? 0 : 1];
+      poser(imR, V3.set(p.x, p.y + s * 0.3, p.z), Q4.setFromEuler(new THREE.Euler(ry * 0.4, ry * 2, ry * 0.3)), S3.set(s * 1.5, s * 1.0, s * 1.3), col);
     }
-    if (Z.rocs.length) {
-      const im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xffffff }), Z.rocs.length);
-      Z.rocs.forEach((r, i) => { M4.compose(V3.set(r.x, H(r.x, r.z) + r.s * 0.35, r.z), Q4.setFromEuler(new THREE.Euler(r.ry, r.ry * 2, r.ry * 0.5)), S3.set(r.s * 1.3, r.s * 0.9, r.s * 1.2)); im.setMatrixAt(i, M4); im.setColorAt(i, C3.setHex(r.c)); });
-      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; sc.add(im); Z.im = im;
+  } else {
+    const imP = mk(new THREE.BoxGeometry(0.2, 1.1, 0.2), new THREE.MeshLambertMaterial({ color: st.poteau }), vus.length);
+    const imL = mk(new THREE.BoxGeometry(1, 0.1, 0.08), new THREE.MeshLambertMaterial({ color: st.lisse }), vus.length * 2);
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n]; if (!p.ok) continue;
+      poser(imP, V3.set(p.x, p.y + 0.5, p.z), Q0.identity(), S3.set(1, 1, 1));
+      if (!q.ok) continue;
+      Vd.set(q.x - p.x, q.y - p.y, q.z - p.z); const len = Vd.length(); Vd.normalize();
+      Q4.setFromUnitVectors(AX, Vd);
+      for (const h of [0.4, 0.8]) poser(imL, U.set((p.x + q.x) / 2, (p.y + q.y) / 2 + h, (p.z + q.z) / 2), Q4, S3.set(len * 1.02, 1, 1));
     }
   }
+  // panneaux : un tous les ~40 m, et un à chaque chemin qui traverse la limite
+  const tex = texLimite(), cadence = Math.max(3, Math.round(40 / pas)), enP = [];
+  let dernier = -99;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i]; if (!p.ok) continue;
+    const surChemin = distChemin(p.x, p.z) < 2.5;
+    if ((i % cadence === 0 && i - dernier >= 4) || (surChemin && i - dernier >= 6)) { enP.push(p); dernier = i; }
+  }
+  if (enP.length) {
+    const imS = mk(new THREE.BoxGeometry(0.12, 1.9, 0.12), new THREE.MeshLambertMaterial({ color: 0x5a3a20 }), enP.length);
+    const imB = mk(new THREE.PlaneGeometry(1.7, 0.64), tex ? new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ color: 0xe8cf9a, side: THREE.DoubleSide }), enP.length);
+    for (const p of enP) {
+      const nx = Math.cos(p.a), nz = Math.sin(p.a), px = p.x - nx * 0.3, pz = p.z - nz * 0.3, y = H(px, pz);
+      poser(imS, V3.set(px, y + 0.95, pz), Q0.identity(), S3.set(1, 1, 1));
+      poser(imB, V3.set(px + nx * 0.1, y + 1.55, pz + nz * 0.1), Q4.setFromAxisAngle(AXE, Math.atan2(nx, nz)), S3.set(1, 1, 1));
+    }
+  }
+  grp.children.forEach(im => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; });
+  E.scene.add(grp);
+  return grp;
+}
+
+// ---------- le bord du monde : une barrière basse tout le long du carré où deplacer() arrête le joueur (taille - 3) ----------
+// Sur la terre seulement (la mer est déjà un bord visible). Affichée seulement quand on est à moins de 90 m du bord.
+function construireBordMonde() {
+  const m = E.monde, T = (m.taille || 400) - 3 + 0.35, pas = 2.6, n = Math.ceil(T * 2 / pas);
+  const pts = [];   // quatre côtés, dans l'ordre
+  for (let c = 0; c < 4; c++) for (let i = 0; i < n; i++) {
+    const u = -T + i * (T * 2 / n), x = c === 0 ? u : c === 1 ? T : c === 2 ? -u : -T, z = c === 0 ? -T : c === 1 ? u : c === 2 ? T : -u;
+    pts.push({ x, z, y: H(x, z), ok: H(x, z) > eau(x, z) - 0.8 && !m.dansLEau(x, z), coin: i === n - 1 });
+  }
+  const N = pts.length, grp = new THREE.Group(); grp.name = "bord-du-monde";
+  const nbOk = pts.filter(p => p.ok).length; if (!nbOk) return null;
+  const mk = (geo, mt, nb) => { const im = new THREE.InstancedMesh(geo, mt, Math.max(1, nb)); im.frustumCulled = false; im.count = 0; grp.add(im); return im; };
+  const poser = (im, pos, quat, sc) => { M4.compose(pos, quat, sc); im.setMatrixAt(im.count++, M4); };
+  const imP = mk(new THREE.BoxGeometry(0.2, 1.1, 0.2), new THREE.MeshLambertMaterial({ color: 0x7a5028 }), nbOk);
+  const imL = mk(new THREE.BoxGeometry(1, 0.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x9a6a38 }), nbOk * 2);
+  const Q0 = new THREE.Quaternion(), U = new THREE.Vector3(), Vd = new THREE.Vector3(), AX = new THREE.Vector3(1, 0, 0), enP = [];
+  for (let i = 0; i < N; i++) {
+    const p = pts[i], q = pts[(i + 1) % N]; if (!p.ok) continue;
+    poser(imP, V3.set(p.x, p.y + 0.5, p.z), Q0.identity(), S3.set(1, 1, 1));
+    if (i % 22 === 5) enP.push(p);
+    if (!q.ok || p.coin) continue;
+    Vd.set(q.x - p.x, q.y - p.y, q.z - p.z); const len = Vd.length(); Vd.normalize(); Q4.setFromUnitVectors(AX, Vd);
+    for (const h of [0.4, 0.8]) poser(imL, U.set((p.x + q.x) / 2, (p.y + q.y) / 2 + h, (p.z + q.z) / 2), Q4, S3.set(len * 1.02, 1, 1));
+  }
+  if (enP.length) {
+    const tex = texLimite("Bout du monde", "Fais demi-tour !", "bord");
+    const imS = mk(new THREE.BoxGeometry(0.12, 1.9, 0.12), new THREE.MeshLambertMaterial({ color: 0x5a3a20 }), enP.length);
+    const imB = mk(new THREE.PlaneGeometry(1.7, 0.64), tex ? new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ color: 0xe8cf9a, side: THREE.DoubleSide }), enP.length);
+    for (const p of enP) {
+      const ix = Math.abs(p.x) > Math.abs(p.z) ? -Math.sign(p.x) : 0, iz = ix ? 0 : -Math.sign(p.z), px = p.x + ix * 0.3, pz = p.z + iz * 0.3;   // vers l'intérieur
+      poser(imS, V3.set(px, p.y + 0.95, pz), Q0.identity(), S3.set(1, 1, 1));
+      poser(imB, V3.set(px + ix * 0.1, p.y + 1.55, pz + iz * 0.1), Q4.setFromAxisAngle(AXE, Math.atan2(ix, iz)), S3.set(1, 1, 1));
+    }
+  }
+  grp.children.forEach(im => { im.instanceMatrix.needsUpdate = true; });
+  grp.visible = false; E.scene.add(grp);
+  return grp;
 }
 function blocage(x, z) {
   for (const n in E.ferme) {
@@ -562,16 +665,19 @@ function portesMaj(t, dt, px, pz) {
         if (Math.hypot(px - Z.zone.centre.x, pz - Z.zone.centre.z) < Z.zone.rayon + 90) dire(`Le gardien te laisse passer : « ${n} » est ouverte !`, 4500);
         else dire(`Une nouvelle zone s'ouvre : « ${n} » !`, 4500);
         son("piece"); trouvaille();
-      } else if (Math.hypot(px - Z.zone.centre.x, pz - Z.zone.centre.z) < Z.B + 3.5 && !dansVillage(px, pz, 0) && t - E.tMsgBloque > 9) {
-        E.tMsgBloque = t; dire(`Le chemin est fermé. Parle au gardien (E) : il te dira comment passer.`, 4200);
+      } else if (Math.hypot(px - Z.zone.centre.x, pz - Z.zone.centre.z) < Z.B + 2.2 && !dansVillage(px, pz, 0) && t - E.tMsgBloque > 14) {
+        E.tMsgBloque = t;
+        const pres = Z.gx !== undefined && Math.hypot(px - Z.gx, pz - Z.gz) < 14;
+        dire(`Zone fermée : il faut la Couronne du ${NOM_VILLAGE[Z.P.cle]} (gagne 6 matchs à son arène).` + (pres ? " Le gardien t'expliquera (E)." : ""), 5200);
       }
     }
   }
+  if (E.bord) E.bord.visible = Math.max(Math.abs(px), Math.abs(pz)) > (E.monde.taille || 400) - 90;
   for (const n in E.portes) {   // la barrière s'efface doucement une fois la zone ouverte
     const Z = E.portes[n]; if (!Z.ouvert || Z.anim === undefined || Z.fini) continue;
     Z.anim += dt; const k = Math.max(0, 1 - Z.anim / 2.2);
     if (Z.g) { Z.g.scale.y = Math.max(0.001, k); if (k <= 0) Z.g.visible = false; }
-    if (Z.im) { Z.im.scale.setScalar(Math.max(0.001, k)); if (k <= 0) Z.im.visible = false; }
+    if (Z.lim) { Z.lim.position.y = -2.6 * (1 - k); if (k <= 0) Z.lim.visible = false; }
     if (k <= 0) Z.fini = true;
   }
   for (const s of E.spec) if (s.kind === "garde" && s.g.visible) {
@@ -645,8 +751,15 @@ function init(scene, monde) {
   E.scene = scene; E.monde = monde;
   for (const z of monde.zones) z.yaw2 = Math.atan2(z.dir.z, z.dir.x);   // angle de la direction vers la maison (repère x, z) pour la haie
   D(); migrer();
+  // Codeur 309 : les gardes de la côte (monde.js, { eau: true }, posés au trait de côte de MARÉE HAUTE) arrêtaient le joueur
+  // jusqu'à 18 m avant l'eau visible (l'estran découvert à marée basse, les flaques). L'eau profonde est déjà gardée par
+  // peutAller() / dansLEau() : on les neutralise ici, après la pose du décor (leur rôle dans la génération du monde reste le même).
+  try {
+    if (typeof monde.rivageZ === "function") for (const ob of monde.obstacles) if (ob.eau && ob.r > 0 && ob.z > monde.rivageZ(ob.x) - 0.4) { ob.r = -0.5; ob.estran = true; }
+  } catch (e) { /* rien */ }
   const chemins = typeof x_chemins !== "undefined" ? x_chemins : [];
   try { for (const o of (typeof x_objets !== "undefined" ? x_objets : [])) poser(o.x, o.z, 5, "ancien"); } catch (e) { /* rien */ }
+  try { E.bord = construireBordMonde(); } catch (e) { console.error("bord du monde :", e); }
   construirePortes();        // d'abord : les zones fermées ne reçoivent pas d'objets sur le chemin
   construireLieux();
   placerVues();

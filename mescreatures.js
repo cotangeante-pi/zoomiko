@@ -184,6 +184,7 @@
     var corps = el("div", { id: "mc_corps" }); boite.appendChild(corps);
     var fav = bouton(c.favori ? "★ Favori" : "☆ Mettre en favori", function () { basculerFavori(c); dessiner(); }, c.favori ? "on" : "clair");
     fav.id = "mc_fiche_fav"; corps.appendChild(fav);
+    if (typeof vue3DBouton === "function") vue3DBouton(corps, c, "mc_b clair", "mc_voir3d");   // Codeur 308 : vue-3d.js
     var h = "<div style='margin-top:8px'>Niveau " + c.niv + " " + pastille(elements(c)) + " &nbsp;" + (ou === "equipe" ? "<span class='mc_tag'>dans l'équipe</span>" : "<span class='mc_tag'>dans l'enclos</span>") +
       (c.rare ? " <span class='mc_tag'>couleur rare</span>" : "") + (c.accessoire ? " <span class='mc_tag'>" + esc(nomAcc(c)) + "</span>" : "") + "</div>";
     if (typeof c.trophees === "number" && c.trophees > 0) h += "<div style='margin-top:6px'>Trophées d'arène : " + Math.floor(c.trophees) + "</div>";

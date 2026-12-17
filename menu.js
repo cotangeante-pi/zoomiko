@@ -641,6 +641,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
       if (typeof c.trophees === "number" && c.trophees > 0) texte += "<div>Trophées d'arène : " + Math.floor(c.trophees) + "</div>";
       if (typeof humeur === "function") { try { texte += "<div>Humeur : " + humeur(c) + (typeof c.amitie === "number" ? " · amitié " + c.amitie : "") + "</div>"; } catch (e) { /* rien */ } }
       det.appendChild(u_el("div", null, texte));
+      if (typeof vue3DBouton === "function") vue3DBouton(det, c, "u_gros", "u_voir3d");   // Codeur 308 : vue-3d.js
       (c.attaques || []).forEach(function (a) {
         var nom = typeof a === "string" ? a : a && a.nom;
         var at = typeof ATTAQUES !== "undefined" ? ATTAQUES[nom] : null;

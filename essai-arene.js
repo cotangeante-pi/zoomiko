@@ -5,6 +5,7 @@
 // Il lance alors un match d'arène (lancerArene, arene.js, inchangé) avec ces 3 créatures sur une PARTIE JETABLE, en mémoire :
 //   - la vraie sauvegarde n'est ni lue ni écrite (localStorage : la clé de la partie renvoie « rien », toute écriture est ignorée) ;
 //   - donc ni créatures ajoutées, ni pièces, ni trophées, ni progression de ligue : tout reste dans la partie jetable ;
+//   - Codeur 310 : pas d'évolution après un match gagné en mode essai (arene.js regarde window.ESSAI_ARENE) ;
 //   - à la fin du match (ou si on quitte), on revient à la galerie (galerie.html), où le mode essai reste ouvert.
 "use strict";
 

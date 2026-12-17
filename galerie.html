@@ -96,7 +96,7 @@ body.essai .tuile { position:relative; }
 <body>
 <header>
   <h1>Galerie des créatures <small id="total"></small><button type="button" id="bEssai" aria-pressed="false" title="Essai en arène (code secret)">&#128274; Essai arène</button><a href="index.html" style="margin-left:0">Retour au jeu</a></h1>
-  <form id="codeBoite" autocomplete="off"><label for="codeChamp" class="doux">Code secret :</label><input id="codeChamp" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code secret de l'essai en arène"><button class="btn" type="submit">Valider</button><button class="btn" type="button" id="codeAnnuler">Annuler</button><span id="codeMsg" role="status" aria-live="polite"></span></form>
+  <form id="codeBoite" autocomplete="off"><label for="codeChamp" class="doux">Code secret :</label><input id="codeChamp" type="password" inputmode="text" enterkeyhint="go" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code secret de l'essai en arène"><button class="btn" type="submit">Valider</button><button class="btn" type="button" id="codeAnnuler">Annuler</button><span id="codeMsg" role="status" aria-live="polite"></span></form>
   <div class="barre">
     <input id="recherche" type="search" placeholder="Chercher une créature…" aria-label="Chercher une créature par nom" autocomplete="off">
     <select id="tri" aria-label="Trier">
