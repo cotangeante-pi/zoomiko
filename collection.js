@@ -153,6 +153,12 @@ function col_css() {
   .c_sec h3 { margin: 12px 0 6px; font-size: 17px; } .c_ligne { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; font-size: 14px; }
   .c_ligne b { min-width: 130px; } .c_pal { border-radius: 8px; padding: 2px 8px; font-size: 12px; background: #eef2ea; color: #3f4f3c; }
   .c_pal.ok { background: #2f7a2b; color: #fff; font-weight: 700; } .c_med { background: #fff0b8; border: 1px solid #d9b73f; border-radius: 10px; padding: 1px 8px; font-size: 12px; color: #6a5a1f; font-weight: 700; }
+  .c_sec h3 small { font-size: 13px; font-weight: 600; color: #3f6a3c; }
+  .c_det { margin: 4px 0; border: 1px solid #dfe6da; border-radius: 10px; background: #fafcf8; } .c_det > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 10px; cursor: pointer; font-size: 14px; list-style: none; box-sizing: border-box; }
+  .c_det > summary::-webkit-details-marker { display: none; } .c_det > summary::before { content: "\\25B8"; color: #3f6a3c; flex: none; } .c_det[open] > summary::before { content: "\\25BE"; }
+  .c_det > summary:focus-visible { outline: 3px solid #e0a400; } .c_det > summary b { flex: 0 1 auto; min-width: 0; } .c_np { font-size: 12px; color: #3f4f3c; white-space: nowrap; margin-left: auto; }
+  .c_zone > summary .c_bar { flex: 0 0 70px; width: 70px; } .c_corps { padding: 0 10px 6px; } .c_grand { background: #f1f6ee; } .c_grand > summary { font-size: 15px; }
+  .c_pal.ok { white-space: normal; }
   @media (max-width: 600px), (max-height: 700px) { #c_obj { margin: 4px 10px 0; padding: 4px 8px; font-size: 12px; } #c_obj .c_bar { width: 90px; } #c_obj small { font-size: 11px; } .c_ligne b { min-width: 0; } }
   `;
   document.head.appendChild(s);
@@ -167,30 +173,51 @@ function collectionBandeau() {
     return `<div id="c_obj">🎯 <b>Prochain objectif :</b> ${p.titre} ${col_barre(p.cur, p.need)} <b>${p.cur}/${p.need}</b><small>${p.indice()} Récompense : ${col_plus("", p.rec)}${p.etoile ? " + ⭐" : ""}${p.medaille ? " + médaille « " + p.medaille + " »" : ""}${p.halo && col_haloNom(p.halo) ? " + halo « " + col_haloNom(p.halo) + " »" : ""}</small></div>`;
   } catch (e) { return ""; }
 }
+// Codeur 341 (évaluation 5, chantier 4) : l'onglet Objectifs tient en 2 écrans en portrait : une ligne par zone (nom, barre, « 2/4 paliers », médaille), la zone actuelle dépliée,
+// les paliers déjà atteints regroupés en une seule ligne, éléments et familles dans des sections repliables (repliées au départ).
+let col_ouv = {};   // ce que le joueur a ouvert / fermé (se garde tant que le jeu reste ouvert)
+function col_clic(d) { col_ouv[d.dataset.c] = !d.open; }   // appelé AVANT que le navigateur bascule : l'état futur est l'inverse
+function col_det(cle, ouvert, resume, corps, cls) {
+  const o = cle in col_ouv ? col_ouv[cle] : ouvert;
+  return `<details class="c_det ${cls || ""}" data-c="${cle}"${o ? " open" : ""}><summary onclick="col_clic(this.parentNode)">${resume}</summary><div class="c_corps">${corps}</div></details>`;
+}
+function col_palNom(p) { return p.cle.charAt(0) === "c" ? "attrapées " : "vues "; }
 function collectionHtml() {
   try {
     col_css();
-    const tout = col_tout(), fait = col_fait() || {};
+    const tout = col_tout(), ici = k_zoneIci();
     const fams = tout.filter(p => p.type === "famille"), complets = fams.filter(p => col_atteint(p)).length;
     let h = collectionBandeau().replace('id="c_obj"', 'id="c_obj" style="margin:0 0 8px"');
-    h += `<div class="c_sec"><h3>Zones</h3>`;
-    k_zonesListe().forEach(z => {
-      const ps = tout.filter(p => p.type === "zone" && p.zone === z.id); if (!ps.length) return;
-      const v = z.noms.filter(x => k_etat(x) >= 1).length, med = collectionMedailles(z.id).map(m => `<span class="c_med">🏅 ${m}</span>`).join(" ");
-      h += `<div class="c_ligne"><b>${z.nom}</b>${col_barre(v, z.noms.length)} <span>${v}/${z.noms.length} vues</span> ${med}</div><div class="c_ligne">` +
-        ps.map(p => `<span class="c_pal ${col_atteint(p) ? "ok" : ""}" title="${col_plus("", p.rec)}">${col_atteint(p) ? "✓ " : ""}${p.cle.charAt(0) === "c" ? "attrapées " : "vues "}${p.cle.slice(1)} % · ${col_plus("", p.rec)}${p.halo ? " · halo" : ""}</span>`).join(" ") + `</div>`;
+    const zs = k_zonesListe().filter(z => tout.some(p => p.type === "zone" && p.zone === z.id));
+    const nbZ = tout.filter(p => p.type === "zone" && col_atteint(p)).length, totZ = tout.filter(p => p.type === "zone").length;
+    h += `<div class="c_sec"><h3>Zones <small>${nbZ}/${totZ} paliers</small></h3>`;
+    zs.forEach(z => {
+      const ps = tout.filter(p => p.type === "zone" && p.zone === z.id);
+      const v = z.noms.filter(x => k_etat(x) >= 1).length, faits = ps.filter(col_atteint), restes = ps.filter(p => !col_atteint(p));
+      const med = collectionMedailles(z.id).map(m => `<span class="c_med">🏅 ${m}</span>`).join(" ");
+      const resume = `<b>${z.id === ici ? "📍 " : ""}${z.nom}</b>${col_barre(v, z.noms.length)}<span class="c_np">${faits.length}/${ps.length} paliers</span>${med}`;
+      let corps = `<div class="c_ligne"><span>${v}/${z.noms.length} vues</span></div>`;
+      if (faits.length) corps += `<div class="c_ligne"><span class="c_pal ok">✓ Déjà fait : ${faits.map(p => col_palNom(p) + p.cle.slice(1) + " %").join(", ")}</span></div>`;
+      if (restes.length) corps += `<div class="c_ligne">` + restes.map(p => `<span class="c_pal" title="${col_plus("", p.rec)}">${col_palNom(p)}${p.cle.slice(1)} % · ${col_plus("", p.rec)}${p.halo ? " · halo" : ""}</span>`).join(" ") + `</div>`;
+      else corps += `<div class="c_ligne"><span>Zone terminée, bravo !</span></div>`;
+      h += col_det("z:" + z.id, z.id === ici, resume, corps, "c_zone");
     });
-    h += `</div><div class="c_sec"><h3>Éléments</h3>`;
-    COL_ELEMENTS.forEach(el => {
-      const ps = tout.filter(p => p.type === "element" && p.el === el), cur = ps[0].cur, rep = ps.find(p => !col_atteint(p));
-      h += `<div class="c_ligne"><b>${typeof pastille === "function" ? pastille(el) : el}</b>${col_barre(rep ? rep.cur : 1, rep ? rep.need : 1)} <span>${rep ? rep.cur + "/" + rep.need + " attrapées" : "tout fait !"}</span> ` +
+    h += `</div>`;
+    const els = COL_ELEMENTS.map(el => tout.filter(p => p.type === "element" && p.el === el));
+    const nbE = els.reduce((n, ps) => n + ps.filter(col_atteint).length, 0), totE = els.reduce((n, ps) => n + ps.length, 0);
+    let ce = "";
+    els.forEach(ps => {
+      const el = ps[0].el, rep = ps.find(p => !col_atteint(p));
+      ce += `<div class="c_ligne"><b>${typeof pastille === "function" ? pastille(el) : el}</b>${col_barre(rep ? rep.cur : 1, rep ? rep.need : 1)} <span>${rep ? rep.cur + "/" + rep.need + " attrapées" : "tout fait !"}</span> ` +
         ps.map(p => `<span class="c_pal ${col_atteint(p) ? "ok" : ""}" title="${col_plus("", p.rec)}">${col_atteint(p) ? "✓ " : ""}${p.need}${p.medaille ? " 🏅" : ""}${p.halo ? " ✨" : ""}</span>`).join(" ") + `</div>`;
     });
-    h += `</div><div class="c_sec"><h3>Familles complètes : ⭐ ${complets} / ${fams.length}</h3><p class="k_hab_cle">Attrape toutes les formes d'une famille pour gagner son étoile (${col_plus("", COL_REC_FAMILLE)}).</p>`;
+    h += col_det("elements", false, `<b>Éléments</b><span class="c_np">${nbE}/${totE} paliers</span>`, ce, "c_grand");
+    let cf = `<p class="k_hab_cle">Attrape toutes les formes d'une famille pour gagner son étoile (${col_plus("", COL_REC_FAMILLE)}).</p>`;
     fams.filter(p => p.cur >= 1).sort((a, b) => (col_atteint(b) - col_atteint(a)) || (b.cur / b.need - a.cur / a.need)).forEach(p => {
-      h += `<div class="c_ligne"><b>${col_atteint(p) ? "⭐ " : ""}${p.fam.id}</b>${col_barre(p.cur, p.need)} <span>${p.cur}/${p.need}</span></div>`;
+      cf += `<div class="c_ligne"><b>${col_atteint(p) ? "⭐ " : ""}${p.fam.id}</b>${col_barre(p.cur, p.need)} <span>${p.cur}/${p.need}</span></div>`;
     });
-    return h + "</div>";
+    h += col_det("familles", false, `<b>Familles complètes</b><span class="c_np">⭐ ${complets}/${fams.length}</span>`, cf, "c_grand");
+    return h;
   } catch (e) { console.error(e); return ""; }
 }
 

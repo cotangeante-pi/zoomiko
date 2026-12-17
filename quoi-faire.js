@@ -5,24 +5,67 @@
 // fenêtre reste atteignable par un bouton. À charger APRÈS defis-du-jour.js et activites.js (script classique).
 // INTERFACE : window.ouvrirQuoiFaire(onglet?)   « aujourdhui » | « collection » | « histoire »
 //             window.quoiFaireRestant()         nombre de défis du jour pas finis (point ● du menu)
+// Codeur 341 (évaluation 5, chantier 5) : l'onglet Histoire donne l'objectif en clair (window.histoireObjectif), bouton « ← Quoi faire ? » dans les fenêtres ouvertes d'ici,
+// onglets sur une ligne, en-tête et pied fixes (« Fermer » toujours atteignable, même en paysage 844x390).
 (function () {
   "use strict";
+  let origine = false, veille = 0;
   let onglet = "aujourdhui";
   const ONGLETS = [["aujourdhui", "Aujourd'hui"], ["collection", "Collection"], ["histoire", "Histoire"]];
   function restant() { try { return typeof window.defisJourRestants === "function" ? window.defisJourRestants() : 0; } catch (e) { return 0; } }
   function css() {
     if (document.getElementById("qf-css")) return;
     const s = document.createElement("style"); s.id = "qf-css";
-    s.textContent = ".qf-on{display:flex;gap:6px;margin:6px 0 10px}.qf-o{flex:1;min-height:44px;border:2px solid #b9c3b4;background:#eef2ea;color:#26331f;border-radius:12px;font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer;padding:4px 6px}" +
+    s.textContent = ".qf-on{display:flex;flex-wrap:nowrap;gap:6px;margin:6px 0 6px;flex:none}.qf-o{flex:1;min-height:44px;border:2px solid #b9c3b4;background:#eef2ea;color:#26331f;border-radius:12px;font:700 15px system-ui,-apple-system,sans-serif;cursor:pointer;padding:4px 6px;white-space:nowrap;min-width:0}" +
+      ".t-boite.qf{display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}.qf-sc{flex:1 1 auto;min-height:0;overflow:auto;padding-right:2px}.t-boite.qf .t-pied{flex:none}.qf-ob{background:#e4f3dc;border:2px solid #9fcf93;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px;line-height:1.35}.qf-ob b{display:block;font-size:17px}\n.qf-retour{background:#6d7a6b!important;color:#fff;border:0;border-radius:10px;font:600 15px system-ui,sans-serif;padding:8px 14px;cursor:pointer;margin-right:auto}.k_btn.qf-retour{font:inherit;font-weight:600;margin-right:0}.h-pied .qf-retour{margin-right:8px}\n" +
       ".qf-o.sel{background:#2f7a2b;border-color:#2f7a2b;color:#fff}.qf-o:focus-visible{outline:3px solid #e2b23a}" +
       ".qf-l{display:flex;align-items:center;gap:8px;margin:5px 0;padding:6px 10px;border-radius:10px;background:#f4f6f1;font-size:14px;line-height:1.3}.qf-l.ok{background:#e4f3dc}.qf-l b{white-space:nowrap}.qf-l span{flex:1}" +
       ".qf-h{margin:10px 0 2px;font-size:15px;font-weight:700}.qf-b{display:block;width:100%;min-height:44px;margin:6px 0;border:2px solid #b9c3b4;background:#fff;border-radius:12px;font:600 15px system-ui,-apple-system,sans-serif;color:#26331f;cursor:pointer;text-align:left;padding:6px 12px}" +
       ".qf-b.or{background:#fff0b8;border-color:#d9b73f}.qf-b small{display:block;font-weight:400;font-size:12px;color:#5a6a56}" +
-      "@media (max-height:520px){.qf-on{margin:2px 0 6px}.qf-o,.qf-b{min-height:38px}.qf-l{margin:3px 0;padding:4px 8px;font-size:13px}.qf-b{margin:4px 0;padding:4px 10px;font-size:14px}}";
+      "@media (max-width:480px){.qf-o{font-size:13px;padding:4px 2px}}@media (max-height:520px){.t-boite.qf{padding:8px 14px}.t-boite.qf h2{font-size:18px}.t-boite.qf .t-sous{display:none}.t-boite.qf .t-pied{margin-top:6px}.qf-on{margin:2px 0 4px}.qf-o,.qf-b{min-height:38px}.qf-l{margin:3px 0;padding:4px 8px;font-size:13px}.qf-b{margin:4px 0;padding:4px 10px;font-size:14px}}";
     document.head.appendChild(s);
   }
   // ouvre une autre fenêtre : celles de t_ouvrir se remplacent d'elles-mêmes, les autres (carnet, histoire) veulent que celle-ci soit fermée avant
-  function aller(f) { return function () { try { if (typeof t_fermer === "function") t_fermer(); } catch (e) { /* rien */ } setTimeout(function () { try { f(); } catch (e) { console.error(e); } }, 30); }; }
+  function aller(f) { return function () { try { if (typeof t_fermer === "function") t_fermer(); } catch (e) { /* rien */ } origine = true; setTimeout(function () { try { f(); } catch (e) { console.error(e); } poser(); }, 30); }; }
+  // « ← Quoi faire ? » : posé sur la fenêtre ouverte depuis cet écran (fenêtres t_ouvrir : à chaque rafraîchissement ; carnet : dans son en-tête ; journaux et objectifs : dans leur pied)
+  function retourBtn(cls) { const b = document.createElement("button"); b.type = "button"; b.className = (cls || "") + " qf-retour"; b.textContent = "← Quoi faire ?"; return b; }
+  function poser() {
+    clearInterval(veille); let n = 0, vu = false;
+    function essai() {
+      n++;
+      try {
+        const tb = document.querySelector(".t-fen .t-boite");   // t_fen est privé à activites.js : on passe par le DOM
+        if (tb) {
+          if (!tb.qfRetour) { tb.qfRetour = true; new MutationObserver(function () { ajouterT(tb); }).observe(tb, { childList: true }); ajouterT(tb); }
+        } else if (document.getElementById("k_fond")) { const h = document.getElementById("k_haut"); if (h && !h.querySelector(".qf-retour")) { const k = document.getElementById("k_fermer"); if (k) h.insertBefore(retourBtn("k_btn"), k); } }
+        else if (document.getElementById("jb_fond")) {   // journal de bord : redessiné à chaque page, le bouton va dans la rangée Précédent / Suivant
+          const jf = document.getElementById("jb_fond");
+          if (!jf.qfRetour) { jf.qfRetour = true; const aj = function () { const nv = jf.querySelector(".jb_nav"); if (nv && !nv.querySelector(".qf-retour")) { const r = retourBtn("jb_b jb_g"); nv.insertBefore(r, nv.firstChild); } }; new MutationObserver(aj).observe(jf, { childList: true }); aj(); }
+        } else {
+          const hb = document.querySelector(".h-boite");
+          if (hb && !hb.querySelector(".qf-retour")) { let p = hb.querySelector(".h-pied"); if (!p) { p = document.createElement("div"); p.className = "h-pied"; hb.appendChild(p); } p.insertBefore(retourBtn(), p.firstChild); }
+        }
+      } catch (e) { console.error(e); }
+      const ouverte = document.querySelector(".t-fen") || document.getElementById("jb_fond") || document.getElementById("k_fond") || document.querySelector(".h-boite");
+      if (ouverte) vu = true;
+      if ((!ouverte && (vu || n > 8)) || n > 7200) { clearInterval(veille); origine = false; }
+    }
+    essai(); veille = setInterval(essai, 500);
+  }
+  function ajouterT(boite) {
+    const pied = boite.querySelector(".t-pied"); if (!pied || pied.querySelector(".qf-retour")) return;
+    pied.insertBefore(retourBtn(), pied.firstChild);
+  }
+  window.quoiFaireRetourHtml = function () { return origine ? '<button class="k_btn qf-retour" type="button">← Quoi faire ?</button>' : ""; };
+  document.addEventListener("click", function (e) {
+    const b = e.target.closest && e.target.closest(".qf-retour"); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); clearInterval(veille); origine = false;
+    try { if (document.querySelector(".t-fen") && typeof t_fermer === "function") t_fermer(); } catch (x) { /* rien */ }
+    try { if (document.getElementById("k_fond") && typeof fermerCarnet === "function") fermerCarnet(); } catch (x) { /* rien */ }
+    try { const jn = document.querySelector("#jb_fond .jb_nav"); if (jn) jn.lastChild.click(); } catch (x) { /* rien */ }
+    try { if (document.querySelector(".h-boite") && typeof h_fermer === "function") h_fermer(); } catch (x) { /* rien */ }
+    setTimeout(function () { try { ouvrir(); } catch (x) { console.error(x); } }, 60);
+  }, true);
   function bouton(boite, titre, sous, f, classe) {
     const b = document.createElement("button"); b.type = "button"; b.className = "qf-b" + (classe ? " " + classe : "");
     b.innerHTML = titre + (sous ? "<small>" + sous + "</small>" : "");
@@ -69,9 +112,12 @@
     if (a("ouvrirCarnet")) bouton(boite, "Mon carnet de créatures", "", function () { try { if (typeof k_onglet !== "undefined") k_onglet = "creatures"; localStorage.setItem("nj_carnet_onglet", "creatures"); } catch (e) { /* rien */ } window.ouvrirCarnet(); });
   }
   function histoire(boite) {
-    boite.appendChild(t_el("div", "qf-h", "Ton aventure"));
-    boite.appendChild(t_el("div", "qf-l", "<span>Ton prochain objectif d'histoire et ta quête en cours sont dans « Les objectifs de l'aventure ».</span>"));   // histoire.js garde h_objectifReel privé : on ouvre sa fenêtre
-    if (a("ouvrirObjectifs")) bouton(boite, "Les objectifs de l'aventure", "La quête en cours et ce qu'il reste à faire", window.ouvrirObjectifs, "or");
+    boite.appendChild(t_el("div", "qf-h", "Ton prochain objectif d'histoire"));
+    let o = null;
+    try { if (typeof window.histoireObjectif === "function") o = window.histoireObjectif(); } catch (e) { /* rien */ }
+    if (o) { const d = t_el("div", "qf-ob", "<b></b><span></span>"); d.firstChild.textContent = o.titre; d.lastChild.textContent = o.texte; boite.appendChild(d); }
+    else boite.appendChild(t_el("div", "qf-l", "<span>Ton aventure t'attend : parle aux habitants du village !</span>"));
+    if (a("ouvrirObjectifs")) bouton(boite, "Les objectifs de l'aventure", "La quête en cours, les insignes et ce qu'il reste à faire", window.ouvrirObjectifs, "or");
     if (a("ouvrirJournal")) bouton(boite, "Le journal du village", "Tes derniers exploits", window.ouvrirJournal);
     if (a("ouvrirJournalDeBord")) bouton(boite, "Mon journal de bord", "Ce que tu as noté pendant l'aventure", window.ouvrirJournalDeBord);
   }
@@ -88,8 +134,9 @@
         b.addEventListener("click", function () { onglet = x[0]; fen.rafraichir(); });
         r.appendChild(b);
       });
-      boite.appendChild(r);
-      try { ({ aujourdhui: aujourdhui, collection: collection, histoire: histoire })[onglet](boite); } catch (e) { console.error(e); }
+      boite.classList.add("qf"); boite.appendChild(r);
+      const sc = t_el("div", "qf-sc"); boite.appendChild(sc);
+      try { ({ aujourdhui: aujourdhui, collection: collection, histoire: histoire })[onglet](sc); } catch (e) { console.error(e); }
     });
   }
   window.ouvrirQuoiFaire = ouvrir;

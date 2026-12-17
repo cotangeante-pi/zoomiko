@@ -7,7 +7,8 @@
 // API : MOMENTS.actif(), MOMENTS.coup(objetCible) -> Promise<bool>, MOMENTS.parade(objetCreature) -> Promise<bool>, MOMENTS.etat() (essais).
 "use strict";
 (function () {
-  var COUP = 0.9, PARADE = 0.8, DEMI = 0.2;   // secondes : fermeture de l'anneau, demi-fenêtre
+  var COUP = 0.9, PARADE = 0.8, DEMI = 0.3;   // secondes : fermeture de l'anneau, demi-fenêtre (Codeur 340 : 0,3 s au lieu de 0,2 s : un enfant a besoin de 0,3 à 0,5 s pour réagir)
+  var ratesSuite = 0, proposeVu = false, bulleProp = null;   // Codeur 340 : ratés d'affilée -> une seule fois « Moments plus faciles ? »
   var cours = null;                           // moment en cours
   var BONUS = 1.25, PARE = 0.6;
 
@@ -43,6 +44,11 @@
       ".ma-signe.ma-bon{background:#3fb95a}" +
       ".ma-now{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:900 min(40px,8vw)/1 system-ui,sans-serif;color:#fff;background:#2e9e4a;border:4px solid #fff;border-radius:30px;padding:8px 16px;box-shadow:0 4px 12px rgba(0,0,0,.4);display:none}" +
       ".ma-now.ma-vu{display:block}" +
+      ".ma-now.ma-pret{background:#3a78b8;font-size:min(30px,6.5vw);padding:6px 14px}" +
+      ".ma-prop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);background:#fff;color:#243b53;border:3px solid #2f8fd8;border-radius:18px;padding:10px 14px;font:700 17px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:center}" +
+      ".ma-prop button{font:800 17px system-ui,sans-serif;min-height:44px;min-width:84px;margin:8px 6px 0;border-radius:22px;border:3px solid #2f8fd8;background:#e8f4ff;color:#1b4f80;cursor:pointer}" +
+      ".ma-prop button.ma-oui{background:#2e9e4a;border-color:#2e9e4a;color:#fff}" +
+      "@media (max-height:520px){.ma-prop{font-size:15px;padding:6px 10px;bottom:6px}.ma-prop button{min-height:40px;margin-top:4px}}" +
       "@keyframes ma-saut{from{margin-top:0}to{margin-top:-8px}}" +
       ".ma-texte{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:900 34px/1 system-ui,sans-serif;color:#fff7c2;-webkit-text-stroke:2px #2c5f2e;paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.4);animation:ma-monte 1s ease-out forwards}" +
       "@keyframes ma-monte{0%{opacity:0;margin-top:14px}15%{opacity:1}100%{opacity:0;margin-top:-34px}}" +
@@ -66,7 +72,7 @@
     t.style.left = x + "px"; t.style.top = y + "px"; zone.appendChild(t);
     setTimeout(function () { try { t.remove(); } catch (e) { /* rien */ } }, 1100);
   }
-  function surUI(t) { return !!(t && t.closest && t.closest("button,#bas-combat,.fiche,.cs-bulle,.fenetre,a,select,input")); }
+  function surUI(t) { return !!(t && t.closest && t.closest("button,#bas-combat,.fiche,.cs-bulle,.fenetre,.ma-prop,a,select,input")); }
 
   // lance un moment ; renvoie une promesse : vrai si le joueur a touché dans la fenêtre
   function lancer(genre, objet) {
@@ -83,7 +89,7 @@
       signe = document.createElement("div"); signe.className = "ma-signe"; signe.textContent = "!";
       signe.style.left = pos.x + "px"; signe.style.top = pos.yh + "px"; zone.appendChild(signe);
     }
-    var now = document.createElement("div"); now.className = "ma-now"; now.textContent = "Maintenant !";   // Codeur 337 : le mot dans la fenêtre
+    var now = document.createElement("div"); now.className = "ma-now"; now.textContent = "Prêt…"; now.className = "ma-now ma-pret ma-vu";   // Codeur 337 : le mot dans la fenêtre ; Codeur 340 : « Prêt… » d'abord (on anticipe), « Maintenant ! » dans la fenêtre
     var demi = Math.min(150, innerWidth / 2 - 6); now.style.left = Math.max(demi, Math.min(innerWidth - demi, pos.x)) + "px"; now.style.top = Math.min(innerHeight - 40, pos.y + 90) + "px"; zone.appendChild(now);
     document.body.appendChild(zone);
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* rien */ }
@@ -95,7 +101,11 @@
       var s = 1 + Math.max(0, (T - t) / T) * 1.9;            // 2,9 -> 1
       an.style.transform = "scale(" + s.toFixed(3) + ")";
       var dedans = t >= T - D && t <= T + D;
-      now.classList.toggle("ma-vu", dedans && !essaye);
+      if (!essaye) {   // Codeur 340 : « Prêt… » avant la fenêtre, « Maintenant ! » dedans, rien après
+        now.classList.toggle("ma-vu", t <= T + D);
+        now.classList.toggle("ma-pret", !dedans);
+        var mot = dedans ? "Maintenant !" : "Prêt…"; if (now.textContent !== mot) now.textContent = mot;
+      }
       if (dedans && !essaye && !entree) { entree = true; jouer("moment-ting"); }
       an.classList.toggle("ma-bon", dedans && !essaye); if (signe) signe.classList.toggle("ma-bon", dedans && !essaye);
       raf = requestAnimationFrame(maj);
@@ -107,9 +117,9 @@
       if (t >= T - D && t <= T + D) {
         reussi = true; m.ok = true;
         texte(zone, genre === "parade" ? "Paré !" : "Super coup !", pos.x, pos.yh);
-        an.classList.add("ma-bon"); now.classList.remove("ma-vu"); jouer("moment-reussi");
+        an.classList.add("ma-bon"); now.classList.remove("ma-vu"); jouer("moment-reussi"); ratesSuite = 0;
         terminer(450);
-      } else { an.classList.add("ma-fini"); an.classList.remove("ma-bon"); now.classList.remove("ma-vu"); }
+      } else { an.classList.add("ma-fini"); an.classList.remove("ma-bon"); now.classList.remove("ma-vu"); rate(); }
     }
     var onPtr = function (e) { if (surUI(e.target)) return; toucher(); };
     var onKey = function (e) {
@@ -128,9 +138,79 @@
     }
     cours = { fermer: function () { terminer(0); }, genre: genre, t0: t0, T: T, D: D };
     maj();
-    minuteur = setTimeout(function () { if (!essaye && !fin) { an.classList.add("ma-fini"); } terminer(250); }, T + D);
+    minuteur = setTimeout(function () { if (!essaye && !fin) { an.classList.add("ma-fini"); rate(); } terminer(250); }, T + D);
     return promesse;
   }
+  // Codeur 340 : 3 ratés d'affilée : une seule fois, une petite bulle (pas de fenêtre qui bloque) « Moments plus faciles ? »
+  function rate() {
+    ratesSuite++;
+    if (ratesSuite < 3 || proposeVu || facile()) return;
+    try { if (localStorage.getItem("zoomiko_moments_propose") === "1") { proposeVu = true; return; } } catch (e) { /* rien */ }
+    proposeVu = true; essais = 0;
+    setTimeout(proposer, 900);
+  }
+  var essais = 0;
+  function proposer() {
+    if (bulleProp) return;
+    if (cours && essais++ < 20) { setTimeout(proposer, 700); return; }   // un autre moment est en cours : on attend la fin
+    try { localStorage.setItem("zoomiko_moments_propose", "1"); } catch (e) { /* rien */ }
+    css();
+    var b = document.createElement("div"); b.className = "ma-prop"; b.setAttribute("role", "status");
+    b.innerHTML = "Tu veux des moments plus faciles ?<br>";
+    var oui = document.createElement("button"); oui.type = "button"; oui.className = "ma-oui"; oui.textContent = "Oui";
+    var non = document.createElement("button"); non.type = "button"; non.textContent = "Non";
+    var fermer = function () { try { b.remove(); } catch (e) { /* rien */ } bulleProp = null; };
+    oui.addEventListener("click", function () { try { reglages.momentsFaciles = true; if (typeof window.reglagesEcrire === "function") window.reglagesEcrire(); } catch (e) { /* rien */ } fermer(); });
+    non.addEventListener("click", fermer);
+    b.appendChild(oui); b.appendChild(non); document.body.appendChild(b); bulleProp = b;
+    setTimeout(function () { if (bulleProp === b) fermer(); }, 12000);
+  }
+
+  // Codeur 340 : « Super au bon moment » en arène : tant que la super du joueur est prête, un anneau tourne en boucle autour de sa créature
+  //   (il se resserre à vitesse régulière jusqu'au cercle cible). Lancer la super dans la fenêtre = « Super parfaite ! ». Aucune pénalité.
+  var sup = null, SUP_FERME = 1.0;
+  function supP() { return SUP_FERME + fenetre() + 0.3; }
+  function superMontrer(x, y, on) {
+    if (!on || !actif()) { if (sup) { cancelAnimationFrame(sup.raf); try { sup.zone.remove(); } catch (e) { /* rien */ } sup = null; } return; }
+    css();
+    if (!sup) {
+      var zone = document.createElement("div"); zone.className = "ma-zone"; zone.setAttribute("aria-hidden", "true"); zone.style.zIndex = "70";   // au-dessus de l'interface de l'arène (#ar-ui : 60)
+      var cible = document.createElement("div"); cible.className = "ma-cible";
+      var an = document.createElement("div"); an.className = "ma-anneau";
+      var now = document.createElement("div"); now.className = "ma-now ma-vu ma-pret"; now.textContent = "Prêt…";
+      zone.appendChild(cible); zone.appendChild(an); zone.appendChild(now); (document.getElementById("ar-ui") || document.body).appendChild(zone);   // l'arène cache tout le reste de <body> (body.en-arene) : on se met dans #ar-ui
+      sup = { vu: performance.now(), zone: zone, cible: cible, an: an, now: now, t0: performance.now(), raf: 0 };
+      var boucle = function () {
+        if (!sup) return;
+        if (performance.now() - sup.vu > 500) { superMontrer(0, 0, false); return; }   // plus appelé (pause, fin de match) : on retire
+        var ph = ((performance.now() - sup.t0) / 1000) % supP(), D = fenetre();
+        var dedans = ph >= SUP_FERME - D && ph <= SUP_FERME + D, apres = ph > SUP_FERME + D;
+        var s = 1 + Math.max(0, (SUP_FERME - ph) / SUP_FERME) * 1.9;
+        sup.an.style.transform = "scale(" + s.toFixed(3) + ")"; sup.an.style.opacity = apres ? "0" : "1";
+        sup.an.classList.toggle("ma-bon", dedans);
+        sup.now.style.display = apres ? "none" : "block"; sup.now.classList.toggle("ma-pret", !dedans);
+        var mot = dedans ? "Maintenant !" : "Prêt…"; if (sup.now.textContent !== mot) sup.now.textContent = mot;
+        sup.raf = requestAnimationFrame(boucle);
+      };
+      boucle();
+    }
+    sup.vu = performance.now();
+    var W = innerWidth, H = innerHeight, px = Math.max(40, Math.min(W - 40, x)), py = Math.max(40, Math.min(H - 40, y));
+    sup.cible.style.left = sup.an.style.left = px + "px"; sup.cible.style.top = sup.an.style.top = py + "px";
+    var demi = Math.min(150, W / 2 - 6); sup.now.style.left = Math.max(demi, Math.min(W - demi, px)) + "px"; sup.now.style.top = Math.min(H - 40, py + 90) + "px";
+  }
+  // vrai si la super a été lancée (instant tms, performance.now()) dans la fenêtre de l'anneau
+  function superVerifier(tms) {
+    if (!sup) return false;
+    var ph = (((tms || performance.now()) - sup.t0) / 1000) % supP(), D = fenetre();
+    return ph >= SUP_FERME - D && ph <= SUP_FERME + D;
+  }
+  function superTexte(x, y) {
+    css(); var z = document.createElement("div"); z.className = "ma-zone"; z.style.zIndex = "70"; var t = document.createElement("div"); t.className = "ma-texte";
+    t.textContent = "Super parfaite !"; t.style.left = x + "px"; t.style.top = y + "px"; z.appendChild(t); (document.getElementById("ar-ui") || document.body).appendChild(z);
+    setTimeout(function () { try { z.remove(); } catch (e) { /* rien */ } }, 1200);
+  }
+
   // un combat qui s'arrête (fuite, K.-O.) : on nettoie
   function arreter() { if (cours) cours.fermer(); }
 
@@ -138,7 +218,7 @@
     actif: actif,
     coup: function (cible) { return lancer("coup", cible); },
     parade: function (creature) { return lancer("parade", creature); },
-    arreter: arreter,
+    arreter: arreter, superMontrer: superMontrer, superVerifier: superVerifier, superTexte: superTexte, proposer: proposer, ratesSuite: function () { return ratesSuite; },
     etat: function () { return cours ? { genre: cours.genre, depuis: performance.now() - cours.t0, T: cours.T, D: cours.D } : null; },
     BONUS: BONUS, PARE: PARE, get FENETRE() { return fenetre() * 2; }, facile: facile, jouer: jouer,
   };

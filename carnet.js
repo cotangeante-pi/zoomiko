@@ -152,6 +152,9 @@ function k_css() {
       /* Codeur 240 : la rangée défile de côté : un fondu sur le bord où il y a de la suite (--mg à gauche, --md à droite, posés par k_fondu) */
       -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,var(--mg,1)) 0, #000 30px, #000 calc(100% - 30px), rgba(0,0,0,var(--md,1)) 100%); mask-image: linear-gradient(90deg, rgba(0,0,0,var(--mg,1)) 0, #000 30px, #000 calc(100% - 30px), rgba(0,0,0,var(--md,1)) 100%); } html[class*=ts-] #k_haut, html[class*=ts-] .k_onglets { flex-shrink: 0; } html[class*=ts-] .k_fa { flex: 0 0 120px; max-width: none; } }
   /* Codeur 168 (N23-2) : au téléphone, Fermer / Retour et les petits onglets font au moins 44 px de haut (un doigt d'enfant) */
+  /* Codeur 341 (eval 5, chantier 4) : en-tête du carnet en portrait : titre et boutons sur une ligne (plus petits), compteurs sur une seule ligne dessous */
+  @media (max-width: 600px) { #k_haut { gap: 4px 6px; padding: 4px 10px; } #k_haut h2 { flex: 1; font-size: 16px; } #k_compte { order: 5; flex: 0 0 100%; white-space: nowrap; font-size: 11px; overflow: hidden; } .k_long { display: none; }
+    #k_haut .k_btn { padding: 2px 10px; font-size: 13px; min-height: calc(34px / var(--z, 1)); } }
   @media (max-width: 600px), (pointer: coarse) and (max-height: 700px) { .k_btn, .k_o { min-height: calc(44px / var(--z, 1)); box-sizing: border-box; } }
   /* Codeur 168 (N23-1) : texte très grand en paysage court (844x390) : les familles sur une seule ligne (icône + nom) pour laisser la place au contenu */
   @media (max-height: 520px) { html[class*=ts-] .k_fa { flex-direction: row; gap: 6px; align-items: center; justify-content: center; min-height: 0; padding: 2px 6px; } html[class*=ts-] .k_fa .k_fi { font-size: 18px; } }
@@ -242,7 +245,7 @@ function k_dessinerListe() {
   const zv = zone ? zone.noms.filter(n => k_etat(n) >= 1).length : vues, zc = zone ? zone.noms.filter(n => k_etat(n) === 2).length : caps, zt = zone ? zone.noms.length : CREATURES.length;
   const compteZone = k_onglet === "creatures" ? `<div id="k_cz"><b>${zone ? zone.nom : "Toutes les zones"}</b> : ${zv} vue${zv > 1 ? "s" : ""} / ${zt} &nbsp;·&nbsp; ${zc} attrapée${zc > 1 ? "s" : ""} / ${zt}${zv < zt ? " &nbsp;·&nbsp; encore " + (zt - zv) + " à découvrir" : " &nbsp;·&nbsp; bravo, toute la zone !"}</div>` : "";
   k_fenetre.querySelector("#k_boite").innerHTML = `
-    <div id="k_haut"><h2>Carnet</h2><span id="k_compte">Vues : ${vues} / ${CREATURES.length} &nbsp;·&nbsp; Capturées : ${caps} / ${CREATURES.length}${typeof panneauxLus === "function" ? ` &nbsp;·&nbsp; Panneaux lus : ${panneauxLus(partie)} / ${NB_PANNEAUX_NATURE}` : ""}</span><button class="k_btn" id="k_troph">Trophées</button><button class="k_btn" id="k_fermer">Fermer</button></div>
+    <div id="k_haut"><h2>Carnet</h2><span id="k_compte">Vues : ${vues} / ${CREATURES.length} &nbsp;·&nbsp; Capturées : ${caps} / ${CREATURES.length}${typeof panneauxLus === "function" ? ` &nbsp;·&nbsp; Panneaux<span class="k_long"> lus</span> : ${panneauxLus(partie)} / ${NB_PANNEAUX_NATURE}` : ""}</span><button class="k_btn" id="k_troph">Trophées</button>${typeof quoiFaireRetourHtml === "function" ? quoiFaireRetourHtml() : ""}<button class="k_btn" id="k_fermer">Fermer</button></div>
     ${k_rangees()}
     ${k_onglet !== "creatures" ? "" : (typeof collectionBandeau === "function" ? collectionBandeau() : "") + zonesHtml + compteZone + `<div id="k_filtres">${filtres}</div>`}
     <div id="k_corps">${k_html(k_onglet) !== null ? k_html(k_onglet) : `<div id="k_grille">${cases}</div>`}</div>`;

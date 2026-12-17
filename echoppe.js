@@ -1,0 +1,196 @@
+// echoppe.js (Codeur 342, évaluation 5, chantier 7) : L'ÉCHOPPE DE MONSIEUR BASILE, des choix amusants avec les pièces.
+// Monnaie du jeu seulement (jamais d'argent réel, pas de pub). Accès : bouton « L'échoppe » en haut de la boutique de chaque village (villages.js, ecranBoutique).
+// Trois rayons :
+//   Utile   : lot de 5 paniers, lot de 3 baies de soin, boussole des curieux (2 min : flèche + distance vers la créature NON VUE la plus proche).
+//   Décor   : 3 halos pour le compagnon, vendus seulement ici (ajoutés à DEFIS_DU_JOUR.HALOS, marqués coll : les défis du jour ne les donnent pas).
+//   Rareté  : « Halo Voie lactée » (6 anneaux), 1 500 pièces, but à long terme.
+// Prix pensés avec les gains : un défi du jour 20-70, 3 défis + bonus ~200 par jour, paliers de collection 30-150, combats de village.
+//   Départ = 100 pièces : la boussole (40) ou 5 paniers (90) sont possibles tout de suite ; baies (150) après quelques défis ; la rareté en une semaine environ.
+// Données : partie.echoppe = { achats: { id: nombre }, boussoleFin: date (ms) }. Anciennes sauvegardes : clé créée au premier usage.
+// Interface : window.ECHOPPE = { ouvrir({retour, onglet}), articles, etat(), boussole(), acheter(a), raison(a), fermer() }. À charger après jeu.js et defis-du-jour.js.
+(function () {
+  "use strict";
+  const DUREE_BOUSSOLE = 120000;
+  const ARTICLES = [
+    { id: "paniers5", rayon: "utile", nom: "Lot de 5 paniers", prix: 90, desc: "5 paniers pour attraper des créatures (moins cher qu'à l'unité).", icone: "&#129530;" },
+    { id: "baies3", rayon: "utile", nom: "Lot de 3 baies de soin", prix: 150, desc: "Une créature qui en tient une se soigne toute seule quand elle est très fatiguée (menu Équipe).", icone: "&#127815;" },
+    { id: "boussole", rayon: "utile", nom: "Boussole des curieux", prix: 40, desc: "Pendant 2 minutes, une flèche te montre la créature que tu n'as jamais vue la plus proche.", icone: "&#129517;" },
+    { id: "halo-aurore", rayon: "decor", nom: "Halo aurore", prix: 250, desc: "Un anneau vert et bleu clair, comme une aurore, sous ton compagnon.", halo: { id: "aurore", nom: "Halo aurore", couleurs: [0x7ee8c0, 0x8ab4ff] } },
+    { id: "halo-bonbon", rayon: "decor", nom: "Halo bonbon", prix: 350, desc: "Trois anneaux rose, jaune et bleu, tout doux.", halo: { id: "bonbon", nom: "Halo bonbon", couleurs: [0xff9ad5, 0xffe27a, 0x9ae6ff] } },
+    { id: "halo-lanterne", rayon: "decor", nom: "Halo lanterne", prix: 450, desc: "Une lueur orange de lanterne qui entoure ton compagnon.", halo: { id: "lanterne", nom: "Halo lanterne", couleurs: [0xffb347, 0xff7a3d, 0xffe08a] } },
+    { id: "halo-voie", rayon: "rare", nom: "Halo Voie lactée", prix: 1500, desc: "Six anneaux de la couleur des étoiles. Le plus beau halo du jeu, pour les collectionneurs patients.", halo: { id: "voielactee", nom: "Halo Voie lactée", couleurs: [0xfff7d6, 0xbfa6e8, 0x7aa8ff, 0xffd0f0, 0xa8f0ff, 0xf2c94c] } },
+  ];
+  const RAYONS = [["utile", "Utile"], ["decor", "Décor"], ["rare", "Rareté"]];
+
+  // les halos de l'échoppe rejoignent la liste des halos du compagnon (pas donnés par les défis : coll)
+  try {
+    if (window.DEFIS_DU_JOUR && Array.isArray(DEFIS_DU_JOUR.HALOS)) for (const a of ARTICLES) if (a.halo && !DEFIS_DU_JOUR.HALOS.some(h => h.id === a.halo.id)) DEFIS_DU_JOUR.HALOS.push({ id: a.halo.id, nom: a.halo.nom, couleurs: a.halo.couleurs, coll: true, echoppe: true });
+  } catch (e) { console.error(e); }
+
+  function donnees() {
+    if (typeof partie === "undefined" || !partie) return null;
+    let e = partie.echoppe;
+    if (!e || typeof e !== "object") e = partie.echoppe = {};
+    if (!e.achats || typeof e.achats !== "object") e.achats = {};
+    if (typeof e.boussoleFin !== "number" || !isFinite(e.boussoleFin)) e.boussoleFin = 0;
+    return e;
+  }
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  function possedeHalo(a) { try { return DEFIS_DU_JOUR.etat().halos.includes(a.halo.id); } catch (e) { return false; } }
+  function boussoleActive() { const e = donnees(); return !!e && e.boussoleFin > Date.now(); }
+  function setEtat(v) { try { etat = v; } catch (e) { /* rien */ } }
+  function dire(t) { try { messageTemporaire(t, 3500); } catch (e) { /* rien */ } }
+
+  // ---------- l'achat ----------
+  function raison(a) {   // texte si l'achat est impossible, sinon ""
+    if (a.halo && possedeHalo(a)) return "Tu l'as déjà !";
+    if (a.id === "boussole" && boussoleActive()) return "Ta boussole marche encore.";
+    if (a.id === "baies3" && typeof OBJETS_TENUS === "undefined") return "Pas disponible.";
+    if (partie.pieces < a.prix) return "Il te manque " + fmt(a.prix - partie.pieces) + " pièces.";
+    return "";
+  }
+  function acheter(a) {
+    if (raison(a)) return null;
+    const e = donnees();
+    partie.pieces -= a.prix;
+    let msg = "";
+    if (a.id === "paniers5") { partie.paniers += 5; msg = "Merci ! +5 paniers (tu en as " + partie.paniers + ")."; }
+    else if (a.id === "baies3") { partie.objetsTenus = partie.objetsTenus || {}; partie.objetsTenus["Baie de soin"] = (partie.objetsTenus["Baie de soin"] || 0) + 3; msg = "Merci ! +3 baies de soin : donne-les dans le menu Équipe."; }
+    else if (a.id === "boussole") { e.boussoleFin = Date.now() + DUREE_BOUSSOLE; msg = "La boussole des curieux marche pendant 2 minutes : suis la flèche !"; majBoussole(); }
+    else if (a.halo) {
+      try { DEFIS_DU_JOUR.donnerHalo(a.halo.id); DEFIS_DU_JOUR.etat().halo = a.halo.id; DEFIS_DU_JOUR.releve(); } catch (x) { console.error(x); }
+      msg = a.nom + " : ton compagnon le porte déjà !";
+    }
+    e.achats[a.id] = (e.achats[a.id] || 0) + 1;
+    try { if (typeof sonEffet === "function") sonEffet("piece"); } catch (x) { /* rien */ }
+    try { if (typeof majEquipe === "function") majEquipe(); } catch (x) { /* rien */ }
+    try { sauver(); } catch (x) { /* rien */ }
+    dire(msg);
+    return msg;
+  }
+
+  // ---------- l'écran ----------
+  let fen = null, onglet = "utile", confirmation = null, retourFn = null, message = "";
+  function css() {
+    if (document.getElementById("ec-style")) return;
+    const s = document.createElement("style"); s.id = "ec-style";
+    s.textContent = ".ec-fond{position:fixed;inset:0;z-index:9300;background:rgba(20,30,50,.55);display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}" +
+      ".ec-boite{background:#fffaf0;color:#2a2a2a;border-radius:16px;width:min(560px,100%);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:14px 16px;box-sizing:border-box;font-family:inherit;box-shadow:0 8px 30px rgba(0,0,0,.35)}" +
+      ".ec-tete{display:flex;align-items:center;justify-content:space-between;gap:8px}.ec-tete h2{margin:0;font-size:21px}.ec-pieces{background:#ffe9a8;border-radius:12px;padding:5px 12px;font-weight:700;font-size:15px;white-space:nowrap}" +
+      ".ec-sous{font-size:14px;opacity:.8;margin:4px 0 8px}.ec-onglets{display:flex;gap:6px;margin:6px 0 8px}" +
+      ".ec-onglet{flex:1;min-height:44px;border:2px solid #e0c98a;background:#fff;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}.ec-onglet.sel{background:#ffd966;border-color:#d9a82c}" +
+      ".ec-art{display:flex;align-items:center;gap:10px;border:1px solid #ead9a8;background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0}" +
+      ".ec-ico{font-size:28px;width:36px;text-align:center;flex:none}.ec-txt{flex:1;min-width:0;font-size:14px;line-height:1.3}.ec-txt b{font-size:16px}" +
+      ".ec-pts{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.ec-pt{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}" +
+      ".ec-btn{min-height:44px;min-width:92px;border:0;border-radius:12px;padding:6px 12px;font-size:15px;font-weight:700;background:#3a9a4a;color:#fff;cursor:pointer;font-family:inherit;flex:none}" +
+      ".ec-btn.non{background:#c0503a}.ec-btn.gris{background:#8a8f99}.ec-btn:disabled,.ec-btn.pasassez{background:#c9c9c9;color:#666}" +
+      ".ec-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}.ec-q{font-weight:700;font-size:15px;flex:1 1 100%}" +
+      ".ec-msg{background:#e6f5e0;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.ec-pied{margin-top:8px;text-align:right}" +
+      "@media (max-height:520px){.ec-boite{padding:8px 12px}.ec-art{padding:5px 8px;margin:4px 0}.ec-sous{margin:2px 0 4px}.ec-onglets{margin:3px 0 4px}.ec-tete h2{font-size:18px}.ec-ico{font-size:22px}}" +
+      "#ec-boussole{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:850;display:none;align-items:center;gap:10px;background:rgba(255,250,230,.93);border:2px solid #d9a82c;border-radius:30px;padding:4px 14px 4px 8px;font-size:15px;font-weight:700;color:#2a2a2a;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:92vw}" +
+      "#ec-boussole .ec-fl{width:34px;height:34px;flex:none}#ec-boussole small{font-weight:600;opacity:.75}#ec-boussole span{white-space:nowrap}" +
+      "@media (max-width:600px),(max-height:520px){#ec-boussole{left:8px;top:112px;transform:none;font-size:13px;gap:6px;padding:3px 10px 3px 5px}#ec-boussole .ec-fl{width:28px;height:28px}}";
+    document.head.appendChild(s);
+  }
+  function fermer() {
+    if (!fen) return;
+    fen.remove(); fen = null; confirmation = null; message = ""; setEtat("pre");
+    const r = retourFn; retourFn = null; if (r) { try { r(); } catch (e) { /* rien */ } }
+  }
+  function ligneArticle(a) {
+    const l = document.createElement("div"); l.className = "ec-art";
+    const pts = a.halo ? '<span class="ec-pts">' + a.halo.couleurs.map(c => '<span class="ec-pt" style="background:#' + c.toString(16).padStart(6, "0") + '"></span>').join("") + "</span>" : "";
+    l.innerHTML = '<div class="ec-ico">' + (a.icone || "&#10024;") + '</div><div class="ec-txt"><b>' + a.nom + "</b>" + pts + "<br>" + a.desc + "</div>";
+    if (confirmation === a.id) {
+      const c = document.createElement("div"); c.className = "ec-conf";
+      c.innerHTML = '<div class="ec-q">Acheter pour ' + fmt(a.prix) + " pièces ?</div>";
+      const oui = document.createElement("button"); oui.type = "button"; oui.className = "ec-btn"; oui.textContent = "Oui";
+      oui.addEventListener("click", () => { const m = acheter(a); confirmation = null; message = m || raison(a); dessiner(); });
+      const non = document.createElement("button"); non.type = "button"; non.className = "ec-btn non"; non.textContent = "Non";
+      non.addEventListener("click", () => { confirmation = null; dessiner(); });
+      c.appendChild(oui); c.appendChild(non); l.appendChild(c); l.style.flexWrap = "wrap";
+      return l;
+    }
+    const r = raison(a), b = document.createElement("button"); b.type = "button";
+    b.className = "ec-btn" + (r ? " pasassez" : ""); b.textContent = r === "Tu l'as déjà !" ? "Tu l'as" : fmt(a.prix) + " pièces";
+    b.addEventListener("click", () => {
+      const r2 = raison(a);
+      if (r2) { message = r2; dire(r2); } else confirmation = a.id;
+      dessiner();
+    });
+    l.appendChild(b);
+    return l;
+  }
+  function dessiner() {
+    if (!fen) return;
+    const bo = fen.firstChild; bo.innerHTML = "";
+    const t = document.createElement("div"); t.className = "ec-tete";
+    t.innerHTML = '<h2>L\'échoppe de Basile</h2><span class="ec-pieces">' + fmt(partie.pieces) + " pièces</span>";
+    bo.appendChild(t);
+    const s = document.createElement("div"); s.className = "ec-sous"; s.textContent = "« Des choses utiles, jolies ou rares, pour tes pièces ! »"; bo.appendChild(s);
+    const on = document.createElement("div"); on.className = "ec-onglets";
+    for (const [id, nom] of RAYONS) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ec-onglet" + (id === onglet ? " sel" : ""); b.textContent = nom;
+      b.addEventListener("click", () => { onglet = id; confirmation = null; message = ""; dessiner(); });
+      on.appendChild(b);
+    }
+    bo.appendChild(on);
+    if (message) { const m = document.createElement("div"); m.className = "ec-msg"; m.textContent = message; bo.appendChild(m); }
+    for (const a of ARTICLES) if (a.rayon === onglet) bo.appendChild(ligneArticle(a));
+    const p = document.createElement("div"); p.className = "ec-pied";
+    const f = document.createElement("button"); f.type = "button"; f.className = "ec-btn gris"; f.textContent = "Fermer"; f.addEventListener("click", fermer);
+    p.appendChild(f); bo.appendChild(p);
+  }
+  function ouvrir(opts) {
+    if (!donnees()) return;
+    css(); if (fen) fen.remove();
+    retourFn = opts && opts.retour || null; confirmation = null; message = ""; onglet = (opts && opts.onglet) || "utile";
+    fen = document.createElement("div"); fen.className = "ec-fond";
+    const bo = document.createElement("div"); bo.className = "ec-boite"; fen.appendChild(bo);
+    fen.addEventListener("click", e => { if (e.target === fen) fermer(); });
+    document.body.appendChild(fen);
+    setEtat("village"); dessiner();
+  }
+  window.addEventListener("keydown", e => { if (fen && (e.key === "Escape" || e.key === "Esc")) { e.preventDefault(); e.stopImmediatePropagation(); fermer(); } }, true);
+
+  // ---------- la boussole des curieux ----------
+  let hud = null;
+  function plusProcheInconnue() {
+    try {
+      if (typeof SV === "undefined" || !SV.liste || typeof joueur === "undefined") return null;
+      const jx = joueur.position.x, jz = joueur.position.z; let meilleur = null, dm = 1e12;
+      for (const s of SV.liste) {
+        if (!s || s.retiree || s.partie || !s.nom || partie.vues.includes(s.nom)) continue;
+        const d = (s.x - jx) * (s.x - jx) + (s.z - jz) * (s.z - jz);
+        if (d < dm) { dm = d; meilleur = s; }
+      }
+      return meilleur ? { s: meilleur, d: Math.sqrt(dm) } : null;
+    } catch (e) { return null; }
+  }
+  function majBoussole() {
+    try {
+      const e = donnees();
+      if (!e || !e.boussoleFin || e.boussoleFin <= Date.now() || (typeof etat !== "undefined" && etat !== "pre")) { if (hud) hud.style.display = "none"; return; }
+      css();
+      if (!hud) {
+        hud = document.createElement("div"); hud.id = "ec-boussole";
+        hud.innerHTML = '<svg class="ec-fl" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#d9a82c" stroke-width="2"/><g id="ec-fl-g"><path d="M20 5 L29 26 L20 21 L11 26 Z" fill="#d8443a"/></g></svg><span id="ec-bt"></span>';
+        document.body.appendChild(hud);
+      }
+      const r = plusProcheInconnue(), g = hud.querySelector("#ec-fl-g"), tx = hud.querySelector("#ec-bt");
+      const reste = Math.max(0, Math.ceil((e.boussoleFin - Date.now()) / 1000));
+      const tempsTxt = "<small> · " + Math.floor(reste / 60) + ":" + String(reste % 60).padStart(2, "0") + "</small>";
+      if (!r) { g.setAttribute("transform", ""); tx.innerHTML = "Rien d'inconnu par ici" + tempsTxt; }
+      else {
+        const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+        const rot = (Math.atan2(dir.x, dir.z) - Math.atan2(r.s.x - joueur.position.x, r.s.z - joueur.position.z)) * 180 / Math.PI;
+        g.setAttribute("transform", "rotate(" + rot.toFixed(1) + " 20 20)");
+        tx.innerHTML = "Inconnue : " + Math.round(r.d) + " m" + tempsTxt;
+      }
+      hud.style.display = "flex";
+    } catch (x) { if (hud) hud.style.display = "none"; }
+  }
+  setInterval(majBoussole, 250);
+
+  window.ECHOPPE = { ouvrir, articles: ARTICLES, etat: donnees, boussole: plusProcheInconnue, acheter, raison, fermer, DUREE_BOUSSOLE };
+})();

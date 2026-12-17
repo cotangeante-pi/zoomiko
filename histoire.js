@@ -625,6 +625,7 @@ function h_objectifReel(p, h) {
   if (rares !== null && rares < 8) return { titre: "Trouver les créatures rares", texte: `Tu en as trouvé ${rares} sur 8. Elles se cachent dans des endroits secrets.` };
   return { titre: "Profiter du monde", texte: "Tu as tout accompli ! Visite ta maison, prends des photos et joue comme tu veux." };
 }
+window.histoireObjectif = function () { const p = h_partie(); return p ? h_objectifReel(p, initHistoire()) : null; };   // Codeur 341 : « Quoi faire ? » affiche l'objectif d'histoire
 function ouvrirObjectifs() {
   const p = h_partie(); if (!p) return;
   const h = initHistoire();

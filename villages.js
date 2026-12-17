@@ -1076,6 +1076,7 @@ const nbTenu = (n) => (donnees().objetsTenus[n] || 0);
 const nbObjet = (id) => id === "paniers" ? partie.paniers : partie.objets[id];
 function ecranBoutique(V) {
   ouvrir("La boutique", `${V.nomAffiche} · « Bonjour ! Prends ce qu'il te faut. »`, (c, ec) => {
+    if (window.ECHOPPE) c.appendChild(ligne("<b>L'échoppe</b><br><span style=\"font-size:13px\">Boussole, halos pour ton compagnon, objet rare</span>", btn("Voir l'échoppe", () => { fermer(); ECHOPPE.ouvrir({ retour: () => ecranBoutique(V) }); }, false, "gris")));
     for (const a of ARTICLES) {
       c.appendChild(ligne(`<b>${a.nom}</b> <span style="opacity:.7">(tu en as ${nbObjet(a.id)})</span><br><span style="font-size:13px">${a.desc}</span>`,
         btn(`Acheter ${a.prix} pièces`, () => {

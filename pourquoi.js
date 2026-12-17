@@ -256,6 +256,7 @@
     } else if (type === "super" && d && d.f && d.f.equipe === 0) {
       S.supers++; if (d.f.humain) S.supersMoi++; S.supT[d.f.id] = M.t;
     } else if (type === "esquive" && d && d.f && d.f.equipe === 0 && d.f.humain) S.esq++;
+    else if (type === "superParfaite" && d && d.f && d.f.humain) S.parf = (S.parf || 0) + 1;   // Codeur 340 : « Super parfaite ! » comptées
   }
   function lignesArene(S, gagne, M) {
     var L = [];
@@ -265,6 +266,7 @@
     var moment = null;
     if (ko >= 1) moment = ["🏆", koTxt + pluriel(ko, "adversaire", "adversaires") + " K.O. !"];
     if (tsup >= 1 && (!moment || tsup >= 3)) moment = ["🌟", (S.touchesSuperMoi ? "Ta super a touché " : "Les supers de ton équipe ont touché ") + pluriel(tsup, "ennemi", "ennemis") + " !"];
+    if (S.parf >= 1 && (!moment || S.parf >= 2)) moment = ["✨", "Tu as lancé " + pluriel(S.parf, "Super parfaite", "Super parfaites") + " au bon moment : bravo !"];   // Codeur 340
     if (!moment && S.esq >= 1) moment = ["💨", "Tu as esquivé " + pluriel(S.esq, "fois", "fois") + " : beaux réflexes !"];
     var inf = Math.round(S.degInf), rec = Math.round(S.degRec);
     var degats = ["💥", "Dégâts : <b>" + inf + "</b> infligés · <b>" + rec + "</b> reçus"];

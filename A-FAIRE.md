@@ -532,3 +532,5 @@ Total estimé : environ 30 h ; avec des Codeurs qui tournent 24 h/24, environ 1,
 - [x] (fait par le Codeur 319, voir BUGS.md : Titanor 51-55 % seul contre 3, 3 Majestueux 85 %) Titanor seul contre 3 en relais gagne 97 % (Codeur 314) : corriger sans casser Titanor > Solgriffe en 1 contre 1 (53-55 %), ex. facteur propre au relais ou stats dans creatures.js. Aussi : 3 Majestueux ensemble contre 3 = 60/60.
 
 - [x] (Codeur 321, fait) (après Codeur 315, jeu.js/villages.js) Départ orienté vers la prairie (jeu.js commencer() ~l.2498 cap = Math.PI) ; invite « soigner » de jeu.js:810 et action de village « Appuie sur E pour soigner ton équipe » seulement si équipe blessée ; créature de départ comptée dans la zone du pré du carnet (Codeur 316).
+
+- [x] (après Codeur 340, menu.js) Entrée « Échoppe » dans « Plus » qui appelle ECHOPPE.ouvrir({retour: ...}) (Codeur 342) ; vérifier la pastille boussole en portrait 390x844. — fait (Codeur 343).

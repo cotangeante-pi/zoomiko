@@ -61,7 +61,8 @@
     vsOrdinaire: { Titanor: { inflige: 0.8, subi: 2.2 } },   // Codeur 319 : multiplicateurs de dégâts de Titanor face aux créatures ordinaires (pas face aux Majestueux / Supergiga : son 1 contre 1 ne bouge pas)
     groupeGros: { 2: { inflige: 1, subi: 1 }, 3: { inflige: 0.6, subi: 2 } },   // Codeur 326 : 0,65 -> 0,6 (3 Majestueux ensemble 89 % -> ~80-84 %) ; Codeur 319 : multiplicateurs de dégâts infligés / subis par une grosse créature (Majestueux / Supergiga) selon le nombre de grosses dans son équipe (2, 3) ; 1 = rien
     mixte: { actif: true, portee: 13, poing: 1.0, eclair: 0.75, plafondColossium: 14, saut: { 3: 0.5, 4: 0.5 } },   // Codeur 310 : Supergiga : actif = faux : retour à l'ancien comportement (poing seul, 9 m ; pour comparer en simulation) ; portée de l'éclair (m), multiplicateurs de dégâts du poing / de l'éclair (avant : le seul coup était de près, x1) ; taille max de Colossium en arène (m) (9 m pour les autres)
-    momentParfait: { actif: true, superGain: 10, ralenti: 0.2, echelle: 0.4 },   // Codeur 337 : « Esquive parfaite ! » : seulement pour la créature DU JOUEUR (jamais les bots ni les simulations) : un coup qui tombe pendant ton esquive = aucun dégât, +10 de super, ralenti visuel de 0,2 s (vitesse x 0,4)
+    momentParfait: { actif: true, superGain: 10, ralenti: 0.2, echelle: 0.4 },
+    superParfaite: { actif: true, bonus: 1.15, duree: 1.3 },   // Codeur 340 : « Super parfaite ! » : super lancée au bon moment de l'anneau (moments-action.js, ±0,3 s) : +15 % de dégâts de la super ; seulement la créature DU JOUEUR, jamais les bots ni les simulations   // Codeur 337 : « Esquive parfaite ! » : seulement pour la créature DU JOUEUR (jamais les bots ni les simulations) : un coup qui tombe pendant ton esquive = aucun dégât, +10 de super, ralenti visuel de 0,2 s (vitesse x 0,4)
     vueFurtif: 3.4,       // Codeur 287 : un créature « invisible » (voile, embuscade) n'est vue par l'IA ennemie que de moins de 3,4 m (on voit le buisson bouger)
   };
   const SUPER_DE = { "Feu": "onde", "Eau": "onde", "Glace": "onde", "Plante": "nova", "Terre": "nova", "Air": "nova", "Électrique": "eclair", "Pierre": "charge", "Métal": "charge", "Neutre": "nova" };
@@ -377,6 +378,7 @@
   function quitter(rejouer) {
     if (!M) return;
     const m = M; M = null;
+    try { if (window.MOMENTS && MOMENTS.superMontrer) MOMENTS.superMontrer(0, 0, false); } catch (e) { /* rien */ }   // Codeur 340
     for (const f of m.tous) { try { if (f.g.parent) f.g.parent.remove(f.g); } catch (e) { /* rien */ } }
     // Codeur 333 : les géométries des créatures (modèle + pièces fusionnées) étaient oubliées : ~50 de plus à chaque match enchaîné
     for (const f of m.tous) { try { f.g.traverse(y => { if (y.geometry && !y.geometry.userData.partage && y.geometry.dispose) y.geometry.dispose(); }); } catch (e) { /* rien */ } }
@@ -724,7 +726,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     joy.addEventListener("pointerup", lacher); joy.addEventListener("pointercancel", lacher);
     const bouton = (sel, bas, haut) => { const b = r.querySelector(sel); b.addEventListener("pointerdown", e => { e.preventDefault(); bas(); }); if (haut) { b.addEventListener("pointerup", haut); b.addEventListener("pointercancel", haut); b.addEventListener("pointerleave", haut); } };
     bouton("#ar-ba", () => { tact.atk = true; }, () => { tact.atk = false; });
-    bouton("#ar-bs", () => { inp.super = true; });
+    bouton("#ar-bs", () => { inp.super = true; inp.superT = performance.now(); });
     bouton("#ar-be", () => { inp.esquive = true; });
   }
 
@@ -746,7 +748,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (M.phase !== "jeu" && M.phase !== "compte") return;
     if (k === " " || k.startsWith("arrow") || k === "tab") e.preventDefault();
     if (e.repeat) return;
-    if (k === "e") inp.super = true;
+    if (k === "e") { inp.super = true; inp.superT = performance.now(); }
     else if (k === "shift") inp.esquive = true;
   }, true);
   window.addEventListener("keyup", e => { touches[e.key.toLowerCase()] = false; if (e.key === "Shift") touches.shift = false; }, true);
@@ -781,7 +783,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       if (p.buttons[9] && p.buttons[9].pressed && !pad.prec[9] && M && M.phase === "jeu") basculerPause();
       pad.prec[9] = bt(9);
     }
-    if (sup && !pad.sup) inp.super = true; if (esq && !pad.esq) inp.esquive = true;
+    if (sup && !pad.sup) { inp.super = true; inp.superT = performance.now(); } if (esq && !pad.esq) inp.esquive = true;
     pad.atk = atk; pad.sup = sup; pad.esq = esq;
     // Codeur 305 : croix gauche / droite (ou LB / RB) : qui entre en premier (écran avant) ou ta suivante (après un K.O.) ; A confirme (dans controles-arene.js)
     let nav = 0; if (pads) for (const p of pads) { if (!p || !p.connected) continue; const b = i => !!(p.buttons[i] && p.buttons[i].pressed); if (b(14) || b(12) || b(4)) nav = -1; if (b(15) || b(13) || b(5)) nav = 1; }
@@ -927,6 +929,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   }
   function blesser(src, dst, mult) {
     if (dst.ko || dst.inv > 0) { if (dst.inv > 0 && !dst.ko) esquiveParfaite(dst); return 0; }   // Codeur 337
+    if (src.superParfaiteJusqua > M.t && mult >= 1.2) mult *= REG.superParfaite.bonus;   // Codeur 340 : super lancée au bon moment (jamais posé pour les bots ni en simulation)
     let ef = 1, el = src.elem;
     ef = efficaciteArene(el, dst.elems);
     if (src.elems.length > 1) for (const e2 of src.elems) ef = Math.max(ef, efficaciteArene(e2, dst.elems));
@@ -1399,6 +1402,27 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   }
 
   // ---------- le joueur ----------
+  // Codeur 340 : « Super au bon moment » : seulement la créature du joueur, jamais en simulation ni pour les bots
+  function superMoment(f) {
+    const R1 = REG.superParfaite; if (!window.MOMENTS || !MOMENTS.superMontrer) return;
+    const pret = !!(R1 && R1.actif && f.humain && !M.sim && !f.ko && M.phase === "jeu" && !M.pause && f.super >= 100);
+    if (!pret) { MOMENTS.superMontrer(0, 0, false); return; }
+    try {
+      camera.updateMatrixWorld(); const p = v3.set(f.x, f.h * 0.5, f.z).project(camera);
+      MOMENTS.superMontrer((p.x * 0.5 + 0.5) * window.innerWidth, (-p.y * 0.5 + 0.5) * window.innerHeight, p.z < 1);
+    } catch (e) { /* rien */ }
+  }
+  function superOk(f, tms) {
+    const R1 = REG.superParfaite;
+    return !!(R1 && R1.actif && f.humain && !M.sim && window.MOMENTS && MOMENTS.superVerifier && MOMENTS.superVerifier(tms));
+  }
+  function superParfaite(f) {
+    f.nParfaites = (f.nParfaites || 0) + 1;
+    particules(f.x, f.z, 0xfff2a0, 12, 5, 3); anneauFx(f.x, f.z, f.r * 4, 0xfff2a0, 0.45);
+    try { if (M.ui.centre) { M.ui.centre.textContent = "Super parfaite !"; M.ui.centre.style.fontSize = "min(46px, 8.5vw)"; const c = M.ui.centre, m = M; setTimeout(() => { if (M === m && c.textContent === "Super parfaite !") { c.textContent = ""; c.style.fontSize = ""; } }, 1100); } } catch (e) { /* rien */ }
+    try { MOMENTS.jouer("moment-reussi"); } catch (e) { /* rien */ }
+    evenement("superParfaite", { f });
+  }
   function entreesJoueur(f, dt) {
     let mx = 0, mz = 0;
     if (touches["arrowleft"] || touches["q"] || touches["a"]) mx -= 1;
@@ -1426,16 +1450,18 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       a = true;
     }
     if (a) attaquer(f, ax, az);
-    if (X && X.sup) inp.super = true; if (X && X.esq) inp.esquive = true; 
+    if (X && X.sup) { inp.super = true; if (!inp.superT) inp.superT = performance.now(); } if (X && X.esq) inp.esquive = true; 
+    superMoment(f);   // Codeur 340 : anneau « Super au bon moment » tant que la super est prête
     if (inp.super) {
-      inp.super = false;
+      inp.super = false; const tSup = inp.superT || performance.now(); inp.superT = 0;
       let v = null;
       if (clic || sourisEtat.vue && maintenant() - sourisEtat.tempsBouge < 2.5) { const p = sourisAuSol(); if (p) { const dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz) || 1; v = { dx: dx / d, dz: dz / d, cible: null, px: p.x, pz: p.z }; } }
       let c = null, bd = 1e9;
       for (const e of ennemis(f)) { if (e.ko || !e.vu[0]) continue; const d = Math.hypot(e.x - f.x, e.z - f.z); if (d < bd) { bd = d; c = e; } }
       if (!v || (c && bd < 9 && !(clic))) { if (c) { const dx = c.x - f.x, dz = c.z - f.z, d = Math.hypot(dx, dz) || 1; v = { dx: dx / d, dz: dz / d, cible: c, px: c.x, pz: c.z }; } else v = { dx: Math.sin(f.dir), dz: Math.cos(f.dir), cible: null, px: f.x, pz: f.z }; }
       if (X && X.sup && X.sup.dx !== undefined) v = { dx: X.sup.dx, dz: X.sup.dz, cible: null, px: f.x + X.sup.dx * 8, pz: f.z + X.sup.dz * 8 };
-      lancerSuper(f, v);
+      const parf = superOk(f, tSup); if (parf) f.superParfaiteJusqua = M.t + REG.superParfaite.duree;   // posé avant, pour que les coups immédiats comptent
+      if (lancerSuper(f, v)) { if (parf) superParfaite(f); } else f.superParfaiteJusqua = 0;
     }
     if (inp.esquive) { inp.esquive = false; faireEsquive(f, mx, mz); }
   }

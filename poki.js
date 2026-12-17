@@ -11,8 +11,8 @@
 //   commercialBreak()   seulement à une pause naturelle : quand on quitte l'arène après un match fini, et au retour à l'écran titre.
 //                       Le son est coupé pendant la pub puis remis comme il était (si le joueur l'avait coupé, il reste coupé).
 //                       Au plus une pub toutes les POKI.intervalle secondes (90 par défaut) de notre côté (Poki règle aussi la sienne).
-//   rewardedBreak()     facultatif : sur l'écran de fin d'un match d'arène, un bouton « Regarder une courte vidéo : doubler les pièces »
-//                       (seulement si le SDK est là). Jamais obligatoire ; sans vidéo regardée jusqu'au bout, rien n'est donné.
+//   rewardedBreak()     facultatif : sur l'écran de fin d'un match d'arène, un petit bouton « Regarder une courte vidéo : doubler les pièces »
+//                       DANS la boîte de fin, sous Rejouer / Retour (seulement si le SDK est là ; jamais en position fixe, jamais sur un autre bouton). Jamais obligatoire ; sans vidéo regardée jusqu'au bout, rien n'est donné.
 // Interface pour les essais : window.POKI = { present(), etat(), enJeu(), pubs, intervalle }.
 "use strict";
 
@@ -90,10 +90,14 @@
   function majBouton(M) {
     var ok = !!(sdk() && M && M.phase === "fin" && M.fin && M.fin.pret && M.resultat && M.resultat.pieces > 0 && !M.resultat.piecesDoublees && !P.enPub);
     if (!ok) { if (bouton && !(M && M.resultat && M.resultat.piecesDoublees && bouton.dataset.fait === "1")) retirerBouton(); return; }
+    if (bouton && !bouton.isConnected) bouton = null;   // la boîte de fin a été refaite : on remet le bouton dedans
     if (bouton) return;
+    var boite = M.ui && M.ui.fen ? M.ui.fen.querySelector(".ar-boite") : null;
+    if (!boite) return;                                 // jamais par-dessus l'interface : seulement DANS la boîte de fin (Codeur 339)
     var n = M.resultat.pieces;
     bouton = document.createElement("button"); bouton.type = "button"; bouton.id = "poki-doubler";
-    bouton.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;font:700 16px system-ui,sans-serif;padding:12px 18px;border:none;border-radius:14px;background:#ffd23a;color:#3a2a00;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.4);max-width:calc(100% - 24px)";
+    // dans le flux de la boîte, sous « Rejouer » / « Retour », plus discret qu'eux (Codeur 339) : jamais position:fixed
+    bouton.style.cssText = "display:block;position:static;margin:12px auto 2px;font:600 13px system-ui,sans-serif;padding:8px 14px;border:2px solid #e0b020;border-radius:12px;background:#fff6d0;color:#3a2a00;cursor:pointer;max-width:100%;box-sizing:border-box;pointer-events:auto";
     bouton.textContent = "▶ Regarder une courte vidéo : doubler les pièces (+" + n + ")";
     bouton.addEventListener("click", function (ev) {
       ev.stopPropagation();
@@ -110,8 +114,7 @@
         } else if (bouton) { bouton.disabled = false; bouton.textContent = "La vidéo n'a pas pu être montrée. Réessayer ?"; }
       });
     });
-    bouton.style.pointerEvents = "auto";
-    (M.ui && M.ui.racine ? M.ui.racine : document.body).appendChild(bouton);   // dans l'interface de l'arène : le reste de la page est caché pendant un match
+    boite.appendChild(bouton);
   }
 
   // ---------- la surveillance (4 fois par seconde, très léger) ----------

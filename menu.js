@@ -116,6 +116,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
   }
 
   // ---------- qualité ----------
+  window.reglagesEcrire = u_ecrire;   // Codeur 340 : moments-action.js règle « Moments plus faciles » depuis la bulle
   window.niveauQualite = function () { return niveau; };
   window.densiteQualite = function () { return PRESETS[niveau].densite; };
   window.sensibiliteSouris = function () { return reglages.sensibilite; };
@@ -410,7 +411,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     var PRINCIPAUX = { ouvrirCarnet: 1, ouvrirCarte: 1 };
     var plusBt = null, reste = u_el("div", { id: "u_plus", "class": "u_plus" });
     var pointDefis = (typeof window.defisJourRestants === "function" && window.defisJourRestants() > 0) ? " ●" : "";   // Codeur 331 : un point quand il reste des défis du jour
-    var ordre = [["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Quoi faire ?" + pointDefis, "ouvrirQuoiFaire"], ["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Trophées", "ouvrirTrophees"], ["Ce que je peux faire", "ouvrirDecouverte"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]];
+    var ordre = [["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Quoi faire ?" + pointDefis, "ouvrirQuoiFaire"], ["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Trophées", "ouvrirTrophees"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]];
     PRINCIPAUX.ouvrirQuoiFaire = 1;
     ordre.forEach(function (x) {
       if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return;   // balade tranquille : pas de combat, pas d'échange
@@ -420,6 +421,10 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     plusBt = u_bouton(b, plusOuvert ? "Moins ▲" : "Plus ▼", function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "block" : "none"; plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼"; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
     plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); plusBt.setAttribute("aria-controls", "u_plus");
     reste.style.display = plusOuvert ? "block" : "none"; b.appendChild(reste);
+    // Codeur 343 : l'échoppe (Plus = 12 entrées max : « Ce que je peux faire » est passé dans « Aide et partie »)
+    if (window.ECHOPPE && typeof window.ECHOPPE.ouvrir === "function") u_bouton(reste, "🛒 Échoppe", fermerPuis(function () {
+      try { window.ECHOPPE.ouvrir({ retour: function () { window.ouvrirMenu(); plusOuvert = true; u_dessiner(); } }); } catch (e) { /* échoppe indisponible */ }
+    }));
     u_bouton(reste, "Aide et partie", function () { page = "aide"; u_dessiner(); });
     premier.focus();
   }
@@ -428,6 +433,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     b.appendChild(u_el("h2", null, "Aide et partie"));
     var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
     var premier = u_bouton(b, "Retour", function () { page = "principal"; plusOuvert = true; u_dessiner(); }, "u_v");
+    if (typeof window.ouvrirDecouverte === "function") u_bouton(b, "Ce que je peux faire", fermerPuis(function () { window.ouvrirDecouverte(); }));   // Codeur 343 : sorti de « Plus »
     if (typeof window.ouvrirAideIllustree === "function") u_bouton(b, "Comment jouer", fermerPuis(function () { window.ouvrirAideIllustree(); }));
     u_bouton(b, "Guide", function () { try { window.open("GUIDE.html", "_blank"); } catch (e) { /* rien */ } });   // Codeur 134 : GUIDE.html dans un nouvel onglet
     if (typeof window.ouvrirParents === "function") u_bouton(b, "Pour les parents", fermerPuis(function () { window.ouvrirParents(); }));
