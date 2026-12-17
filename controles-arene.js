@@ -100,6 +100,12 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
 #ar-ctl .ac-s { right: calc(18px + var(--at) + 14px + env(safe-area-inset-right, 0px)); bottom: calc(var(--ab) - 4px); width: var(--st); height: var(--st); background: rgba(120,100,20,.45); border-color: rgba(255,230,140,.7); }
 #ar-ctl .ac-s.gris { opacity: .4; filter: grayscale(.6); }
 #ar-ctl .ac-s.pret { opacity: 1; border-color: #fff6a8; background: rgba(190,150,20,.7); box-shadow: 0 0 18px 6px rgba(255,225,74,.85); animation: ac-lueur 1.1s ease-in-out infinite alternate; }
+#ar-ctl .ac-s .ac-mot { position: relative; pointer-events: none; line-height: 1.05; }
+#ar-ctl .ac-s.pret .ac-mot { font-size: 14px; }
+#ar-ctl .ac-s.pret.bon .ac-mot { font-size: 11px; color: #fffbd0; }
+#ar-ctl .ac-s.pret.bon { border-color: #b8ff9a; background: rgba(150,170,30,.8); }
+#ar-ctl .ac-s .ac-anneau { position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(255,246,168,.9); pointer-events: none; display: none; transform-origin: 50% 50%; will-change: transform, opacity; }
+#ar-ctl .ac-s.pret.bon .ac-anneau { border-color: #b8ff9a; }
 @keyframes ac-lueur { from { box-shadow: 0 0 10px 3px rgba(255,225,74,.6); } to { box-shadow: 0 0 24px 9px rgba(255,235,120,.95); } }
 #ar-ctl .ac-s .ac-jauge { position: absolute; inset: -3px; border-radius: 50%; pointer-events: none; -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%); mask: radial-gradient(circle, transparent 58%, #000 60%); }
 #ar-ctl .ac-e { right: calc(26px + env(safe-area-inset-right, 0px)); bottom: calc(var(--ab) + var(--at) + 14px); width: var(--et); height: var(--et); font-size: 13px; background: rgba(30,70,110,.5); border-color: rgba(190,225,255,.8); }
@@ -133,13 +139,13 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
     const el = document.createElement("div"); el.id = "ar-ctl";
     el.innerHTML = `<div class="ac-zone"></div><div class="ac-joy"><i></i></div>
       <div class="ac-mire" id="ac-mire"></div>
-      <div class="ac-b ac-s gris" id="ac-s">SUPER<div class="ac-jauge"></div><i></i></div>
+      <div class="ac-b ac-s gris" id="ac-s"><span class="ac-mot">SUPER</span><div class="ac-jauge"></div><div class="ac-anneau"></div><i></i></div>
       <div class="ac-b ac-a" id="ac-a">Attaque<i></i></div>
       <div class="ac-b ac-e" id="ac-e">Esquive</div>
       <div class="ac-p" id="ac-p"></div>`;
     racine.appendChild(el);
     C.ui = { el, zone: el.querySelector(".ac-zone"), joy: el.querySelector(".ac-joy"), pouce: el.querySelector(".ac-joy i"), mire: el.querySelector("#ac-mire"),
-      s: el.querySelector("#ac-s"), jauge: el.querySelector(".ac-jauge"), a: el.querySelector("#ac-a"), e: el.querySelector("#ac-e"), p: el.querySelector("#ac-p"), por: [], dernier: {} };
+      s: el.querySelector("#ac-s"), jauge: el.querySelector(".ac-jauge"), mot: el.querySelector(".ac-mot"), anneau: el.querySelector(".ac-anneau"), a: el.querySelector("#ac-a"), e: el.querySelector("#ac-e"), p: el.querySelector("#ac-p"), por: [], dernier: {} };
     el.addEventListener("contextmenu", ev => ev.preventDefault());
     brancherJoystick(); brancherAttaque(); brancherSuper();
     const e = C.ui.e;
@@ -221,6 +227,25 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
   }
   function prete() { const h = C.M && C.M.hum; return !!(h && !h.ko && h.super >= 100); }
 
+  // Codeur 351 : indice « Super prête » : mot « Prête ! », puis « Maintenant ! » dans la fenêtre de l'anneau de la créature ; petit anneau doux qui se resserre sur le bouton (lu via MOMENTS.superVerifier, sans toucher à arene.js)
+  function indiceSuper(U, pr) {
+    let mot = "SUPER", bon = false, sc = 0, op = 0;
+    if (pr) {
+      mot = "Prête !";
+      const M2 = window.MOMENTS, t = performance.now();
+      if (M2 && M2.superVerifier) {
+        let ahead = -1;
+        try { for (let k = 0; k <= 34; k++) if (M2.superVerifier(t + k * 40)) { ahead = k * 0.04; break; } } catch (e) { ahead = -1; }
+        if (ahead === 0) { bon = true; mot = "Maintenant !"; sc = 1; op = 1; }
+        else if (ahead > 0) { sc = 1 + Math.min(ahead, 1.2) / 1.2 * 0.75; op = ahead > 0.9 ? 0.3 : 0.85; }
+      }
+    }
+    if (U.dernier.mot !== mot) { U.dernier.mot = mot; U.mot.textContent = mot; }
+    if (U.dernier.bon !== bon) { U.dernier.bon = bon; U.s.classList.toggle("bon", bon); }
+    if (sc) { U.anneau.style.display = "block"; U.anneau.style.transform = `scale(${sc.toFixed(3)})`; U.anneau.style.opacity = op; }
+    else if (U.anneau.style.display !== "none") U.anneau.style.display = "none";
+  }
+
   function majAffichage() {
     const U = C.ui; if (!U || !U.el.isConnected) return;
     const M = C.M, phase = M ? M.phase : "";
@@ -249,6 +274,7 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
         U.dernier.s = gk; U.s.classList.toggle("pret", pr); U.s.classList.toggle("gris", !pr);
         U.jauge.style.background = pr ? "none" : `conic-gradient(#ffd23a ${g * 3.6}deg, rgba(255,255,255,.15) 0)`;
       }
+      indiceSuper(U, pr);
     }
     const eq = M.slots && M.slots[0][0] ? M.slots[0][0].relais : [];   // Codeur 305 : TON relais, dans l'ordre d'entrée
     for (let i = 0; i < 3; i++) {

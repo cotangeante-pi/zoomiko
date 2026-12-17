@@ -287,7 +287,7 @@ const FUSION_MONDE = (function () {
       if (now - rec.t0 < ATTENTE_MS || budget <= 0) continue;
       g.updateWorldMatrix(true, true);
       const m = candidats(rec);
-      if (m.length < 3) { rec.etat = "dyn"; continue; }   // trop petit pour que ça vaille la peine
+      if (m.length < 1) { rec.etat = "dyn"; continue; }   // Codeur 352 : même 1 ou 2 pièces se joignent au double du carré (une pièce par matière et par carré, pas un appel de plus)
       budget--;
       rec.meshes = m; rec.case = caseDe(g); rec.etat = "fusionne";
       surveillerGeometrie(rec);

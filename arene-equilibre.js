@@ -4,6 +4,42 @@
 // Les statistiques de base (creatures.js) ne bougent pas ; ce réglage ne joue qu'en arène. Valeurs trouvées par simulation (4 tours de 3 500 matchs par stade) : voir BUGS.md, « Codeur 287 » ; recalibrées par les Codeurs 299 (stades 1 à 4) et 302 (Majestueux et Supergiga, un par un).
 // Pour refaire le réglage : index.html?arene_sim=1, ARENE.simuler(...) ; une nouvelle créature sans entrée garde 1.
 window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
+  // Codeur 346 : formes Majestueuses sans entrée jusque-là (facteur de leur petite forme = 1), calibrées une à une : seul contre 3 relais de 2, ~40 matchs par forme (BUGS.md)
+  "Solfauve": 1.02,
+  "Magmabuffle": 1.03,
+  "Houlazur": 1.041,
+  "Granillon": 1.935,
+  "Sablinou": 1.751,
+  "Taupelarge": 1.01,
+  "Rubanvol": 1.405,
+  "Braisonnet": 1.492,
+  "Lavelet": 1.822,
+  "Azuronde": 1.537,
+  "Rubanelle": 1.419,
+  "Taupelet": 1.699,
+  "Brisaile": 1.584,
+  "Nuagelet": 0.463,
+  "Éclairgalop": 1.03,
+  "Aciérion": 0.795,
+  "Argentlune": 1.185,
+  "Voilinet": 2.509,
+  "Fontinou": 1.878,
+  "Mousseron": 0.454,
+  "Quartzaurin": 0.878,
+  "Brisinou": 1.935,
+  "Duvetin": 0.861,
+  "Zigzagelle": 1.448,
+  "Chromaille": 1.162,
+  "Givrelune": 1.553,
+  "Banquimorse": 1.0,
+  "Doralion": 0.787,
+  "Mousselin": 0.67,
+  "Quartzillon": 1.197,
+  "Dunelle": 1.323,
+  "Zigzinou": 1.733,
+  "Écaillot": 1.994,
+  "Givrinou": 2.014,
+  "Banquillon": 1.699,
   "Rivetin": 0.455,   // Codeur 303 : famille Supergiga (235) renforcée en stats ; facteurs mesurés (BUGS.md)
   "Engrenot": 0.513,
   "Titanor": 0.757,   // Codeur 326 : 0,767 -> 0,757 (1 contre 1 contre Solgriffe mesuré 66 % sur 600 matchs)
@@ -36,7 +72,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Azurin": 1.602,
   "Bambouli": 0.835,
   "Banquisard": 0.978,
-  "Banquisor": 0.82,   // Codeur 326 : 0,784 -> 0,82 (seul contre 3 : 43 % sur 351 matchs)
+  "Banquisor": 0.79,   // Codeur 346 : trop fort mesuré (64-75 %), baissé
   "Barbillon": 0.994,
   "Barbotor": 1.018,
   "Barrageur": 1.051,
@@ -88,7 +124,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Carettelle": 0.724,
   "Carettor": 0.68,
   "Carillor": 1.045,
-  "Cascadelle": 1.02,
+  "Cascadelle": 0.98,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Cascador": 0.983,
   "Castorin": 1.014,
   "Cendrillot": 0.944,
@@ -113,7 +149,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Chouettin": 0.657,
   "Chromaure": 0.796,
   "Chromel": 0.806,
-  "Chromérion": 0.70,   // Codeur 326 : 0,638 -> 0,70 (seul contre 3 : 45 % sur 350 matchs)
+  "Chromérion": 0.64,   // Codeur 346 : trop fort mesuré (64-75 %), baissé
   "Chrysanite": 1.639,
   "Chrysazur": 1.635,
   "Chênarque": 0.793,
@@ -168,7 +204,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Dosargent": 0.757,
   "Ducalin": 1.016,
   "Dunarial": 0.997,
-  "Dunarque": 0.963,
+  "Dunarque": 0.951,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Dunastre": 0.926,
   "Duvelion": 1.476,
   "Dynamastre": 0.827,
@@ -197,7 +233,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Fournacle": 0.907,
   "Frangeroux": 0.697,
   "Frimastre": 0.969,
-  "Fulgalop": 0.922,
+  "Fulgalop": 0.923,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Fumichat": 1.042,
   "Galetou": 1.007,
   "Garenneux": 1.051,
@@ -209,7 +245,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Geckorok": 1.495,
   "Gerbinou": 1.459,
   "Gerbondor": 1.595,
-  "Givralune": 1.106,
+  "Givralune": 1.03,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Givrou": 0.925,
   "Glaisor": 0.932,
   "Glandinet": 0.901,
@@ -221,7 +257,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Gorginou": 1.157,
   "Gouttelune": 0.788,
   "Grandulor": 1.049,
-  "Granitaure": 0.792,
+  "Granitaure": 0.712,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Graviot": 1.048,
   "Grenarque": 0.969,
   "Grenatin": 1.003,
@@ -287,7 +323,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Macagivre": 1.077,
   "Macaneige": 0.981,
   "Macanet": 1.048,
-  "Magmacorne": 0.787,
+  "Magmacorne": 0.795,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Magmastre": 0.681,
   "Makinou": 1.055,
   "Makirayé": 1.067,
@@ -310,7 +346,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Mottinet": 0.949,
   "Mouettin": 0.921,
   "Moussarde": 0.723,
-  "Mousseron-Roi": 0.338,
+  "Mousseron-Roi": 0.33,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Moussinet": 0.735,
   "Mulotin": 1.509,
   "Mulotor": 1.638,
@@ -324,7 +360,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Neigarial": 0.941,
   "Neigarque": 0.904,
   "Neigeron": 0.9,
-  "Nimbulon": 0.385,
+  "Nimbulon": 0.372,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Noisillon": 1.473,
   "Nuageon": 0.939,
   "Nénufloral": 0.707,
@@ -485,7 +521,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Tapiriot": 0.751,
   "Tarsidor": 1.009,
   "Tarsinou": 1.054,
-  "Taupegéant": 0.731,
+  "Taupegéant": 0.763,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Tempêtrel": 1.154,
   "Thonelle": 0.88,
   "Thonillon": 0.95,
@@ -510,10 +546,10 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Trèflet": 0.726,
   "Trèflune": 0.658,
   "Têtavert": 1.544,
-  "Ventaile": 1.235,
+  "Ventaile": 1.127,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Ventarel": 1.023,
   "Voilamiral": 1.035,
-  "Voilazur": 0.956,
+  "Voilazur": 0.905,   // Codeur 346 : recalibré (seul contre 3 relais, ~40 matchs)
   "Volcanours": 0.928,
   "Voletin": 1.052,
   "Voltaure": 0.852,

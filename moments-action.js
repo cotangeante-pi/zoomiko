@@ -45,10 +45,10 @@
       ".ma-now{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:900 min(40px,8vw)/1 system-ui,sans-serif;color:#fff;background:#2e9e4a;border:4px solid #fff;border-radius:30px;padding:8px 16px;box-shadow:0 4px 12px rgba(0,0,0,.4);display:none}" +
       ".ma-now.ma-vu{display:block}" +
       ".ma-now.ma-pret{background:#3a78b8;font-size:min(30px,6.5vw);padding:6px 14px}" +
-      ".ma-prop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);background:#fff;color:#243b53;border:3px solid #2f8fd8;border-radius:18px;padding:10px 14px;font:700 17px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:center}" +
+      ".ma-prop{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);background:#fff;color:#243b53;border:3px solid #2f8fd8;border-radius:18px;padding:10px 14px;font:700 17px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:center}" +
       ".ma-prop button{font:800 17px system-ui,sans-serif;min-height:44px;min-width:84px;margin:8px 6px 0;border-radius:22px;border:3px solid #2f8fd8;background:#e8f4ff;color:#1b4f80;cursor:pointer}" +
       ".ma-prop button.ma-oui{background:#2e9e4a;border-color:#2e9e4a;color:#fff}" +
-      "@media (max-height:520px){.ma-prop{font-size:15px;padding:6px 10px;bottom:6px}.ma-prop button{min-height:40px;margin-top:4px}}" +
+      "@media (max-height:520px){.ma-prop{font-size:15px;padding:6px 10px;max-width:min(94vw,560px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 4px}.ma-prop .ma-t{flex:1 1 100%}.ma-prop button{min-height:44px;margin:4px 6px 0}}" +
       "@keyframes ma-saut{from{margin-top:0}to{margin-top:-8px}}" +
       ".ma-texte{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:900 34px/1 system-ui,sans-serif;color:#fff7c2;-webkit-text-stroke:2px #2c5f2e;paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.4);animation:ma-monte 1s ease-out forwards}" +
       "@keyframes ma-monte{0%{opacity:0;margin-top:14px}15%{opacity:1}100%{opacity:0;margin-top:-34px}}" +
@@ -149,6 +149,42 @@
     proposeVu = true; essais = 0;
     setTimeout(proposer, 900);
   }
+  // Codeur 345 : la bulle ne cache rien d'utile : on mesure les rectangles de l'interface (barre d'actions, conseil, cartes, boutons)
+  //   et on prend, de bas en haut puis de haut en bas, la première bande horizontale libre (centrée) ; jamais sur #bas-combat.
+  function obstacles(b) {
+    var l = [], W = innerWidth, H = innerHeight;
+    var tous = document.querySelectorAll("#bas-combat,#bas-combat *,.cs-bulle,#info,#invite,.fiche,#mi_cadre,#equipe,button,body > div,body > aside,body > section");
+    for (var i = 0; i < tous.length; i++) {
+      var e = tous[i];
+      if (e === b || b.contains(e) || (e.closest && e.closest(".ma-prop,.ma-zone"))) continue;
+      var st = getComputedStyle(e);
+      if (st.display === "none" || st.visibility === "hidden" || st.opacity === "0" || st.pointerEvents === "none") continue;
+      if (st.position !== "fixed" && st.position !== "absolute" && !(e.closest && e.closest("#bas-combat"))) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < 16 || r.height < 12 || (r.width > W * 0.9 && r.height > H * 0.6)) continue;
+      if (!e.textContent.trim() && e.tagName !== "BUTTON" && !e.closest("#bas-combat")) continue;   // calque vide
+      l.push(r);
+    }
+    return l;
+  }
+  function placerProp(b) {
+    try {
+      var H = innerHeight, r0 = b.getBoundingClientRect(), h = r0.height, w = r0.width, x0 = (innerWidth - w) / 2, x1 = x0 + w;
+      b.style.transform = "translateX(-50%)"; b.style.bottom = "auto";
+      var ob = obstacles(b), M = 6;
+      var libre = function (t) {
+        for (var i = 0; i < ob.length; i++) { var r = ob[i]; if (r.left < x1 + M && r.right > x0 - M && r.top < t + h + M && r.bottom > t - M) return false; }
+        return true;
+      };
+      var haut = H - h - 6, bc = document.getElementById("bas-combat");
+      if (bc) { var rb = bc.getBoundingClientRect(); if (rb.height > 0) haut = Math.min(haut, rb.top - h - 8); }
+      var t = null, y;
+      for (y = haut; y >= 6; y -= 6) if (libre(y)) { t = y; break; }
+      if (t === null) for (y = 6; y <= haut; y += 6) if (libre(y)) { t = y; break; }
+      if (t === null) t = Math.max(6, haut);
+      b.style.top = Math.round(t) + "px";
+    } catch (e) { /* rien */ }
+  }
   var essais = 0;
   function proposer() {
     if (bulleProp) return;
@@ -156,13 +192,15 @@
     try { localStorage.setItem("zoomiko_moments_propose", "1"); } catch (e) { /* rien */ }
     css();
     var b = document.createElement("div"); b.className = "ma-prop"; b.setAttribute("role", "status");
-    b.innerHTML = "Tu veux des moments plus faciles ?<br>";
+    b.innerHTML = "<span class=\"ma-t\">Tu veux des moments plus faciles ?</span><br>";
     var oui = document.createElement("button"); oui.type = "button"; oui.className = "ma-oui"; oui.textContent = "Oui";
     var non = document.createElement("button"); non.type = "button"; non.textContent = "Non";
     var fermer = function () { try { b.remove(); } catch (e) { /* rien */ } bulleProp = null; };
     oui.addEventListener("click", function () { try { reglages.momentsFaciles = true; if (typeof window.reglagesEcrire === "function") window.reglagesEcrire(); } catch (e) { /* rien */ } fermer(); });
     non.addEventListener("click", fermer);
     b.appendChild(oui); b.appendChild(non); document.body.appendChild(b); bulleProp = b;
+    placerProp(b);
+    var suivre = setInterval(function () { if (bulleProp !== b) { clearInterval(suivre); return; } placerProp(b); }, 500);   // la mise en page change (conseil, barre d'actions) : on se replace
     setTimeout(function () { if (bulleProp === b) fermer(); }, 12000);
   }
 

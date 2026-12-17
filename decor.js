@@ -710,6 +710,7 @@ function construireDecor(scene, monde) {
         scene.add(mesh); return mesh;
       };
       const mesh = fait(mod.g), lo = mod.lo ? fait(mod.lo) : null;
+      mesh.userData.decorNom = nom; if (lo) lo.userData.decorNom = nom;   // Codeur 352 : pour les mesures
       if (lo) lo.count = 0;
       chunks.push({ petit: mod.classe === "petit", mesh, lo, cx, cz, r, vue: DECOR_VUE[mod.classe], seuil: DECOR_LOD[mod.classe], mats, cols, px, pz, n, loin: lo ? new Uint8Array(n) : null, nbNear: n, force: true });
       nbInstances += n;

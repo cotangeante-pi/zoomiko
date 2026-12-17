@@ -32,9 +32,14 @@
       ".pq .pq-t{flex:1;min-width:0}" +
       ".pq .pastille{font-size:12px;padding:1px 6px;vertical-align:1px}" +
       ".pq .pq-ok{display:block;width:100%;margin:6px 0 0;font:inherit;font-weight:700;padding:8px;border:none;border-radius:10px;background:#4fae46;color:#fff;cursor:pointer}" +
+      ".pq .pq-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap}" +
+      ".pq .pq-d > span:first-child{flex:0 0 auto}" +
+      ".pq .pq-b{display:block;flex:1 1 70px;height:9px;margin:0;border-radius:5px;background:#e9dfb4;overflow:hidden}" +
+      ".pq .pq-b i{display:block;height:100%;border-radius:5px;background:#4fae46}" +
+      ".pq .pq-b.pq-bas i{background:#f08a24}" +
       "#bas-combat.pq-fin > :not(.pq){display:none !important}" +
       ".ar-boite .pq{max-width:460px;margin:8px auto}" +
-      "@media (max-height:520px){.pq{font-size:13px;padding:5px 8px;margin-bottom:4px}.pq h3{font-size:14px;margin-bottom:2px}.pq .pq-l{margin:2px 0}.pq .pq-i{font-size:15px;flex-basis:20px}.pq .pq-ok{padding:5px;margin-top:4px}}";
+      "@media (max-height:520px){.pq{font-size:13px;padding:5px 8px;margin-bottom:4px}.pq h3{font-size:14px;margin-bottom:2px}.pq .pq-l{margin:2px 0}.pq .pq-i{font-size:15px;flex-basis:20px}.pq .pq-ok{padding:5px;margin-top:4px}.pq .pq-b{height:7px}}";
     document.head.appendChild(s);
   }
   function bloc(gagne, lignes, titre) {
@@ -269,21 +274,27 @@
     if (S.parf >= 1 && (!moment || S.parf >= 2)) moment = ["✨", "Tu as lancé " + pluriel(S.parf, "Super parfaite", "Super parfaites") + " au bon moment : bravo !"];   // Codeur 340
     if (!moment && S.esq >= 1) moment = ["💨", "Tu as esquivé " + pluriel(S.esq, "fois", "fois") + " : beaux réflexes !"];
     var inf = Math.round(S.degInf), rec = Math.round(S.degRec);
-    var degats = ["💥", "Dégâts : <b>" + inf + "</b> infligés · <b>" + rec + "</b> reçus"];
+    // Codeur 350 : une barre « part des dégâts » (au lieu de deux gros nombres)
+    var part = inf + rec > 0 ? Math.round(100 * inf / (inf + rec)) : -1;
+    var degats = part < 0 ? null : ["💥", '<span class="pq-d"><span>Tu as fait <b>' + part + ' %</b> des dégâts</span>' +
+      '<span class="pq-b' + (part < 50 ? " pq-bas" : "") + '" role="img" aria-label="' + part + ' pour cent des dégâts"><i style="width:' + Math.max(3, part) + '%"></i></span></span>'];
     var elem = null;
-    if (S.fort && S.fortN >= 1) elem = ["⚡", "Ton équipe a touché " + pluriel(S.fortN, "fois", "fois") + " avec un avantage d'élément : " + puce(S.fort.el) + " est fort contre " + puce(S.fort.cible) + " !"];
+    if (S.fort && S.fortN >= 1) elem = ["⚡", "Avantage d'élément : " + puce(S.fort.el) + " est fort contre " + puce(S.fort.cible) + " !"];
+    var conseilSuper = (S.supers >= 1 && !S.parf) ? ["🎯", "Lance ta super quand l'anneau devient <b>vert</b> : elle sera parfaite !"] : null;
     if (gagne) {
       if (moment) L.push(moment);
       if (elem) L.push(elem);
-      L.push(degats);
+      else if (conseilSuper) L.push(conseilSuper);
+      if (degats) L.push(degats);
       if (!moment && L.length < 3) L.push(["🤝", "Bravo : ton équipe a bien joué ensemble !"]);
     } else {
       var advEl = null; for (var x in S.advEls) if (!advEl || S.advEls[x] > S.advEls[advEl]) advEl = x;
-      L.push(degats);
+      if (degats) L.push(degats);
       if (moment) L.push(moment);
-      var conseil = null;
+      var conseil = null;   // un seul conseil à la fois
       if (S.fortsAdv) conseil = "Les attaques " + puce(S.fortsAdv.el) + " adverses étaient fortes contre " + puce(S.fortsAdv.cible) + ". " + (advEl ? conseilElement(advEl) || "" : "");
       else if (S.faibleN > S.fortN && advEl) conseil = conseilElement(advEl);
+      if (!conseil && conseilSuper) conseil = conseilSuper[1];
       if (!conseil && S.supers === 0) conseil = "Chaque coup qui touche remplit ta jauge Super : lance-la quand elle est pleine !";
       if (!conseil && rec > inf * 1.2) conseil = "Les buissons te cachent aux adversaires : approche-toi sans te faire voir et frappe en premier.";
       if (!conseil) conseil = "Pense à esquiver les tirs et à rester près de tes équipières.";

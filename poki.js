@@ -114,7 +114,7 @@
         } else if (bouton) { bouton.disabled = false; bouton.textContent = "La vidéo n'a pas pu être montrée. Réessayer ?"; }
       });
     });
-    boite.appendChild(bouton);
+    (boite.querySelector(".ar-bas-fin") || boite).appendChild(bouton);   // dans le pied collant de la boîte (Codeur 344)
   }
 
   // ---------- la surveillance (4 fois par seconde, très léger) ----------

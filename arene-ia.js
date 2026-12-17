@@ -16,7 +16,8 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const NIV = [
     { nom: "doux",   pense: [0.45, 0.8],  erreur: 0.30, avance: 0,   esq: 0.08, esqSuper: 0.05, vit: 0.88, cd: 1.35, super: 0.3,  embuscade: false, verifie: false, protege: false, recule: false, focus: false, regroupe: false, fuite: 0.18, soigne: false },
-    { nom: "normal", pense: [0.2, 0.3],   erreur: 0.08, avance: 0.6, esq: 0.6,  esqSuper: 0.3,  vit: 1,    cd: 1,    super: 1,    embuscade: true,  verifie: true,  protege: true,  recule: true,  focus: false, regroupe: true,  fuite: 0.28, soigne: true },
+    // Codeur 346 : « normal » attend 50 % de plus entre deux attaques (cd 1 -> 1,5) : matchs plus longs (cible ~130 s au lieu de ~105 s), sans toucher aux REG d'arene.js
+    { nom: "normal", pense: [0.2, 0.3],   erreur: 0.08, avance: 0.6, esq: 0.6,  esqSuper: 0.3,  vit: 1,    cd: 1.5,  super: 1,    embuscade: true,  verifie: true,  protege: true,  recule: true,  focus: false, regroupe: true,  fuite: 0.28, soigne: true },
     { nom: "fort",   pense: [0.1, 0.18],  erreur: 0.02, avance: 1,   esq: 1,    esqSuper: 0.75, vit: 1,    cd: 1,    super: 1,    embuscade: true,  verifie: true,  protege: true,  recule: true,  focus: true,  regroupe: true,  fuite: 0.3,  soigne: true },
   ];
   let A = null, X = null;   // ARENE.api, ARENE.interne

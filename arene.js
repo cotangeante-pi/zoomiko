@@ -449,6 +449,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
 #ar-ui .ar-def { display: block; visibility: hidden; margin: 0 auto 2px; height: 20px; line-height: 20px; font-size: 13px; font-weight: 800; color: #2f5d2b; cursor: pointer; animation: ar-def 1s ease-in-out infinite alternate; } @keyframes ar-def { from { transform: translateY(-2px); } to { transform: translateY(2px); } }   /* Codeur 323 : l'indice a sa place réservée dans la barre du bas (il ne recouvre plus le texte) */
 #ar-ui .ar-boite.def .ar-def { visibility: visible; }
 #ar-ui .ar-bas { position: sticky; bottom: -18px; margin: 8px -22px -18px; padding: 4px 12px 12px; background: rgba(250,252,246,1); box-shadow: 0 -6px 10px -4px rgba(40,60,40,.25); z-index: 2; }
+@media (max-height: 520px) { #ar-ui .ar-fen { padding: 6px; } #ar-ui .ar-boite { padding: 8px 14px; } #ar-ui .ar-boite h1 { font-size: 22px; margin: 0; } #ar-ui .ar-boite p { margin: 2px 0; font-size: 13px; } #ar-ui .ar-bas { bottom: -8px; margin: 6px -14px -8px; padding: 4px 10px 8px; } #ar-ui .ar-bas-fin #poki-doubler { margin: 6px auto 0 !important; padding: 5px 10px !important; } }   /* Codeur 344 : fin de match lisible en paysage téléphone, boutons toujours visibles */
 #ar-ui .ar-fl { position: absolute; left: 0; top: 0; display: none; flex-direction: column; align-items: center; pointer-events: none; will-change: transform; z-index: 2; }
 #ar-ui .ar-fl i { display:block; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 30px solid #f2683f; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
 #ar-ui .ar-fl span { margin-top: 2px; background: rgba(150,40,20,.85); border: 2px solid #fff; border-radius: 9px; padding: 0 6px; font-size: 12px; font-weight: 800; white-space: nowrap; }
@@ -1681,7 +1682,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       <p>${g ? md.victoire : md.defaite}${M.tempsEcoule ? " (Le temps est écoulé.)" : ""}</p>
       <div class="ar-xp">${M.xp.map(x => `<div><b>${esc(x.ancien || x.nom)}</b> : ${x.invitee ? "invitée (pas d'expérience)" : `+${x.gain} points d'expérience${x.niveaux ? ` · passe au niveau ${x.niv} !` : ""}${x.evolueEn ? ` · a évolué en ${esc(x.evolueEn)} !` : x.evo ? " · prête à évoluer" : ""}`}</div>`).join("")}</div>
       <div class="ar-xp">${(M.resultat.lignes || []).map(l => `<div>${l}</div>`).join("")}</div>
-      <button class="ar-bt v" id="ar-re" type="button">${M.options.ligue && g && M.resultat.ligueSuite ? "Manche suivante" : "Rejouer"}</button><button class="ar-bt" id="ar-ret" type="button">Retour</button></div></div>`;
+      <div class="ar-bas ar-bas-fin"><button class="ar-bt v" id="ar-re" type="button">${M.options.ligue && g && M.resultat.ligueSuite ? "Manche suivante" : "Rejouer"}</button><button class="ar-bt" id="ar-ret" type="button">Retour</button></div></div></div>`;
     M.ui.fen.querySelector("#ar-re").addEventListener("click", () => quitter(true));
     M.ui.fen.querySelector("#ar-ret").addEventListener("click", () => quitter(false));
     try { M.ui.fen.querySelector("#ar-ret").focus(); } catch (e) { /* rien */ }

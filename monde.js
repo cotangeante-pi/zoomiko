@@ -286,7 +286,34 @@ function construireMonde(scene) {
       const gT = new THREE.BufferGeometry(); gT.setAttribute("position", new THREE.BufferAttribute(pos, 3)); gT.computeBoundingSphere();
       const bs = gT.boundingSphere.clone(); bs.radius += DJ;
       for (const m of meshes) m.geometry.boundingSphere.copy(bs);
-      TERRAIN.push({ meshes, x0: -DEMI + ci * CELL * PAS, z0: -DEMI + cj * CELL * PAS, niv: 0 });
+      TERRAIN.push({ meshes, ci, cj, x0: -DEMI + ci * CELL * PAS, z0: -DEMI + cj * CELL * PAS, niv: 0 });
+    }
+  }
+  // Codeur 352 : les morceaux de sol de loin (niveaux simplifiés 1 et 2) sont aussi faits en blocs de 2x2 : quand les quatre sont au même niveau simplifié, un seul appel de dessin
+  // les remplace (mêmes sommets, mêmes triangles, mêmes jupes : même image). Sinon chaque morceau garde son propre dessin.
+  const BLOCS_SOL = [];
+  {
+    for (const niv of [1, 2]) {
+    const blocs = new Map();
+    for (const c of TERRAIN) { const k = (c.ci >> 1) * 64 + (c.cj >> 1); let b = blocs.get(k); if (!b) blocs.set(k, b = []); b.push(c); }
+    for (const membres of blocs.values()) {
+      if (membres.length < 2) continue;
+      let nv = 0, ni = 0;
+      for (const c of membres) { const g = c.meshes[niv].geometry; nv += g.attributes.position.count; ni += g.index.count; }
+      const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new Uint16Array(ni);
+      let ov = 0, oi = 0;
+      for (const c of membres) {
+        const g = c.meshes[niv].geometry, a = g.attributes, cnt = a.position.count;
+        pos.set(a.position.array, ov * 3); nor.set(a.normal.array, ov * 3); col.set(a.color.array, ov * 3);
+        for (let i = 0; i < g.index.count; i++) idx[oi++] = g.index.array[i] + ov;
+        ov += cnt;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, MAT_SOL); m.receiveShadow = true; m.visible = false; scene.add(m);
+      BLOCS_SOL.push({ m, membres, niv });
+    }
     }
   }
   // niveau de détail du sol : les morceaux loin du joueur utilisent 1 sommet sur 2 ou sur 4 (au plus une mise à jour par seconde)
@@ -301,6 +328,11 @@ function construireMonde(scene) {
       const dx = Math.max(c.x0 - x, 0, x - (c.x0 + L)), dz = Math.max(c.z0 - z, 0, z - (c.z0 + L)), d = Math.hypot(dx, dz);
       const niv = d < 70 ? 0 : d < 140 ? 1 : 2;
       if (niv !== c.niv) { c.meshes[c.niv].visible = false; c.meshes[niv].visible = true; c.niv = niv; }
+    }
+    for (const b of BLOCS_SOL) {
+      let ok = true; for (const c of b.membres) if (c.niv !== b.niv) { ok = false; break; }
+      b.m.visible = ok;
+      for (const c of b.membres) if (c.niv === b.niv) c.meshes[b.niv].visible = !ok;
     }
   }
 
@@ -518,6 +550,7 @@ function construireMonde(scene) {
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), r);
     mesh.castShadow = !!ombre; mesh.receiveShadow = true;
     scene.add(mesh); COMPTE.meshes++;
+    mesh.userData.decorNom = type;   // Codeur 352 : pour les mesures
     mesh.userData.m_cx = (x0 + x1) / 2; mesh.userData.m_cz = (z0 + z1) / 2; mesh.userData.m_r = r;
     return mesh;
   }
@@ -531,15 +564,32 @@ function construireMonde(scene) {
       let l = cases.get(k); if (!l) cases.set(k, l = []); l.push(it);
     }
     let dernier = null;
+    const cel = [];
     for (const l of cases.values()) {
       const mesh = m_inst1(type, l, geo, ombre);
       const lo = M_AVEC_LO[type] ? m_inst1(type, l, m_modeleLo(type), false) : null;
       if (lo) lo.visible = false;
-      CELLULES.push({ mesh, lo, cx: mesh.userData.m_cx, cz: mesh.userData.m_cz, r: mesh.userData.m_r, classe });
+      const c = { mesh, lo, cx: mesh.userData.m_cx, cz: mesh.userData.m_cz, r: mesh.userData.m_r, classe, couvert: false, ix: Math.floor(l[0].x / M_CASE), iz: Math.floor(l[0].z / M_CASE), items: l };
+      CELLULES.push(c); cel.push(c);
       dernier = mesh;
+    }
+    // Codeur 352 : les arbres de loin (modèle simplifié) sont aussi posés en blocs de 2x2 puis 4x4 carrés : quand TOUS les carrés d'un bloc sont en simplifié
+    // (même état qu'avant), un seul appel de dessin les remplace ; sinon chaque carré garde son propre dessin. Rien ne change à l'image.
+    if (M_AVEC_LO[type] && cel.length > 1) {
+      for (const L of [4, 2]) {
+        const blocs = new Map();
+        for (const c of cel) { const k = Math.floor(c.ix / L) * 4096 + Math.floor(c.iz / L); let b = blocs.get(k); if (!b) blocs.set(k, b = []); b.push(c); }
+        for (const subs of blocs.values()) {
+          if (subs.length < 2) continue;
+          const tous = []; for (const c of subs) for (const it of c.items) tous.push(it);
+          const mesh = m_inst1(type, tous, m_modeleLo(type), false); COMPTE.meshes--; mesh.visible = false;
+          SUPERS[L === 4 ? 0 : 1].push({ mesh, subs, cx: mesh.userData.m_cx, cz: mesh.userData.m_cz, r: mesh.userData.m_r, L });
+        }
+      }
     }
     return dernier;
   }
+  const SUPERS = [[], []];   // blocs 4x4 puis 2x2 (arbres de loin)
   let m_visT = -1e9;
   function m_majCellules(px, pz, force) {
     const n = performance.now();
@@ -551,9 +601,16 @@ function construireMonde(scene) {
     for (const c of CELLULES) {
       const d = Math.hypot(c.cx - px, c.cz - pz) - c.r;
       const vu = d < M_VUE[c.classe] * f.vue;
+      c.couvert = false;
       if (!c.lo) { c.mesh.visible = vu; continue; }
       const pres = d < M_LOD.grand * f.lod;
-      c.mesh.visible = vu && pres; c.lo.visible = vu && !pres;
+      c.mesh.visible = vu && pres; c.lo.visible = vu && !pres; c.loin = vu && !pres;
+    }
+    for (const niveau of SUPERS) for (const sb of niveau) {
+      let ok = true;
+      for (const c of sb.subs) if (!c.loin || c.couvert) { ok = false; break; }
+      sb.mesh.visible = ok;
+      if (ok) for (const c of sb.subs) { c.couvert = true; c.lo.visible = false; }
     }
   }
   // une liste d'objets par zone

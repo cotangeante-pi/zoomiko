@@ -12,15 +12,22 @@
   "use strict";
   const DUREE_BOUSSOLE = 120000;
   const ARTICLES = [
-    { id: "paniers5", rayon: "utile", nom: "Lot de 5 paniers", prix: 90, desc: "5 paniers pour attraper des créatures (moins cher qu'à l'unité).", icone: "&#129530;" },
-    { id: "baies3", rayon: "utile", nom: "Lot de 3 baies de soin", prix: 150, desc: "Une créature qui en tient une se soigne toute seule quand elle est très fatiguée (menu Équipe).", icone: "&#127815;" },
+    { id: "paniers5", rayon: "utile", nom: "5 paniers", prix: 90, desc: "Pour attraper des créatures. Moins cher qu'un par un !", icone: "&#129530;" },
+    { id: "paniers12", rayon: "utile", nom: "12 paniers", prix: 200, desc: "Un gros sac de paniers pour une longue balade.", icone: "&#129530;" },
+    { id: "baies3", rayon: "utile", nom: "3 baies de soin", prix: 150, desc: "Une créature qui tient une baie se soigne toute seule quand elle est très fatiguée. Donne-la dans le menu Équipe.", icone: "&#127815;" },
     { id: "boussole", rayon: "utile", nom: "Boussole des curieux", prix: 40, desc: "Pendant 2 minutes, une flèche te montre la créature que tu n'as jamais vue la plus proche.", icone: "&#129517;" },
+    { id: "boussole5", rayon: "utile", nom: "Grande boussole", prix: 90, desc: "Comme la boussole des curieux, mais elle marche 5 minutes.", icone: "&#129517;", minutes: 5 },
+    { id: "echarpe-rouge", rayon: "habits", nom: "Écharpe rouge", prix: 120, desc: "Une écharpe douce et rouge autour du cou de ton personnage.", icone: "&#129507;", echarpe: { couleur: 0xd8443a } },
+    { id: "echarpe-ciel", rayon: "habits", nom: "Écharpe bleu ciel", prix: 120, desc: "Une écharpe bleu ciel, comme un beau jour.", icone: "&#129507;", echarpe: { couleur: 0x6cb8f0 } },
+    { id: "echarpe-soleil", rayon: "habits", nom: "Écharpe soleil", prix: 180, desc: "Une écharpe jaune et chaude, comme le soleil.", icone: "&#129507;", echarpe: { couleur: 0xf2c94c } },
     { id: "halo-aurore", rayon: "decor", nom: "Halo aurore", prix: 250, desc: "Un anneau vert et bleu clair, comme une aurore, sous ton compagnon.", halo: { id: "aurore", nom: "Halo aurore", couleurs: [0x7ee8c0, 0x8ab4ff] } },
+    { id: "halo-fleuri", rayon: "decor", nom: "Halo fleuri", prix: 300, desc: "Un anneau rose et vert, comme un petit jardin sous ton compagnon.", halo: { id: "fleuri", nom: "Halo fleuri", couleurs: [0xff8fb8, 0x8fe08f] } },
     { id: "halo-bonbon", rayon: "decor", nom: "Halo bonbon", prix: 350, desc: "Trois anneaux rose, jaune et bleu, tout doux.", halo: { id: "bonbon", nom: "Halo bonbon", couleurs: [0xff9ad5, 0xffe27a, 0x9ae6ff] } },
+    { id: "halo-ocean", rayon: "decor", nom: "Halo océan", prix: 400, desc: "Trois anneaux bleus qui bougent comme des vagues.", halo: { id: "ocean", nom: "Halo océan", couleurs: [0x4aa8e8, 0x7fd6f0, 0xbfeaff] } },
     { id: "halo-lanterne", rayon: "decor", nom: "Halo lanterne", prix: 450, desc: "Une lueur orange de lanterne qui entoure ton compagnon.", halo: { id: "lanterne", nom: "Halo lanterne", couleurs: [0xffb347, 0xff7a3d, 0xffe08a] } },
     { id: "halo-voie", rayon: "rare", nom: "Halo Voie lactée", prix: 1500, desc: "Six anneaux de la couleur des étoiles. Le plus beau halo du jeu, pour les collectionneurs patients.", halo: { id: "voielactee", nom: "Halo Voie lactée", couleurs: [0xfff7d6, 0xbfa6e8, 0x7aa8ff, 0xffd0f0, 0xa8f0ff, 0xf2c94c] } },
   ];
-  const RAYONS = [["utile", "Utile"], ["decor", "Décor"], ["rare", "Rareté"]];
+  const RAYONS = [["utile", "Utile"], ["habits", "Habits"], ["decor", "Halos"], ["rare", "Rareté"]];
 
   // les halos de l'échoppe rejoignent la liste des halos du compagnon (pas donnés par les défis : coll)
   try {
@@ -32,11 +39,13 @@
     let e = partie.echoppe;
     if (!e || typeof e !== "object") e = partie.echoppe = {};
     if (!e.achats || typeof e.achats !== "object") e.achats = {};
+    if (typeof e.echarpe !== "string") e.echarpe = "";
     if (typeof e.boussoleFin !== "number" || !isFinite(e.boussoleFin)) e.boussoleFin = 0;
     return e;
   }
   const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   function possedeHalo(a) { try { return DEFIS_DU_JOUR.etat().halos.includes(a.halo.id); } catch (e) { return false; } }
+  function possedeEcharpe(a) { const e = donnees(); return !!e && (e.achats[a.id] || 0) > 0; }
   function boussoleActive() { const e = donnees(); return !!e && e.boussoleFin > Date.now(); }
   function setEtat(v) { try { etat = v; } catch (e) { /* rien */ } }
   function dire(t) { try { messageTemporaire(t, 3500); } catch (e) { /* rien */ } }
@@ -44,6 +53,8 @@
   // ---------- l'achat ----------
   function raison(a) {   // texte si l'achat est impossible, sinon ""
     if (a.halo && possedeHalo(a)) return "Tu l'as déjà !";
+    if (a.echarpe && possedeEcharpe(a)) return "Tu l'as déjà !";
+    if (a.minutes && boussoleActive()) return "Ta boussole marche encore.";
     if (a.id === "boussole" && boussoleActive()) return "Ta boussole marche encore.";
     if (a.id === "baies3" && typeof OBJETS_TENUS === "undefined") return "Pas disponible.";
     if (partie.pieces < a.prix) return "Il te manque " + fmt(a.prix - partie.pieces) + " pièces.";
@@ -55,16 +66,19 @@
     partie.pieces -= a.prix;
     let msg = "";
     if (a.id === "paniers5") { partie.paniers += 5; msg = "Merci ! +5 paniers (tu en as " + partie.paniers + ")."; }
+    else if (a.id === "paniers12") { partie.paniers += 12; msg = "Merci ! +12 paniers (tu en as " + partie.paniers + ")."; }
+    else if (a.echarpe) { e.echarpe = a.id; msg = a.nom + " achetée : ton personnage la porte !"; }
     else if (a.id === "baies3") { partie.objetsTenus = partie.objetsTenus || {}; partie.objetsTenus["Baie de soin"] = (partie.objetsTenus["Baie de soin"] || 0) + 3; msg = "Merci ! +3 baies de soin : donne-les dans le menu Équipe."; }
-    else if (a.id === "boussole") { e.boussoleFin = Date.now() + DUREE_BOUSSOLE; msg = "La boussole des curieux marche pendant 2 minutes : suis la flèche !"; majBoussole(); }
+    else if (a.id === "boussole" || a.id === "boussole5") { e.boussoleFin = Date.now() + (a.minutes || 2) * 60000; msg = "La boussole marche pendant " + (a.minutes || 2) + " minutes : suis la flèche !"; majBoussole(); }
     else if (a.halo) {
       try { DEFIS_DU_JOUR.donnerHalo(a.halo.id); DEFIS_DU_JOUR.etat().halo = a.halo.id; DEFIS_DU_JOUR.releve(); } catch (x) { console.error(x); }
-      msg = a.nom + " : ton compagnon le porte déjà !";
+      msg = a.nom + " acheté : ton compagnon le porte !";
     }
     e.achats[a.id] = (e.achats[a.id] || 0) + 1;
     try { if (typeof sonEffet === "function") sonEffet("piece"); } catch (x) { /* rien */ }
     try { if (typeof majEquipe === "function") majEquipe(); } catch (x) { /* rien */ }
     try { sauver(); } catch (x) { /* rien */ }
+    majEcharpe();
     dire(msg);
     return msg;
   }
@@ -85,8 +99,8 @@
       ".ec-btn{min-height:44px;min-width:92px;border:0;border-radius:12px;padding:6px 12px;font-size:15px;font-weight:700;background:#3a9a4a;color:#fff;cursor:pointer;font-family:inherit;flex:none}" +
       ".ec-btn.non{background:#c0503a}.ec-btn.gris{background:#8a8f99}.ec-btn:disabled,.ec-btn.pasassez{background:#c9c9c9;color:#666}" +
       ".ec-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}.ec-q{font-weight:700;font-size:15px;flex:1 1 100%}" +
-      ".ec-msg{background:#e6f5e0;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.ec-pied{margin-top:8px;text-align:right}" +
-      "@media (max-height:520px){.ec-boite{padding:8px 12px}.ec-art{padding:5px 8px;margin:4px 0}.ec-sous{margin:2px 0 4px}.ec-onglets{margin:3px 0 4px}.ec-tete h2{font-size:18px}.ec-ico{font-size:22px}}" +
+      ".ec-msg{background:#e6f5e0;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.ec-pied{margin-top:8px;text-align:right;position:sticky;bottom:-14px;background:#fffaf0;padding:6px 0 2px}" +
+      ".ec-onglet{padding:0 4px}@media (max-height:520px){.ec-boite{padding:6px 12px}.ec-pied{margin-top:2px;bottom:-6px}.ec-onglet{min-height:40px}.ec-btn{min-height:40px}.ec-txt{font-size:13px}.ec-msg{padding:4px 8px;margin:3px 0;font-size:14px}.ec-art{padding:5px 8px;margin:4px 0}.ec-sous{margin:2px 0 4px}.ec-onglets{margin:3px 0 4px}.ec-tete h2{font-size:18px}.ec-ico{font-size:22px}}" +
       "#ec-boussole{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:850;display:none;align-items:center;gap:10px;background:rgba(255,250,230,.93);border:2px solid #d9a82c;border-radius:30px;padding:4px 14px 4px 8px;font-size:15px;font-weight:700;color:#2a2a2a;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:92vw}" +
       "#ec-boussole .ec-fl{width:34px;height:34px;flex:none}#ec-boussole small{font-weight:600;opacity:.75}#ec-boussole span{white-space:nowrap}" +
       "@media (max-width:600px),(max-height:520px){#ec-boussole{left:8px;top:112px;transform:none;font-size:13px;gap:6px;padding:3px 10px 3px 5px}#ec-boussole .ec-fl{width:28px;height:28px}}";
@@ -111,6 +125,12 @@
       c.appendChild(oui); c.appendChild(non); l.appendChild(c); l.style.flexWrap = "wrap";
       return l;
     }
+    if (a.echarpe && possedeEcharpe(a)) {
+      const e = donnees(), porte = e.echarpe === a.id, bt = document.createElement("button"); bt.type = "button";
+      bt.className = "ec-btn" + (porte ? " gris" : ""); bt.textContent = porte ? "Enlever" : "Mettre";
+      bt.addEventListener("click", () => { e.echarpe = porte ? "" : a.id; majEcharpe(); try { sauver(); } catch (x) { /* rien */ } message = porte ? "Écharpe enlevée." : a.nom + " : ton personnage la porte !"; dessiner(); });
+      l.appendChild(bt); return l;
+    }
     const r = raison(a), b = document.createElement("button"); b.type = "button";
     b.className = "ec-btn" + (r ? " pasassez" : ""); b.textContent = r === "Tu l'as déjà !" ? "Tu l'as" : fmt(a.prix) + " pièces";
     b.addEventListener("click", () => {
@@ -127,7 +147,7 @@
     const t = document.createElement("div"); t.className = "ec-tete";
     t.innerHTML = '<h2>L\'échoppe de Basile</h2><span class="ec-pieces">' + fmt(partie.pieces) + " pièces</span>";
     bo.appendChild(t);
-    const s = document.createElement("div"); s.className = "ec-sous"; s.textContent = "« Des choses utiles, jolies ou rares, pour tes pièces ! »"; bo.appendChild(s);
+    const s = document.createElement("div"); s.className = "ec-sous"; s.textContent = "Des choses utiles, jolies ou rares, pour tes pièces !"; bo.appendChild(s);
     const on = document.createElement("div"); on.className = "ec-onglets";
     for (const [id, nom] of RAYONS) {
       const b = document.createElement("button"); b.type = "button"; b.className = "ec-onglet" + (id === onglet ? " sel" : ""); b.textContent = nom;
@@ -152,6 +172,26 @@
     setEtat("village"); dessiner();
   }
   window.addEventListener("keydown", e => { if (fen && (e.key === "Escape" || e.key === "Esc")) { e.preventDefault(); e.stopImmediatePropagation(); fermer(); } }, true);
+
+  // ---------- l'écharpe du personnage (anneau doux autour du cou, avec un petit bout qui pend) ----------
+  function majEcharpe() {
+    try {
+      if (typeof joueur === "undefined" || !joueur || typeof THREE === "undefined") return;
+      const e = donnees(); if (!e) return;
+      const a = ARTICLES.find(x => x.echarpe && x.id === e.echarpe && (e.achats[x.id] || 0) > 0);
+      const actuelle = joueur.children.find(c => c.userData && c.userData.echarpe);
+      if (actuelle && a && actuelle.userData.echarpe === a.id) return;
+      if (actuelle) { joueur.remove(actuelle); actuelle.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+      if (!a) return;
+      const g = new THREE.Group(); g.userData.perso = true; g.userData.echarpe = a.id;
+      const mat = new THREE.MeshStandardMaterial({ color: a.echarpe.couleur, roughness: 0.9 });
+      const tour = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.09, 8, 16), mat); tour.rotation.x = Math.PI / 2; tour.position.y = 1.47; tour.scale.set(1, 0.9, 1);
+      const bout = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.34, 0.05), mat); bout.position.set(0.14, 1.28, 0.375); bout.rotation.z = 0.12;
+      tour.castShadow = bout.castShadow = true; g.add(tour); g.add(bout); joueur.add(g);
+    } catch (x) { /* rien */ }
+  }
+  setInterval(majEcharpe, 1500);   // revient si le personnage est rhabillé (personnage.js retire ses morceaux)
+  setTimeout(majEcharpe, 500);
 
   // ---------- la boussole des curieux ----------
   let hud = null;
