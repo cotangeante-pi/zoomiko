@@ -1977,9 +1977,13 @@ async function attaquerDuo(s, nomAtt, cibleId) {
   sonEffet("attaque-" + (at.element || "neutre"));
   s.act = "attaque"; s.t0 = performance.now() / 1000;
   const premiere = cibles[0] || ennemis[0];
+  // Codeur 337 : mêmes moments d'action que le combat simple (Super coup / Paré) ; le jet de précision est fait avant, puis réutilisé plus bas
+  const rateDuo = !!at.puissance && Math.random() * 100 >= at.precision;
+  const momentDuo = at.puissance && !rateDuo && window.MOMENTS && MOMENTS.actif() ? (s.cote === "moi" ? MOMENTS.coup(premiere.obj) : (premiere.cote === "moi" ? MOMENTS.parade(premiere.obj) : null)) : null;
   const saut = bondir(s.obj, premiere.obj.position);
   const fait = await effet("jouerAttaque", s.obj, premiere.obj, nomAtt);
   await saut;
+  const reussiDuo = momentDuo ? await momentDuo : false;
   verifCombat(cb);
   if (!fait) await pause(100);
   s.act = "repos";
@@ -1989,7 +1993,7 @@ async function attaquerDuo(s, nomAtt, cibleId) {
     majFichesDuo();
     return;
   }
-  if (Math.random() * 100 >= at.precision) { await dire("Raté !", 900); return; }
+  if (rateDuo) { await dire("Raté !", 900); return; }
   const elL = elementsDe(s.c.nom);
   const touches = [], bilan = [];
   for (const cible of cibles) {
@@ -1999,6 +2003,7 @@ async function attaquerDuo(s, nomAtt, cibleId) {
     let mult = stab * eff * (0.85 + Math.random() * 0.15) * multZone(nomAtt, cibles.length);
     if (typeof modifMeteo === "function" && cb.meteo) mult *= modifMeteo(at.element, cb.meteo);
     if (s.cote === "moi" && typeof bonusAmitie === "function") mult *= bonusAmitie(s.c).degats;
+    if (reussiDuo && window.MOMENTS) { if (s.cote === "moi") mult *= MOMENTS.BONUS; else if (cible === premiere) mult *= MOMENTS.PARE; }   // Codeur 337 : Super coup x 1,25 / Paré x 0,6 (zone : seulement la créature parée)
     const degatsDuo = Math.max(1, Math.floor(base * mult));
     cible.c.pv = Math.max(0, cible.c.pv - degatsDuo);
     try { if (window.SENSATION) SENSATION.coupClassique(cible.obj, degatsDuo, eff, s.obj, stats(cible.c).pv); } catch (e) { /* retours de coup : facultatifs */ }   // Codeur 290 (sensation.js)

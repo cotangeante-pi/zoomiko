@@ -33,7 +33,7 @@
 // Nouvelle partie : efface la sauvegarde (CLE) puis recharge la page.
 // Remarque : le CSS décale #info (en haut à droite) sous la mini-carte, elle-même sous ☰ et ?.
 
-var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverserY: false, inverserManette: false, qualite: "auto", fps: false, tactile: "auto", conseils: true, momentsAction: true, guideSonore: true, cris: true, texte: "normale", vitesseTexte: "normal", mouvementsReduits: false, daltonien: false, contraste: false, texteAere: false, approche: true, distanceCamera: "normale", densite: 0.7, voix: false, voixVitesse: "normale", voixNom: "" };
+var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverserY: false, inverserManette: false, qualite: "auto", fps: false, tactile: "auto", conseils: true, momentsAction: true, momentsFaciles: false, guideSonore: true, cris: true, texte: "normale", vitesseTexte: "normal", mouvementsReduits: false, daltonien: false, contraste: false, texteAere: false, approche: true, distanceCamera: "normale", densite: 0.7, voix: false, voixVitesse: "normale", voixNom: "" };
 
 (function () {
   var CLE_REG = "nouveau-jeu-reglages-1";
@@ -69,6 +69,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
         if (["auto", "oui", "non"].indexOf(o.tactile) >= 0) reglages.tactile = o.tactile;
         if (typeof o.conseils === "boolean") reglages.conseils = o.conseils;
         if (typeof o.momentsAction === "boolean") reglages.momentsAction = o.momentsAction;   // Codeur 334
+        if (typeof o.momentsFaciles === "boolean") reglages.momentsFaciles = o.momentsFaciles;   // Codeur 337
         if (typeof o.guideSonore === "boolean") reglages.guideSonore = o.guideSonore;
         if (typeof o.cris === "boolean") reglages.cris = o.cris;
         if (["normale", "grande", "tres-grande"].indexOf(o.texte) >= 0) reglages.texte = o.texte;
@@ -397,33 +398,45 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     if (page === "reglages") return u_pageReglages();
     if (page === "touches") return u_pageTouches();
     if (page === "nouvelle") return u_pageNouvelle();
+    if (page === "aide") return u_pageAide();
     var b = u_boiteVide();
     b.appendChild(u_el("h1", null, "Pause"));
     if (typeof window.photoProfil === "function" && window.photoProfil()) b.appendChild(u_el("img", { src: window.photoProfil(), alt: "Ma photo de profil", style: "width:64px;height:auto;border-radius:10px;border:3px solid #e2b23a;float:right;margin:-44px 0 0 8px" }));
     var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
     var premier = u_bouton(b, "Reprendre", window.fermerMenu, "u_v");
-    // Codeur 316 (évaluation 1, M4) : menu de débutant = 6 boutons principaux + « Plus » qui déplie tout le reste (rien ne disparaît)
+    // Codeur 316 (évaluation 1, M4) : menu de débutant, peu de boutons + « Plus » qui déplie le reste (rien ne disparaît)
+    // Codeur 336 (évaluation 4, E3) : « Quoi faire ? » remplace Objectifs / Mission rapide / Défis du jour / Grand défi / Journal(s) ; « Plus » = 12 entrées max, l'aide et la partie sont dans « Aide et partie »
     u_bouton(b, "Équipe", function () { page = "equipe"; u_dessiner(); });
-    var PRINCIPAUX = { ouvrirMesCreatures: 1, ouvrirCarnet: 1, ouvrirCarte: 1 };
+    var PRINCIPAUX = { ouvrirCarnet: 1, ouvrirCarte: 1 };
     var plusBt = null, reste = u_el("div", { id: "u_plus", "class": "u_plus" });
-    [["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Objectifs", "ouvrirObjectifs"], ["Mission rapide", "ouvrirMission"], ["Défis du jour", "ouvrirDefisDuJour"], ["Grand défi du jour", "ouvrirDefiDuJour"], ["Journal", "ouvrirJournal"], ["Journal de bord", "ouvrirJournalDeBord"], ["Trophées", "ouvrirTrophees"], ["Ce que je peux faire", "ouvrirDecouverte"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]].forEach(function (x) {
+    var pointDefis = (typeof window.defisJourRestants === "function" && window.defisJourRestants() > 0) ? " ●" : "";   // Codeur 331 : un point quand il reste des défis du jour
+    var ordre = [["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Quoi faire ?" + pointDefis, "ouvrirQuoiFaire"], ["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Trophées", "ouvrirTrophees"], ["Ce que je peux faire", "ouvrirDecouverte"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]];
+    PRINCIPAUX.ouvrirQuoiFaire = 1;
+    ordre.forEach(function (x) {
       if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return;   // balade tranquille : pas de combat, pas d'échange
       if (typeof window[x[1]] === "function") u_bouton(PRINCIPAUX[x[1]] ? b : reste, x[0], fermerPuis(function () { window[x[1]](); }));
     });
     u_bouton(b, "Réglages", function () { page = "reglages"; u_dessiner(); });
-    var pointDefis = (typeof window.defisJourRestants === "function" && window.defisJourRestants() > 0) ? " ●" : "";   // Codeur 331 : un point quand il reste des défis du jour
-    plusBt = u_bouton(b, plusOuvert ? "Moins ▲" : "Plus ▼" + pointDefis, function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "block" : "none"; plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼" + pointDefis; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
+    plusBt = u_bouton(b, plusOuvert ? "Moins ▲" : "Plus ▼", function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "block" : "none"; plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼"; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
     plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); plusBt.setAttribute("aria-controls", "u_plus");
     reste.style.display = plusOuvert ? "block" : "none"; b.appendChild(reste);
-    if (typeof window.generiqueDisponible === "function" && window.generiqueDisponible()) u_bouton(reste, "Revoir le générique", fermerPuis(function () { window.ouvrirGenerique(false); }));
-    if (typeof window.ouvrirAideIllustree === "function") u_bouton(reste, "Comment jouer", fermerPuis(function () { window.ouvrirAideIllustree(); }));
-    u_bouton(reste, "Guide", function () { try { window.open("GUIDE.html", "_blank"); } catch (e) { /* rien */ } });   // Codeur 134 : GUIDE.html dans un nouvel onglet
-    if (typeof window.ouvrirParents === "function") u_bouton(reste, "Pour les parents", fermerPuis(function () { window.ouvrirParents(); }));
-    u_bouton(reste, "Sauvegarder", function () {
+    u_bouton(reste, "Aide et partie", function () { page = "aide"; u_dessiner(); });
+    premier.focus();
+  }
+  function u_pageAide() {   // Codeur 336 : les entrées d'aide et de sauvegarde sorties de « Plus »
+    var b = u_boiteVide();
+    b.appendChild(u_el("h2", null, "Aide et partie"));
+    var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
+    var premier = u_bouton(b, "Retour", function () { page = "principal"; plusOuvert = true; u_dessiner(); }, "u_v");
+    if (typeof window.ouvrirAideIllustree === "function") u_bouton(b, "Comment jouer", fermerPuis(function () { window.ouvrirAideIllustree(); }));
+    u_bouton(b, "Guide", function () { try { window.open("GUIDE.html", "_blank"); } catch (e) { /* rien */ } });   // Codeur 134 : GUIDE.html dans un nouvel onglet
+    if (typeof window.ouvrirParents === "function") u_bouton(b, "Pour les parents", fermerPuis(function () { window.ouvrirParents(); }));
+    if (typeof window.generiqueDisponible === "function" && window.generiqueDisponible()) u_bouton(b, "Revoir le générique", fermerPuis(function () { window.ouvrirGenerique(false); }));
+    u_bouton(b, "Sauvegarder", function () {
       try { if (typeof sauver === "function") sauver(); u_aviser("Partie sauvegardée"); } catch (e) { u_aviser("Sauvegarde impossible"); }
     });
-    if (typeof window.ouvrirSauvegardeFichier === "function") u_bouton(reste, "Ma partie dans un fichier", fermerPuis(function () { window.ouvrirSauvegardeFichier(); }));
-    u_bouton(reste, "Nouvelle partie", function () { page = "nouvelle"; u_dessiner(); }, "u_r");
+    if (typeof window.ouvrirSauvegardeFichier === "function") u_bouton(b, "Ma partie dans un fichier", fermerPuis(function () { window.ouvrirSauvegardeFichier(); }));
+    u_bouton(b, "Nouvelle partie", function () { page = "nouvelle"; u_dessiner(); }, "u_r");
     premier.focus();
   }
   function u_pageNouvelle() {
@@ -552,6 +565,11 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     sma.value = reglages.momentsAction !== false ? "oui" : "non";
     sma.addEventListener("change", function () { reglages.momentsAction = sma.value === "oui"; u_ecrire(); });
     l.appendChild(sma); b.appendChild(l);
+    l = u_el("div", { "class": "u_ligne" }, "<label>Moments plus faciles (le bon moment dure plus longtemps)</label>");   // Codeur 337
+    var smf = u_el("select", { "data-r": "momentsFaciles" }, '<option value="non">Non</option><option value="oui">Oui</option>');
+    smf.value = reglages.momentsFaciles === true ? "oui" : "non";
+    smf.addEventListener("change", function () { reglages.momentsFaciles = smf.value === "oui"; u_ecrire(); });
+    l.appendChild(smf); b.appendChild(l);
     l = u_el("div", { "class": "u_ligne" }, "<label>Guide sonore (petit son près d'une créature rare, d'un objet caché ou d'un panneau)</label>");
     var sg = u_el("select", { "data-r": "guideSonore" }, '<option value="oui">Oui</option><option value="non">Non</option>');
     sg.value = reglages.guideSonore ? "oui" : "non";

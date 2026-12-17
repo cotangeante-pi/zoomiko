@@ -20,6 +20,10 @@
     { id: "violet", nom: "Halo violet", couleurs: [0xa57be8] },
     { id: "orange", nom: "Halo soleil", couleurs: [0xff9a3c] },
     { id: "arc", nom: "Halo arc-en-ciel", couleurs: [0xff5a5a, 0xffd23f, 0x5ad36a, 0x4aa8ff, 0xa57be8] },
+    // Codeur 335 : halos de la collection (médailles d'Explorateur et de Maître, collection.js) : pas donnés par les défis du jour
+    { id: "etoile", nom: "Halo étoilé", couleurs: [0xfff2a8, 0xf2c94c], coll: true },
+    { id: "perle", nom: "Halo perle", couleurs: [0xe8f4ff, 0xbfa6e8], coll: true },
+    { id: "argent", nom: "Halo argent", couleurs: [0xdfe3e8, 0x9aa6b2], coll: true },
   ];
   const css = (n) => "#" + n.toString(16).padStart(6, "0");
   const fond = (h) => h.couleurs.length > 1 ? "conic-gradient(" + h.couleurs.concat([h.couleurs[0]]).map(css).join(",") + ")" : css(h.couleurs[0]);
@@ -63,7 +67,7 @@
     { type: "arene", ok: () => !balade() && areneOuverte(), faire: (r, n) => ({ but: 1, texte: "Gagne 1 match d'arène.", pieces: pieces(n, 1.4) }) },
     { type: "grandir", ok: () => true, faire: (r, n) => ({ but: 1, texte: "Fais grandir une créature d'un niveau (combats, arène ou potion).", pieces: pieces(n, 0.9) }) },
     { type: "carnet", ok: () => true, faire: (r, n) => { const but = n < 8 ? 2 : 3; return { but, texte: "Découvre " + but + " nouvelles créatures dans le carnet.", pieces: pieces(n, 1) }; } },
-    { type: "photo", ok: () => true, faire: (r, n) => ({ but: 2, texte: "Prends 2 photos de créatures (touche P, tout près d'elles).", pieces: pieces(n, 0.9) }) },
+    { type: "photo", ok: () => true, faire: (r, n) => ({ but: 2, texte: "Prends 2 photos de créatures (tout près d'elles).", pieces: pieces(n, 0.9) }) },
     { type: "fruits", ok: () => true, faire: (r, n) => ({ but: 4, texte: "Cueille 4 fruits dans les arbres fruitiers.", pieces: pieces(n, 0.8) }) },
     { type: "peche", ok: () => eau(), faire: (r, n) => ({ but: 1, texte: "Pêche une créature (étang, plage ou trou dans la glace).", pieces: pieces(n, 0.9) }) },
   ];
@@ -73,6 +77,17 @@
     const pris = [];
     while (pris.length < 3 && dispo.length) pris.push(dispo.splice(Math.floor(r() * dispo.length), 1)[0]);
     return pris.map(m => Object.assign({ type: m.type, prog: 0, ok: false }, m.faire(r, n)));
+  }
+
+  // Codeur 335 : le défi photo dit comment prendre la photo selon l'appareil (le texte sauvegardé reste neutre, la phrase est refaite à l'affichage)
+  function tactile() {
+    try { if (typeof window.estTactile === "function") return !!window.estTactile(); } catch (e) { /* rien */ }
+    return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  }
+  function texteDe(d) {
+    if (d.type !== "photo") return d.texte;
+    let k = "P"; try { k = TOUCHES.k("photo") || "P"; } catch (e) { /* rien */ }
+    return "Prends " + d.but + " photos de créatures, tout près d'elles " + (tactile() ? "(bouton rond « P photo » à l'écran)." : "(touche " + k + ").");
   }
 
   // ---------- état sauvegardé ----------
@@ -152,25 +167,25 @@
       if (s.serie >= 2) phrase = " " + s.serie + " jours de suite !";
     }
     try { if (typeof sonEffet === "function") sonEffet("piece"); } catch (e) { /* rien */ }
-    try { if (typeof ajouterAuJournal === "function") ajouterAuJournal("Défi du jour réussi : " + d.texte); } catch (e) { /* rien */ }
+    try { if (typeof ajouterAuJournal === "function") ajouterAuJournal("Défi du jour réussi : " + texteDe(d)); } catch (e) { /* rien */ }
     let bonus = "";
     if (!p.bonus && p.defis.every(x => x.ok)) {
       p.bonus = true;
       const gain = 50; partie.pieces += gain;
       try { if (typeof compter === "function") compter(partie, "piecesGagnees", gain); } catch (e) { /* rien */ }
-      const nouveau = HALOS.find(h => !p.halos.includes(h.id));
+      const nouveau = HALOS.find(h => !h.coll && !p.halos.includes(h.id));
       if (nouveau) { p.halos.push(nouveau.id); p.halo = nouveau.id; bonus = " Les 3 défis sont finis : +" + gain + " pièces et un nouveau « " + nouveau.nom + " » pour ton compagnon !"; }
       else bonus = " Les 3 défis sont finis : +" + gain + " pièces de plus !";
       try { if (typeof ajouterAuJournal === "function") ajouterAuJournal("Les 3 défis du jour sont réussis." + (nouveau ? " Nouveau : " + nouveau.nom + "." : "")); } catch (e) { /* rien */ }
     }
-    annoncer("Défi réussi !", d.texte + " +" + d.pieces + " pièces." + phrase + bonus, false);
+    annoncer("Défi réussi !", texteDe(d) + " +" + d.pieces + " pièces." + phrase + bonus, false);
     try { sauver(); } catch (e) { /* rien */ }
     poserHalo();
   }
 
   // ---------- petite notification ----------
   let toast = null, toastT = 0;
-  function annoncer(titre, texte, doux) {
+  function afficherToast(titre, texte, doux) {
     try {
       if (!toast) { toast = document.createElement("div"); toast.id = "defis-toast"; toast.setAttribute("role", "status"); document.body.appendChild(toast); }
       toast.className = doux ? "doux" : "";
@@ -180,8 +195,20 @@
       clearTimeout(toastT); toastT = setTimeout(() => { toast.style.display = "none"; }, doux ? 5500 : 6500);
     } catch (e) { /* rien */ }
   }
+  function annoncer(titre, texte, doux) {   // Codeur 335 : passe par la file des messages courts (file-messages.js) : chaque message à son tour, sans en perdre
+    const F = window.FILE_MESSAGES;
+    if (F && F.enfiler) F.enfiler(() => afficherToast(titre, texte, doux), 3200, () => { if (toast) toast.style.display = "none"; }, titre + texte);
+    else afficherToast(titre, texte, doux);
+  }
 
   // ---------- halo du compagnon ----------
+  function donnerHalo(id) {   // Codeur 335 : appelé par collection.js ; renvoie le nom du halo s'il est nouveau, sinon null
+    const p = lire(), h = HALOS.find(x => x.id === id); if (!p || !h || p.halos.includes(id)) return null;
+    p.halos.push(id); if (!p.halo) p.halo = id;
+    try { sauver(); } catch (e) { /* rien */ }
+    poserHalo(); if (fenetre) { try { fenetre.rafraichir(); } catch (e) { /* rien */ } }
+    return h.nom;
+  }
   function poserHalo() {
     try {
       if (typeof compagnon === "undefined" || !compagnon || !compagnon.objet || typeof THREE === "undefined") return;
@@ -244,10 +271,10 @@
       p.defis.forEach(d => {
         const l = t_el("div", "t-ligne dj-l" + (d.ok ? " dj-ok" : ""));
         l.innerHTML = '<span class="dj-i" aria-hidden="true">' + (d.ok ? "&#10004;" : "&#9733;") + '</span><div class="t-txt"><div class="dj-t"></div><div class="dj-b" role="progressbar" aria-valuemin="0" aria-valuemax="' + d.but + '" aria-valuenow="' + d.prog + '"><i style="width:' + Math.round(100 * d.prog / d.but) + '%"></i></div></div><div class="dj-r"><b>' + d.prog + " / " + d.but + "</b><br>" + (d.ok ? "fait !" : "+" + d.pieces + " pièces") + "</div>";
-        l.querySelector(".dj-t").textContent = d.texte;
+        l.querySelector(".dj-t").textContent = texteDe(d);
         boite.appendChild(l);
       });
-      const hl = HALOS.find(h => !p.halos.includes(h.id));
+      const hl = HALOS.find(h => !h.coll && !p.halos.includes(h.id));
       boite.appendChild(t_el("div", "t-msg", nOk === 3 ? "&#127881; Les 3 défis sont finis ! Reviens demain pour 3 nouveaux défis." : "Bonus : finis les 3 défis pour gagner 50 pièces" + (hl ? " et un nouveau halo pour ton compagnon." : ".")));
       boite.appendChild(t_el("div", "t-msg", texteSerie(p)));
       // les halos du compagnon
@@ -289,7 +316,7 @@
 
   window.ouvrirDefisDuJour = ouvrir;
   window.defisJourRestants = restants;
-  window.DEFIS_DU_JOUR = { etat: lire, tirer, HALOS, releve };
+  window.DEFIS_DU_JOUR = { etat: lire, tirer, HALOS, releve, donnerHalo, texteDe };
   CSS(); envelopper();
   setInterval(() => { try { releve(); } catch (e) { console.error(e); } }, 1000);
 })();

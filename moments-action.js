@@ -3,7 +3,7 @@
 //     = « Super coup ! » (dégâts x 1,25). Raté : dégâts normaux, aucune pénalité.
 //   Parade : quand l'adversaire attaque, un « ! » et un anneau apparaissent sur MA créature ; bon moment = « Paré ! » (dégâts x 0,6).
 //   Fenêtre : 0,4 s (±0,2 s autour de la fermeture de l'anneau). Un seul essai par moment (taper dix fois ne sert à rien).
-//   Réglage : reglages.momentsAction (Réglages, « Moments d'action »), activé par défaut. L'arène (temps réel) et le duo n'utilisent pas ce fichier.
+//   Réglage : reglages.momentsAction (Réglages, « Moments d'action »), activé par défaut. Codeur 337 : le duo utilise aussi ce fichier ; l'arène a son « Esquive parfaite » (arene.js, REG.momentParfait) ; reglages.momentsFaciles = fenêtre x 1,6 ; mot « Maintenant ! » + sons.
 // API : MOMENTS.actif(), MOMENTS.coup(objetCible) -> Promise<bool>, MOMENTS.parade(objetCreature) -> Promise<bool>, MOMENTS.etat() (essais).
 "use strict";
 (function () {
@@ -14,6 +14,20 @@
   function actif() {
     try { return typeof reglages === "undefined" || reglages.momentsAction !== false; } catch (e) { return true; }
   }
+  // Codeur 337 : aide « Moments plus faciles » : fenêtre x 1,6
+  function facile() { try { return typeof reglages !== "undefined" && reglages.momentsFaciles === true; } catch (e) { return false; } }
+  function fenetre() { return DEMI * (facile() ? 1.6 : 1); }
+  // petits sons doux (SONS.ajouterEffet) : « ting » à l'entrée dans la fenêtre, « ting-ting » quand c'est réussi, esquive parfaite en arène
+  var sonsPrets = false;
+  function sons() {
+    if (sonsPrets || typeof SONS === "undefined" || !SONS.ajouterEffet || !SONS.outils) return;
+    sonsPrets = true;
+    var hz = function (n) { return 440 * Math.pow(2, (n - 69) / 12); };
+    SONS.ajouterEffet("moment-ting", function (t) { SONS.outils().osc("sine", hz(84), t, 0.14, 0.06); });
+    SONS.ajouterEffet("moment-reussi", function (t) { var O = SONS.outils(); O.osc("sine", hz(84), t, 0.16, 0.07); O.osc("sine", hz(91), t + 0.09, 0.22, 0.07); });
+    SONS.ajouterEffet("esquive-parfaite", function (t) { var O = SONS.outils(); O.osc("sine", hz(79), t, 0.14, 0.07); O.osc("sine", hz(86), t + 0.08, 0.16, 0.07); O.osc("sine", hz(91), t + 0.16, 0.24, 0.06); });
+  }
+  function jouer(nom) { try { sons(); if (typeof sonEffet === "function") sonEffet(nom); } catch (e) { /* pas de son */ } }
   function css() {
     if (document.getElementById("ma_css")) return;
     var s = document.createElement("style"); s.id = "ma_css";
@@ -27,10 +41,12 @@
       ".ma-anneau.ma-fini{opacity:.25}" +
       ".ma-signe{position:absolute;transform:translate(-50%,-100%);font:900 44px/1 system-ui,sans-serif;color:#fff;background:#2f8fd8;border:4px solid #fff;border-radius:50%;width:58px;height:58px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:ma-saut .5s ease-in-out infinite alternate}" +
       ".ma-signe.ma-bon{background:#3fb95a}" +
+      ".ma-now{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:900 min(40px,8vw)/1 system-ui,sans-serif;color:#fff;background:#2e9e4a;border:4px solid #fff;border-radius:30px;padding:8px 16px;box-shadow:0 4px 12px rgba(0,0,0,.4);display:none}" +
+      ".ma-now.ma-vu{display:block}" +
       "@keyframes ma-saut{from{margin-top:0}to{margin-top:-8px}}" +
       ".ma-texte{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:900 34px/1 system-ui,sans-serif;color:#fff7c2;-webkit-text-stroke:2px #2c5f2e;paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.4);animation:ma-monte 1s ease-out forwards}" +
       "@keyframes ma-monte{0%{opacity:0;margin-top:14px}15%{opacity:1}100%{opacity:0;margin-top:-34px}}" +
-      "@media (max-height:520px){.ma-cible,.ma-anneau{width:64px;height:64px;margin:-32px 0 0 -32px}.ma-signe{width:44px;height:44px;font-size:32px}.ma-texte{font-size:26px}}";
+      "@media (max-height:520px){.ma-now{font-size:min(28px,7vw);padding:5px 12px}.ma-cible,.ma-anneau{width:64px;height:64px;margin:-32px 0 0 -32px}.ma-signe{width:44px;height:44px;font-size:32px}.ma-texte{font-size:26px}}";
     document.head.appendChild(s);
   }
   // position à l'écran d'une créature de combat : centre du corps et dessus de la tête
@@ -56,7 +72,7 @@
   function lancer(genre, objet) {
     if (!actif() || !objet || cours) return Promise.resolve(false);
     css();
-    var T = (genre === "parade" ? PARADE : COUP) * 1000, D = DEMI * 1000;
+    var T = (genre === "parade" ? PARADE : COUP) * 1000, D = fenetre() * 1000;
     var pos = ecran(objet);
     var zone = document.createElement("div"); zone.className = "ma-zone"; zone.setAttribute("aria-hidden", "true");
     var cible = document.createElement("div"); cible.className = "ma-cible"; cible.style.left = pos.x + "px"; cible.style.top = pos.y + "px";
@@ -67,9 +83,11 @@
       signe = document.createElement("div"); signe.className = "ma-signe"; signe.textContent = "!";
       signe.style.left = pos.x + "px"; signe.style.top = pos.yh + "px"; zone.appendChild(signe);
     }
+    var now = document.createElement("div"); now.className = "ma-now"; now.textContent = "Maintenant !";   // Codeur 337 : le mot dans la fenêtre
+    var demi = Math.min(150, innerWidth / 2 - 6); now.style.left = Math.max(demi, Math.min(innerWidth - demi, pos.x)) + "px"; now.style.top = Math.min(innerHeight - 40, pos.y + 90) + "px"; zone.appendChild(now);
     document.body.appendChild(zone);
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* rien */ }
-    var t0 = performance.now(), fin = false, raf = 0, reussi = false, essaye = false, minuteur = 0;
+    var t0 = performance.now(), entree = false, fin = false, raf = 0, reussi = false, essaye = false, minuteur = 0;
     var m = { genre: genre, ok: false };
     function maj() {
       if (fin) return;
@@ -77,6 +95,8 @@
       var s = 1 + Math.max(0, (T - t) / T) * 1.9;            // 2,9 -> 1
       an.style.transform = "scale(" + s.toFixed(3) + ")";
       var dedans = t >= T - D && t <= T + D;
+      now.classList.toggle("ma-vu", dedans && !essaye);
+      if (dedans && !essaye && !entree) { entree = true; jouer("moment-ting"); }
       an.classList.toggle("ma-bon", dedans && !essaye); if (signe) signe.classList.toggle("ma-bon", dedans && !essaye);
       raf = requestAnimationFrame(maj);
     }
@@ -87,9 +107,9 @@
       if (t >= T - D && t <= T + D) {
         reussi = true; m.ok = true;
         texte(zone, genre === "parade" ? "Paré !" : "Super coup !", pos.x, pos.yh);
-        an.classList.add("ma-bon");
+        an.classList.add("ma-bon"); now.classList.remove("ma-vu"); jouer("moment-reussi");
         terminer(450);
-      } else { an.classList.add("ma-fini"); an.classList.remove("ma-bon"); }
+      } else { an.classList.add("ma-fini"); an.classList.remove("ma-bon"); now.classList.remove("ma-vu"); }
     }
     var onPtr = function (e) { if (surUI(e.target)) return; toucher(); };
     var onKey = function (e) {
@@ -120,6 +140,6 @@
     parade: function (creature) { return lancer("parade", creature); },
     arreter: arreter,
     etat: function () { return cours ? { genre: cours.genre, depuis: performance.now() - cours.t0, T: cours.T, D: cours.D } : null; },
-    BONUS: BONUS, PARE: PARE, FENETRE: DEMI * 2,
+    BONUS: BONUS, PARE: PARE, get FENETRE() { return fenetre() * 2; }, facile: facile, jouer: jouer,
   };
 })();

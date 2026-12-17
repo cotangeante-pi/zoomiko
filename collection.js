@@ -7,10 +7,14 @@
 
 const COL_ELEMENTS = ["Feu", "Eau", "Plante", "Pierre", "Terre", "Air", "Électrique", "Métal", "Glace"];
 const COL_PAL_ZONE = [   // [clé, part des créatures de la zone, "v" vues / "c" attrapées, récompense]
-  ["v25", .25, "v", { pieces: 20 }], ["v50", .5, "v", { pieces: 30, paniers: 2 }], ["v100", 1, "v", { pieces: 100, paniers: 3, medaille: "Explorateur" }], ["c50", .5, "c", { pieces: 60, paniers: 3, medaille: "Dresseur" }]
+  ["v25", .25, "v", { pieces: 30 }], ["v50", .5, "v", { pieces: 50, paniers: 2 }], ["v100", 1, "v", { pieces: 150, paniers: 3, medaille: "Explorateur", halo: true }], ["c50", .5, "c", { pieces: 100, paniers: 3, medaille: "Dresseur" }]
 ];
-const COL_PAL_EL = [[5, { paniers: 2 }], [15, { pieces: 40 }], [30, { pieces: 100, paniers: 3, medaille: "Maître" }]];
-const COL_REC_FAMILLE = { pieces: 15 };
+// Codeur 335 (évaluation 4, chantier 7) : récompenses plus généreuses, du même ordre que les défis du jour (25 à 70 pièces par défi) : petit palier ~ 1 défi, grand palier ~ 2 à 3 défis,
+// et des récompenses pour le plaisir : une médaille « Explorateur » (zone 100 % vue) ou « Maître » (30 créatures d'un élément) donne aussi un halo pour le compagnon (halos de defis-du-jour.js).
+const COL_PAL_EL = [[5, { pieces: 30, paniers: 2 }], [15, { pieces: 70, paniers: 2 }], [30, { pieces: 150, paniers: 3, medaille: "Maître", halo: true }]];
+const COL_REC_FAMILLE = { pieces: 40 };
+const COL_HALO_ZONE = ["arc", "or", "violet", "rose", "vert", "ciel", "orange", "perle", "argent", "etoile"];   // halo de la médaille de zone : selon le rang de la zone
+const COL_HALO_EL = { "Feu": "orange", "Eau": "ciel", "Plante": "vert", "Électrique": "or", "Air": "rose", "Glace": "perle", "Métal": "argent", "Pierre": "violet", "Terre": "etoile" };
 let col_familles = null, col_minuteur = null, col_essais = 0;
 
 function col_nomsFamilles() {   // familles de 2 formes ou plus : [{ id (forme de base), noms: [...] }]
@@ -28,17 +32,25 @@ function col_elementsDe(c) { return c.elements || [c.element]; }
 function col_plus(txt, r) {   // « +20 pièces, +2 paniers »
   const l = []; if (r.pieces) l.push("+" + r.pieces + " pièces"); if (r.paniers) l.push("+" + r.paniers + " paniers"); return l.join(", ");
 }
-function col_zoneDe(nom, zs) { const z = zs.find(x => x.noms.indexOf(nom) >= 0); return z ? z.nom : null; }
+function col_zoneDe(nom, zs) { const l = zs.filter(x => x.noms.indexOf(nom) >= 0), z = l.find(x => col_ouverte(x.id)) || l[0]; return z ? z.nom : null; }
+function col_ouverte(zoneId) {   // la zone est-elle ouverte ? (portes de monde-plus.js, en lecture seule ; sans ce fichier tout est ouvert)
+  try {
+    const M = window.MONDE_PLUS; if (!M || !M.PORTES || !M.PORTES[zoneId]) return true;
+    const d = partie && partie.monde2; if (d && d.ouvertes && d.ouvertes[zoneId]) return true;
+    return !!M.calculerOuvert(zoneId);
+  } catch (e) { return true; }
+}
+function col_haloNom(id) { try { const h = window.DEFIS_DU_JOUR.HALOS.find(x => x.id === id); return h ? h.nom : null; } catch (e) { return null; } }
 
 // Tous les paliers : { id, type, titre, cur, need, rec, medaille, indice() }
 function col_tout() {
   const out = [], zs = k_zonesListe(), ici = k_zoneIci();
-  zs.forEach(z => {
+  zs.forEach((z, iz) => {
     const n = z.noms.length; if (!n) return;
     const v = z.noms.filter(x => k_etat(x) >= 1).length, c = z.noms.filter(x => k_etat(x) === 2).length;
     COL_PAL_ZONE.forEach(([cle, part, mode, rec]) => {
       const need = Math.max(1, Math.ceil(n * part)), cur = mode === "v" ? v : c;
-      out.push({ id: "z:" + z.id + ":" + cle, type: "zone", zone: z.id, ici: z.id === ici, cle, titre: (part === 1 ? "Toutes" : Math.round(part * 100) + " %") + (mode === "v" ? " des créatures vues" : " des créatures attrapées") + " : " + z.nom, cur: Math.min(cur, need), need, rec, medaille: rec.medaille,
+      out.push({ id: "z:" + z.id + ":" + cle, type: "zone", zone: z.id, ici: z.id === ici, cle, halo: rec.halo ? COL_HALO_ZONE[iz % COL_HALO_ZONE.length] : null, titre: (part === 1 ? "Toutes" : Math.round(part * 100) + " %") + (mode === "v" ? " des créatures vues" : " des créatures attrapées") + " : " + z.nom, cur: Math.min(cur, need), need, rec, medaille: rec.medaille,
         indice: () => {
           const reste = z.noms.filter(x => mode === "v" ? k_etat(x) < 1 : k_etat(x) < 2);
           const vue = mode === "c" ? reste.find(x => k_etat(x) === 1) : null;
@@ -49,9 +61,9 @@ function col_tout() {
   COL_ELEMENTS.forEach(el => {
     const toutes = CREATURES.filter(c => col_elementsDe(c).includes(el)), cur = toutes.filter(c => k_etat(c.nom) === 2).length;
     COL_PAL_EL.forEach(([need, rec]) => {
-      out.push({ id: "e:" + el + ":" + need, type: "element", el, titre: "Attrape " + need + " créatures " + el, cur: Math.min(cur, need), need, rec, medaille: rec.medaille ? rec.medaille + " " + el : null,
+      out.push({ id: "e:" + el + ":" + need, type: "element", el, titre: "Attrape " + need + " créatures " + el, cur: Math.min(cur, need), need, rec, halo: rec.halo ? COL_HALO_EL[el] || "or" : null, medaille: rec.medaille ? rec.medaille + " " + el : null,
         indice: () => {
-          const rest = toutes.filter(c => k_etat(c.nom) < 2), vue = rest.find(c => k_etat(c.nom) === 1);
+          const rest0 = toutes.filter(c => k_etat(c.nom) < 2), ouv = rest0.filter(c => zs.some(z => z.noms.indexOf(c.nom) >= 0 && col_ouverte(z.id))), rest = ouv.length ? ouv : rest0, vue = rest.find(c => k_etat(c.nom) === 1);
           if (vue) { const z = col_zoneDe(vue.nom, zs); return "Tu as vu " + vue.nom + (z ? " (" + z + ")" : "") + " : attrape-la."; }
           const c0 = rest[0], z = c0 && col_zoneDe(c0.nom, zs);
           return z ? "Une créature " + el + " vit dans : " + z + "." : "Explore pour trouver des créatures " + el + ".";
@@ -80,15 +92,18 @@ function col_atteint(p) { return p.cur >= p.need; }
 function collectionVerifier() {
   try {
     if (!partie || typeof CREATURES === "undefined" || typeof k_etat !== "function") return;
-    const fait = col_fait(), nouveaux = col_tout().filter(p => col_atteint(p) && !fait[p.id]);
-    if (!nouveaux.length) return;
+    const fait = col_fait(), tout = col_tout(), nouveaux = tout.filter(p => col_atteint(p) && !fait[p.id]);
+    // halos des médailles déjà gagnées (une seule fois chacun, aussi pour les paliers donnés avant ce changement)
+    const hdon = partie.collection.hdon = partie.collection.hdon || {}, halos = [];
+    tout.forEach(p => { if (p.halo && col_atteint(p) && !hdon[p.id]) { hdon[p.id] = true; let nom = null; try { nom = window.DEFIS_DU_JOUR.donnerHalo(p.halo); } catch (e) { /* rien */ } if (nom) halos.push(nom); } });
+    if (!nouveaux.length) { if (halos.length) { sauver(); if (typeof messageTemporaire === "function") messageTemporaire("🏅 Collection : nouveau halo pour ton compagnon : « " + halos[0] + " » !", 5000); } return; }
     const premier = !partie.collection.vu;   // 1re vérification de cette sauvegarde : les paliers déjà atteints sont donnés d'un coup
     partie.collection.vu = true;
     let pieces = 0, paniers = 0;
     nouveaux.forEach(p => { fait[p.id] = true; pieces += p.rec.pieces || 0; paniers += p.rec.paniers || 0; });
     partie.pieces = (partie.pieces || 0) + pieces; partie.paniers = (partie.paniers || 0) + paniers;
     sauver();
-    const gain = col_plus("", { pieces, paniers });
+    const gain = col_plus("", { pieces, paniers }) + (halos.length ? ", halo « " + halos[0] + " »" : "");
     let txt;
     if (premier && nouveaux.length > 2) txt = "🏅 Collection : tu avais déjà " + nouveaux.length + " paliers ! " + gain;
     else {
@@ -104,12 +119,27 @@ function collectionPlusTard() {   // appelé quand une créature est vue / attra
   clearTimeout(col_minuteur); col_minuteur = setTimeout(collectionVerifier, 1800);
 }
 
-// Le palier le plus proche à atteindre (reste le plus petit ; à égalité, la zone où l'on est, puis le plus petit palier)
+// Le palier le plus proche à atteindre, mais seulement parmi ceux qu'on peut finir MAINTENANT (zones ouvertes) :
+// d'abord ceux de la zone où l'on est, puis les autres zones ouvertes ; dans chaque groupe, le plus petit reste, puis le plus petit palier.
+// Jamais une créature d'une zone encore fermée tant qu'un objectif ouvert existe (sinon, en dernier recours, l'ancien choix).
+function col_acces(p, zs, ici) {   // { ok: faisable avec les zones ouvertes, ici: une des créatures à trouver vit dans la zone actuelle }
+  const zonesDe = nom => zs.filter(z => z.noms.indexOf(nom) >= 0);
+  const dispo = nom => { const l = zonesDe(nom); return !l.length || l.some(z => col_ouverte(z.id)); };
+  const dansIci = nom => zonesDe(nom).some(z => z.id === ici && col_ouverte(z.id));
+  if (p.type === "zone") return { ok: col_ouverte(p.zone), ici: p.zone === ici };
+  if (p.type === "famille") { const m = p.fam.noms.filter(n => k_etat(n) < 2); return { ok: m.every(dispo), ici: m.some(dansIci) }; }
+  const rest = CREATURES.filter(c => col_elementsDe(c).includes(p.el) && k_etat(c.nom) < 2 && dispo(c.nom));
+  return { ok: p.cur + rest.length >= p.need, ici: rest.some(c => dansIci(c.nom)) };
+}
 function col_prochain() {
+  const zs = k_zonesListe(), ici = k_zoneIci();
   const l = col_tout().filter(p => !col_atteint(p) && !(p.type === "famille" && p.cur < 1));
   if (!l.length) return null;
-  l.sort((a, b) => (a.need - a.cur) - (b.need - b.cur) || (b.ici ? 1 : 0) - (a.ici ? 1 : 0) || a.need - b.need);
-  return l[0];
+  l.forEach(p => { p.acces = col_acces(p, zs, ici); });
+  const ouverts = l.filter(p => p.acces.ok);
+  const liste = ouverts.length ? ouverts : l;
+  liste.sort((a, b) => (b.acces.ici ? 1 : 0) - (a.acces.ici ? 1 : 0) || (a.need - a.cur) - (b.need - b.cur) || a.need - b.need);
+  return liste[0];
 }
 function col_barre(cur, need) { return `<span class="c_bar" role="img" aria-label="${cur} sur ${need}"><i style="width:${Math.round(100 * cur / Math.max(1, need))}%"></i></span>`; }
 function col_css() {
@@ -134,7 +164,7 @@ function collectionBandeau() {
   try {
     if (!partie) return ""; col_css();
     const p = col_prochain(); if (!p) return `<div id="c_obj">🏅 <b>Tous les objectifs sont atteints !</b></div>`;
-    return `<div id="c_obj">🎯 <b>Prochain objectif :</b> ${p.titre} ${col_barre(p.cur, p.need)} <b>${p.cur}/${p.need}</b><small>${p.indice()} Récompense : ${col_plus("", p.rec)}${p.etoile ? " + ⭐" : ""}${p.medaille ? " + médaille « " + p.medaille + " »" : ""}</small></div>`;
+    return `<div id="c_obj">🎯 <b>Prochain objectif :</b> ${p.titre} ${col_barre(p.cur, p.need)} <b>${p.cur}/${p.need}</b><small>${p.indice()} Récompense : ${col_plus("", p.rec)}${p.etoile ? " + ⭐" : ""}${p.medaille ? " + médaille « " + p.medaille + " »" : ""}${p.halo && col_haloNom(p.halo) ? " + halo « " + col_haloNom(p.halo) + " »" : ""}</small></div>`;
   } catch (e) { return ""; }
 }
 function collectionHtml() {
@@ -148,13 +178,13 @@ function collectionHtml() {
       const ps = tout.filter(p => p.type === "zone" && p.zone === z.id); if (!ps.length) return;
       const v = z.noms.filter(x => k_etat(x) >= 1).length, med = collectionMedailles(z.id).map(m => `<span class="c_med">🏅 ${m}</span>`).join(" ");
       h += `<div class="c_ligne"><b>${z.nom}</b>${col_barre(v, z.noms.length)} <span>${v}/${z.noms.length} vues</span> ${med}</div><div class="c_ligne">` +
-        ps.map(p => `<span class="c_pal ${col_atteint(p) ? "ok" : ""}" title="${col_plus("", p.rec)}">${col_atteint(p) ? "✓ " : ""}${p.cle.charAt(0) === "c" ? "attrapées " : "vues "}${p.cle.slice(1)} % · ${col_plus("", p.rec)}</span>`).join(" ") + `</div>`;
+        ps.map(p => `<span class="c_pal ${col_atteint(p) ? "ok" : ""}" title="${col_plus("", p.rec)}">${col_atteint(p) ? "✓ " : ""}${p.cle.charAt(0) === "c" ? "attrapées " : "vues "}${p.cle.slice(1)} % · ${col_plus("", p.rec)}${p.halo ? " · halo" : ""}</span>`).join(" ") + `</div>`;
     });
     h += `</div><div class="c_sec"><h3>Éléments</h3>`;
     COL_ELEMENTS.forEach(el => {
       const ps = tout.filter(p => p.type === "element" && p.el === el), cur = ps[0].cur, rep = ps.find(p => !col_atteint(p));
       h += `<div class="c_ligne"><b>${typeof pastille === "function" ? pastille(el) : el}</b>${col_barre(rep ? rep.cur : 1, rep ? rep.need : 1)} <span>${rep ? rep.cur + "/" + rep.need + " attrapées" : "tout fait !"}</span> ` +
-        ps.map(p => `<span class="c_pal ${col_atteint(p) ? "ok" : ""}" title="${col_plus("", p.rec)}">${col_atteint(p) ? "✓ " : ""}${p.need}${p.medaille ? " 🏅" : ""}</span>`).join(" ") + `</div>`;
+        ps.map(p => `<span class="c_pal ${col_atteint(p) ? "ok" : ""}" title="${col_plus("", p.rec)}">${col_atteint(p) ? "✓ " : ""}${p.need}${p.medaille ? " 🏅" : ""}${p.halo ? " ✨" : ""}</span>`).join(" ") + `</div>`;
     });
     h += `</div><div class="c_sec"><h3>Familles complètes : ⭐ ${complets} / ${fams.length}</h3><p class="k_hab_cle">Attrape toutes les formes d'une famille pour gagner son étoile (${col_plus("", COL_REC_FAMILLE)}).</p>`;
     fams.filter(p => p.cur >= 1).sort((a, b) => (col_atteint(b) - col_atteint(a)) || (b.cur / b.need - a.cur / a.need)).forEach(p => {

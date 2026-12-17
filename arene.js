@@ -61,6 +61,7 @@
     vsOrdinaire: { Titanor: { inflige: 0.8, subi: 2.2 } },   // Codeur 319 : multiplicateurs de dégâts de Titanor face aux créatures ordinaires (pas face aux Majestueux / Supergiga : son 1 contre 1 ne bouge pas)
     groupeGros: { 2: { inflige: 1, subi: 1 }, 3: { inflige: 0.6, subi: 2 } },   // Codeur 326 : 0,65 -> 0,6 (3 Majestueux ensemble 89 % -> ~80-84 %) ; Codeur 319 : multiplicateurs de dégâts infligés / subis par une grosse créature (Majestueux / Supergiga) selon le nombre de grosses dans son équipe (2, 3) ; 1 = rien
     mixte: { actif: true, portee: 13, poing: 1.0, eclair: 0.75, plafondColossium: 14, saut: { 3: 0.5, 4: 0.5 } },   // Codeur 310 : Supergiga : actif = faux : retour à l'ancien comportement (poing seul, 9 m ; pour comparer en simulation) ; portée de l'éclair (m), multiplicateurs de dégâts du poing / de l'éclair (avant : le seul coup était de près, x1) ; taille max de Colossium en arène (m) (9 m pour les autres)
+    momentParfait: { actif: true, superGain: 10, ralenti: 0.2, echelle: 0.4 },   // Codeur 337 : « Esquive parfaite ! » : seulement pour la créature DU JOUEUR (jamais les bots ni les simulations) : un coup qui tombe pendant ton esquive = aucun dégât, +10 de super, ralenti visuel de 0,2 s (vitesse x 0,4)
     vueFurtif: 3.4,       // Codeur 287 : un créature « invisible » (voile, embuscade) n'est vue par l'IA ennemie que de moins de 3,4 m (on voit le buisson bouger)
   };
   const SUPER_DE = { "Feu": "onde", "Eau": "onde", "Glace": "onde", "Plante": "nova", "Terre": "nova", "Air": "nova", "Électrique": "eclair", "Pierre": "charge", "Métal": "charge", "Neutre": "nova" };
@@ -878,7 +879,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       if (!fin) for (const e of M.tous) {
         if (e.ko || e.equipe === p.f.equipe || p.touche[e.id]) continue;
         if (Math.hypot(p.x - e.x, p.z - e.z) < p.rayon + e.r * 0.85) {
-          if (e.inv > 0) continue;
+          if (e.inv > 0) { esquiveParfaite(e); continue; }   // Codeur 337
           p.touche[e.id] = true;
           const n = Math.hypot(p.vx, p.vz) || 1;
           blesser(p.f, e, p.mult);
@@ -912,8 +913,20 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (M.ng.v[eq] === undefined) M.ng.v[eq] = M.slots[eq].filter(sl => sl.relais[0] && gros(sl.relais[0])).length;
     return M.ng.v[eq];
   }
+  // Codeur 337 : « Esquive parfaite ! » : un coup tombe pendant l'esquive (pas l'invulnérabilité d'entrée ni de charge) de la créature du JOUEUR. Une fois par esquive, aucun effet pour les bots / simulations.
+  function esquiveParfaite(dst) {
+    const R0 = REG.momentParfait;
+    if (!R0 || !R0.actif || !dst.humain || M.sim || dst.parfaitFait || !(M.t - (dst.esqAt || -9) <= REG.esqDuree + 0.08)) return;
+    dst.parfaitFait = true;
+    dst.super = Math.min(100, dst.super + R0.superGain);
+    M.lentT = R0.ralenti;
+    particules(dst.x, dst.z, 0xfff2a0, 10, 4, 3); anneauFx(dst.x, dst.z, dst.r * 3, 0xfff2a0, 0.4);
+    try { if (M.ui.centre) { M.ui.centre.textContent = "Esquive parfaite !"; M.ui.centre.style.fontSize = "min(46px, 8.5vw)"; const c = M.ui.centre, m = M; setTimeout(() => { if (M === m && c.textContent === "Esquive parfaite !") { c.textContent = ""; c.style.fontSize = ""; } }, 1000); } } catch (e) { /* rien */ }
+    try { if (window.MOMENTS) MOMENTS.jouer("esquive-parfaite"); } catch (e) { /* rien */ }
+    evenement("esquiveParfaite", { f: dst });
+  }
   function blesser(src, dst, mult) {
-    if (dst.ko || dst.inv > 0) return 0;
+    if (dst.ko || dst.inv > 0) { if (dst.inv > 0 && !dst.ko) esquiveParfaite(dst); return 0; }   // Codeur 337
     let ef = 1, el = src.elem;
     ef = efficaciteArene(el, dst.elems);
     if (src.elems.length > 1) for (const e2 of src.elems) ef = Math.max(ef, efficaciteArene(e2, dst.elems));
@@ -1379,7 +1392,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   function faireEsquive(f, dx, dz) {
     if (f.esqCd > 0 || f.esqT > 0 || f.ko || f.fonceT > 0) return false;
     const n = Math.hypot(dx, dz); if (n < 0.01) { dx = Math.sin(f.dir); dz = Math.cos(f.dir); } else { dx /= n; dz /= n; }
-    f.esqT = REG.esqDuree; f.dx = dx; f.dz = dz; f.inv = REG.esqDuree + 0.06; f.esqCd = REG.esqRecharge; f.atkT = 0;
+    f.esqAt = M.t; f.parfaitFait = false; f.esqT = REG.esqDuree; f.dx = dx; f.dz = dz; f.inv = REG.esqDuree + 0.06; f.esqCd = REG.esqRecharge; f.atkT = 0;
     particules(f.x, f.z, 0xffffff, 6, 3, 1.5); anneauFx(f.x, f.z, f.r * 2, 0xffffff, 0.3);
     evenement("esquive", { f });
     return true;
@@ -1720,7 +1733,8 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     try { if (typeof majQualiteAuto === "function") majQualiteAuto(dtBrut); } catch (e) { /* rien */ }
     const t = maintenant();
     if (M.pause) { afficher(t); majCamera(0, t); rendre(t0); return; }
-    const dt = dtBrut * M.ts;
+    let dt = dtBrut * M.ts;
+    if (M.lentT > 0) { M.lentT -= dtBrut; dt *= REG.momentParfait.echelle; }   // Codeur 337 : ralenti visuel de l'esquive parfaite
     M.t += dtBrut; M.tPhase += dtBrut;
     lireManette();
     if (M.phase === "compte") {
