@@ -485,6 +485,17 @@
   ANIM.okapiPl = animQuad("quad");
 
   // ---------- le cobaye : tout rond, sans queue, oreilles en rose, taches des deux côtés ; le grand a de longs poils en mèches et une couronne de fleurs ----------
+  // Codeur 373 : un regard doux (blanc, iris brun, pupille, 2 reflets) en sphères à peu de facettes
+  let _GEO_REGARD = null;
+  function regardDoux(g, x, y, z, r, s, T, cIris) {
+    const geo = _GEO_REGARD || (_GEO_REGARD = (() => { const q = new THREE.SphereGeometry(1, 9, 7); q.userData.partage = true; return q; })());
+    const add = (rr, c, px, py, pz, sx, sy, sz, br) => { const m = _m(geo, c, br); m.scale.set(rr * sx, rr * sy, rr * sz); m.position.set(px, py, pz); m.castShadow = false; g.add(m); return T(m); };
+    add(r * 1.2, 0xfaf6ee, x, y, z, 1, 1.05, 0.7);
+    add(r * 0.95, cIris ?? 0x4a2c16, x + s * r * 0.05, y, z + r * 0.28, 1, 1.05, 0.8, true);
+    add(r * 0.5, 0x0e0b09, x + s * r * 0.06, y - r * 0.02, z + r * 0.55, 1, 1.05, 0.6, true);
+    add(r * 0.3, 0xffffff, x + s * r * 0.28, y + r * 0.35, z + r * 0.86, 1, 1, 1);
+    add(r * 0.13, 0xffffff, x - s * r * 0.3, y - r * 0.3, z + r * 0.86, 1, 1, 1);
+  }
   function cobayePl(o, grand, stade) {
     const g = new THREE.Group();
     const S = stade || 1, c = o.c, c2 = o.c2 ?? c, cT = o.cTaches ?? C.creme, cT2 = o.cTaches2 ?? 0x6a4a2a, long = S >= 2;
@@ -507,7 +518,7 @@
         boule(g, 0.09, C.rose, s * 0.34, 0.85, 0.54, 1, 1.1, 0.3).rotation.z = -s * 0.35;
         for (const a of [-0.2, 0.2]) lien(g, [s * 0.1, 0.57, 1.12], [s * 0.3, 0.57 + a * 0.7, 1.14], 0.006, 0.003, 0xf4f0e8, 4);   // les moustaches
       }
-      yeux(g, 0.18, 0.78, 0.98, 0.07, true);
+      for (const s of COTES) regardDoux(g, s * 0.18, 0.78, 0.98, 0.1, s, m => m);   // Codeur 373 : un vrai regard de cochon d'Inde (blanc, iris, pupille, reflets)
       boule(g, 0.17, cT, 0, 0.9, 0.9, 0.35, 1.2, 0.5);                                                       // la raie blanche du front
       if (long) for (const s of COTES) boule(g, 0.17, c, s * 0.12, 0.93, 0.92, 0.8, 0.75, 1.1);               // la frange
       if (long) for (let i = 0; i < 5; i++) pic(g, 0.035, 0.2, i % 2 ? c : c2, (i - 2) * 0.07, 0.96, 0.95, (i - 2) * 0.25, -0.5, 1, 5);   // mèches sur le front

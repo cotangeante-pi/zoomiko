@@ -54,6 +54,17 @@ function plume(g, col, b, d, u, L, W, E, nom, pointu, lu) {
 // couAv, coS, c c2 cAiles cTete cQueue cCou cPattes cBec cBavoir cCap cJoue cMasque cDisque cOeil cCulotte, bec, queue, ailes ("pliees"|"ouvertes"),
 // aigrettes, huppe, taches, barres, duvet (touffes), poitrine (jabot rond), palmes (pattes d'oie), blush (joues roses), cLueur (couvertures qui brillent)…
 // ---------------------------------------------------------------------------------------------
+// Codeur 373 : un regard doux (blanc, iris brun, pupille, gros et petit reflets) en sphères à peu de facettes (le même nombre de triangles que l'ancienne bille noire + reflet)
+let _GEO_REGARD_A = null;
+function regardDouxA(g, x, y, z, r, s, T, cIris) {
+  const geo = _GEO_REGARD_A || (_GEO_REGARD_A = (() => { const q = new THREE.SphereGeometry(1, 9, 7); q.userData.partage = true; return q; })());
+  const add = (rr, c, px, py, pz, sx, sy, sz, br) => { const m = _m(geo, c, br); m.scale.set(rr * sx, rr * sy, rr * sz); m.position.set(px, py, pz); m.castShadow = false; g.add(m); return T(m); };
+  add(r * 1.2, 0xfaf6ee, x, y, z, 1, 1.05, 0.7);
+  add(r * 0.95, cIris ?? 0x4a2c16, x + s * r * 0.05, y, z + r * 0.28, 1, 1.05, 0.8, true);
+  add(r * 0.5, 0x0e0b09, x + s * r * 0.06, y - r * 0.02, z + r * 0.55, 1, 1.05, 0.6, true);
+  add(r * 0.3, 0xffffff, x + s * r * 0.28, y + r * 0.35, z + r * 0.86, 1, 1, 1);
+  add(r * 0.13, 0xffffff, x - s * r * 0.3, y - r * 0.3, z + r * 0.86, 1, 1, 1);
+}
 function oiseauA(o, grand, stade) {
   const g = new THREE.Group();
   const K = o.K ?? 1, a = o.tilt ?? 0.3, ca = Math.cos(a), sa = Math.sin(a);
@@ -141,7 +152,7 @@ function oiseauA(o, grand, stade) {
   { const er = hr * (o.grosYeux ? 0.27 : 0.17), ex = hr * (o.cDisque ? 0.4 : 0.52), ey = hy + hr * 0.12, ez = hz + hr * (o.cDisque ? 0.86 : 0.8);
     for (const s of [-1, 1]) {
       if (o.cOeil) { { const m = T(boule(g, er * 1.15, o.cOeil, s * ex, ey, ez, 1, 1, 0.9, true)); if (o.oeilLueur) m.material = matLueur(o.cOeil, o.oeilLueur); } T(boule(g, er * 0.62, 0x101014, s * ex, ey, ez + er * 0.5)); T(boule(g, er * 0.25, 0xffffff, s * ex + er * 0.3, ey + er * 0.35, ez + er * 0.95)); }
-      else { T(boule(g, er, 0x14161c, s * ex, ey, ez, 1, 1, 1, true)); T(boule(g, er * 0.3, 0xffffff, s * ex + er * 0.3, ey + er * 0.35, ez + er * 0.75)); }
+      else regardDouxA(g, s * ex, ey, ez, er, s, T);   // Codeur 373 : un vrai regard (blanc, iris, pupille, 2 reflets) à la place de la bille noire
     }
   }
   // le bec

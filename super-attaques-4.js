@@ -31,3 +31,157 @@
   // Milabrase (milan) : piqué plané sur l'ennemi, des braises tombent sur place
   S("Milabrase", "Piqué de braise", "bondir", { c: 0xff7a2a, c2: 0xffe0a0, d: 10, haut: 4.6, dur: 0.7, r: 3.2, m: 1.7, push: 5, sur: true, zone: { dur: 2.6, ti: 0.5, m: 0.12, lent: 0, rr: 0.9 } }, "ruee", 10.5);
 })();
+
+// =====================================================================================================
+// Codeur 372 : les attaques ULTIMES en mettent plein les yeux (effets VISUELS seulement : ni dégâts, ni équilibre).
+// Toutes les ultimes d'arène passent par window.SUPER_ATTAQUES[famille] : on enveloppe chacune ici (ce fichier est chargé en dernier).
+//   1. ANTICIPATION (0,24 s avant le coup) : un halo au sol, une colonne de lumière qui monte, un anneau qui se resserre, des étincelles qui convergent vers la créature (couleurs de la famille).
+//   2. IMPACT : une onde de choc double, une colonne de lumière, des rayons au sol, une gerbe d'étincelles, un léger tremblement de caméra, un flash doux (jamais de clignotement : une seule montée-descente de 0,3 s, 22 % au plus),
+//      et un petit ralenti de 0,12 s quand c'est l'ultime du joueur.
+//   « Réduire les mouvements » (ou SENSATION coupée) : pas de tremblement, pas de flash, pas de ralenti, moitié moins d'étincelles. Simulations (M.sim) : rien du tout (ni attente, ni objets).
+// Réserve faite une fois par scène (2 colonnes, 2 anneaux, 2 halos, 24 étincelles) ; géométries partagées ; rien n'est créé pendant le jeu.
+// Mesures et captures : BUGS.md, section « Codeur 372 ».
+// =====================================================================================================
+(function () {
+  "use strict";
+  const W = window;
+  if (W.SUPERS.fx372) return;
+  const CH = 0.24;   // durée de l'anticipation (s)
+  let P = null, G = null, flashEl = null;
+  const reduit = () => { try { if (typeof mouvementsReduits === "function" && mouvementsReduits()) return true; if (W.SENSATION && W.SENSATION.actif === false) return true; } catch (e) { return true; } return false; };
+  const cl = (x, a, b) => x < a ? a : x > b ? b : x;
+  function geos() {
+    if (G) return G;
+    const cyl = new THREE.CylinderGeometry(1, 1, 1, 14, 1, true); cyl.translate(0, 0.5, 0);
+    G = { cyl, anneau: new THREE.RingGeometry(0.86, 1, 40), disque: new THREE.CircleGeometry(1, 32), etincelle: new THREE.OctahedronGeometry(0.16, 0) };
+    for (const k in G) G[k].userData.partage = true;
+    return G;
+  }
+  function mat(op, add) { return new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }); }   // normal : garde la couleur de l'élément sur fond clair ; additif seulement pour les étincelles
+  function init(M) {
+    const g = geos(), sc = M.sc;
+    P = { sc, cols: [], anneaux: [], halos: [], etin: [], fx: [] };
+    for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(g.cyl, mat(0)); m.visible = false; sc.add(m); P.cols.push({ m, act: false, t: 0, dur: 1, x: 0, z: 0, r0: 1, r1: 1, h0: 0, h1: 1, suit: null, op: 0.6, mode: 0 }); }
+    for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(g.anneau, mat(0)); m.rotation.x = -Math.PI / 2; m.visible = false; sc.add(m); P.anneaux.push({ m, act: false, t: 0, dur: 1, x: 0, z: 0, r0: 1, r1: 1, suit: null }); }
+    for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(g.disque, mat(0)); m.rotation.x = -Math.PI / 2; m.visible = false; sc.add(m); P.halos.push({ m, act: false, t: 0, dur: 1, x: 0, z: 0, r0: 1, r1: 1, suit: null, op: 0.5 }); }
+    for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(g.etincelle, mat(0, true)); m.visible = false; sc.add(m); P.etin.push({ m, act: false, t: 0, dur: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gr: 0, in: null, ax: 0, az: 0, r: 0, s: 1 }); }
+  }
+  const libre = (a) => { for (let i = 0; i < a.length; i++) if (!a[i].act) return a[i]; return null; };
+  function colonne(x, z, r0, r1, h0, h1, dur, c, op, suit) {
+    const o = libre(P.cols); if (!o) return;
+    o.act = true; o.t = 0; o.dur = dur; o.x = x; o.z = z; o.r0 = r0; o.r1 = r1; o.h0 = h0; o.h1 = h1; o.op = op; o.suit = suit || null; o.m.material.color.setHex(c); o.m.visible = true;
+  }
+  function anneauFlat(x, z, r0, r1, dur, c, suit) {
+    const o = libre(P.anneaux); if (!o) return;
+    o.act = true; o.t = 0; o.dur = dur; o.x = x; o.z = z; o.r0 = r0; o.r1 = r1; o.suit = suit || null; o.m.material.color.setHex(c); o.m.visible = true;
+  }
+  function halo(x, z, r0, r1, dur, c, op, suit) {
+    const o = libre(P.halos); if (!o) return;
+    o.act = true; o.t = 0; o.dur = dur; o.x = x; o.z = z; o.r0 = r0; o.r1 = r1; o.op = op; o.suit = suit || null; o.m.material.color.setHex(c); o.m.visible = true;
+  }
+  function etincelle(x, y, z, vx, vy, vz, gr, dur, c, s, vers) {
+    const o = libre(P.etin); if (!o) return;
+    o.act = true; o.t = 0; o.dur = dur; o.x = x; o.y = y; o.z = z; o.vx = vx; o.vy = vy; o.vz = vz; o.gr = gr; o.in = vers || null; o.s = s; o.m.material.color.setHex(c); o.m.visible = true; o.m.scale.setScalar(s); o.m.position.set(x, y, z); return o;
+  }
+  function majFx(dt) {
+    for (const o of P.cols) if (o.act) {
+      o.t += dt; const k = o.t / o.dur; if (k >= 1) { o.act = false; o.m.visible = false; continue; }
+      if (o.suit) { o.x = o.suit.x; o.z = o.suit.z; }
+      const e = k * k * (3 - 2 * k), r = o.r0 + (o.r1 - o.r0) * e, h = o.h0 + (o.h1 - o.h0) * Math.sqrt(k);
+      o.m.position.set(o.x, 0.05, o.z); o.m.scale.set(r, Math.max(0.01, h), r);
+      o.m.material.opacity = o.op * (o.mode ? 1 : Math.min(1, k * 3) * (k > 0.8 ? (1 - k) / 0.2 : 1)); o.m.rotation.y += dt * 2;
+    }
+    for (const o of P.anneaux) if (o.act) {
+      o.t += dt; const k = o.t / o.dur; if (k >= 1) { o.act = false; o.m.visible = false; continue; }
+      if (o.suit) { o.x = o.suit.x; o.z = o.suit.z; }
+      const r = o.r0 + (o.r1 - o.r0) * k * (2 - k); o.m.position.set(o.x, 0.14, o.z); o.m.scale.set(r, r, 1); o.m.material.opacity = 0.9 * Math.min(1, k * 4) * (1 - k * 0.5);
+    }
+    for (const o of P.halos) if (o.act) {
+      o.t += dt; const k = o.t / o.dur; if (k >= 1) { o.act = false; o.m.visible = false; continue; }
+      if (o.suit) { o.x = o.suit.x; o.z = o.suit.z; }
+      const r = o.r0 + (o.r1 - o.r0) * k; o.m.position.set(o.x, 0.12, o.z); o.m.scale.set(r, r, 1); o.m.material.opacity = o.op * Math.sin(Math.PI * Math.min(1, k * 0.95 + 0.03));
+    }
+    for (const o of P.etin) if (o.act) {
+      o.t += dt; const k = o.t / o.dur; if (k >= 1) { o.act = false; o.m.visible = false; continue; }
+      if (o.in) {   // converge vers la créature en spirale
+        const f = o.in, a = o.ax + k * 3.5, r = o.r * (1 - k * k);
+        o.m.position.set(f.x + Math.cos(a) * r, 0.3 + k * (0.6 + f.h * 0.4), f.z + Math.sin(a) * r);
+      } else { o.vy -= o.gr * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; if (o.y < 0.1) { o.y = 0.1; o.vy = 0; } o.m.position.set(o.x, o.y, o.z); }
+      o.m.rotation.y += dt * 8; o.m.material.opacity = Math.min(1, k * 6) * (1 - k * k);
+    }
+  }
+  function flashDoux(c, op) {   // un voile de couleur, une montée-descente de 0,3 s (jamais plus de 22 % d'opacité)
+    try {
+      const ui = document.getElementById("ar-ui"); if (!ui) return;
+      if (!flashEl || !flashEl.isConnected) {
+        flashEl = document.createElement("div"); flashEl.setAttribute("aria-hidden", "true");
+        flashEl.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:0;";
+        ui.insertBefore(flashEl, ui.firstChild);
+      }
+      const h = "#" + ("000000" + c.toString(16)).slice(-6);
+      flashEl.style.background = "radial-gradient(circle at 50% 55%, #ffffff 0%, " + h + " 45%, rgba(255,255,255,0) 80%)";
+      flashEl.style.transition = "none"; flashEl.style.opacity = "0"; void flashEl.offsetWidth;
+      flashEl.style.transition = "opacity .1s ease-out"; flashEl.style.opacity = String(op);
+      const el = flashEl; setTimeout(() => { el.style.transition = "opacity .22s ease-in"; el.style.opacity = "0"; }, 110);
+    } catch (e) { /* rien */ }
+  }
+  function centre(def, f, v) {   // où tombe le coup : sur soi pour les effets centrés sur la créature, sinon vers la cible (au plus 8 m)
+    const p = def.p || {}, soi = p.ou === "soi" || def.g === "nova" || def.g === "orbite" || def.g === "cri" || def.g === "voile";
+    if (soi || !v) return [f.x, f.z, true];
+    let x = v.px !== undefined ? v.px : f.x + (v.dx || 0) * 5, z = v.pz !== undefined ? v.pz : f.z + (v.dz || 0) * 5;
+    const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz);
+    if (d > 8) { x = f.x + dx / d * 8; z = f.z + dz / d * 8; }
+    return [x, z, false];
+  }
+  function anticipation(M, f, c, c2, red) {
+    const r = f.r || 1, n = red ? 5 : 10;
+    halo(f.x, f.z, r * 1.2, r * 3.4, CH + 0.1, c, 0.55, f);
+    colonne(f.x, f.z, r * 1.5, r * 0.55, 0.3, 4 + (f.h || 2) * 1.2, CH + 0.05, c2, 0.5, f);
+    anneauFlat(f.x, f.z, r * 5.5, r * 1.1, CH, c2, f);
+    for (let i = 0; i < n; i++) { const o = etincelle(f.x, 0.3, f.z, 0, 0, 0, 0, CH + 0.02, i % 2 ? c : c2, 1.1, f); if (o) { o.r = r * (3.5 + Math.random() * 2); o.ax = Math.random() * 6.283; } }
+  }
+  function impactFx(M, f, def, v, c, c2, red) {
+    const A = W.ARENE.api, C = centre(def, f, v), x = C[0], z = C[1], st = (W.SUPERS.echelle ? W.SUPERS.echelle(f).stade : 1);
+    const R = 5 + st * 0.6;
+    A.anneau(x, z, R, c, 0.55, 0.5); A.plan(0.07, () => { if (A.M === M) A.anneau(x, z, R * 0.7, c2, 0.5, 0.4); });
+    anneauFlat(x, z, 0.6, R * 1.15, 0.5, 0xffffff);
+    colonne(x, z, 1.7, 0.7, 0.5, 9 + st, 0.42, c2, 0.5, null);
+    halo(x, z, 1, R * 0.8, 0.45, c, 0.5, null);
+    const nb = red ? 2 : 5, a0 = Math.random() * 6.283;
+    for (let i = 0; i < nb; i++) { const a = a0 + i * 6.283 / nb; A.eclair(x, z, x + Math.cos(a) * 3.6, z + Math.sin(a) * 3.6, i % 2 ? c2 : c); }
+    const ne = red ? 6 : 14;
+    for (let i = 0; i < ne; i++) { const a = Math.random() * 6.283, s = 4 + Math.random() * 4; etincelle(x, 0.5, z, Math.cos(a) * s, 3 + Math.random() * 4, Math.sin(a) * s, 11, 0.55 + Math.random() * 0.25, i % 2 ? c : c2, 1 + Math.random() * 0.8, null); }
+    A.particules(x, z, c, red ? 6 : 12, 7, 4, 1.4); A.particules(x, z, c2, red ? 3 : 7, 5, 5, 1.2);
+    if (!red) {
+      M.secousse = Math.max(M.secousse || 0, 0.3 + 0.04 * st);
+      flashDoux(c2, 0.2);
+      if (f.humain && !M.sim) M.lentT = Math.max(M.lentT || 0, 0.12);   // petit ralenti de l'ultime du joueur (comme l'esquive parfaite)
+    }
+  }
+  function envelopper(nom, orig) {
+    if (orig.__u372) return orig;
+    const w = function (api, f, v) {
+      const M = api && api.M;
+      if (!M || M.sim || typeof THREE === "undefined" || !M.sc || !W.SUPERS.TAB[nom]) return orig(api, f, v);
+      try {
+        if (!P || P.sc !== M.sc) init(M);
+        const def = W.SUPERS.TAB[nom], c = def.p.c, c2 = def.p.c2, red = reduit();
+        anticipation(M, f, c, c2, red);
+        f.atkT = CH + 0.45; f.atkFait = true; f.cd = Math.max(f.cd, CH + 0.5); f.sqT = 0; f.revele = 1.5;
+        api.plan(CH, () => {
+          try {
+            if (api.M !== M || f.ko || M.phase === "fin") return;
+            const sl = M.slots && M.slots[f.equipe]; if (sl && sl.relais && sl.relais[0] && sl.relais[0] !== f) return;   // changée de créature pendant la charge
+            orig(api, f, v); impactFx(M, f, def, v, c, c2, red);
+          } catch (e) { console.error(e); }
+        });
+        return true;
+      } catch (e) { console.error(e); return orig(api, f, v); }
+    };
+    w.__u372 = true; return w;
+  }
+  for (const k of Object.keys(W.SUPER_ATTAQUES)) if (typeof W.SUPER_ATTAQUES[k] === "function") W.SUPER_ATTAQUES[k] = envelopper(k, W.SUPER_ATTAQUES[k]);
+  const maj0 = W.SUPERS_MAJ;
+  W.SUPERS_MAJ = function (M, dt) { maj0(M, dt); if (P && P.sc === M.sc) majFx(dt); };
+  W.SUPERS.fx372 = { etat: () => P, flash: flashDoux };
+})();

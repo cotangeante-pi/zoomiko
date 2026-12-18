@@ -26,6 +26,21 @@
   function lueur(g, r, c, x, y, z, sx = 1, sy = 1, sz = 1, k = 0.55) { const m = boule(g, r, c, x, y, z, sx, sy, sz); m.material = matLueur(c, k); return m; }
   function marq(g, n0, nom) { for (let i = n0; i < g.children.length; i++) g.children[i].userData.p = nom; }
   const COTES = [-1, 1];
+  // Codeur 369 : un VRAI REGARD pour les créatures phares (option « visage: true » ; cIris = couleur de l'iris) : blanc de l'œil, iris, pupille, gros reflet + petit reflet,
+  // paupière du haut à la couleur de la tête (légèrement penchée : regard doux), sourcil. Un petit groupe par œil, tourné vers l'extérieur (rotY) ; r = rayon de l'œil.
+  function yeuxVisage(g, x, y, z, r, rotY, o, cTete) {
+    const cIris = o.cIris ?? 0x8a5428, cLid = o.cPaupiere ?? cTete, cBrow = o.cSourcils ?? new THREE.Color(cTete).multiplyScalar(0.55).getHex();
+    for (const s of COTES) {
+      const e = new THREE.Group(); e.position.set(s * x, y, z); e.rotation.y = s * rotY; g.add(e);
+      boule(e, r, 0xffffff, 0, 0, 0, 1, 1.12, 0.5);                                   // le blanc
+      boule(e, r * 0.74, cIris, s * -0.04 * r, -0.03 * r, 0.2 * r, 1, 1.1, 0.5);        // l'iris
+      boule(e, r * 0.5, 0x14110f, s * -0.04 * r, -0.03 * r, 0.34 * r, 1, 1.05, 0.5);    // la pupille
+      boule(e, r * 0.27, 0xffffff, -0.2 * r, 0.3 * r, 0.52 * r, 1, 1, 0.6);          // le gros reflet
+      boule(e, r * 0.13, 0xffffff, 0.22 * r, -0.28 * r, 0.52 * r, 1, 1, 0.6);      // le petit reflet
+      boule(e, r * 1.02, cLid, 0, r * 0.97, 0.05 * r, 1.04, 0.2, 0.6).rotation.z = s * -0.08;   // la paupière
+      boule(e, r * 0.42, cBrow, 0, r * 1.42, -0.12 * r, 1.6, 0.36, 0.9).rotation.z = s * 0.1;   // le sourcil
+    }
+  }
 
   // =====================================================================================================
   // quadAncien : mammifère à quatre pattes (renard, ours, chat, marcassin, loutre, castor, faon, élan, lièvre)
@@ -92,9 +107,16 @@
       boule(g, 0.13 * hs, o.cGroin ?? C.rose, 0, yT - 0.1 * hs, zMus + 0.11 * hs * (0.7 + mus * 0.6), 1.15, 0.95, 0.55);
       for (const s of COTES) boule(g, 0.03 * hs, 0x4a2a2a, s * 0.05 * hs, yT - 0.1 * hs, zMus + 0.17 * hs * (0.7 + mus * 0.6), 0.8, 1.2, 0.6);
     } else boule(g, 0.055 * hs * (o.nez || 1), o.cNez ?? 0x25201f, 0, yT - 0.04 * hs, zMus + 0.13 * hs * (0.7 + mus * 0.6), 1.25, 0.9, 1, true);
-    if (!o.groin) for (const s of COTES) boule(g, 0.014 * hs, 0x3a2a28, s * 0.05 * hs, yT - 0.15 * hs, zMus + 0.1 * hs * (0.7 + mus * 0.6), 1.4, 0.8, 1);   // le petit sourire
+    if (!o.groin && !o.visage) for (const s of COTES) boule(g, 0.014 * hs, 0x3a2a28, s * 0.05 * hs, yT - 0.15 * hs, zMus + 0.1 * hs * (0.7 + mus * 0.6), 1.4, 0.8, 1);   // le petit sourire
     for (const s of COTES) boule(g, 0.17 * hs * (o.joueK || 1), o.cJoues ?? cT, s * 0.2 * hs, yT - 0.1 * hs, zT + 0.1 * hs, 0.9, 0.85, 0.95);   // les joues
-    yeux(g, 0.135 * hs, yT + 0.07 * hs, zT + 0.255 * hs, 0.068 * hs, o.grosYeux !== false);
+    if (o.visage) {   // Codeur 369 : regard expressif, sourire, joues rosées
+      yeuxVisage(g, 0.135 * hs, yT + 0.065 * hs, zT + 0.272 * hs, 0.098 * hs, 0.28, o, cT);
+      const hzM = 0.17 * hs * (0.7 + mus * 0.6), zS = (x, dy) => zMus + hzM * Math.sqrt(Math.max(0.05, 1 - (x / (0.1785 * hs)) ** 2 - (dy / (0.1445 * hs)) ** 2)) + 0.004;
+      const cb = o.cBouche ?? 0x3a2420, yM = yT - 0.09 * hs, pS = (x, dy) => [x, yM + dy, zS(x, dy)];
+      lien(g, pS(0, -0.01 * hs), pS(0, -0.045 * hs), 0.011 * hs, 0.011 * hs, cb, 4);
+      for (const sx of COTES) courbe(g, [pS(0, -0.045 * hs), pS(sx * 0.05 * hs, -0.062 * hs), pS(sx * 0.1 * hs, -0.04 * hs)], 0.011 * hs, 0.009 * hs, cb, 4);
+      for (const sx of COTES) boule(g, 0.05 * hs, o.cJouesRose ?? 0xf0968c, sx * 0.215 * hs, yT - 0.05 * hs, zT + 0.2 * hs, 1.1, 0.8, 0.3);
+    } else yeux(g, 0.135 * hs, yT + 0.07 * hs, zT + 0.255 * hs, 0.068 * hs, o.grosYeux !== false);
     if (o.sourcils) for (const s of COTES) boule(g, 0.04 * hs, o.sourcils, s * 0.12 * hs, yT + 0.17 * hs, zT + 0.24 * hs, 1.5, 0.7, 0.8);
     const or = o.oreilles || "pointues", cO = o.cOreilles ?? cT, cOi = o.cOreillesInt ?? c2, ek = o.oreillesK || 1;
     for (const s of COTES) {
@@ -734,9 +756,10 @@
     const surf = (z) => 0.55 * Math.sqrt(Math.max(0.02, 1 - (z / zF) ** 2));
     // ---- la tête : grands yeux, bouche souriante, joues ----
     let n0 = g.children.length;
-    yeux(g, 0.4 * Wg, yb + 0.14, 0.4 * Lg, 0.075, true);
+    if (o.visage) yeuxVisage(g, 0.4 * Wg, yb + 0.15, 0.4 * Lg, 0.115, 0.62, o, c); else yeux(g, 0.4 * Wg, yb + 0.14, 0.4 * Lg, 0.075, true);
     for (const s of COTES) boule(g, 0.07, o.cJoues ?? 0xf5a0a8, s * 0.36 * Wg, yb - 0.08, 0.44 * Lg, 1, 0.7, 0.5);
-    courbe(g, [[-0.1, yb - 0.1, zF - 0.03], [0, yb - 0.13, zF], [0.1, yb - 0.1, zF - 0.03]], 0.013, 0.013, 0x3a2420, 4);
+    if (o.visage) courbe(g, [[-0.17, yb - 0.07, zF - 0.1], [-0.08, yb - 0.135, zF - 0.015], [0.08, yb - 0.135, zF - 0.015], [0.17, yb - 0.07, zF - 0.1]], 0.017, 0.017, 0x3a2420, 4);   // Codeur 369 : grand sourire
+    else courbe(g, [[-0.1, yb - 0.1, zF - 0.03], [0, yb - 0.13, zF], [0.1, yb - 0.1, zF - 0.03]], 0.013, 0.013, 0x3a2420, 4);
     boule(g, 0.05, o.cLevres ?? c2, 0, yb - 0.05, zF - 0.02, 1.4, 0.8, 0.8);
     marq(g, n0, "tete"); piv.tete = [0, yb, 0.3 * Lg];
     // ---- la queue : tige, deux lobes (têtard : une longue queue de feuille ondulée) ----
@@ -1215,7 +1238,7 @@
   const ESP = {}, GP = {};
   const CR = 0xf3e6c8;
   // ----- Tisonnet : renardeau roux aux grandes oreilles, bas de pattes sombres, bout de queue qui brille -> Brasidor : collerette de braise et favoris
-  ESP.Tisonnet = ["quadAncien", { c: 0xe0742e, c2: CR, ventre: true, bavoir: true, cBavoir: CR, cPattes: 0xe0742e, cBas: 0x3a2622, cTete: 0xe0742e, cMuseau: CR, cOreilles: 0xd0622a, cOreillesInt: 0xf3d9b0, oreilles: "pointues", oreillesK: 1.5,
+  ESP.Tisonnet = ["quadAncien", { visage: true, cIris: 0xe0a030, c: 0xe0742e, c2: CR, ventre: true, bavoir: true, cBavoir: CR, cPattes: 0xe0742e, cBas: 0x3a2622, cTete: 0xe0742e, cMuseau: CR, cOreilles: 0xd0622a, cOreillesInt: 0xf3d9b0, oreilles: "pointues", oreillesK: 1.5,
     L: 0.9, H: 0.7, W: 0.62, jambe: 0.36, jl: 0.1, tete: 1.2, museau: 1.2, queue: "pinceau", cQueue: 0xd8321e, queueK: 0.85, cBoutQueue: 0xffb040, fx: ["moustaches", "flammeFront"], cFlamme: 0xffa030 }];
   GP.Tisonnet = { L: 1.05, H: 0.8, W: 0.7, jambe: 0.46, tete: 1.05, museau: 1.35, oreillesK: 1.35, queueK: 1.2, cBoutQueue: 0xffc860, fx: ["collerette", "favoris", "moustaches", "flammeFront"], cCollerette: 0xe8381e, cFavoris: CR };
   // ----- Cendrillot : ourson gris à la braise sur le poitrail -> Volcanours : bosse d'épaules, taches de braise, poils dressés
@@ -1240,7 +1263,7 @@
     queue: "plate", cQueue: 0x45464a, queueK: 0.85, cEcailles: 0x2a2a2e, fx: ["dents"], cDents: 0xf0e0b0 }];
   GP.Castorin = { L: 1.25, H: 0.9, jambe: 0.25, cuisseK: 1.3, tete: 1.1, queueK: 1.1, cBoutQueue: 0x6ac8f0, fx: ["dents", "fagots", "moustaches"], cFeuille: C.vert, cBois: 0x8a6038 };
   // ----- Pousselin : faon tacheté, deux pousses sur la tête -> Sylvarbre : bois feuillus, tapis de mousse fleuri
-  ESP.Pousselin = ["quadAncien", { c: 0xb8905a, c2: CR, cMuseau: CR, cPattes: 0xb8905a, cBas: 0x9a7444, L: 0.9, H: 0.65, W: 0.55, jambe: 0.5, jl: 0.075, cou: 0.25, tete: 1.25, museau: 0.8, oreilles: "mule", oreillesK: 1.2, cOreillesInt: 0xf0c8c0, sabots: true, cSabots: 0x4a3220,
+  ESP.Pousselin = ["quadAncien", { visage: true, cIris: 0x8a5428, c: 0xb8905a, c2: CR, cMuseau: CR, cPattes: 0xb8905a, cBas: 0x9a7444, L: 0.9, H: 0.65, W: 0.55, jambe: 0.5, jl: 0.075, cou: 0.25, tete: 1.25, museau: 0.8, oreilles: "mule", oreillesK: 1.2, cOreillesInt: 0xf0c8c0, sabots: true, cSabots: 0x4a3220,
     queue: "courte", cQueue: CR, grosYeux: true, fx: ["taches", "bourgeons"], cTaches: CR, rTaches: 0.05, cFeuille: C.vert, bourgeonLueur: true }];
   GP.Pousselin = { c: 0xa87c48, cBas: 0x8a6636, cPattes: 0xa87c48, L: 1.05, H: 0.78, jambe: 0.62, cou: 0.4, tete: 1.05, fx: ["taches", "bois", "mousseDos"], cBois: 0x6a4a2e, feuillesBois: 0x5ac046, boisLueur: 0xb8f078, cMousse: 0x4a8a3a, cFleur: 0xf0a0b8 };
   // ----- Glandinet : jeune élan au chapeau de gland -> Chênecorne : bois plats feuillus, bosse, barbe, gland qui brille
@@ -1949,8 +1972,8 @@
   // LOT 1 et 2, restes + lot 3 (Codeur 286) : poissons, anguilles, méduse, hippocampe, raie, escargot, nautile, phoques, manchot, singes, paresseux, koala
   // =====================================================================================================
   // ----- Ondrel : têtard bleu à la queue en feuille -> Marébrame : poisson bleu aux nageoires turquoise et aux voiles de queue
-  ESP.Ondrel = ["poissonAncien", { forme: "tetard", c: C.bleu, c2: C.bleuClair, cNageoires: C.turquoise, cEcailles: C.bleuClair, cLueur: 0xbfe8ff },
-    ["poissonAncien", { c: C.bleu, c2: C.bleuClair, cNageoires: C.turquoise, cEcailles: C.bleuClair, fx: ["voiles"], cLueur: 0xbfe8ff }]];
+  ESP.Ondrel = ["poissonAncien", { visage: true, cIris: 0x16a0b0, forme: "tetard", c: C.bleu, c2: C.bleuClair, cNageoires: C.turquoise, cEcailles: C.bleuClair, cLueur: 0xbfe8ff },
+    ["poissonAncien", { visage: true, cIris: 0x16a0b0, c: C.bleu, c2: C.bleuClair, cNageoires: C.turquoise, cEcailles: C.bleuClair, fx: ["voiles"], cLueur: 0xbfe8ff }]];
   GP.Ondrel = { fx: ["voiles"] };
   // ----- Gouttelune : petite méduse bleutée au bord festonné -> Lagonelle : plus grande, couronne de cristaux, dix tentacules
   ESP.Gouttelune = ["meduseAncien", { c: C.bleuClair, c2: C.blanc, cLueur: C.blanc }];
