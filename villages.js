@@ -202,7 +202,7 @@ function configDe(vil, index) {
 
 const PRENOMS = ["Mina", "Noé", "Lucas", "Margot", "Sacha", "Fanny", "Léon", "Odile", "Gaspard", "Alix", "Capucine", "Ezra", "Lila", "Marius", "Yanis", "Violette", "Tess", "Basile"];
 const PAROLES = [
-  "Quelle belle journée pour se promener !", "Les créatures du coin sont très gentilles.", "Va voir le centre de soins si ton équipe est fatiguée.",
+  "Quelle belle journée pour se promener !", "Les créatures du coin sont très gentilles.", "Va voir le refuge de soins si ton équipe est fatiguée.",
   "Dans les hautes herbes, on croise souvent des surprises.", "J'ai planté des fleurs devant ma porte, tu les vois ?",
   "Le puits donne une eau fraîche, c'est un vrai plaisir.", "Si tu aimes les défis, va voir l'arène !", "Prends ton temps, il n'y a pas de course.",
   "Mon petit compagnon adore le soleil.", "Bonne route, et reviens nous voir !",
@@ -362,7 +362,7 @@ function construireUn(scene, monde, vil, index) {
     }
     const action = (get, texte, faire, r) => V.actions.push({ get, texte, faire, r: r || 3.5 });
 
-    // centre de soins
+    // refuge de soins
     const soins = poser(0, -12, g => {
       murs(g, 7, 5, 3.6, 0xf6efe0, 0xd8443a, "pyramide");
       mesh(BOITE(0.9, 0.28, 0.06), 0xd8443a, 0, 3.0, 2.54, g); mesh(BOITE(0.28, 0.9, 0.06), 0xd8443a, 0, 3.0, 2.54, g);
@@ -429,7 +429,7 @@ function construireUn(scene, monde, vil, index) {
       });
       for (const s of [-1, 1]) mesh(BOITE(2.4, 0.5, 0.6), 0x8a6a40, s * 3, 0.4, -AR.r + 0.1, g, true);
     }
-    // le bâtiment de l'arène de ligue (Codeur 268) : petite enceinte de pierre et de bois, fanions aux couleurs du village ; l'entrée regarde le centre
+    // le bâtiment de l'arène de tournoi (Codeur 268) : petite enceinte de pierre et de bois, fanions aux couleurs du village ; l'entrée regarde le centre
     const batArene = poser(-8.5, 10.8, g => {
       const PIERRE = 0x9a9890, BOIS = 0x7a5a3a, SABLE = 0xe8dcc0, cols = cfg.elems.map(COUL), c0 = cols[0], c1 = cols[cols.length > 1 ? 1 : 0];
       mesh(CYL(2.75, 2.85, 0.14, 24), PIERRE, 0, 0.07, 0, g, true);
@@ -471,7 +471,7 @@ function construireUn(scene, monde, vil, index) {
     }, 5.6, 5.6);
     // enseigne « Arène » au-dessus de l'entrée (texture : reste hors de la fusion)
     {
-      const tex = creerTexteSprite("Arène de ligue", "#f3e2b8", "#3a2410");
+      const tex = creerTexteSprite("Arène de tournoi", "#f3e2b8", "#3a2410");
       const plan = new THREE.Mesh(geo("plan-arl", () => new THREE.PlaneGeometry(2.4, 0.6)), new THREE.MeshBasicMaterial({ map: tex }));
       plan.position.set(0, 3.0, 2.72); batArene.g.add(plan);
     }
@@ -555,7 +555,7 @@ function construireUn(scene, monde, vil, index) {
     // arène
     const lienArene = () => ({ x: vil.x + AR.x, z: vil.z + AR.z - 1 });
     action(lienArene, `Appuie sur E pour le grand défi (${cfg.elems.join(" et ")})`, () => ecranDefis(V), 4.2);
-    action(() => ({ x: vil.x + batArene.porte.x, z: vil.z + batArene.porte.z }), "Appuie sur E pour entrer dans l'arène de ligue", () => ecranArene(V), 3.6);
+    action(() => ({ x: vil.x + batArene.porte.x, z: vil.z + batArene.porte.z }), "Appuie sur E pour entrer dans l'arène de tournoi", () => ecranArene(V), 3.6);
     // maisons : portes décoratives, pas d'action ; dresseurs devant des maisons
     const posDresseurs = [[-5.5, 3.2], [6, -1.5], [-3.5, -7]];
     cfg.dresseurs.forEach((d, i) => {
@@ -1050,7 +1050,7 @@ function ecranSoins(V) {
   donnees();
   for (const c of partie.equipe) c.pv = stats(c).pv;
   enregistrer();
-  ouvrir("Centre de soins", V.nomAffiche, (c) => {
+  ouvrir("Refuge de soins", V.nomAffiche, (c) => {
     const p = document.createElement("div"); p.className = "v-parole";
     p.textContent = "Mamie Prunelle : « Voilà, toute ton équipe est en pleine forme. À bientôt ! »"; c.appendChild(p);
     for (const cr of partie.equipe) c.appendChild(ligne(descCrea(cr)));
@@ -1266,7 +1266,7 @@ function lancerDresseur(V, d, cleDuel) {
     partie.pieces += dresseur.recompense;
     let txt = `${d.nom} : « Bravo, tu as gagné ! » Tu reçois ${dresseur.recompense} pièces.`;
     if (cleDuel) partie.missions[cleDuel] = "fait";
-    if (d.insigne && !partie.insignes.includes(d.insigne)) { partie.insignes.push(d.insigne); txt += ` Et l'insigne ${d.insigne} !`; }
+    if (d.insigne && !partie.insignes.includes(d.insigne)) { partie.insignes.push(d.insigne); txt += ` Et la médaille ${d.insigne} !`; }
     enregistrer();
     message(d.nom, txt);
   });
@@ -1304,7 +1304,7 @@ function ecranDefis(V) {
   }
   ouvrir("L'arène du grand défi", V.nomAffiche, (c, ec) => {
     const p = document.createElement("div"); p.className = "v-parole";
-    p.textContent = cfg.elems.length > 1 ? "Deux champions t'attendent ici. Lequel veux-tu défier ?" : "Le meilleur du village t'attend. On commence le grand défi ?";
+    p.textContent = cfg.elems.length > 1 ? "Deux maîtres t'attendent ici. Lequel veux-tu défier ?" : "Le meilleur du village t'attend. On commence le grand défi ?";
     c.appendChild(p);
     cfg.elems.forEach((el, k) => {
       const nom = cfg.chef[k] || cfg.chef[0];
@@ -1313,7 +1313,7 @@ function ecranDefis(V) {
       const niveaux = Array.from({ length: nb }, (_, j) => Math.round(lo + (hi - lo) * j / (nb - 1)));
       const aInsigne = partie.insignes.includes(el);
       const d = {
-        nom: `${nom}, champion${/^(Capucine|Soraya|Noélie|Odile|Zéphyrine)$/.test(nom) ? "ne" : ""} ${el === "Plante" || el === "Terre" || el === "Eau" || el === "Glace" || el === "Pierre" ? "de la " : "du "}${el.toLowerCase()}`.replace("de la air", "de l'air").replace("de la eau", "de l'eau").replace("du air", "de l'air").replace("du électrique", "de l'électrique"),
+        nom: `${nom}, ${/^(Capucine|Soraya|Noélie|Odile|Zéphyrine)$/.test(nom) ? "maîtresse" : "maître"} ${el === "Plante" || el === "Terre" || el === "Eau" || el === "Glace" || el === "Pierre" ? "de la " : "du "}${el.toLowerCase()}`.replace("de la air", "de l'air").replace("de la eau", "de l'eau").replace("du air", "de l'air").replace("du électrique", "de l'électrique"),
         phrase: `Montre-moi ce que tu sais faire avec tes créatures de ${el} !`,
         pieces: aInsigne ? 30 : 100 + hi * 12, insigne: el,
         equipe: () => {
@@ -1327,15 +1327,15 @@ function ecranDefis(V) {
           });
         },
       };
-      c.appendChild(ligne(`<b>${nom}</b> · ${pastilleEl(el)} · ${nb} créatures, niv. ${niveaux[0]} à ${niveaux[nb - 1]}<br><span style="font-size:13px">${aInsigne ? "Insigne obtenu. Tu peux le défier encore pour t'entraîner." : "Gagne l'insigne " + el + " !"}</span>`,
+      c.appendChild(ligne(`<b>${nom}</b> · ${pastilleEl(el)} · ${nb} créatures, niv. ${niveaux[0]} à ${niveaux[nb - 1]}<br><span style="font-size:13px">${aInsigne ? "Médaille obtenue. Tu peux le défier encore pour t'entraîner." : "Gagne la médaille " + el + " !"}</span>`,
         btn(aInsigne ? "Revoir le combat" : "Relever le défi", () => lancerDresseur(V, d, null), false, aInsigne ? "gris" : "or")));
     });
     const mes = document.createElement("div"); mes.className = "v-sous"; mes.style.marginTop = "10px";
-    mes.textContent = `Tes insignes (${partie.insignes.length}/9) : ${partie.insignes.join(", ") || "aucun pour l'instant"}`; c.appendChild(mes);
+    mes.textContent = `Tes médailles (${partie.insignes.length}/9) : ${partie.insignes.join(", ") || "aucun pour l'instant"}`; c.appendChild(mes);
   });
 }
 
-// ---------- l'arène de ligue du village (Codeur 268) : rangs, trophées, matchs libres, boutique (progression : arene-ligue.js) ----------
+// ---------- l'arène de tournoi du village (Codeur 268) : rangs, trophées, matchs libres, boutique (progression : arene-ligue.js) ----------
 function ecranArene(V) {
   const L = window.areneLigue, cle = V.cfg.cle;
   if (typeof enBalade === "function" && enBalade()) {
@@ -1346,10 +1346,10 @@ function ecranArene(V) {
   donnees(); L.donnees();
   const rang = L.rangDe(cle), v = L.victoires(cle), ouverte = L.debloque(cle), idx = Math.max(0, L.ORDRE.indexOf(cle));
   const lancer = (opts) => { fermer(); opts.origine = "monde"; opts.surFin = () => { setTimeout(() => ecranArene(V), 50); }; lancerArene(opts); };
-  ouvrir(`L'arène de ${V.nomAffiche}`, "Ligue d'arène : trois rangs à gagner, deux manches par rang", (c, ec) => {
+  ouvrir(`L'arène de ${V.nomAffiche}`, "Tournoi d'arène : trois rangs à gagner, deux manches par rang", (c, ec) => {
     const eq = partie.equipe;
     const p = document.createElement("div"); p.className = "v-parole";
-    p.textContent = ouverte ? (rang >= 3 ? "« Tu as le rang Couronne ici ! Tu peux toujours t'entraîner en match libre. »" : "« Bienvenue dans l'arène ! Trois contre trois, chacun avec trois créatures qui se relaient : gagne des manches pour monter de rang. »") : "« La ligue de ce village n'est pas encore ouverte pour toi. »";
+    p.textContent = ouverte ? (rang >= 3 ? "« Tu as le rang Couronne ici ! Tu peux toujours t'entraîner en match libre. »" : "« Bienvenue dans l'arène ! Trois contre trois, chacun avec trois créatures qui se relaient : gagne des manches pour monter de rang. »") : "« Le tournoi de ce village n'est pas encore ouvert pour toi. »";
     c.appendChild(p);
     // les trois rangs
     L.RANGS.forEach((R, i) => {
@@ -1359,10 +1359,10 @@ function ecranArene(V) {
     if (ouverte && rang < 3) {
       const o = L.optionsLigue(cle, eq, V.nomAffiche, V.cfg, idx);
       const a = o.adverses();
-      c.appendChild(ligne(`<b>Prochaine manche de ligue</b><br><span style="font-size:13px">En face : ${a.map(x => `${x.nom} niv. ${x.niv}`).join(", ")}</span>`, btn("Jouer la manche", () => lancer(o), false, "or")));
+      c.appendChild(ligne(`<b>Prochaine manche du tournoi</b><br><span style="font-size:13px">En face : ${a.map(x => `${x.nom} niv. ${x.niv}`).join(", ")}</span>`, btn("Jouer la manche", () => lancer(o), false, "or")));
     } else if (!ouverte) {
       const prec = etatV.find(x => x.cfg.cle === L.ORDRE[idx - 1]);
-      c.appendChild(ligne(`Pour ouvrir cette ligue, obtiens le rang Couronne à l'arène de ${prec ? prec.nomAffiche : "l'autre village"}.`));
+      c.appendChild(ligne(`Pour ouvrir ce tournoi, obtiens le rang Couronne à l'arène de ${prec ? prec.nomAffiche : "l'autre village"}.`));
     }
     const bonus = L.bonusNiveau(eq);
     c.appendChild(ligne(`<b>Match libre</b> (tu choisis le mode et la carte)<br><span style="font-size:13px">Les adversaires suivent tes niveaux et tes trophées${bonus ? ` (+${bonus} niveau${bonus > 1 ? "x" : ""})` : ""}. Les pièces : plus en victoire.</span>`, btn("Match libre", () => lancer({ titre: `Arène de ${V.nomAffiche}` }))));

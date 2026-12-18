@@ -59,7 +59,7 @@
         '<div class="ai_bloc"><p>Pendant un combat, touche « Lancer un panier ».</p><p>Plus la créature est fatiguée (barre presque vide), plus c\'est facile.</p><p>Un Bon panier et un Très bon panier aident encore plus. On les trouve à la boutique.</p><p>Ta créature attrapée rejoint ton équipe, ou l\'enclos si l\'équipe est pleine.</p></div>' });
     }
     p.push({ id: "villages", titre: "Soigner et villages", ico: "soin", html:
-      '<div class="ai_bloc"><p>Dans un village, ' + kk("agir") + ' devant le centre de soins : ton équipe retrouve ses forces.</p><p>À la boutique, tu dépenses tes pièces : soins, fruits' + (b ? "" : ", paniers") + '.</p><p>Parle aux habitants : ils ont des conseils et parfois un coup de main à demander.</p><p>Menu, « Équipe » : donne un fruit ou fais un câlin.</p></div>' });
+      '<div class="ai_bloc"><p>Dans un village, ' + kk("agir") + ' devant le refuge de soins : ton équipe retrouve ses forces.</p><p>À la boutique, tu dépenses tes pièces : soins, fruits' + (b ? "" : ", paniers") + '.</p><p>Parle aux habitants : ils ont des conseils et parfois un coup de main à demander.</p><p>Menu, « Équipe » : donne un fruit ou fais un câlin.</p></div>' });
     p.push({ id: "carnet", titre: "Carnet et observations", ico: "carnet", html:
       '<div class="ai_bloc"><p>' + kk("carnet") + ' ouvre le carnet : toutes les créatures vues' + (b ? "" : " ou capturées") + '.</p><p>Reste tranquille près d\'une créature sauvage : une jauge se remplit et une note vraie sur l\'animal s\'ajoute à sa fiche.</p><p>' + kk("photo") + ' prend une photo, ' + kk("album") + ' ouvre l\'album.</p></div>' });
     p.push({ id: "missions", titre: "Missions et défi du jour", ico: "mission", html:

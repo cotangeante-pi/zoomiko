@@ -1659,7 +1659,7 @@ async function lancerPanier(type) {
     if (combat.sauvage) retirerSauvage(combat.sauvage);
     combat.act.moi = "joie"; combat.t0.moi = performance.now() / 1000;
     try { const s2 = son(); if (s2 && sonActive) s2.cri(adv.nom, { contexte: "capture" }); } catch (e) { /* rien */ }
-    await dire(`Super ! ${adv.nom} rejoint ${lieu} !`, 1700, true);
+    await dire(`Génial ! ${adv.nom} rejoint ${lieu} !`, 1700, true);
     await trophees();
     finCombat(true);
     return;
@@ -2131,7 +2131,7 @@ async function panierDuo(p) {
   if (typeof evenementMission === "function") evenementMission("capture", { nom: adv.nom });
   if (typeof ajouterAuJournal === "function") ajouterAuJournal(`Tu as attrapé ${adv.nom} (niv. ${adv.niv}).`);
   majFichesDuo();
-  await dire(`Super ! ${adv.nom} rejoint ${lieu} !`, 1500, true);
+  await dire(`Génial ! ${adv.nom} rejoint ${lieu} !`, 1500, true);
   if (!vivantsDuo("adv").length) {
     if (cb.sauvage) retirerSauvage(cb.sauvage);
     await trophees();

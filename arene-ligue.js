@@ -1,4 +1,4 @@
-// arene-ligue.js : la PROGRESSION de l'arène (Codeur 268, phase D partie 2) : trophées par créature, pièces, ligue d'arène par village.
+// arene-ligue.js : la PROGRESSION de l'arène (Codeur 268, phase D partie 2) : trophées par créature, pièces, tournoi d'arène par village.
 // Ce fichier ne dessine rien : le bâtiment et l'écran du village sont dans villages.js (ecranArene), le match dans arene.js.
 //
 // DONNÉES (tout est dans la partie, donc sauvegardé ; une ancienne partie a simplement 0 partout) :
@@ -91,7 +91,7 @@
     const p = prochain(cle); if (!p) return null;
     const R = RANGS[p.rang];
     return {
-      ligue: cle, sansChoix: true, titre: `Ligue de ${nomVillage}`,
+      ligue: cle, sansChoix: true, titre: `Tournoi de ${nomVillage}`,
       mode: p.numero % 2 === 0 ? "dernier" : "recolte",
       carte: CARTES[(indexVillage || 0) % CARTES.length],
       adverses: () => equipeLigue(cle, partie.equipe.slice(0, 3), cfg),
@@ -138,7 +138,7 @@
       a.victoires[cle] = victoires(cle) + 1;
       resultat.ligueSuite = victoires(cle) < PAR_RANG * 3;
       const apresRang = rangDe(cle);
-      lignes.push(`<b>Ligue</b> : manche gagnée ! (${victoires(cle)} sur ${PAR_RANG * 3})`);
+      lignes.push(`<b>Tournoi</b> : manche gagnée ! (${victoires(cle)} sur ${PAR_RANG * 3})`);
       if (apresRang > avantRang && !a.recompenses[cle + "-" + apresRang]) {
         a.recompenses[cle + "-" + apresRang] = true;
         const R = RANGS[apresRang - 1];
@@ -151,12 +151,12 @@
         lignes.push(`<b style="color:#b8862a">Nouveau rang : ${R.nom} !</b> Tu reçois ${R.pieces} pièces, ${txt.join(", ")}.`);
         if (apresRang >= 3) {
           const i = ORDRE.indexOf(cle);
-          if (i >= 0 && i + 1 < ORDRE.length) lignes.push(`La ligue d'un autre village vient de s'ouvrir pour toi !`);
+          if (i >= 0 && i + 1 < ORDRE.length) lignes.push(`Le tournoi d'un autre village vient de s'ouvrir pour toi !`);
           else lignes.push(`Tu as le rang Couronne dans tous les villages !`);
         }
       }
     } else if (enLigue) {
-      lignes.push(`<b>Ligue</b> : pas de victoire cette fois, la manche reste à refaire.`);
+      lignes.push(`<b>Tournoi</b> : pas de victoire cette fois, la manche reste à refaire.`);
     }
     partie.pieces = (partie.pieces || 0) + pieces;
     resultat.pieces = pieces;

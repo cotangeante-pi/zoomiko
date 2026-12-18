@@ -1,4 +1,4 @@
-// histoire.js : l'histoire en quêtes, le rival gentil, la grande ligue, la maison à décorer, le panneau « Objectifs ».
+// histoire.js : l'histoire en quêtes, le rival gentil, le grand tournoi, la maison à décorer, le panneau « Objectifs ».
 // Que du HTML (fenêtres), pas de 3D. Tout est caché dans une fonction ; seules ces globales existent :
 //
 // INTERFACE
@@ -8,18 +8,18 @@
 //        "vue"          donnees = nom de la créature vue            (partie.vues est aussi lu directement)
 //        "capture"      donnees = nom de la créature capturée
 //        "zone"         donnees = nom de la zone entrée (ZONES de regles.js, ex. "La forêt")
-//        "insigne"      donnees = élément de l'insigne (partie.insignes est lu directement)
+//        "insigne"      donnees = élément de la médaille (partie.insignes est lu directement)
 //        "evolution"    donnees = nom
 //        "combatGagne"  donnees = rien
 //        "meuble"       donnees = id d'un meuble trouvé (voir MEUBLES ci-dessous)
 //        "verifier"     (ou n'importe quoi d'autre) revérifie la quête en cours
 //      Quand une quête est réussie : dialogue, récompense (pièces, paniers, objets, meuble), quête suivante. Les scènes
-//      du rival (après les insignes 1, 3, 5, 7, 9) sont proposées au bon moment ; la ligue s'ouvre depuis le panneau Objectifs.
-//   ouvrirObjectifs()              panneau « Objectifs » : quête en cours, progression, insignes, rival, ligue, maison (touche : à définir, ex. O).
+//      du rival (après les médailles 1, 3, 5, 7, 9) sont proposées au bon moment ; le tournoi s'ouvre depuis le panneau Objectifs.
+//   ouvrirObjectifs()              panneau « Objectifs » : quête en cours, progression, médailles, rival, tournoi, maison (touche : à définir, ex. O).
 //   ouvrirMaison()                 fenêtre de la maison : plan 2D de la pièce, meubles possédés, boutique de meubles.
 //   dialogue(personnage, lignes, surFin)  bulles de dialogue : lignes = tableau de textes (ou {p: "Nom", t: "texte"}) ;
 //                                  Espace / Entrée / clic = suivant, Échap = tout passer ; surFin() après la fermeture.
-//   ouvrirLigue()                  la grande ligue (4 combats de suite) ; disponible quand les 9 insignes sont gagnés.
+//   ouvrirLigue()                  le grand tournoi (4 combats de suite) ; disponible quand les 9 médailles sont gagnées.
 //   ajouterMeuble(id)              donne un meuble au joueur (retourne false s'il l'a déjà).
 //   histoireOuverte()              true si une fenêtre de ce fichier est ouverte (jeu.js ne doit alors pas bouger le joueur).
 //
@@ -63,7 +63,7 @@ const MEUBLES = [
   { id: "globe", nom: "Globe du monde", w: 1, h: 1, couleur: "#4f9fd0", source: "trouve" },
   { id: "coussins", nom: "Pile de coussins", w: 1, h: 1, couleur: "#e98fb5", source: "trouve" },
   { id: "carnetgeant", nom: "Carnet géant", w: 1, h: 1, couleur: "#e2b23a", source: "trouve" },
-  { id: "trophee", nom: "Coupe de la ligue", w: 1, h: 1, couleur: "#f2c94c", source: "trouve" },
+  { id: "trophee", nom: "Coupe du tournoi", w: 1, h: 1, couleur: "#f2c94c", source: "trouve" },
 ];
 const MEUBLE = Object.fromEntries(MEUBLES.map(m => [m.id, m]));
 const SALLE = { cols: 8, lignes: 6, cote: 48 };
@@ -99,13 +99,13 @@ const QUETES = [
     debut: ["Les créatures ne vivent pas toutes au même endroit. Va te promener dans 4 zones : forêt, plage, étang… comme tu veux !"],
     fin: ["Tu as de bons petits pieds. Tiens, mets ça dans ta maison."],
     pas: (h, p) => [h_zonesVisitees(p), 4], recompense: { pieces: 60, meuble: "plante" } },
-  { id: "insigne1", titre: "Le premier insigne", obj: "Gagner un premier insigne (grand défi d'un village).",
-    debut: ["Dans chaque village, un grand défi t'attend. Si tu le gagnes, tu reçois un insigne brillant. Essaie d'en décrocher un !"],
-    fin: ["Ton premier insigne ! Il est magnifique. Je l'aurais bien gardé, mais il est à toi."],
+  { id: "insigne1", titre: "La première médaille", obj: "Gagner une première médaille (grand défi d'un village).",
+    debut: ["Dans chaque village, un grand défi t'attend. Si tu le gagnes, tu reçois une médaille brillante. Essaie d'en décrocher un !"],
+    fin: ["Ta première médaille ! Elle est magnifique. Je l'aurais bien gardée, mais elle est à toi."],
     pas: (h, p) => [h_insignes(p), 1], recompense: { pieces: 100, objets: { soinGrand: 2 } } },
   { id: "combats5", titre: "Un peu d'entraînement", obj: "Gagner 5 combats.",
     debut: ["Tes amis ont besoin de s'entraîner pour devenir plus forts. Gagne 5 combats, et n'oublie pas de les faire soigner après !"],
-    fin: ["Des champions en herbe, voilà ce que vous êtes."],
+    fin: ["Des maîtres en herbe, voilà ce que vous êtes."],
     pas: (h, p) => [h_combats(p), 5], recompense: { pieces: 80, paniers: 5 } },
   { id: "evolution1", titre: "Une belle surprise", obj: "Faire évoluer une créature.",
     debut: ["Certaines créatures grandissent et changent de forme. C'est un des plus beaux spectacles du monde. Tu en verras une évoluer ?"],
@@ -115,31 +115,31 @@ const QUETES = [
     debut: ["Il me manque encore des pages entières : la neige, les dunes, la vieille mine… Pars à l'aventure et visite toutes les zones !"],
     fin: ["Tu as tout vu ! Tu es une vraie exploratrice ou un vrai explorateur ! Voici un globe pour ta maison."],
     pas: (h, p) => [Math.min(h_zonesVisitees(p), h_nbZonesTotal()), h_nbZonesTotal()], recompense: { pieces: 200, meuble: "globe" } },
-  { id: "insignes3", titre: "Trois insignes", obj: "Gagner 3 insignes.",
-    debut: ["Il y a neuf insignes en tout, un par élément. Si tu en rassembles trois, même les plus grands dresseurs te salueront."],
-    fin: ["Trois insignes ! Ça brille plus fort que ma lampe de bureau."],
+  { id: "insignes3", titre: "Trois médailles", obj: "Gagner 3 médailles.",
+    debut: ["Il y a neuf médailles en tout, un par élément. Si tu en rassembles trois, même les plus grands dresseurs te salueront."],
+    fin: ["Trois médailles ! Ça brille plus fort que ma lampe de bureau."],
     pas: (h, p) => [h_insignes(p), 3], recompense: { pieces: 150, objets: { soinGrand: 3 } } },
   { id: "vues40", titre: "Un carnet qui grossit", obj: "Voir 40 créatures différentes.",
     debut: ["Mon carnet est déjà bien rempli, mais je rêve plus grand : 40 créatures différentes. Tu crois que c'est possible ?"],
     fin: ["Quarante ! Il faudra bientôt un deuxième carnet. Voici un coussin pour fêter ça."],
     pas: (h, p) => [h_vues(p), 40], recompense: { pieces: 150, meuble: "coussins" } },
-  { id: "insignes5", titre: "Cinq insignes", obj: "Gagner 5 insignes.",
-    debut: ["Plus que quelques insignes pour atteindre la moitié du chemin. Je crois en toi !"],
-    fin: ["Cinq insignes ! Tout le monde au village parle de toi."],
+  { id: "insignes5", titre: "Cinq médailles", obj: "Gagner 5 médailles.",
+    debut: ["Plus que quelques médailles pour atteindre la moitié du chemin. Je crois en toi !"],
+    fin: ["Cinq médailles ! Tout le monde au village parle de toi."],
     pas: (h, p) => [h_insignes(p), 5], recompense: { pieces: 200, paniers: 6 } },
   { id: "capt30", titre: "Une vraie famille", obj: "Capturer 30 créatures.",
     debut: ["Une grande famille de créatures, ça demande beaucoup de câlins. Peux-tu en capturer 30 ?"],
     fin: ["Quelle tribu ! Elles ont l'air toutes très heureuses avec toi."],
     pas: (h, p) => [h_capt(p), 30], recompense: { pieces: 250, meuble: "carnetgeant" } },
-  { id: "insignes7", titre: "Sept insignes", obj: "Gagner 7 insignes.",
+  { id: "insignes7", titre: "Sept médailles", obj: "Gagner 7 médailles.",
     debut: ["Encore deux petits efforts, et il ne restera plus que la fin du voyage. Courage !"],
-    fin: ["Sept insignes ! Plus que deux."],
+    fin: ["Sept médailles ! Plus que deux."],
     pas: (h, p) => [h_insignes(p), 7], recompense: { pieces: 250, objets: { soinGrand: 4 } } },
-  { id: "insignes9", titre: "Tous les insignes", obj: "Gagner les 9 insignes.",
-    debut: ["Il ne te manque que les deux derniers insignes. Ensuite, une surprise t'attend : la grande ligue !"],
-    fin: ["Les neuf insignes ! Tu peux maintenant entrer dans la grande ligue. Elle est ouverte à tous les dresseurs qui les ont tous."],
+  { id: "insignes9", titre: "Toutes les médailles", obj: "Gagner les 9 médailles.",
+    debut: ["Il ne te manque que les deux dernières médailles. Ensuite, une surprise t'attend : le grand tournoi !"],
+    fin: ["Les neuf médailles ! Tu peux maintenant entrer dans le grand tournoi. Il est ouvert à tous les dresseurs qui les ont toutes."],
     pas: (h, p) => [h_insignes(p), 9], recompense: { pieces: 300, paniers: 10 } },
-  { id: "ligue", titre: "La grande ligue", obj: "Gagner les 4 combats de la grande ligue (bouton « Entrer dans la ligue » du panneau Objectifs).",
+  { id: "ligue", titre: "Le grand tournoi", obj: "Gagner les 4 combats du grand tournoi (bouton « Entrer dans le tournoi » du panneau Objectifs).",
     debut: ["Quatre combats de suite, contre quatre dresseurs très gentils mais très forts. Ton équipe sera soignée entre chaque combat. C'est parti ?"],
     fin: [],
     pas: (h, p) => [h.ligue.gagnee ? 4 : h.ligue.victoires, 4], recompense: {} },
@@ -152,11 +152,11 @@ const QUETES = [
 // ---------- le rival ----------
 const PALIERS_RIVAL = [1, 3, 5, 7, 9];
 const PAROLES_RIVAL = {
-  1: ["Salut ! Moi aussi je viens de gagner un insigne. On se ressemble, toi et moi !", "Regarde, mon compagnon fait des bulles de joie. Euh, ou de la salive, je ne sais pas."],
-  3: ["Trois insignes déjà ! Moi aussi, mais j'ai un peu triché : j'ai compté celui de ma maman.", "Allez, un petit combat amical pour voir si on a bien progressé ?"],
+  1: ["Salut ! Moi aussi je viens de gagner une médaille. On se ressemble, toi et moi !", "Regarde, mon compagnon fait des bulles de joie. Euh, ou de la salive, je ne sais pas."],
+  3: ["Trois médailles déjà ! Moi aussi, mais j'ai un peu triché : j'ai compté celle de ma maman.", "Allez, un petit combat amical pour voir si on a bien progressé ?"],
   5: ["Tu as vu ? Mon équipe a pris des muscles. Enfin, des muscles de créatures.", "J'ai appris plein de choses en voyageant. Par exemple : toujours emporter un goûter."],
-  7: ["Sept insignes ! On se suit de près, tous les deux.", "Quand on sera à la grande ligue, promis, on se serrera la main avant de se battre."],
-  9: ["Les neuf insignes… on a réussi, toi et moi !", "Un dernier combat amical avant la grande ligue ? Le plus beau de tous."],
+  7: ["Sept médailles ! On se suit de près, tous les deux.", "Quand on sera au grand tournoi, promis, on se serrera la main avant de se battre."],
+  9: ["Les neuf médailles… on a réussi, toi et moi !", "Un dernier combat amical avant le grand tournoi ? Le plus beau de tous."],
 };
 
 // ---------- les fenêtres ----------
@@ -410,7 +410,7 @@ function h_verifier(prefixe) {
     h_acc.faites.push(q);
     h.etape++;
   }
-  // le rival après les insignes 1, 3, 5, 7, 9
+  // le rival après les médailles 1, 3, 5, 7, 9
   const nbI = h_insignes(p);
   const nouveaux = PALIERS_RIVAL.filter(n => nbI >= n && !h.rival.vus.includes(n));
   for (const n of nouveaux) { h.rival.vus.push(n); h.rival.attente.push(n); }
@@ -477,7 +477,7 @@ function h_proposerRival(palier) {
     bb.appendChild(h_pied(h_btn("D'accord !", () => h_fermer(), "or")));
     h_ouvrirEl(bb); return;
   }
-  const b = h_boite(nom, `Combat amical (insigne ${palier})`);
+  const b = h_boite(nom, `Combat amical (médaille ${palier})`);
   b.insertAdjacentHTML("beforeend", `<div class="h-msg">« On fait un combat amical ? Juré, personne ne se fâche ! »</div>`);
   b.appendChild(h_pied(
     h_btn("On y va !", () => h_combatRival(palier), "or"),
@@ -501,12 +501,12 @@ function h_combatRival(palier) {
   });
 }
 
-// ---------- la grande ligue ----------
+// ---------- le grand tournoi ----------
 const LIGUE = [
   { nom: "Mélisse la jardinière", phrase: "Mes fleurs et moi, on t'attendait !", els: ["Plante", "Terre", "Eau", "Plante"] },
   { nom: "Capitaine Galet", phrase: "Un bon combat, c'est comme une bonne soupe : ça réchauffe.", els: ["Pierre", "Métal", "Feu", "Pierre"] },
   { nom: "Brume la rêveuse", phrase: "Le vent m'a dit que tu viendrais. Il est très bavard.", els: ["Air", "Électrique", "Glace", "Air"] },
-  { nom: null, phrase: "Le dernier combat de la ligue, entre amis !", els: [] },  // le rival
+  { nom: null, phrase: "Le dernier combat du tournoi, entre amis !", els: [] },  // le rival
 ];
 function h_equipeLigue(i, p) {
   const moy = p.equipe && p.equipe.length ? p.equipe.reduce((s, c) => s + c.niv, 0) / p.equipe.length : 30;
@@ -529,14 +529,14 @@ function h_soignerEquipe() {
 function ouvrirLigue() {
   const p = h_partie(); if (!p) return;
   const h = initHistoire();
-  const b = h_boite("La grande ligue", "Quatre combats de suite, ton équipe est soignée entre chaque.");
+  const b = h_boite("Le grand tournoi", "Quatre combats de suite, ton équipe est soignée entre chaque.");
   const boutons = [];
   if (typeof enBalade === "function" && enBalade()) {
-    b.insertAdjacentHTML("beforeend", `<div class="h-msg">La grande ligue se repose pendant la balade tranquille. Elle t'attendra en mode Aventure.</div>`);
+    b.insertAdjacentHTML("beforeend", `<div class="h-msg">Le grand tournoi se repose pendant la balade tranquille. Il t'attendra en mode Aventure.</div>`);
   } else if (h_insignes(p) < 9) {
-    b.insertAdjacentHTML("beforeend", `<div class="h-msg">Il te faut les 9 insignes pour entrer (tu en as ${h_insignes(p)}). Continue, tu y es presque !</div>`);
+    b.insertAdjacentHTML("beforeend", `<div class="h-msg">Il te faut les 9 médailles pour entrer (tu en as ${h_insignes(p)}). Continue, tu y es presque !</div>`);
   } else if (h.ligue.gagnee) {
-    b.insertAdjacentHTML("beforeend", `<div class="h-msg">Tu as déjà gagné la grande ligue. Bravo, tu es championne ou champion !</div>`);
+    b.insertAdjacentHTML("beforeend", `<div class="h-msg">Tu as déjà gagné le grand tournoi. Bravo, tu es la grande gagnante ou le grand gagnant !</div>`);
   } else {
     const v = h.ligue.victoires;
     LIGUE.forEach((L, i) => {
@@ -544,7 +544,7 @@ function ouvrirLigue() {
       l.innerHTML = `<div class="t">${i + 1}. <b>${h_html(L.nom || h_nomRival())}</b> ${i < v ? "(battu)" : i === v ? "(prochain combat)" : ""}</div>`;
       b.appendChild(l);
     });
-    boutons.push(h_btn(v === 0 ? "Entrer dans la ligue" : "Combat suivant", () => h_combatLigue(), "or"));
+    boutons.push(h_btn(v === 0 ? "Entrer dans le tournoi" : "Combat suivant", () => h_combatLigue(), "or"));
   }
   boutons.push(h_btn("Fermer", () => h_fermer(), "gris"));
   b.appendChild(h_pied(...boutons));
@@ -560,7 +560,7 @@ function h_combatLigue() {
   dialogue(nom, [L.phrase], () => h_combat(d, (gagne) => {
     h_soignerEquipe();
     if (!gagne) {
-      dialogue(nom, ["Quel beau combat ! Ton équipe a été soignée. Reviens quand tu veux, la ligue t'attend."], null);
+      dialogue(nom, ["Quel beau combat ! Ton équipe a été soignée. Reviens quand tu veux, le tournoi t'attend."], null);
       return;
     }
     h.ligue.victoires = i + 1;
@@ -579,7 +579,7 @@ function h_finale() {
   ajouterMeuble("trophee", true);
   h_sauver();
   dialogue(CHERCHEUSE, [
-    { p: rival, t: "Tu as gagné la grande ligue ! Ça me fait tellement plaisir que j'ai envie de crier… AAAAH ! Voilà, c'est fait." },
+    { p: rival, t: "Tu as gagné le grand tournoi ! Ça me fait tellement plaisir que j'ai envie de crier… AAAAH ! Voilà, c'est fait." },
     { p: CHERCHEUSE, t: "J'ai tout vu depuis mon canapé, avec un biscuit. J'ai pleuré un petit peu. Bon, beaucoup." },
     { p: CHERCHEUSE, t: "Viens vite : tout le village t'attend sur la place pour une grande fête !" },
   ], h_fete);
@@ -593,8 +593,8 @@ function h_fete() {
   for (let i = 0; i < 26; i++) confettis += `<span class="h-conf" style="left:${(i * 37) % 100}%;background:${couleurs[i % 5]};animation-delay:${(i % 9) * 0.45}s"></span>`;
   f.innerHTML = `${confettis}<div class="fan">&#9733; &#9733; &#9733;</div>
     <p>Tout le village est là : ${CHERCHEUSE} apporte un énorme gâteau, ${h_html(rival)} danse avec son compagnon, et ton équipe mange (trop) de fruits.</p>
-    <p><b>Tu es la championne, le champion de la grande ligue !</b></p>
-    <p>Tu reçois 500 pièces et la coupe de la ligue pour ta maison.</p>`;
+    <p><b>Tu es la grande gagnante, le grand gagnant du tournoi !</b></p>
+    <p>Tu reçois 500 pièces et la coupe du tournoi pour ta maison.</p>`;
   b.appendChild(f);
   const gen = document.createElement("div"); gen.className = "h-gen";
   gen.innerHTML = `<div><b>MERCI D'AVOIR JOUÉ !</b><br>Une histoire de créatures, d'amitié et de gâteaux<br><br>Avec tous les habitants du village<br>${h_html(CHERCHEUSE)}, ${h_html(rival)}, Mélisse, Galet, Brume<br>et toutes les créatures du monde<br><br>Et toi, qui as tout fait<br><br><b>Merci, et à très bientôt !</b></div>`;
@@ -610,13 +610,13 @@ const LIEUX_INSIGNES = { Plante: "au village du pré, là où tout commence", Ea
   "Métal": "au village des forges (la forge du métal)", "Électrique": "au village des hauteurs, vers les plateaux des orages", Air: "au village des hauteurs, vers les falaises du vent" };
 // l'objectif réel du moment, calculé depuis l'état de la partie (jamais en retard sur la chaîne des quêtes de Prune)
 function h_objectifReel(p, h) {
-  try { const go = typeof gardiensObjectif === "function" ? gardiensObjectif() : null; if (go) return { titre: go.titre, texte: go.texte }; } catch (e) { /* rien */ }   // suite ouverte (ligue gagnée, ou Balade)
+  try { const go = typeof gardiensObjectif === "function" ? gardiensObjectif() : null; if (go) return { titre: go.titre, texte: go.texte }; } catch (e) { /* rien */ }   // suite ouverte (tournoi gagné, ou Balade)
   const n = h_insignes(p);
   if (n < 9) {
     const el = ELEMENTS_INSIGNES.find(e => !(p.insignes || []).includes(e)) || "Plante";
-    return { titre: `Gagner l'insigne ${el} (${n} / 9)`, texte: `Va ${LIEUX_INSIGNES[el]} et relève le grand défi du village.` };
+    return { titre: `Gagner la médaille ${el} (${n} / 9)`, texte: `Va ${LIEUX_INSIGNES[el]} et relève le grand défi du village.` };
   }
-  if (!h.ligue.gagnee) return { titre: "Entrer dans la grande ligue", texte: "Tu as les 9 insignes ! Appuie sur « Entrer dans la ligue » ci-dessous : quatre combats de suite t'attendent." };
+  if (!h.ligue.gagnee) return { titre: "Entrer dans le grand tournoi", texte: "Tu as les 9 médailles ! Appuie sur « Entrer dans le tournoi » ci-dessous : quatre combats de suite t'attendent." };
   try { const go = typeof gardiensObjectif === "function" ? gardiensObjectif() : null; if (go) return { titre: go.titre, texte: go.texte }; } catch (e) { /* rien */ }
   const total = h_totalCreatures(), vues = Math.min(h_nb(p.capturees), total);
   let rares = null;
@@ -649,10 +649,10 @@ function ouvrirObjectifs() {
   }
   try { if (typeof gardiensPanneau === "function") gardiensPanneau(b); } catch (e) { /* rien */ }
   b.insertAdjacentHTML("beforeend", `<div class="h-sous">Quêtes terminées : ${Math.min(h.etape, QUETES.length)} / ${QUETES.length}</div>`);
-  b.insertAdjacentHTML("beforeend", `<h3>Insignes (${h_insignes(p)} / 9)</h3>` + ELEMENTS_INSIGNES.map(e => `<span class="h-ins ${(p.insignes || []).includes(e) ? "ok" : ""}">${e}</span>`).join(""));
+  b.insertAdjacentHTML("beforeend", `<h3>Médailles (${h_insignes(p)} / 9)</h3>` + ELEMENTS_INSIGNES.map(e => `<span class="h-ins ${(p.insignes || []).includes(e) ? "ok" : ""}">${e}</span>`).join(""));
   const boutons = [];
-  for (const n of h.rival.attente) boutons.push(h_btn(`Retrouver ${h_nomRival()} (insigne ${n})`, () => h_fermer(() => h_sceneRival(n)), "or"));
-  if (h_insignes(p) >= 9 && !h.ligue.gagnee) boutons.push(h_btn("Entrer dans la ligue", () => ouvrirLigue(), "or"));
+  for (const n of h.rival.attente) boutons.push(h_btn(`Retrouver ${h_nomRival()} (médaille ${n})`, () => h_fermer(() => h_sceneRival(n)), "or"));
+  if (h_insignes(p) >= 9 && !h.ligue.gagnee) boutons.push(h_btn("Entrer dans le tournoi", () => ouvrirLigue(), "or"));
   boutons.push(h_btn("Ma maison", () => ouvrirMaison()), h_btn("Fermer", () => h_fermer(), "gris"));
   b.appendChild(h_pied(...boutons));
   h_cleClavier = null;
@@ -760,7 +760,7 @@ window.majHistoire = majHistoire;
 window.ouvrirObjectifs = ouvrirObjectifs;
 window.ouvrirMaison = ouvrirMaison;
 window.ouvrirLigue = ouvrirLigue;
-window.h_finale = h_finale;   // pour les essais (forcer la victoire de la ligue)
+window.h_finale = h_finale;   // pour les essais (forcer la victoire du tournoi)
 window.dialogue = dialogue;
 window.histoireFenetre = { boite: h_boite, pied: h_pied, btn: h_btn, ouvrirEl: h_ouvrirEl, fermer: h_fermer };   // pour gardiens.js (la fête finale)
 window.ajouterMeuble = ajouterMeuble;

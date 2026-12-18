@@ -31,9 +31,9 @@
   window.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && C.ui && !C.force) changerMode("clavier"); }, true);
 
   const AIDES = {
-    clavier: "ZQSD ou flèches : bouger · Espace ou clic (la souris vise) : attaque · E : super · Maj : esquive",
-    manette: "Stick gauche : bouger · stick droit : viser et tirer · A ou R2 : attaque · X ou L2 : super · B : esquive",
-    tactile: "Joystick : bouger · Attaque : tirer · SUPER quand il brille"
+    clavier: "ZQSD ou flèches : bouger · Espace ou clic (la souris vise) : attaque · E : ultime · Maj : esquive",
+    manette: "Stick gauche : bouger · stick droit : viser et tirer · A ou R2 : attaque · X ou L2 : ultime · B : esquive",
+    tactile: "Joystick : bouger · Attaque : tirer · ULTIME quand il brille"
   };
   function majAide() {
     const M = C.M; if (!M || !M.ui) return;
@@ -140,7 +140,7 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
     const el = document.createElement("div"); el.id = "ar-ctl";
     el.innerHTML = `<div class="ac-zone"></div><div class="ac-joy"><i></i></div>
       <div class="ac-mire" id="ac-mire"></div>
-      <div class="ac-b ac-s gris" id="ac-s"><span class="ac-mot">SUPER</span><div class="ac-jauge"></div><div class="ac-anneau"></div><i></i></div>
+      <div class="ac-b ac-s gris" id="ac-s"><span class="ac-mot">ULTIME</span><div class="ac-jauge"></div><div class="ac-anneau"></div><i></i></div>
       <div class="ac-b ac-a" id="ac-a">Attaque<i></i></div>
       <div class="ac-b ac-e" id="ac-e">Esquive</div>
       <div class="ac-p" id="ac-p"></div>`;
@@ -232,7 +232,7 @@ body.en-arene { touch-action: none; overscroll-behavior: none; -webkit-user-sele
   function indiceSuper(U, pr) {
     // Codeur 359 : plus doux. « Maintenant ! » reste au moins 0,45 s et « Prête ! » au moins 0,35 s (plus d'alternance nerveuse), l'anneau glisse (jamais de saut), pas de clignotement ; petite vibration unique à l'entrée dans la fenêtre
     const t = performance.now(), D = U.dernier;
-    let mot = "SUPER", bon = false, cible = 0, opc = 0;
+    let mot = "ULTIME", bon = false, cible = 0, opc = 0;
     if (pr) {
       mot = "Prête !";
       const M2 = window.MOMENTS;

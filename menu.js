@@ -126,6 +126,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
   window.vitesseTexteFacteur = function () { return { lent: 1.7, normal: 1, rapide: 0.5 }[reglages.vitesseTexte] || 1; };
   window.ecrireLettres = function (el, texte) {
     var msLettre = { lent: 45, normal: 18, rapide: 6 }[reglages.vitesseTexte] || 18;
+    if (typeof tr === "function") texte = tr(texte);   // Codeur 370 : langue.js (le texte entier est traduit avant d'être écrit lettre par lettre)
     var n = 0, fini = false, minuterie = null, t0 = Date.now();
     function tout() { if (fini) return; fini = true; clearTimeout(minuterie); el.textContent = texte; }
     function pas() {
@@ -502,6 +503,13 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
   function u_pageReglages() {
     var b = u_boiteVide();
     b.appendChild(u_el("h2", null, "Réglages"));
+    if (typeof LANGUE !== "undefined") {   // Codeur 370 : choix de la langue (langue.js) ; le changement est immédiat
+      var ll = u_el("div", { "class": "u_ligne" }, "<label>Langue / Language</label>");
+      var sln = u_el("select", { "data-r": "langue", "data-no-tr": "1" }, '<option value="fr">Français</option><option value="en">English</option>');
+      sln.value = LANGUE.code;
+      sln.addEventListener("change", function () { LANGUE.choisir(sln.value); u_dessiner(); });
+      ll.appendChild(sln); b.appendChild(ll);
+    }
     var pc = function (x) { return Math.round(x * 100) + " %"; };
     u_ligneCurseur(b, "Musique", "volumeMusique", 0, 1, 0.05, pc);
     u_ligneCurseur(b, "Effets sonores", "volumeEffets", 0, 1, 0.05, pc);
@@ -600,7 +608,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     sc.value = reglages.conseils ? "oui" : "non";
     sc.addEventListener("change", function () { reglages.conseils = sc.value === "oui"; u_ecrire(); });
     l.appendChild(sc); b.appendChild(l);
-    l = u_el("div", { "class": "u_ligne" }, "<label>Moments d'action en combat (toucher au bon moment pour un Super coup ou pour parer)</label>");   // Codeur 334
+    l = u_el("div", { "class": "u_ligne" }, "<label>Moments d'action en combat (toucher au bon moment pour un Coup parfait ou pour parer)</label>");   // Codeur 334
     var sma = u_el("select", { "data-r": "momentsAction" }, '<option value="oui">Oui</option><option value="non">Non</option>');
     sma.value = reglages.momentsAction !== false ? "oui" : "non";
     sma.addEventListener("change", function () { reglages.momentsAction = sma.value === "oui"; u_ecrire(); });

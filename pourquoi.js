@@ -151,17 +151,17 @@
     var cibleTxt = function (e) { return e.cible.map(puce).join(" + "); };
     var superTxt = function () {
       var p = [];
-      if (S.nSuper) p.push(pluriel(S.nSuper, "Super coup réussi", "Super coups réussis"));
+      if (S.nSuper) p.push(pluriel(S.nSuper, "Coup parfait réussi", "Coups parfaits réussis"));
       if (S.nPare) p.push("Paré " + S.nPare + " fois");
       return p.join(" · ");
     };
     var niv = function (n, avant) { return (plur ? "Les adversaires avaient jusqu'à " : "L'adversaire avait ") + n + " niveau" + (n > 1 ? "x" : "") + " de plus" + avant; };
     if (gagne) {
-      if (fm) L.push(["⚡", (plur ? "Vos attaques " : "Ton attaque ") + puce(fm.el) + (plur ? " étaient " : " était ") + (fm.ef >= 4 ? "super efficaces" : "très efficaces").replace(/s$/, plur ? "s" : "") + " contre " + cibleTxt(fm) + " (×" + fm.ef + ") !"]);
+      if (fm) L.push(["⚡", (plur ? "Vos attaques " : "Ton attaque ") + puce(fm.el) + (plur ? " étaient " : " était ") + (fm.ef >= 4 ? "redoutables" : "très efficaces").replace(/s$/, plur ? "s" : "") + " contre " + cibleTxt(fm) + " (×" + fm.ef + ") !"]);
       if (superTxt()) L.push(["⭐", superTxt() + " : bravo !"]);
       if (diff >= 2) L.push(["📈", niv(diff, " : bravo !")]);
       if (!L.length) L.push(["🌟", plur ? "Beau travail d'équipe : vos deux créatures se sont bien aidées !" : (S.nCoups ? "Beau combat ! Ta créature a bien tenu bon." : "Beau combat !")]);
-      if (L.length < 2 && !plur && W.MOMENTS && MOMENTS.actif && MOMENTS.actif() && !S.nSuper) L.push(["💡", "Astuce : tape quand l'anneau se ferme pour un Super coup !"]);
+      if (L.length < 2 && !plur && W.MOMENTS && MOMENTS.actif && MOMENTS.actif() && !S.nSuper) L.push(["💡", "Astuce : tape quand l'anneau se ferme pour un Coup parfait !"]);
     } else {
       if (fa) L.push(["⚠️", "Les attaques " + puce(fa.el) + " " + (plur ? "adverses" : "de l'adversaire") + " étaient très efficaces contre " + cibleTxt(fa) + " (×" + fa.ef + ")."]);
       else if (diff >= 2) L.push(["📈", niv(diff, ".")]);
@@ -170,7 +170,7 @@
       if ((fa || wm) && advEl) conseil = conseilElement(advEl);
       if (!conseil && diff >= 2) conseil = "Fais grandir ton équipe : bats des créatures dans la prairie, puis reviens !";
       if (!conseil && advEl && S.nCoups) conseil = conseilElement(advEl);
-      if (!conseil) conseil = plur ? "Essaie d'attaquer la même créature à deux : elle sera vite K.-O. !" : (!S.nSuper && W.MOMENTS && MOMENTS.actif && MOMENTS.actif() ? "Tape quand l'anneau se ferme : un Super coup fait plus de dégâts !" : "Réessaie : tu connais mieux ton adversaire maintenant !");
+      if (!conseil) conseil = plur ? "Essaie d'attaquer la même créature à deux : elle sera vite K.-O. !" : (!S.nSuper && W.MOMENTS && MOMENTS.actif && MOMENTS.actif() ? "Tape quand l'anneau se ferme : un Coup parfait fait plus de dégâts !" : "Réessaie : tu connais mieux ton adversaire maintenant !");
       L.push(["💡", conseil]);
       if (S.nSuper || S.nPare) L.push(["⭐", superTxt() + " : bravo, tu progresses !"]);
       else L.push(["💪", "Tu as bien essayé : ton équipe est soignée, on repart !"]);
@@ -270,8 +270,8 @@
     var tsup = S.touchesSuperMoi || S.touchesSuper;
     var moment = null;
     if (ko >= 1) moment = ["🏆", koTxt + pluriel(ko, "adversaire", "adversaires") + " K.O. !"];
-    if (tsup >= 1 && (!moment || tsup >= 3)) moment = ["🌟", (S.touchesSuperMoi ? "Ta super a touché " : "Les supers de ton équipe ont touché ") + pluriel(tsup, "ennemi", "ennemis") + " !"];
-    if (S.parf >= 1 && (!moment || S.parf >= 2)) moment = ["✨", "Tu as lancé " + pluriel(S.parf, "Super parfaite", "Super parfaites") + " au bon moment : bravo !"];   // Codeur 340
+    if (tsup >= 1 && (!moment || tsup >= 3)) moment = ["🌟", (S.touchesSuperMoi ? "Ton attaque ultime a touché " : "Les attaques ultimes de ton équipe ont touché ") + pluriel(tsup, "ennemi", "ennemis") + " !"];
+    if (S.parf >= 1 && (!moment || S.parf >= 2)) moment = ["✨", "Tu as lancé " + pluriel(S.parf, "Ultime parfaite", "Ultimes parfaites") + " au bon moment : bravo !"];   // Codeur 340
     if (!moment && S.esq >= 1) moment = ["💨", "Tu as esquivé " + pluriel(S.esq, "fois", "fois") + " : beaux réflexes !"];
     var inf = Math.round(S.degInf), rec = Math.round(S.degRec);
     // Codeur 350 : une barre « part des dégâts » (au lieu de deux gros nombres)
@@ -280,7 +280,7 @@
       '<span class="pq-b' + (part < 50 ? " pq-bas" : "") + '" role="img" aria-label="' + part + ' pour cent des dégâts"><i style="width:' + Math.max(3, part) + '%"></i></span></span>'];
     var elem = null;
     if (S.fort && S.fortN >= 1) elem = ["⚡", "Avantage d'élément : " + puce(S.fort.el) + " est fort contre " + puce(S.fort.cible) + " !"];
-    var conseilSuper = (S.supers >= 1 && !S.parf) ? ["🎯", "Lance ta super quand l'anneau devient <b>vert</b> : elle sera parfaite !"] : null;
+    var conseilSuper = (S.supers >= 1 && !S.parf) ? ["🎯", "Lance ton attaque ultime quand l'anneau devient <b>vert</b> : elle sera parfaite !"] : null;
     if (gagne) {
       if (moment) L.push(moment);
       if (elem) L.push(elem);
@@ -295,7 +295,7 @@
       if (S.fortsAdv) conseil = "Les attaques " + puce(S.fortsAdv.el) + " adverses étaient fortes contre " + puce(S.fortsAdv.cible) + ". " + (advEl ? conseilElement(advEl) || "" : "");
       else if (S.faibleN > S.fortN && advEl) conseil = conseilElement(advEl);
       if (!conseil && conseilSuper) conseil = conseilSuper[1];
-      if (!conseil && S.supers === 0) conseil = "Chaque coup qui touche remplit ta jauge Super : lance-la quand elle est pleine !";
+      if (!conseil && S.supers === 0) conseil = "Chaque coup qui touche remplit ta jauge Ultime : lance-la quand elle est pleine !";
       if (!conseil && rec > inf * 1.2) conseil = "Les buissons te cachent aux adversaires : approche-toi sans te faire voir et frappe en premier.";
       if (!conseil) conseil = "Pense à esquiver les tirs et à rester près de tes équipières.";
       L.push(["💡", conseil]);

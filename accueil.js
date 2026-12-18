@@ -54,6 +54,10 @@
       ".acc_rang{display:flex;gap:10px}.acc_rang .acc_bt{min-height:48px;font-size:16px}" +
       "#acc_conf{background:rgba(255,255,255,.95);color:#1f2a1f;border-radius:14px;padding:14px;font-size:16px;line-height:1.4;box-shadow:0 3px 10px rgba(0,0,0,.35)}" +
       "#acc_conf p{margin:0 0 10px}" +
+      "#acc_langue{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:2;display:flex;gap:4px;background:rgba(10,20,10,.55);border-radius:12px;padding:4px}" +
+      "#acc_langue button{font:inherit;font-size:15px;font-weight:700;min-height:40px;min-width:48px;padding:6px 12px;border:none;border-radius:9px;cursor:pointer;background:transparent;color:#fff}" +
+      "#acc_langue button[aria-pressed=true]{background:#fff;color:#1f2a1f}#acc_langue button:focus-visible{outline:3px solid #ffd23a}" +
+      "@media (max-width:899px){#acc_page{padding-top:max(62px,8vh)}}@media (max-height:520px){#acc_langue button{min-height:34px;font-size:14px;padding:4px 10px}#acc_page{padding-top:12px}}" +
       "#acc_pied{text-align:center;font-size:13px;opacity:.85;margin-top:2px;text-shadow:0 1px 4px rgba(0,0,0,.8)}" +
       "html.ts-1 #acc_page{zoom:1.2}html.ts-2 #acc_page{zoom:1.4}" +
       "@media (min-width:900px) and (min-aspect-ratio:4/3){#accueil{background:linear-gradient(to right,rgba(10,20,10,.72) 0%,rgba(10,20,10,.35) 38%,rgba(10,20,10,0) 62%),linear-gradient(to bottom,rgba(10,20,10,.35) 0%,rgba(10,20,10,0) 30%)}" +
@@ -267,6 +271,15 @@
       e.innerHTML = '<div id="acc_page"><div><h1 id="acc_titre"></h1><p id="acc_sous">Explore, rencontre, grandis, et rejoins l&#39;arène !</p></div><div id="acc_bas"><div id="acc_boite"></div></div></div>';
       if (typeof SAVAIS !== "undefined") e.querySelector("#acc_bas").appendChild(SAVAIS.creer("acc_savais"));
       document.body.appendChild(e);
+      if (typeof LANGUE !== "undefined") {   // Codeur 370 : sélecteur FR / EN (langue.js), en haut à droite ; le changement est immédiat
+        var sel = document.createElement("div"); sel.id = "acc_langue"; sel.setAttribute("role", "group"); sel.setAttribute("aria-label", "Langue / Language"); sel.setAttribute("data-no-tr", "1");
+        [["fr", "Français"], ["en", "English"]].forEach(function (x) {
+          var bl = document.createElement("button"); bl.type = "button"; bl.textContent = x[1]; bl.setAttribute("lang", x[0]); bl.setAttribute("aria-pressed", LANGUE.code === x[0] ? "true" : "false");
+          bl.addEventListener("click", function () { LANGUE.choisir(x[0]); Array.prototype.forEach.call(sel.children, function (b2) { b2.setAttribute("aria-pressed", b2.getAttribute("lang") === LANGUE.code ? "true" : "false"); }); dessiner(); });
+          sel.appendChild(bl);
+        });
+        e.appendChild(sel);
+      }
       $("acc_titre").textContent = NOM_DU_JEU;
       window.addEventListener("keydown", touche, true);
     }

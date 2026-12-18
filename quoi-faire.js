@@ -118,7 +118,7 @@
     try { if (typeof window.histoireObjectif === "function") o = window.histoireObjectif(); } catch (e) { /* rien */ }
     if (o) { const d = t_el("div", "qf-ob", "<b></b><span></span>"); d.firstChild.textContent = o.titre; d.lastChild.textContent = o.texte; boite.appendChild(d); }
     else boite.appendChild(t_el("div", "qf-l", "<span>Ton aventure t'attend : parle aux habitants du village !</span>"));
-    if (a("ouvrirObjectifs")) bouton(boite, "Les objectifs de l'aventure", "La quête en cours, les insignes et ce qu'il reste à faire", window.ouvrirObjectifs, "or");
+    if (a("ouvrirObjectifs")) bouton(boite, "Les objectifs de l'aventure", "La quête en cours, les médailles et ce qu'il reste à faire", window.ouvrirObjectifs, "or");
     if (a("ouvrirJournal")) bouton(boite, "Le journal du village", "Tes derniers exploits", window.ouvrirJournal);
     if (a("ouvrirJournalDeBord")) bouton(boite, "Mon journal de bord", "Ce que tu as noté pendant l'aventure", window.ouvrirJournalDeBord);
   }

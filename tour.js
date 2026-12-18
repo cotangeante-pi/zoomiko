@@ -26,7 +26,7 @@ const W_BOSS = {
   10: ["Gardien de pierre", "Bravo, quelle belle montée jusqu'ici ! Je suis le gardien du dixième étage, montre-moi ton courage !"],
   20: ["Gardienne du vent", "Tu respires fort, mais tu souris : j'aime ça ! Voyons ce que tes amis savent faire."],
   30: ["Maître des nuages", "Plus haut, on voit tout le monde en petit. Pas toi, tu as grandi en route !"],
-  40: ["Reine de la lune", "Quarante étages et toujours là ! Tu m'as l'air d'une vraie championne ou d'un vrai champion."],
+  40: ["Reine de la lune", "Quarante étages et toujours là ! Tu m'as l'air d'une vraie maîtresse ou d'un vrai maître."],
   50: ["Grand gardien de la tour", "Tout en haut, enfin ! Je t'attendais. Quel beau voyage, faisons-en un combat inoubliable !"],
 };
 const W_PHRASES = ["Un pas après l'autre, on monte !", "Les escaliers ne me font pas peur.", "Doucement, ça glisse un peu par ici !", "J'espère que tu as bien fait ton échauffement.", "Voyons ce que tu as dans ton panier !"];
@@ -186,7 +186,7 @@ function w_combattre() {
     w_message("La tour des défis", txt, { texte: "Continuer", faire: ouvrirTour });
   }, () => {
     w_donnees();
-    w_message("La tour des défis", `Dommage ! Tu gardes ton étage (${w_donnees().etage}). Va te reposer au centre de soins, puis reviens.`, { texte: "Revenir à la tour", faire: ouvrirTour });
+    w_message("La tour des défis", `Dommage ! Tu gardes ton étage (${w_donnees().etage}). Va te reposer au refuge de soins, puis reviens.`, { texte: "Revenir à la tour", faire: ouvrirTour });
   });
 }
 

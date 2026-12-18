@@ -388,7 +388,7 @@ function ligneStat(nom, v, k) {
 function insigneSVG(elem) {
   const col = hex(COULEUR_EL[elem]), fg = texteSur(COULEUR_EL[elem]);
   const ns = "http://www.w3.org/2000/svg";
-  const s = document.createElementNS(ns, "svg"); s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Insigne " + elem);
+  const s = document.createElementNS(ns, "svg"); s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Médaille " + elem);
   s.innerHTML = '<polygon points="50,4 91,27 91,73 50,96 9,73 9,27" fill="#f3e2b8" stroke="#a87b2a" stroke-width="4"/>' +
     '<circle cx="50" cy="50" r="31" fill="' + col + '" stroke="#a87b2a" stroke-width="3"/>' +
     '<g style="color:' + fg + '" transform="translate(26 26) scale(3)">' + (SYMBOLES[elem] || "") + "</g>";
@@ -450,11 +450,11 @@ function remplirInfos() {
     t.dataset.attaque = nom; infos.appendChild(d);
   });
   // insignes
-  infos.appendChild(el("h3", null, elementsDe(c).length > 1 ? "Les insignes de ses éléments" : "L'insigne de son élément"));
+  infos.appendChild(el("h3", null, elementsDe(c).length > 1 ? "Les médailles de ses éléments" : "La médaille de son élément"));
   elementsDe(c).forEach(e => {
     const b = el("div", "insigne"); b.appendChild(insigneSVG(e));
-    const d = el("div"); d.appendChild(el("b", null, "Insigne " + (e === "Air" ? "de l'" : e === "Feu" || e === "Métal" || e === "Électrique" ? "du " : "de la ") + e.toLowerCase()));
-    d.appendChild(el("p", "doux", "On le gagne en remportant le grand défi de " + VILLAGE_INSIGNE[e] + ". Il y a un insigne par élément : 9 en tout."));
+    const d = el("div"); d.appendChild(el("b", null, "Médaille " + (e === "Air" ? "de l'" : e === "Feu" || e === "Métal" || e === "Électrique" ? "du " : "de la ") + e.toLowerCase()));
+    d.appendChild(el("p", "doux", "On la gagne en remportant le grand défi de " + VILLAGE_INSIGNE[e] + ". Il y a une médaille par élément : 9 en tout."));
     b.appendChild(d); infos.appendChild(b);
   });
 }

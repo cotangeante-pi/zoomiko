@@ -1,4 +1,4 @@
-// generique.js : générique de fin (après la grande ligue) et album photo (A-FAIRE section 8).
+// generique.js : générique de fin (après le grand tournoi) et album photo (A-FAIRE section 8).
 //
 // GÉNÉRIQUE : ouvrirGenerique(auto) ; un écran calme qui défile : résumé de la partie, équipe, « Merci d'avoir joué ! »,
 //   bouton « Continuer l'aventure ». Passable (bouton, Échap, Espace, Entrée). Déclenché une seule fois par histoire.js (h_fete),
@@ -342,7 +342,7 @@
       ["Créatures capturées", cap + " sur " + n],
       ["Couleurs rares trouvées", s.raresTrouvees || 0],
       ["Combats gagnés", s.combatsGagnes || 0],
-      ["Insignes", (p.insignes || []).length + " sur 9"],
+      ["Médailles", (p.insignes || []).length + " sur 9"],
       ["Zones visitées", nz + " sur " + tz],
       ["Trophées", nt + (tt ? " sur " + tt : "")],
     ];
@@ -357,7 +357,7 @@
     try { if (typeof sauver === "function") sauver(); } catch (e) { /* rien */ }
     try { if (typeof son === "function" && sonActive) { musiqueCourante = "neige"; son().musique("neige"); } } catch (e) { /* rien */ }
     var eq = partie.equipe.slice(0, 6), photo = window.photoProfil();
-    var html = "<div class='g_vide'></div><h1>Bravo, championne ou champion !</h1><p>Tu as gagné la grande ligue.</p>";
+    var html = "<div class='g_vide'></div><h1>Bravo, grande gagnante ou grand gagnant !</h1><p>Tu as gagné le grand tournoi.</p>";
     if (photo) html += "<img class='g_profil' alt='Ma photo de profil' src='" + photo + "'>";
     var moi = typeof portraitPersonnage === "function" ? portraitPersonnage(partie.look, 160) : null;
     if (moi) html += "<h2>Toi</h2><img class='g_profil' alt='Ton personnage' style='width:128px;height:auto' src='" + moi + "'>";

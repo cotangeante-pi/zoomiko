@@ -56,7 +56,7 @@ Règles qui ne changent pas : de vrais animaux, rien qui fait peur, rien de magi
 ## 6 bis. Les villages (voir VILLAGES.md)
 - [x] 7 villages au bord des zones, avec bâtiments et habitants
 - [x] Soigner, boutique, confier (vendre) une créature à l'éleveur, enclos
-- [x] Affronter des personnes, grand défi de chaque village, insignes (9)
+- [x] Affronter des personnes, grand défi de chaque village, médailles (9)
 - [x] Échanges, petites missions
 
 ## 6 ter. Idées en plus (toutes retenues par le propriétaire)
@@ -100,7 +100,7 @@ Règles qui ne changent pas : de vrais animaux, rien qui fait peur, rien de magi
 - [x] Maison à décorer avec des meubles achetés ou trouvés
 - [x] Quêtes en chaîne avec une petite histoire (aider une chercheuse à étudier les créatures)
 - [x] Un rival gentil : un autre enfant du village qui progresse en même temps
-- [x] Grande ligue finale après les 9 insignes
+- [x] Grand tournoi final après les 9 médailles
 - [x] Trophées (50 créatures capturées, 100 combats gagnés, toutes les zones visitées)
 - [x] Fiche de chaque créature dans le carnet : où elle vit, ce qu'elle mange, une anecdote vraie sur son animal
 
@@ -128,7 +128,7 @@ Règles qui ne changent pas : de vrais animaux, rien qui fait peur, rien de magi
 ## 8. Nouvelles idées du Chef (27/11)
 - [x] Premières minutes guidées : petites bulles qui apprennent à marcher, approcher une créature, combattre, capturer, soigner (désactivables, jamais bloquantes) — conseils.js, réglage « Conseils », seulement dans une nouvelle partie
 - [x] Lisibilité : symbole dans chaque pastille d'élément (pas seulement la couleur), taille du texte réglable (normale / grande / très grande), contraste des menus
-- [x] Générique de fin après la grande ligue, avec les créatures préférées du joueur et un résumé de la partie
+- [x] Générique de fin après le grand tournoi, avec les créatures préférées du joueur et un résumé de la partie
 - [x] Album photo : revoir les photos prises avec l'appareil, les classer, choisir une photo de profil
 - [x] Carnet de terrain : petites notes vraies sur les vrais animaux, débloquées en observant une créature longtemps sans la combattre
 - [x] Nouvelles personnes au village avec de petites histoires (le boulanger, la vétérinaire, le garde forestier) et des missions liées à la nature (ramasser des déchets, réparer un nichoir)
@@ -164,8 +164,8 @@ Règles qui ne changent pas : de vrais animaux, rien qui fait peur, rien de magi
 - [x] Musique d'accueil douce sur l'écran de démarrage (synthétisée comme les autres, coupée si le son est coupé)
 
 ## 14. Nouvelles idées du Chef (28/11, nuit)
-- [x] Panneau « Objectifs » toujours à jour (fait par le Codeur 61) (après 9 insignes, montrer « Entrer dans la grande ligue » ; bulles de Prune dans le bon ordre même si on va vite)
-- [x] (fait par le Codeur 62) Un « journal de bord » automatique de la partie, page par page (premières fois : première capture, premier insigne, première rare…), consultable dans le menu
+- [x] Panneau « Objectifs » toujours à jour (fait par le Codeur 61) (après 9 médailles, montrer « Entrer dans le grand tournoi » ; bulles de Prune dans le bon ordre même si on va vite)
+- [x] (fait par le Codeur 62) Un « journal de bord » automatique de la partie, page par page (premières fois : première capture, première médaille, première rare…), consultable dans le menu
 - [x] Réglage « Vitesse des textes » (lent, normal, rapide) et touche pour passer un dialogue d'un coup
 
 ## 15. Suite (29/11)
@@ -200,7 +200,7 @@ Règles qui ne changent pas : de vrais animaux, rien qui fait peur, rien de magi
 - [x] Herbier : version plus simple des mots « toxique » et « protégée » pour les petits (« peut rendre malade », « on la laisse tranquille, elle est rare »)
 
 ## 23. Nouvelles idées du Chef (1/12)
-- [x] Après la grande ligue : une suite d'histoire (fait par le Codeur 76 : gardiens.js) « Les gardiens de la nature » (5 à 6 quêtes avec Prune et la chercheuse : nettoyer la plage, recenser les rares, aider les oiseaux migrateurs, replanter au bord de l'étang, sauver une créature prise dans un filet), récompenses et petit final
+- [x] Après le grand tournoi : une suite d'histoire (fait par le Codeur 76 : gardiens.js) « Les gardiens de la nature » (5 à 6 quêtes avec Prune et la chercheuse : nettoyer la plage, recenser les rares, aider les oiseaux migrateurs, replanter au bord de l'étang, sauver une créature prise dans un filet), récompenses et petit final
 
 ## 24. Suite (1/12)
 - [x] Test n°11 : gardiens de la nature (Aventure et Balade), réglages de confort, viseur sur téléphone, textes relus ; + petit bug « 60 / 5 » dans le panneau Objectifs (quête « Ouvre l'œil » : afficher au plus 5 / 5)
@@ -462,7 +462,7 @@ Un Codeur Sonnet neuf par tâche ; plusieurs en parallèle quand les fichiers so
 | A | 200 familles : données (247), socle + Feu (248), 8 autres éléments (8 Codeurs), rencontres/carnet/galerie/tests (1) | 8 éléments ensemble | 4 h |
 | B | Cacher les activités (1) | après la phase A (mêmes fichiers) | 1 h 30 |
 | C | Arène 1 : moteur vue de dessus, contrôles, 3 contre 3, mode « Le dernier debout », 1 carte, IA simple (1) | — | 3 h |
-| D | Arène 2 : mode « Récolte », 2e et 3e cartes, bâtiment d'arène dans chaque village, trophées, pièces, ligue (2) | 2 ensemble | 2 h 30 |
+| D | Arène 2 : mode « Récolte », 2e et 3e cartes, bâtiment d'arène dans chaque village, trophées, pièces, tournoi (2) | 2 ensemble | 2 h 30 |
 | E | Super attaque par famille, par élément (9) ; IA intelligente (1) ; équilibrage par simulation (1, après) | 10 ensemble | 4 h |
 | F | Sensation : retours, sons, ralenti, 60 i/s (1) ; scène d'évolution + cris/poses (1) | 2 ensemble | 2 h 30 |
 | G | Créatures plus belles, par élément (9) | 9 ensemble | 4 h |
@@ -536,8 +536,8 @@ Total estimé : environ 30 h ; avec des Codeurs qui tournent 24 h/24, environ 1,
 - [x] (après Codeur 340, menu.js) Entrée « Échoppe » dans « Plus » qui appelle ECHOPPE.ouvrir({retour: ...}) (Codeur 342) ; vérifier la pastille boussole en portrait 390x844. — fait (Codeur 343).
 
 ## Décisions du propriétaire du 17/12 (après l'évaluation commerciale 68/100)
-- [ ] Vocabulaire : Ligue → Tournoi, insigne → médaille, champion → maître (de zone), centre de soins → refuge (de soins ; attention au « Refuge » qui existe déjà). Textes visibles seulement, clés de sauvegarde gardées.
-- [ ] Bouton et jauge « SUPER » → « ULTIME » (« Ultime prête ! », « Ultime parfaite ! »). Textes visibles seulement.
+- [x] (fait par le Codeur 368) Vocabulaire : Ligue → Tournoi, insigne → médaille, champion → maître (de zone), centre de soins → refuge (de soins ; attention au « Refuge » qui existe déjà). Textes visibles seulement, clés de sauvegarde gardées.
+- [x] (fait par le Codeur 368) Bouton et jauge « SUPER » → « ULTIME » (« Ultime prête ! », « Ultime parfaite ! »). Textes visibles seulement.
 - [ ] Traduction anglaise MAINTENANT : sélecteur FR/EN, tous les textes ; ensuite chaque nouveau texte dans les deux langues. Faire APRÈS les deux renommages ci-dessus. Aide clavier : afficher WASD en anglais (ZQSD en français).
 - [ ] Refaire les modèles des créatures phares (premières créatures, Majestueux, Colossium) : visage, expression, silhouette à elles.
 - [ ] Effets des attaques ultimes plus spectaculaires.

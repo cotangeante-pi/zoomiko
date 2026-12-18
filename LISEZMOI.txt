@@ -80,7 +80,7 @@ L'atelier de réparation : près du village du pré, un petit atelier ouvert (é
 
 Le cadran solaire du village : sur une place libre près du village du pré, un cadran en pierre avec un bâton (gnomon) et des chiffres de 7 à 17. Son ombre suit le Soleil du jeu (longue le matin et le soir, la plus courte vers midi) ; pas d'ombre la nuit ni par temps couvert (message doux). Appuie sur E : l'heure lue sur l'ombre, cinq petites fiches (la Terre tourne, l'ombre, le cadran et les montres, la sécurité, une activité à faire dehors avec un adulte : planter un bâton et marquer le bout de l'ombre chaque heure) et le jeu « Quelle heure est-il ? » (3 dessins d'ombre ; une erreur est expliquée, sans pénalité). On ne regarde jamais le Soleil. Onglet « Cadran » du carnet ; trophée « Heure au soleil » après 3 jours récompensés. Sauvegarde : partie.cadran.
 
-La galerie des créatures : ouvre galerie.html (double-clic, ou le bouton de l écran d accueil) pour voir les 577 créatures en 3D avec leurs stats, leur Force, leurs attaques, leur évolution, leur couleur rare et leur insigne.
+La galerie des créatures : ouvre galerie.html (double-clic, ou le bouton de l écran d accueil) pour voir les 577 créatures en 3D avec leurs stats, leur Force, leurs attaques, leur évolution, leur couleur rare et leur médaille.
 Filtre par élément, recherche, tris (dont du plus fort au moins fort) ; flèches et Échap au clavier.
 
 LES ACTIVITÉS DE NATURE ET DE SCIENCES SONT CACHÉES (phase B, Codeur 263)
@@ -106,3 +106,19 @@ match d'arène terminé (en quittant l'arène) et au retour à l'écran titre, s
 rewardedBreak : un bouton facultatif « doubler les pièces » sur l'écran de fin d'un match (jamais obligatoire).
 À savoir avant l'envoi : les textes sont en français (Poki demande en général aussi l'anglais) ; « Galerie » et « Guide » ouvrent une
 nouvelle fenêtre (à retirer ou garder selon l'avis de Poki) ; la liste des ressemblances à vérifier est dans BUGS.md, « Codeur 291 ».
+
+TRADUCTION (FRANÇAIS / ANGLAIS) (système fait par le Codeur 370)
+Le jeu est écrit en français ; en anglais, le fichier langue.js traduit tout seul les textes de l'écran (nœuds de texte et attributs title,
+placeholder, aria-label, alt) grâce à des dictionnaires « texte français exact -> texte anglais » : langue-en-1.js, langue-en-2.js, ... (un fichier par
+groupe de fichiers du jeu, ajoutés dans index.html juste après langue.js). En français rien n'est traduit et rien ne tourne (coût nul).
+- Choix de la langue : sélecteur « Français / English » sur l'écran d'accueil (en haut à droite) et dans Menu > Réglages (« Langue / Language ») ; le
+  changement est immédiat. Sans choix, la langue du navigateur (fr* = français, sinon anglais). Pour un essai : ?langue=en ou ?langue=fr dans l'adresse.
+- Ajouter un texte : dans le fichier langue-en-N.js du groupe, LANGUE.ajouter({ "Texte français exact": "English text" }). Partie variable : un modèle,
+  « Gagner la médaille {x} ({n#} / {m#}) » -> « Win the {x} medal ({n#} / {m#}) » ({x} = texte, {n#} = nombre ; pluriel dans l'anglais : {n?coin|coins}).
+  Texte dessiné hors du DOM (canvas, sprites, noms construits en JS) : tr("texte français", { x: valeur }) au moment d'afficher. Détails : en-tête de langue.js.
+- RÈGLE : tout NOUVEAU texte visible ajouté au jeu doit avoir sa traduction dans le dictionnaire du fichier concerné. Les noms de créatures, de personnages
+  et de lieux inventés ne se traduisent pas. Vocabulaire fixé : Tournoi = Tournament, médaille = medal, maître de zone = zone master, refuge de soins = care
+  shelter, ULTIME = ULTIMATE, Colossal = Colossal, Majestueux = Majestic, échoppe = shop, carnet = journal, dresseur = tamer, panier = basket.
+- Trouver ce qui manque : ouvrir index.html?langue=en&langue_manquants=1, jouer / ouvrir les écrans, puis dans la console : LANGUE.manquants()
+  (liste des textes français affichés sans traduction).
+- Touches : en français « Z Q S D », en anglais « W A S D » (les deux jeux de touches marchent toujours).

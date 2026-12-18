@@ -512,7 +512,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   function construireInterface() {
     const r = document.createElement("div"); r.id = "ar-ui"; document.body.appendChild(r); M.ui.racine = r;
     r.innerHTML = `<div class="ar-pile ar-g" id="ar-g"></div><div class="ar-pile ar-d" id="ar-d"></div><div class="ar-haut" id="ar-temps" style="display:none"></div>
-      <div class="ar-rec" id="ar-rec" style="display:none"></div><div class="ar-cr" id="ar-cr"></div><div class="ar-msg" id="ar-msg"></div><div class="ar-centre" id="ar-centre"></div><div id="ar-fls"></div><div class="ar-super" id="ar-super" style="display:none">SUPER<div class="ar-rail"><i></i></div></div>
+      <div class="ar-rec" id="ar-rec" style="display:none"></div><div class="ar-cr" id="ar-cr"></div><div class="ar-msg" id="ar-msg"></div><div class="ar-centre" id="ar-centre"></div><div id="ar-fls"></div><div class="ar-super" id="ar-super" style="display:none">ULTIME<div class="ar-rail"><i></i></div></div>
       <div class="ar-aide" id="ar-aide" style="display:none"></div><div id="ar-fen"></div>`;
     const q = id => r.querySelector("#" + id);
     M.ui.g = q("ar-g"); M.ui.d = q("ar-d"); M.ui.temps = q("ar-temps"); M.ui.msg = q("ar-msg"); M.ui.centre = q("ar-centre"); M.ui.super = q("ar-super");
@@ -549,7 +549,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
       <p class="ar-desc" id="ar-desc"></p>
       <div class="ar-vs"><div class="ar-eq"><h2>${sl0.relais.length > 1 ? "Tes créatures : touche-les dans l'ordre où elles entrent" : "Ta créature"}</h2>${repos ? `<p class="ar-note"><small>${NOMBRES[REG.relais.taille].replace(/^./, c => c.toUpperCase())} créature${REG.relais.taille > 1 ? "s" : ""} jouent, l'autre reste au repos : elle ne joue pas ce match, mais elle gagne quand même de l'expérience.</small></p>` : ""}${sl0.relais.map((f, i) => `<button class="ar-p ar-pick" type="button" data-i="${i}">${ligne(f, false)}</button>`).join("")}${allies.length ? `<h2>Tes deux alliés (l'ordinateur)</h2>${allies.map(sl => rel(sl, false)).join("")}` : `<p><small>Tu joues seul contre trois !</small></p>`}</div><div class="ar-big">contre</div><div class="ar-eq"><h2>${advs.length} adversaires (l'ordinateur)</h2>${advs.map(sl => rel(sl, true)).join("")}<p><small>${REG.relais.taille > 1 ? "Chacun a " + NOMBRES[REG.relais.taille] + " créatures, mais une seule sur le terrain : quand elle est K.O., la suivante arrive." : "Chacun a une seule créature."}</small></p></div></div>
       <p><small>Niveau des adversaires : ${NOMS_IA[M.iaNiveau] || "normal"}</small></p>
-      <p><small>${tactile() ? "Joystick à gauche pour bouger ; boutons à droite : attaque, super, esquive." : "ZQSD ou flèches : bouger · Espace ou clic : attaquer · E : super · Maj : esquive"}</small></p>
+      <p><small>${tactile() ? "Joystick à gauche pour bouger ; boutons à droite : attaque, ultime, esquive." : "ZQSD ou flèches : bouger · Espace ou clic : attaquer · E : ultime · Maj : esquive"}</small></p>
       <div class="ar-bas"><div class="ar-def" id="ar-def">▼ Fais défiler : il y a la suite (tes alliés)</div><button class="ar-bt v" id="ar-go" type="button">Commencer</button><button class="ar-bt" id="ar-ret" type="button">Retour</button></div></div></div>`;
     // l'ordre d'entrée : on touche les créatures dans l'ordre voulu (1re, 2e, 3e) ; une pression de plus recommence ; la manette : croix = qui entre en premier
     M.depart = { base: sl0.relais.slice(), choisis: [] };
@@ -599,7 +599,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (M.modeDef.init) M.modeDef.init(M);
     M.ui.rec.style.display = M.mode === "recolte" ? "" : "none"; M.ui.racine.classList.toggle("rec", M.mode === "recolte");
     M.ui.super.style.display = ""; M.ui.temps.style.display = ""; M.ui.aide.style.display = "";
-    M.ui.aide.textContent = tactile() ? "Joystick : bouger · Attaque : tirer · SUPER quand il brille" : "ZQSD / flèches : bouger · Espace ou clic : attaque · E : super · Maj : esquive";
+    M.ui.aide.textContent = tactile() ? "Joystick : bouger · Attaque : tirer · ULTIME quand il brille" : "ZQSD / flèches : bouger · Espace ou clic : attaque · E : ultime · Maj : esquive";
     try { if (typeof activerSon === "function") activerSon(); } catch (e) { /* rien */ }
   }
   function message(texte) {
@@ -708,7 +708,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     if (h) {
       M.ui.superBarre.style.width = clamp(h.super, 0, 100).toFixed(0) + "%";
       M.ui.super.className = "ar-super" + (h.super >= 100 ? " pret" : "");
-      M.ui.super.firstChild.nodeValue = h.super >= 100 ? (tactile() ? "SUPER prête !" : "SUPER prête ! (E)") : "SUPER";
+      M.ui.super.firstChild.nodeValue = h.super >= 100 ? (tactile() ? "ULTIME prête !" : "ULTIME prête ! (E)") : "ULTIME";
     }
     const reste = Math.max(0, (M.modeDef.duree || REG.dureeMax) - M.dureeJeu), mm = Math.floor(reste / 60), ss = Math.floor(reste % 60);
     const tt = mm + ":" + String(ss).padStart(2, "0");
@@ -723,7 +723,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     const r = document.createElement("div"); r.id = "ar-tact"; document.body.appendChild(r); M.ui.tact = r;
     r.innerHTML = `<div class="ar-joy" id="ar-joy"><i></i></div>
       <div class="ar-b" id="ar-ba" style="right:22px;bottom:34px;width:96px;height:96px;font-size:18px">Attaque</div>
-      <div class="ar-b" id="ar-bs" style="right:130px;bottom:30px;width:70px;height:70px;background:rgba(150,110,20,.7)">Super</div>
+      <div class="ar-b" id="ar-bs" style="right:130px;bottom:30px;width:70px;height:70px;background:rgba(150,110,20,.7)">Ultime</div>
       <div class="ar-b" id="ar-be" style="right:142px;bottom:112px;width:62px;height:62px">Esquive</div>`;
     const joy = r.querySelector("#ar-joy"), pouce = joy.querySelector("i"); let id = null;
     const lire = e => {
@@ -936,7 +936,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     dst.super = Math.min(100, dst.super + R0.superGain);
     M.lentT = R0.ralenti;
     particules(dst.x, dst.z, 0xfff2a0, 10, 4, 3); anneauFx(dst.x, dst.z, dst.r * 3, 0xfff2a0, 0.4);
-    try { if (M.ui.centre) { M.ui.centre.textContent = "Esquive parfaite !"; M.ui.centre.style.fontSize = "min(46px, 8.5vw)"; const c = M.ui.centre, m = M; setTimeout(() => { if (M === m && c.textContent === "Esquive parfaite !") { c.textContent = ""; c.style.fontSize = ""; } }, 1000); } } catch (e) { /* rien */ }
+    try { if (M.ui.centre) { M.ui.centre.textContent = tr("Esquive parfaite !"); M.ui.centre.style.fontSize = "min(46px, 8.5vw)"; const c = M.ui.centre, m = M; setTimeout(() => { if (M === m && c.textContent === tr("Esquive parfaite !")) { c.textContent = ""; c.style.fontSize = ""; } }, 1000); } } catch (e) { /* rien */ }
     try { if (window.MOMENTS) MOMENTS.jouer("esquive-parfaite"); } catch (e) { /* rien */ }
     evenement("esquiveParfaite", { f: dst });
   }
@@ -1281,7 +1281,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     for (let i = sv.length - 1; i >= 0; i--) if (M.t - sv[i].t > 2) sv.splice(i, 1);
     sv.push({ f, id: f.id, equipe: f.equipe, x: f.x, z: f.z, dx: v.dx, dz: v.dz, t: M.t });
     superAttaque(f.famille, f, v);
-    message(nomDe(f) + " : " + ((window.SUPER_NOMS && window.SUPER_NOMS[f.famille]) || "super attaque !"));   // Codeur 269 : le nom de la super de la famille
+    message(nomDe(f) + " : " + ((window.SUPER_NOMS && window.SUPER_NOMS[f.famille]) || "attaque ultime !"));   // Codeur 269 : le nom de la super de la famille
     return true;
   }
   function ligneLibre(x1, z1, x2, z2) {
@@ -1415,7 +1415,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   }
 
   // ---------- le joueur ----------
-  // Codeur 340 : « Super au bon moment » : seulement la créature du joueur, jamais en simulation ni pour les bots
+  // Codeur 340 : « Ultime au bon moment » : seulement la créature du joueur, jamais en simulation ni pour les bots
   function superMoment(f) {
     const R1 = REG.superParfaite; if (!window.MOMENTS || !MOMENTS.superMontrer) return;
     const pret = !!(R1 && R1.actif && f.humain && !M.sim && !f.ko && M.phase === "jeu" && !M.pause && f.super >= 100);
@@ -1432,7 +1432,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
   function superParfaite(f) {
     f.nParfaites = (f.nParfaites || 0) + 1;
     particules(f.x, f.z, 0xfff2a0, 12, 5, 3); anneauFx(f.x, f.z, f.r * 4, 0xfff2a0, 0.45);
-    try { if (M.ui.centre) { M.ui.centre.textContent = "Super parfaite !"; M.ui.centre.style.fontSize = "min(46px, 8.5vw)"; const c = M.ui.centre, m = M; setTimeout(() => { if (M === m && c.textContent === "Super parfaite !") { c.textContent = ""; c.style.fontSize = ""; } }, 1100); } } catch (e) { /* rien */ }
+    try { if (M.ui.centre) { M.ui.centre.textContent = tr("Ultime parfaite !"); M.ui.centre.style.fontSize = "min(46px, 8.5vw)"; const c = M.ui.centre, m = M; setTimeout(() => { if (M === m && c.textContent === tr("Ultime parfaite !")) { c.textContent = ""; c.style.fontSize = ""; } }, 1100); } } catch (e) { /* rien */ }
     try { MOMENTS.jouer("moment-reussi"); } catch (e) { /* rien */ }
     evenement("superParfaite", { f });
   }
@@ -1464,7 +1464,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     }
     if (a) attaquer(f, ax, az);
     if (X && X.sup) { inp.super = true; if (!inp.superT) inp.superT = performance.now(); } if (X && X.esq) inp.esquive = true; 
-    superMoment(f);   // Codeur 340 : anneau « Super au bon moment » tant que la super est prête
+    superMoment(f);   // Codeur 340 : anneau « Ultime au bon moment » tant que la super est prête
     if (inp.super) {
       inp.super = false; const tSup = inp.superT || performance.now(); inp.superT = 0;
       let v = null;
@@ -1662,7 +1662,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
         const oAvant = modele(ancien, optsModele(c)); oAvant.scale.setScalar(2.2); oAvant.position.set(cx, 0, cz); oAvant.rotation.y = 0.35; m.sc.add(oAvant);
         m.evo = { x: cx, z: cz };
         m.ui.centre.innerHTML = "Quoi ? " + esc(ancien) + " évolue !"; m.ui.centre.style.fontSize = "52px";
-        setTimeout(() => { if (M === m && m.evo && m.ui.centre.innerHTML.indexOf("Quoi") === 0) m.ui.centre.innerHTML = ""; }, 1800);   // Codeur 300 : le titre « X est devenu Y ! » d'evolution.js arrive à la fin de la scène : plus de « Quoi ? » en même temps (deux titres)
+        setTimeout(() => { if (M === m && m.evo && (m.ui.centre.innerHTML.indexOf("Quoi") === 0 || m.ui.centre.innerHTML.indexOf("What") === 0)) m.ui.centre.innerHTML = ""; }, 1800);   // Codeur 300 : le titre « X est devenu Y ! » d'evolution.js arrive à la fin de la scène : plus de « Quoi ? » en même temps (deux titres)
         for (const k of ["g", "d", "temps", "super", "aide", "rec", "cr"]) if (m.ui[k]) m.ui[k].style.visibility = "hidden";   // Codeur 300 : pas de cartes ni de chrono par-dessus la scène
         try { if (typeof sonEffet === "function") sonEffet("evolution"); } catch (e) { /* rien */ }
         c.nom = fiche.evolue_en; c.pv += stats(c).pv - pvAvant;

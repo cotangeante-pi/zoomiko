@@ -5,6 +5,12 @@
 #   - concatène les fichiers consécutifs en « lots » (coupés aux scripts en ligne, au SDK, à lib/three.min.js, et quand le mode « use strict » change) ;
 #   - allège chaque fichier sans outil externe : retire commentaires, indentation et lignes vides (analyseur prudent : chaînes, gabarits, regex respectés) ;
 #   - --galerie copie aussi galerie.html / GUIDE.html et leurs scripts (+2,5 Mo, hors du jeu : les liens « Galerie » et « Guide » du jeu ouvrent ces pages) ; --sdk active la ligne du SDK Poki dans la copie.
+#   - Codeur 371 : scripts EXCLUS du paquet (prouvés inutiles pour le joueur ; liste EXCLUS ci-dessous, raison à côté) ; --tout = ancien comportement (rien d'exclu) ;
+#     tout autre fichier d'index.html (donc langue.js, langue-en-*.js et les futurs ajouts) est gardé : seule la liste EXCLUS retire quelque chose.
+#     ANALYSE (Codeur 371) : les ~72 fichiers d'activités nature/sciences (reglages-activites.js, ACTIVITES_FICHIERS) n'étaient DÉJÀ pas dans le paquet
+#     (ils ne sont appelés que par activitesCharger(...), qui ne charge rien quand ACTIVITES_VISIBLES = false ; le script avertit si cela change).
+#     Parmi les 88 scripts restants, un seul est prouvé mort : essai-arene.js. Les autres sont tous appelés (menu.js appelle par noms de chaîne
+#     ouvrirEchange, ouvrirCombatADeux...; monde-plus.js enveloppe lieuxDessiner de lieux.js ; nombreux fichiers s'enregistrent eux-mêmes) : gardés.
 # Si « paquet-poki » existe déjà, il est déplacé dans ~/.Trash (daté), jamais supprimé. Aucun chemin personnel n'est écrit dans le paquet.
 import os, re, sys, shutil, gzip, time
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,6 +18,12 @@ os.chdir(RACINE)
 SDK = '--sdk' in sys.argv
 MINIF = '--sans-minif' not in sys.argv
 DEST = 'paquet-poki'
+TOUT = '--tout' in sys.argv
+# fichier -> raison de l'exclusion (seulement ce qui est PROUVÉ inutile dans le paquet)
+EXCLUS = {
+    'essai-arene.js': "ne fait rien sans ?essai=... et sans le laissez-passer posé par galerie.html (sessionStorage « galerie-essai-ok ») ; la galerie n'est pas dans le paquet (sauf --galerie, où il est gardé) ; aucune globale utilisée ailleurs",
+}
+if '--galerie' in sys.argv: EXCLUS.pop('essai-arene.js', None)
 MOTS_AVANT_REGEX = {'return','typeof','case','in','of','delete','void','throw','new','else','do','instanceof','yield','await'}
 
 def allege(s):
@@ -107,6 +119,12 @@ for t in jetons:
     else:
         corps = re.sub(r'^<script[^>]*>|</script>$', '', t).strip()
         segments.append(('ligne', corps))
+exclus_faits = []
+if not TOUT:
+    segments = [x for x in segments if not (x[0] == 'src' and x[1] in EXCLUS and not exclus_faits.append(x[1]))]
+# garde-fou : si les activités redeviennent visibles, les fichiers appelés par activitesCharger manqueraient au paquet
+if re.search(r'^var ACTIVITES_VISIBLES\s*=\s*true', lire('reglages-activites.js'), re.M):
+    print("ATTENTION : ACTIVITES_VISIBLES = true : les fichiers d'activités ne sont PAS dans le paquet (le jeu en aurait besoin).")
 # lots
 lots = []   # liste de ('lot', [fichiers], strict) | ('ligne', texte) | ('sdk', ..) | ('seul', fichier)
 for typ, v in segments:
@@ -167,5 +185,6 @@ for racine, _, fs in os.walk(DEST):
         with open(os.path.join(racine, f), 'rb') as h:
             if b'/Users/' in h.read(): print('ATTENTION : chemin personnel dans', f)
 tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(DEST) for f in fs)
+for f in exclus_faits: print('Exclu : %s (%s)' % (f, EXCLUS[f]))
 print('Paquet : %s, %d lots (%d fichiers JS regroupés), %d fichiers au total, %d Ko' % (DEST, k, nb_src, sum(len(fs) for _, _, fs in os.walk(DEST)), tot // 1024))
 print('JS du jeu (hors three) : avant %d Ko (gzip %d Ko) -> après %d Ko (gzip %d Ko)' % (avant//1024, avant_gz//1024, apres//1024, apres_gz//1024))

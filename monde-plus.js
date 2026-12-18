@@ -57,7 +57,7 @@ const PHRASES = {   // dresseurs : une phrase par zone
   "champs de terre": ["Mes créatures aiment bien la terre fraîche.", "Un petit combat entre deux sillons ?"],
   "neige": ["Brrr ! Un combat pour se réchauffer ?", "La neige ne m'arrête jamais."],
   "terre volcanique": ["Ça chauffe, ici ! Prêt ?", "Mon équipe a le feu sacré."],
-  "hauts plateaux": ["Là-haut, le vent fait grandir les champions.", "Tu as de bonnes jambes, voyons ton équipe !"],
+  "hauts plateaux": ["Là-haut, le vent fait grandir les maîtres.", "Tu as de bonnes jambes, voyons ton équipe !"],
   "falaises du vent": ["Accroche ta casquette, ça va souffler !", "Le vent est mon meilleur allié."],
   "vieille mine": ["Le métal chante quand on se bat !", "Dans la mine, il faut avoir du cran."],
 };

@@ -25779,7 +25779,7 @@ const CREATURES = [
     "Pinces-câlins"
    ]
   ],
-  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois la grande ligue gagnée",
+  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois le grand tournoi gagné",
   "zones": []
  },
  {
@@ -25831,7 +25831,7 @@ const CREATURES = [
     "Charge blindée"
    ]
   ],
-  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois la grande ligue gagnée",
+  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois le grand tournoi gagné",
   "zones": []
  },
  {
@@ -25887,7 +25887,7 @@ const CREATURES = [
     "Coup de foudre"
    ]
   ],
-  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois la grande ligue gagnée",
+  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois le grand tournoi gagné",
   "zones": []
  },
  {
@@ -25945,7 +25945,7 @@ const CREATURES = [
     "Rayon des gros yeux"
    ]
   ],
-  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois la grande ligue gagnée",
+  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois le grand tournoi gagné",
   "zones": []
  }
 ];

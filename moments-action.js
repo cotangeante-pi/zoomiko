@@ -1,6 +1,6 @@
 // moments-action.js : Codeur 334 (chantier 3 de l'éval. 3) : un peu d'action dans le combat au tour par tour d'exploration.
 //   Coup réussi : quand MA créature attaque, un anneau se resserre sur l'adversaire ; un toucher / clic / Espace au bon moment
-//     = « Super coup ! » (dégâts x 1,25). Raté : dégâts normaux, aucune pénalité.
+//     = « Coup parfait ! » (dégâts x 1,25). Raté : dégâts normaux, aucune pénalité.
 //   Parade : quand l'adversaire attaque, un « ! » et un anneau apparaissent sur MA créature ; bon moment = « Paré ! » (dégâts x 0,6).
 //   Fenêtre : 0,4 s (±0,2 s autour de la fermeture de l'anneau). Un seul essai par moment (taper dix fois ne sert à rien).
 //   Réglage : reglages.momentsAction (Réglages, « Moments d'action »), activé par défaut. Codeur 337 : le duo utilise aussi ce fichier ; l'arène a son « Esquive parfaite » (arene.js, REG.momentParfait) ; reglages.momentsFaciles = fenêtre x 1,6 ; mot « Maintenant ! » + sons.
@@ -105,7 +105,7 @@
       if (!essaye) {   // Codeur 340 : « Prêt… » avant la fenêtre, « Maintenant ! » dedans, rien après
         now.classList.toggle("ma-vu", t <= T + D);
         now.classList.toggle("ma-pret", !dedans);
-        var mot = dedans ? "Maintenant !" : "Prêt…"; if (now.textContent !== mot) now.textContent = mot;
+        var mot = tr(dedans ? "Maintenant !" : "Prêt…"); if (now.textContent !== mot) now.textContent = mot;
       }
       if (dedans && !essaye && !entree) { entree = true; jouer("moment-ting"); }
       an.classList.toggle("ma-bon", dedans && !essaye); if (signe) signe.classList.toggle("ma-bon", dedans && !essaye);
@@ -117,7 +117,7 @@
       var t = performance.now() - t0;
       if (t >= T - D && t <= T + D) {
         reussi = true; m.ok = true;
-        texte(zone, genre === "parade" ? "Paré !" : "Super coup !", pos.x, pos.yh);
+        texte(zone, genre === "parade" ? "Paré !" : "Coup parfait !", pos.x, pos.yh);
         an.classList.add("ma-bon"); now.classList.remove("ma-vu"); jouer("moment-reussi"); ratesSuite = 0;
         terminer(450);
       } else { an.classList.add("ma-fini"); an.classList.remove("ma-bon"); now.classList.remove("ma-vu"); rate(); }
@@ -240,7 +240,7 @@
         sup.an.style.transform = "scale(" + s.toFixed(3) + ")"; sup.an.style.opacity = apres ? "0" : "1";
         sup.an.classList.toggle("ma-bon", dedans);
         sup.now.style.display = apres ? "none" : "block"; sup.now.classList.toggle("ma-pret", !dedans);
-        var mot = dedans ? "Maintenant !" : "Prêt…"; if (sup.now.textContent !== mot) sup.now.textContent = mot;
+        var mot = tr(dedans ? "Maintenant !" : "Prêt…"); if (sup.now.textContent !== mot) sup.now.textContent = mot;
         sup.raf = requestAnimationFrame(boucle);
       };
       boucle();
@@ -255,12 +255,12 @@
     if (!sup) return false;
     var now = performance.now(), ph = (((tms || now) - sup.t0) / 1000) % supP(), D = fenetre();
     var ok = ph >= SUP_FERME - D && ph <= SUP_FERME + D;
-    if (!tms || (tms <= now - 2 && tms >= now - 400)) supEssai = { t: now, ok: ok };   // un vrai lancer (heure passée) ; les sondes du bouton SUPER (heure présente ou future) ne comptent pas
+    if (!tms || (tms <= now - 2 && tms >= now - 400)) supEssai = { t: now, ok: ok };   // un vrai lancer (heure passée) ; les sondes du bouton ULTIME (heure présente ou future) ne comptent pas
     return ok;
   }
   function superTexte(x, y) {
     css(); var z = document.createElement("div"); z.className = "ma-zone"; z.style.zIndex = "70"; var t = document.createElement("div"); t.className = "ma-texte";
-    t.textContent = "Super parfaite !"; t.style.left = x + "px"; t.style.top = y + "px"; z.appendChild(t); (document.getElementById("ar-ui") || document.body).appendChild(z);
+    t.textContent = "Ultime parfaite !"; t.style.left = x + "px"; t.style.top = y + "px"; z.appendChild(t); (document.getElementById("ar-ui") || document.body).appendChild(z);
     setTimeout(function () { try { z.remove(); } catch (e) { /* rien */ } }, 1200);
   }
 

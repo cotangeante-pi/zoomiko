@@ -26,7 +26,7 @@
     { id: "attaque", ou: "combat", quand: function (c) { return c.choix; }, texte: function () {
       return "À toi de jouer ! Touche une attaque pour la lancer. Une attaque du bon élément fait plus de dégâts : regarde les couleurs et les petits symboles."; } },
     { id: "momentsAction", ou: "combat", quand: function (c) { return c.choix && dejaVu("attaque") && typeof reglages !== "undefined" && reglages.momentsAction !== false; }, texte: function () {
-      return (tactile() ? "Touche l'écran" : "Clique ou appuie sur Espace") + " quand l'anneau se referme sur l'adversaire : Super coup, plus de dégâts ! Quand un « ! » apparaît sur ta créature, fais pareil pour parer. Si tu rates, rien de grave."; } },
+      return (tactile() ? "Touche l'écran" : "Clique ou appuie sur Espace") + " quand l'anneau se referme sur l'adversaire : Coup parfait, plus de dégâts ! Quand un « ! » apparaît sur ta créature, fais pareil pour parer. Si tu rates, rien de grave."; } },
     { id: "panier", ou: "combat", quand: function (c) { return c.choix && c.sauvage && c.advFatigue; }, texte: function () {
       return "La créature est bien fatiguée. C'est le bon moment pour « Lancer un panier » et essayer de l'attraper. Plus elle est fatiguée, plus c'est facile !"; } },
     { id: "soin", ou: "pre", quand: function (c) { return c.equipeFatiguee && c.tPre > 2 && !c.balade; }, texte: function () {
