@@ -199,7 +199,7 @@ function pg_construireDecor() {
     const terre = pg_mesh(pg_geo("terre", () => new THREE.BoxGeometry(COTE - 0.14, 0.04, COTE - 0.14)), pg_mat(TERRE), 0, 0.16, 0);
     cg.add(terre);
     const plantes = new THREE.Group(); plantes.position.y = 0.18; cg.add(plantes);
-    const vis = new THREE.Group(); vis.position.y = 0.18; cg.add(vis);
+    const vis = new THREE.Group(); vis.position.y = 0.18; vis.userData.fusionNon = true; cg.add(vis);   // Codeur 382 : l'abeille bouge
     g.add(cg);
     PT.carres.push({ groupe: cg, terre, plantes, vis, sig: "", hx: c.x + p.x, hz: c.z + p.z, y });
   }

@@ -309,7 +309,7 @@ function nc_construire() {
   nc_sauf(() => { if (typeof reconstruireGrille === "function") reconstruireGrille(); });
   // les animaux : hérisson (borne 1), chouette (borne 2), chauves-souris (borne 3), vers luisants (borne 4), renard au loin (borne 5)
   const A = NC.anim;
-  { const p = nc_pointLibre(0, 4.2, 0.5, 1); const h = nc_herisson(); h.visible = false; G.add(h); A.herisson = { g: h, cx: p.x, cz: p.z, ang: 0 }; }
+  { const p = nc_pointLibre(0, 4.2, 0.5, 1); const h = nc_herisson(); h.userData.fusionNon = true; h.visible = false; G.add(h); A.herisson = { g: h, cx: p.x, cz: p.z, ang: 0 }; }
   { const p = nc_pointLibre(1, 7.5, 0.6, -1); const c = nc_chouette(); c.visible = false; c.position.set(p.x, nc_sol(p.x, p.z), p.z); c.rotation.y = Math.atan2(-(NC.bornes[1].z - p.z), NC.bornes[1].x - p.x); G.add(c); A.chouette = { g: c, x: p.x, z: p.z }; }
   { const p = nc_cote(2, 1, 3); const ch = []; for (let k = 0; k < 2; k++) { const c = nc_chauve(); c.visible = false; G.add(c); ch.push(c); } A.chauve = { l: ch, cx: p.x, cz: p.z, y: nc_sol(p.x, p.z) + 3.4 }; }
   { const p = nc_cote(3, 1, 2.6), tx = p.tx, tz = p.tz; const ls = [];

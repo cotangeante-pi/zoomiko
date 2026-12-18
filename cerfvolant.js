@@ -220,7 +220,7 @@ function cv_sortir() {
   const mm = cv_creerMaillage(), lg = new Float32Array(10 * 3);
   const gl = new THREE.BufferGeometry(); gl.setAttribute("position", new THREE.BufferAttribute(lg, 3).setUsage(THREE.DynamicDrawUsage));
   const ligne = new THREE.Line(gl, new THREE.LineBasicMaterial({ color: 0xf6f1e4 })); ligne.frustumCulled = false;
-  const grp = new THREE.Group(); grp.add(mm.m); grp.add(ligne); scene.add(grp);
+  const grp = new THREE.Group(); grp.add(mm.m); grp.add(ligne); grp.userData.fusionNon = true; scene.add(grp);   // Codeur 382 : animé, jamais fusionné
   const d = cv_donnees();
   ME.vol = { grp, mm, gl, lg, ligne, L: 4, elev: 0.07, wx, wz, kx: p.x + wx * 4, kz: p.z + wz * 4, ky: cv_sol(p.x + wx * 4, p.z + wz * 4) + 0.3, px: p.x, pz: p.z, air: 0, record: 0, t0: 0, partie: cv_partie(), deg: v.deg,
     txt: "", tTxt: 0, dang: 0, tCtl: 0, msgBas: 0, msgSol: 0, perdu: false, fin: false, tOb: 0, ob: false };
