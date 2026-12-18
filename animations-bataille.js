@@ -213,6 +213,8 @@
   function creer(o, sc, nom, elemNom, opt) {
     const lvl = opt.lvl, seed = graine(nom), key = elemDe(elemNom), pal = PAL[key];
     const g = o.children && o.children[0]; if (!g) return null;
+    // Codeur 381 : si une attaque précédente de ce corps tourne encore, on la termine AVANT de copier la pose de repos : sinon la copie contenait sa pose penchée (rotation, échelle) et la remise « au repos » la gardait, d'où une créature qui basculait un peu plus à chaque attaque
+    for (let k = anims.length - 1; k >= 0; k--) if (anims[k].g === g) terminer(anims[k]);
     const rot = seed % 3, cols = pal.c.map((c, i) => pal.c[(i + rot) % pal.c.length]);
     const a = {
       o, g, sc, nom, lvl, seed, key, pal, f: opt.f || null, exp: !opt.f, t: 0, real: 0, T: 0.8, beats: [], pose: 0, dtc: 0,
