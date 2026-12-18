@@ -263,7 +263,7 @@ function initTour(scene, monde) {
   w_mesh(new THREE.ConeGeometry(1.5, 2.2, 14), toit, 0, 9.0, 0, g);
   w_mesh(new THREE.CylinderGeometry(0.05, 0.05, 2, 6), 0x5a3a1a, 0, 11.1, 0, g);
   // drapeau (pivot sur la hampe)
-  const pivot = new THREE.Group(); pivot.position.set(0, 11.6, 0); g.add(pivot);
+  const pivot = new THREE.Group(); pivot.position.set(0, 11.6, 0); pivot.userData.fusionNon = true; g.add(pivot);   // Codeur 382 : le drapeau bouge, monde-fusion.js ne doit jamais le fusionner
   const flag = w_mesh(new THREE.BoxGeometry(1.1, 0.7, 0.05), 0xe2b23a, 0.55, 0, 0, pivot);
   w_mesh(new THREE.BoxGeometry(0.4, 0.4, 0.06), 0xd8443a, 0.45, 0, 0, pivot);
   // porte et fenêtres
@@ -272,7 +272,7 @@ function initTour(scene, monde) {
   for (const [fy, fa] of [[4.2, 0.9], [5.8, -0.9], [4.8, 3.2]]) w_mesh(new THREE.BoxGeometry(0.4, 0.8, 0.3), 0x2a3a50, Math.sin(fa) * 1.72, fy, Math.cos(fa) * 1.72, g).rotation.y = fa;
   w_mesh(new THREE.BoxGeometry(1.8, 0.12, 1.2), 0x7a7a72, 0, 0.06, 2.9, g);   // seuil
   const dx = -W_LOC.x, dz = -W_LOC.z, n = Math.hypot(dx, dz) || 1;
-  w_tour = { groupe: g, pivot, x, z, porte: { x: x + dx / n * 3, z: z + dz / n * 3 } };
+  w_tour = { groupe: g, pivot, flag, x, z, porte: { x: x + dx / n * 3, z: z + dz / n * 3 } };
   if (monde.ajouterObstacles) monde.ajouterObstacles([{ x, z, r: 2.3, cam: 2.8 }]);
 }
 
@@ -282,7 +282,7 @@ function majTour(dt, t, joueurPos) {
   w_tour.groupe.visible = d < 110;
   if (d > 110) return;
   w_tour.pivot.rotation.y = Math.sin(t * 1.3) * 0.5;
-  w_tour.pivot.children[0].rotation.z = Math.sin(t * 5) * 0.08;
+  if (w_tour.flag) w_tour.flag.rotation.z = Math.sin(t * 5) * 0.08;   // Codeur 382 : référence directe (plus children[0])
 }
 
 function tourProche(joueurPos) {

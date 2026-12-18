@@ -937,7 +937,7 @@ function etiquetteTexte(texte) {
   const g = c.getContext("2d");
   g.fillStyle = "rgba(255,248,225,.95)"; g.fillRect(0, 0, 320, 64);
   g.strokeStyle = "#7a5232"; g.lineWidth = 5; g.strokeRect(2, 2, 316, 60);
-  g.fillStyle = "#3a2a18"; g.font = "bold 28px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(texte, 160, 33);
+  g.fillStyle = "#3a2a18"; g.font = "bold 28px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tr(texte), 160, 33);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: true, fog: false }));
   spr.scale.set(3.2, 0.64, 1);
   return spr;
@@ -2399,6 +2399,9 @@ const cbB = new THREE.Vector3(), cbPm = new THREE.Vector3(), cbPa = new THREE.Ve
 const cbQ = new THREE.Quaternion(), cbBox = new THREE.Box3(), cbV = new THREE.Vector3();   // Codeur 324 : mesure de la forme de ma créature pour la caméra de combat
 let vueDecalee = 0, cb329H = -1, CB329_ZOOM = 1.18, cbZoom = 1, cbMes = 0;
 const cbPr = new THREE.Vector3();
+// Codeur 382 : une fonction maj* optionnelle qui lance une exception ne doit pas figer le jeu : l'erreur est notée UNE fois, le rendu continue
+const msureVu = {};
+function msure(nom, f, ...a) { try { f(...a); } catch (e) { if (!msureVu[nom]) { msureVu[nom] = 1; console.error("[" + nom + "]", e); } } }
 function boucle() {
   requestAnimationFrame(boucle);
   if (!pret) return;   // pendant le chargement l'écran est caché : on ne dessine rien (grosse économie)
@@ -2511,7 +2514,7 @@ function boucle() {
     monde.maj(dt, t); monde.majTerrain(camera.position.x, camera.position.z); ambiance.maj(dt, t, camera.position);
   } else if (grotteActive) {
     if (etat === "pre") { deplacer(dt); majCompagnonPos(dt); placerCamera(dt); }
-    if (typeof majGrottes === "function") majGrottes(dt, t, joueur.position, camera);
+    if (typeof majGrottes === "function") msure("majGrottes", majGrottes, dt, t, joueur.position, camera);
     majSauvages(dt, t, joueur.position);
     majInvite(dt);
   } else {
@@ -2523,48 +2526,48 @@ function boucle() {
     monde.maj(dt, t); monde.majTerrain(camera.position.x, camera.position.z);
     ambiance.maj(dt, t, joueur.position);
     majVillages(dt, t, joueur.position);
-    if (typeof majTour === "function") majTour(dt, t, joueur.position);
+    if (typeof majTour === "function") msure("majTour", majTour, dt, t, joueur.position);
     majSauvages(dt, t, joueur.position);
-    if (typeof majSaisons === "function") majSaisons(dt, t, joueur.position);
-    if (typeof majDecor === "function") majDecor(dt, t, joueur.position);
+    if (typeof majSaisons === "function") msure("majSaisons", majSaisons, dt, t, joueur.position);
+    if (typeof majDecor === "function") msure("majDecor", majDecor, dt, t, joueur.position);
     if (typeof majExploration === "function") { definirCap(cap); majExploration(dt, t, joueur.position); }
-    if (typeof majHerbier === "function") majHerbier(dt, t, joueur.position);
-    if (typeof majTraces === "function") majTraces(dt, t, joueur.position);
-    if (typeof majCalendrier === "function") majCalendrier(dt, t, joueur.position);
-    if (typeof majGardiens === "function") majGardiens(dt, t, joueur.position);
-    if (typeof majOrientation === "function") majOrientation(dt, t, joueur.position);
-    if (typeof majNuages === "function") majNuages(dt, t, joueur.position);   // nuages.js : nuages du ciel, bouton « Regarder le ciel », caméra qui se lève
-    if (typeof majEtoiles === "function") majEtoiles(dt, t, joueur.position);   // etoiles.js : ciel étoilé la nuit
-    if (typeof majRefuge === "function") majRefuge(dt, t, joueur.position);
-    if (typeof majPepiniere === "function") majPepiniere(dt, t, joueur.position);   // pepiniere.js
-    if (typeof majMaree === "function") majMaree(dt, t, joueur.position);   // maree.js : la mer monte et descend
-    if (typeof majCycle === "function") majCycle(dt, t, joueur.position);   // cycle.js : métamorphoses
-    if (typeof majFeucamp === "function") majFeucamp(dt, t, joueur.position);   // feucamp.js : feu de camp du soir
-    if (typeof majPotager === "function") majPotager(dt, t, joueur.position);   // potager.js : potager de saison
-    if (typeof majCompost === "function") majCompost(dt, t, joueur.position);   // compost.js : compost et tri
-    if (typeof majFerme === "function") majFerme(dt, t, joueur.position);   // ferme.js : animaux de la ferme
-    if (typeof majAbeilles === "function") majAbeilles(dt, t, joueur.position);   // abeilles.js : pollinisateurs
-    if (typeof majMeteo === "function") majMeteo(dt, t, joueur.position);   // meteo.js : station météo
-    if (typeof majEnergie === "function") majEnergie(dt, t, joueur.position);   // energie.js : moulin, éolienne, lampes
-    if (typeof majArbre === "function") majArbre(dt, t, joueur.position);   // arbre.js : le grand chêne
-    if (typeof majSol === "function") majSol(dt, t, joueur.position);   // sol.js : petites bêtes du sol
-    if (typeof majMare === "function") majMare(dt, t, joueur.position);   // mare.js : petites bêtes de l'eau
-    if (typeof majCerfVolant === "function") majCerfVolant(dt, t, joueur.position);   // cerfvolant.js : le cerf-volant (rien tant qu'on ne vole pas)
-    if (typeof majGraines === "function") majGraines(dt, t, joueur.position);   // graines.js : graines voyageuses (rien hors saison)
-    if (typeof majPluvio === "function") majPluvio(dt, t, joueur.position);   // pluvio.js : pluviomètre du jardin
-    if (typeof majArcEnCiel === "function") majArcEnCiel(dt, t, joueur.position);   // arcenciel.js : arc-en-ciel (seulement gouttes + soleil bas ; rien d'autre n'est créé)
-    if (typeof majCailloux === "function") majCailloux(dt, t, joueur.position);   // cailloux.js : les 5 roches du décor (visibles de près seulement)
-    if (typeof majHerbes === "function") majHerbes(dt, t, joueur.position);   // herbes.js : le coin des herbes (caché à plus de 60 m)
-    if (typeof majRicochets === "function") majRicochets(dt, t, joueur.position);   // ricochets.js : galets sur l'étang (rien tant qu'on ne joue pas)
-    if (typeof majEmpreintes === "function") majEmpreintes(dt, t, joueur.position);   // empreintes.js : pistes d'animaux près de l'étang
-    if (typeof majAtelier === "function") majAtelier(dt, t, joueur.position);   // atelier.js : atelier de réparation
-    if (typeof majBiblio === "function") majBiblio(dt, t, joueur.position);   // biblio.js : petite bibliothèque
-    if (typeof majComptage === "function") majComptage(dt, t, joueur.position);   // comptage.js : comptage des oiseaux de l'hiver
-    if (typeof majCadran === "function") majCadran(dt, t, joueur.position);   // cadran.js : cadran solaire
-    if (typeof majPont === "function") majPont(dt, t, joueur.position);   // pont.js : les ponts du ruisseau
-    if (typeof majNocturne === "function") majNocturne(dt, t, joueur.position);   // nocturne.js : balade du soir
-    if (typeof majFetes === "function") majFetes(dt, t, joueur.position);   // fetes.js : fêtes du village
-    if (typeof majApproche === "function") majApproche(dt, t, joueur.position);   // approche.js
+    if (typeof majHerbier === "function") msure("majHerbier", majHerbier, dt, t, joueur.position);
+    if (typeof majTraces === "function") msure("majTraces", majTraces, dt, t, joueur.position);
+    if (typeof majCalendrier === "function") msure("majCalendrier", majCalendrier, dt, t, joueur.position);
+    if (typeof majGardiens === "function") msure("majGardiens", majGardiens, dt, t, joueur.position);
+    if (typeof majOrientation === "function") msure("majOrientation", majOrientation, dt, t, joueur.position);
+    if (typeof majNuages === "function") msure("majNuages", majNuages, dt, t, joueur.position);   // nuages.js : nuages du ciel, bouton « Regarder le ciel », caméra qui se lève
+    if (typeof majEtoiles === "function") msure("majEtoiles", majEtoiles, dt, t, joueur.position);   // etoiles.js : ciel étoilé la nuit
+    if (typeof majRefuge === "function") msure("majRefuge", majRefuge, dt, t, joueur.position);
+    if (typeof majPepiniere === "function") msure("majPepiniere", majPepiniere, dt, t, joueur.position);   // pepiniere.js
+    if (typeof majMaree === "function") msure("majMaree", majMaree, dt, t, joueur.position);   // maree.js : la mer monte et descend
+    if (typeof majCycle === "function") msure("majCycle", majCycle, dt, t, joueur.position);   // cycle.js : métamorphoses
+    if (typeof majFeucamp === "function") msure("majFeucamp", majFeucamp, dt, t, joueur.position);   // feucamp.js : feu de camp du soir
+    if (typeof majPotager === "function") msure("majPotager", majPotager, dt, t, joueur.position);   // potager.js : potager de saison
+    if (typeof majCompost === "function") msure("majCompost", majCompost, dt, t, joueur.position);   // compost.js : compost et tri
+    if (typeof majFerme === "function") msure("majFerme", majFerme, dt, t, joueur.position);   // ferme.js : animaux de la ferme
+    if (typeof majAbeilles === "function") msure("majAbeilles", majAbeilles, dt, t, joueur.position);   // abeilles.js : pollinisateurs
+    if (typeof majMeteo === "function") msure("majMeteo", majMeteo, dt, t, joueur.position);   // meteo.js : station météo
+    if (typeof majEnergie === "function") msure("majEnergie", majEnergie, dt, t, joueur.position);   // energie.js : moulin, éolienne, lampes
+    if (typeof majArbre === "function") msure("majArbre", majArbre, dt, t, joueur.position);   // arbre.js : le grand chêne
+    if (typeof majSol === "function") msure("majSol", majSol, dt, t, joueur.position);   // sol.js : petites bêtes du sol
+    if (typeof majMare === "function") msure("majMare", majMare, dt, t, joueur.position);   // mare.js : petites bêtes de l'eau
+    if (typeof majCerfVolant === "function") msure("majCerfVolant", majCerfVolant, dt, t, joueur.position);   // cerfvolant.js : le cerf-volant (rien tant qu'on ne vole pas)
+    if (typeof majGraines === "function") msure("majGraines", majGraines, dt, t, joueur.position);   // graines.js : graines voyageuses (rien hors saison)
+    if (typeof majPluvio === "function") msure("majPluvio", majPluvio, dt, t, joueur.position);   // pluvio.js : pluviomètre du jardin
+    if (typeof majArcEnCiel === "function") msure("majArcEnCiel", majArcEnCiel, dt, t, joueur.position);   // arcenciel.js : arc-en-ciel (seulement gouttes + soleil bas ; rien d'autre n'est créé)
+    if (typeof majCailloux === "function") msure("majCailloux", majCailloux, dt, t, joueur.position);   // cailloux.js : les 5 roches du décor (visibles de près seulement)
+    if (typeof majHerbes === "function") msure("majHerbes", majHerbes, dt, t, joueur.position);   // herbes.js : le coin des herbes (caché à plus de 60 m)
+    if (typeof majRicochets === "function") msure("majRicochets", majRicochets, dt, t, joueur.position);   // ricochets.js : galets sur l'étang (rien tant qu'on ne joue pas)
+    if (typeof majEmpreintes === "function") msure("majEmpreintes", majEmpreintes, dt, t, joueur.position);   // empreintes.js : pistes d'animaux près de l'étang
+    if (typeof majAtelier === "function") msure("majAtelier", majAtelier, dt, t, joueur.position);   // atelier.js : atelier de réparation
+    if (typeof majBiblio === "function") msure("majBiblio", majBiblio, dt, t, joueur.position);   // biblio.js : petite bibliothèque
+    if (typeof majComptage === "function") msure("majComptage", majComptage, dt, t, joueur.position);   // comptage.js : comptage des oiseaux de l'hiver
+    if (typeof majCadran === "function") msure("majCadran", majCadran, dt, t, joueur.position);   // cadran.js : cadran solaire
+    if (typeof majPont === "function") msure("majPont", majPont, dt, t, joueur.position);   // pont.js : les ponts du ruisseau
+    if (typeof majNocturne === "function") msure("majNocturne", majNocturne, dt, t, joueur.position);   // nocturne.js : balade du soir
+    if (typeof majFetes === "function") msure("majFetes", majFetes, dt, t, joueur.position);   // fetes.js : fêtes du village
+    if (typeof majApproche === "function") msure("majApproche", majApproche, dt, t, joueur.position);   // approche.js
     if (etat === "pre" && typeof majGuideSonore === "function") majGuideSonore(dt, joueur.position);
     majInvite(dt);
     majZoneEtMusique(dt);

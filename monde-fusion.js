@@ -68,7 +68,7 @@ const FUSION_MONDE = (function () {
       let ok = true; for (let p = o.parent; p && p !== scene; p = p.parent) if (!p.visible) ok = false;
       if (ok) liste.push(o);
     };
-    if (rec.direct) { for (const o of g.children) voir(o); } else g.traverse(voir);
+    if (rec.direct) { for (const o of g.children) voir(o); } else { const parc = o => { voir(o); for (const c of o.children) if (!c.userData.fusionNon) parc(c); }; parc(g); }   // Codeur 382 : un sous-groupe marqué fusionNon (drapeau animé...) n'est jamais fusionné, même si son parent l'est
     return liste;
   }
 
