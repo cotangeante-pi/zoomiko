@@ -42,7 +42,7 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Banquillon": 1.699,
   "Rivetin": 0.455,   // Codeur 303 : famille Supergiga (235) renforcée en stats ; facteurs mesurés (BUGS.md)
   "Engrenot": 0.513,
-  "Titanor": 0.757,   // Codeur 326 : 0,767 -> 0,757 (1 contre 1 contre Solgriffe mesuré 66 % sur 600 matchs)
+  "Titanor": 0.74,   // Codeur 326 : 0,767 -> 0,757 (1 contre 1 contre Solgriffe mesuré 66 % sur 600 matchs)
   "Aiglorial": 0.786,
   "Aigrenuage": 1.599,
   "Aigrettin": 1.365,

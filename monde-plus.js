@@ -672,6 +672,15 @@ function portesMaj(t, dt, px, pz) {
       }
     }
   }
+  // barrières de zone : pas dessinées (30 000 triangles en tout) quand le joueur est à plus de 135 m de l'anneau (poteaux de 1 m : invisibles à cette distance)
+  E.tLim = (E.tLim || 0) - dt;
+  if (E.tLim <= 0) {
+    E.tLim = 0.4;
+    for (const n in E.portes) {
+      const Z = E.portes[n]; if (!Z.lim || Z.fini) continue;
+      Z.lim.visible = Math.abs(Math.hypot(px - Z.zone.centre.x, pz - Z.zone.centre.z) - Z.B) < 135;
+    }
+  }
   if (E.bord) E.bord.visible = Math.max(Math.abs(px), Math.abs(pz)) > (E.monde.taille || 400) - 90;
   for (const n in E.portes) {   // la barrière s'efface doucement une fois la zone ouverte
     const Z = E.portes[n]; if (!Z.ouvert || Z.anim === undefined || Z.fini) continue;

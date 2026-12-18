@@ -303,6 +303,7 @@
       E.mode = "osc"; E.t = 0; E.main = false; bDos.textContent = "De dos";   // à chaque changement : de face, qui se balance doucement
       if (E.perso) { sc.sc.remove(E.perso); liberer(E.perso); }
       E.perso = creerPersonnage(couleursDeLook(look)); E.perso.rotation.y = 0;
+      try { var ech = window.ECHOPPE && window.ECHOPPE.echarpePortee && window.ECHOPPE.echarpePortee(); if (ech) E.perso.add(ech); } catch (e3) { /* rien */ }   // Codeur 367 : l'écharpe portée se voit dans l'aperçu
       if (!sc) { sc = mettreScene(E.perso); sc.cam.aspect = 0.8; sc.cam.updateProjectionMatrix(); } else sc.sc.add(E.perso);
     }
     bDos.addEventListener("click", function () {

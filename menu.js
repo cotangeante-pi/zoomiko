@@ -260,6 +260,11 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
       "html [id$=_fond]>[id$=_boite].nav-libre>[class$=_nav]{position:static;max-height:none;overflow:visible;box-shadow:none;padding:8px 0 0}html [id$=_fond]>[id$=_boite].nav-libre>[class$=_nav]>button:last-child{position:static;box-shadow:none}" +
       "html[class*=ts-] .fm_l{flex-wrap:wrap}html[class*=ts-] .fm_l>button{flex:1 1 100%}" +
       "@media (max-width:560px){html[class*=ts-] #info{display:none !important}}" +
+      "#u_boite.u_princ{display:flex;flex-direction:column;overflow:hidden}#u_boite.u_princ>h1,#u_boite.u_princ>img{flex:none}.u_zone{position:relative;flex:1 1 auto;min-height:0;display:flex}.u_liste{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr;gap:0 10px;align-content:start}.u_liste .u_gros{margin:6px 0}.u_pied{flex:none;padding-top:4px}.u_pied .u_gros{margin:6px 0 0}" +
+      ".u_encore{position:absolute;left:0;right:0;bottom:0;height:34px;display:none;align-items:flex-end;justify-content:center;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),#fff 85%);font-size:14px;font-weight:700;color:#2f7a2b;padding-bottom:2px}.u_zone.u_suite .u_encore{display:flex}" +
+      ".u_pc{float:right;background:#ffe9a8;border-radius:10px;padding:2px 10px;font-size:15px;font-weight:700;white-space:nowrap}" +
+      "@media (orientation:landscape) and (max-height:520px){#u_boite.u_princ{max-width:760px;padding:10px 16px}#u_boite.u_princ h1{font-size:20px;margin:0 0 4px}.u_liste{grid-template-columns:1fr 1fr}.u_liste .u_plusbt,.u_liste .u_plus{grid-column:1/-1}.u_liste .u_gros{margin:4px 0;min-height:44px;padding:8px 12px}.u_pied .u_gros{min-height:44px;padding:8px 12px;margin-top:4px}}" +
+      "@media (orientation:landscape) and (max-height:520px){#u_boite.u_grille{max-width:760px;padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-content:start}#u_boite.u_grille>h2{grid-column:1/-1;margin:0 0 4px}#u_boite.u_grille .u_gros{margin:4px 0;min-height:44px;padding:8px 12px}}" +
       "@media (max-width:560px){.u_ligne{flex-wrap:wrap}.u_ligne label{flex:1 0 100%}#u_boite{padding:14px}}";
     document.head.appendChild(s);
   }
@@ -392,7 +397,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     }
     e.stopPropagation();   // le jeu ne doit pas réagir (les champs de texte gardent leur saisie : on ne bloque pas le défaut)
   }
-  function u_boiteVide() { var b = fenetre.firstChild; b.innerHTML = ""; return b; }
+  function u_boiteVide() { var b = fenetre.firstChild; b.innerHTML = ""; b.className = ""; return b; }
   function u_dessiner() {
     if (!fenetre) return;
     if (page === "equipe") return u_pageEquipe();
@@ -401,14 +406,22 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     if (page === "nouvelle") return u_pageNouvelle();
     if (page === "aide") return u_pageAide();
     if (page === "amis") return u_pageAmis();
-    var b = u_boiteVide();
+    var b = u_boiteVide(); b.className = "u_princ";
     b.appendChild(u_el("h1", null, "Pause"));
     if (typeof window.photoProfil === "function" && window.photoProfil()) b.appendChild(u_el("img", { src: window.photoProfil(), alt: "Ma photo de profil", style: "width:64px;height:auto;border-radius:10px;border:3px solid #e2b23a;float:right;margin:-44px 0 0 8px" }));
     var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
-    var premier = u_bouton(b, "Reprendre", window.fermerMenu, "u_v");
+    // Codeur 365 (évaluation 8, M1) : liste dans une zone qui défile (indice « encore plus bas »), « Reprendre » en pied fixe, 2 colonnes en paysage
+    var zone = u_el("div", { "class": "u_zone" }), liste = u_el("div", { "class": "u_liste" }), indice = u_el("div", { "class": "u_encore" }, "\u25BE encore plus bas \u25BE");
+    zone.appendChild(liste); zone.appendChild(indice); b.appendChild(zone);
+    var pied = u_el("div", { "class": "u_pied" });
+    var majIndice = function () { zone.classList.toggle("u_suite", liste.scrollHeight - liste.scrollTop - liste.clientHeight > 6); };
+    liste.addEventListener("scroll", majIndice);
+    window.u_majIndicePause = majIndice;
+    if (!u_dessiner.rz) { u_dessiner.rz = true; window.addEventListener("resize", function () { if (window.u_majIndicePause) setTimeout(window.u_majIndicePause, 50); }); }
+    var premier = u_bouton(pied, "Reprendre", window.fermerMenu, "u_v");
     // Codeur 316 (évaluation 1, M4) : menu de débutant, peu de boutons + « Plus » qui déplie le reste (rien ne disparaît)
     // Codeur 336 (évaluation 4, E3) : « Quoi faire ? » remplace Objectifs / Mission rapide / Défis du jour / Grand défi / Journal(s) ; « Plus » = 12 entrées max, l'aide et la partie sont dans « Aide et partie »
-    u_bouton(b, "Équipe", function () { page = "equipe"; u_dessiner(); });
+    u_bouton(liste, "Équipe", function () { page = "equipe"; u_dessiner(); });
     var PRINCIPAUX = { ouvrirCarnet: 1, ouvrirCarte: 1 };
     var plusBt = null, reste = u_el("div", { id: "u_plus", "class": "u_plus" });
     var pointDefis = (typeof window.defisJourRestants === "function" && window.defisJourRestants() > 0) ? " ●" : "";   // Codeur 331 : un point quand il reste des défis du jour
@@ -416,21 +429,23 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     PRINCIPAUX.ouvrirQuoiFaire = 1;
     ordre.forEach(function (x) {
       if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return;   // balade tranquille : pas de combat, pas d'échange
-      if (typeof window[x[1]] === "function") u_bouton(PRINCIPAUX[x[1]] ? b : reste, x[0], fermerPuis(function () { window[x[1]](); }));
+      if (typeof window[x[1]] === "function") u_bouton(PRINCIPAUX[x[1]] ? liste : reste, x[0], fermerPuis(function () { window[x[1]](); }));
     });
-    u_bouton(b, "Réglages", function () { page = "reglages"; u_dessiner(); });
-    plusBt = u_bouton(b, plusOuvert ? "Moins ▲" : "Plus ▼", function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "block" : "none"; plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼"; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
+    u_bouton(liste, "Réglages", function () { page = "reglages"; u_dessiner(); });
+    plusBt = u_bouton(liste, plusOuvert ? "Moins ▲" : "Plus ▼", function () { plusOuvert = !plusOuvert; reste.style.display = plusOuvert ? "contents" : "none"; majIndice(); plusBt.textContent = plusOuvert ? "Moins ▲" : "Plus ▼"; plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); }, "u_plusbt");
     plusBt.setAttribute("aria-expanded", plusOuvert ? "true" : "false"); plusBt.setAttribute("aria-controls", "u_plus");
-    reste.style.display = plusOuvert ? "block" : "none"; b.appendChild(reste);
+    reste.style.display = plusOuvert ? "contents" : "none"; liste.appendChild(reste);
     // Codeur 355 : l'échoppe passe en tête de « Plus » ; Viseur / Album / Échange / Combat à deux sont regroupés dans « Photos et amis » (Plus = 9 entrées au plus)
     var echoppe = null;
     if (window.ECHOPPE && typeof window.ECHOPPE.ouvrir === "function") echoppe = u_bouton(reste, "🛒 Échoppe", fermerPuis(function () {
       try { window.ECHOPPE.ouvrir({ retour: function () { window.ouvrirMenu(); plusOuvert = true; page = "principal"; u_dessiner(); } }); } catch (e) { /* échoppe indisponible */ }
     }));
+    if (echoppe && typeof partie !== "undefined" && partie && typeof partie.pieces === "number") echoppe.appendChild(u_el("span", { "class": "u_pc" }, "\uD83E\uDE99 " + partie.pieces));   // pastille des pièces
     if (echoppe && reste.firstChild !== echoppe) reste.insertBefore(echoppe, reste.firstChild);
     if (u_amisListe().length) u_bouton(reste, "Photos et amis", function () { page = "amis"; u_dessiner(); });
     u_bouton(reste, "Aide et partie", function () { page = "aide"; u_dessiner(); });
-    premier.focus();
+    b.appendChild(pied);
+    premier.focus(); majIndice(); setTimeout(majIndice, 60);
   }
   function u_amisListe() {   // Codeur 355 : entrées déplacées hors de « Plus » (rien n'est supprimé)
     var l = [["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]];
@@ -440,7 +455,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     });
   }
   function u_pageAmis() {
-    var b = u_boiteVide();
+    var b = u_boiteVide(); b.className = "u_grille";
     b.appendChild(u_el("h2", null, "Photos et amis"));
     var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
     var premier = u_bouton(b, "Retour", function () { page = "principal"; plusOuvert = true; u_dessiner(); }, "u_v");
@@ -448,7 +463,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     premier.focus();
   }
   function u_pageAide() {   // Codeur 336 : les entrées d'aide et de sauvegarde sorties de « Plus »
-    var b = u_boiteVide();
+    var b = u_boiteVide(); b.className = "u_grille";
     b.appendChild(u_el("h2", null, "Aide et partie"));
     var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
     var premier = u_bouton(b, "Retour", function () { page = "principal"; plusOuvert = true; u_dessiner(); }, "u_v");

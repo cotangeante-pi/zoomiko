@@ -1,4 +1,4 @@
-# Les éléments du nouveau jeu (3D, monde nature)
+# Les éléments de Zoomiko (3D, monde nature)
 
 9 éléments naturels. Chacun est **fort contre 2** (dégâts ×2) et **faible contre 2** (dégâts ×0,5) : aucun n'est meilleur que les autres.
 

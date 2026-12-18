@@ -1,4 +1,4 @@
-# À faire : nouveau jeu (créatures en 3D)
+# À faire : Zoomiko (créatures en 3D)
 
 Règles qui ne changent pas : de vrais animaux, rien qui fait peur, rien de magique, rien de recopié de Pokémon.
 
@@ -534,3 +534,11 @@ Total estimé : environ 30 h ; avec des Codeurs qui tournent 24 h/24, environ 1,
 - [x] (Codeur 321, fait) (après Codeur 315, jeu.js/villages.js) Départ orienté vers la prairie (jeu.js commencer() ~l.2498 cap = Math.PI) ; invite « soigner » de jeu.js:810 et action de village « Appuie sur E pour soigner ton équipe » seulement si équipe blessée ; créature de départ comptée dans la zone du pré du carnet (Codeur 316).
 
 - [x] (après Codeur 340, menu.js) Entrée « Échoppe » dans « Plus » qui appelle ECHOPPE.ouvrir({retour: ...}) (Codeur 342) ; vérifier la pastille boussole en portrait 390x844. — fait (Codeur 343).
+
+## Décisions du propriétaire du 17/12 (après l'évaluation commerciale 68/100)
+- [ ] Vocabulaire : Ligue → Tournoi, insigne → médaille, champion → maître (de zone), centre de soins → refuge (de soins ; attention au « Refuge » qui existe déjà). Textes visibles seulement, clés de sauvegarde gardées.
+- [ ] Bouton et jauge « SUPER » → « ULTIME » (« Ultime prête ! », « Ultime parfaite ! »). Textes visibles seulement.
+- [ ] Traduction anglaise MAINTENANT : sélecteur FR/EN, tous les textes ; ensuite chaque nouveau texte dans les deux langues. Faire APRÈS les deux renommages ci-dessus. Aide clavier : afficher WASD en anglais (ZQSD en français).
+- [ ] Refaire les modèles des créatures phares (premières créatures, Majestueux, Colossium) : visage, expression, silhouette à elles.
+- [ ] Effets des attaques ultimes plus spectaculaires.
+- [ ] Essai sur un vrai téléphone et Safari (propriétaire).

@@ -7,6 +7,7 @@
 // Prix pensés avec les gains : un défi du jour 20-70, 3 défis + bonus ~200 par jour, paliers de collection 30-150, combats de village.
 //   Départ = 100 pièces : la boussole (40) ou 5 paniers (90) sont possibles tout de suite ; baies (150) après quelques défis ; la rareté en une semaine environ.
 // Données : partie.echoppe = { achats: { id: nombre }, boussoleFin: date (ms) }. Anciennes sauvegardes : clé créée au premier usage.
+// Codeur 367 : bouton « Voir en 3D » sur les écharpes et les halos (aperçu tournant, un seul rendu, libéré à la fermeture).
 // Interface : window.ECHOPPE = { ouvrir({retour, onglet}), articles, etat(), boussole(), acheter(a), raison(a), fermer() }. À charger après jeu.js et defis-du-jour.js.
 (function () {
   "use strict";
@@ -85,6 +86,109 @@
     return msg;
   }
 
+  function echarpePortee() {   // nouvelle écharpe 3D de celle que le personnage porte (ou null) : pour l'aperçu de « Mon personnage »
+    try {
+      const e = donnees(); if (!e || !e.echarpe || typeof THREE === "undefined") return null;
+      const a = ARTICLES.find(x => x.echarpe && x.id === e.echarpe && (e.achats[x.id] || 0) > 0);
+      return a ? fabEcharpe(a) : null;
+    } catch (x) { return null; }
+  }
+  // ---------- l'aperçu 3D (Codeur 367) : un seul petit rendu à la fois, pour voir ce qu'on achète ----------
+  // Écharpe : le personnage de l'enfant (son apparence) qui tourne, avec l'écharpe. Halo : le compagnon (ou, sans compagnon, juste les anneaux) avec le halo.
+  // Un seul moteur WebGL, créé au premier aperçu, libéré à la fermeture de l'échoppe ; la scène (géométries, matériaux) est libérée à chaque changement.
+  const AP_L = 200, AP_H = 150;
+  let ap = null, apercuId = null;   // ap = { rendu, cv, sc, cam, pivot, raf, t0, derniere }
+  function libererObjet3D(o) {
+    o.traverse(n => {
+      if (n.geometry && n.geometry.dispose) n.geometry.dispose();
+      const m = n.material; if (!m) return;
+      (Array.isArray(m) ? m : [m]).forEach(x => { if (x.map && x.map.dispose) x.map.dispose(); if (x.dispose) x.dispose(); });
+    });
+  }
+  function arreterApercu(toutLiberer) {
+    if (!ap) return;
+    if (ap.raf) { cancelAnimationFrame(ap.raf); ap.raf = 0; }
+    if (ap.pivot) { ap.sc.remove(ap.pivot); libererObjet3D(ap.pivot); ap.pivot = null; }
+    if (toutLiberer) {
+      try { ap.rendu.dispose(); if (ap.rendu.forceContextLoss) ap.rendu.forceContextLoss(); } catch (e) { /* rien */ }
+      if (ap.cv && ap.cv.parentNode) ap.cv.remove();
+      ap = null;
+    }
+  }
+  function moteurApercu() {
+    if (ap) return ap;
+    if (typeof THREE === "undefined") return null;
+    try {
+      const cv = document.createElement("canvas"); cv.width = AP_L; cv.height = AP_H; cv.className = "ec-cv";
+      cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Aperçu 3D de l'article, qui tourne");
+      const rendu = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: "low-power" });
+      rendu.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); rendu.setSize(AP_L, AP_H, false); rendu.setClearColor(0x000000, 0);
+      const sc = new THREE.Scene();
+      sc.add(new THREE.HemisphereLight(0xffffff, 0x8aa088, 1.0));
+      const d = new THREE.DirectionalLight(0xfff2d8, 0.85); d.position.set(3, 5, 4); sc.add(d);
+      const cam = new THREE.PerspectiveCamera(30, AP_L / AP_H, 0.05, 100);
+      ap = { rendu, cv, sc, cam, pivot: null, raf: 0, t0: 0, derniere: 0 };
+      return ap;
+    } catch (e) { ap = null; return null; }
+  }
+  function scenePerso(a) {   // personnage + écharpe, pivot au centre du corps
+    const pivot = new THREE.Group();
+    let perso = null;
+    try { if (typeof creerPersonnage === "function") perso = creerPersonnage(couleursDeLook(lookValide(partie.look))); } catch (e) { perso = null; }
+    if (perso) pivot.add(perso);
+    pivot.add(fabEcharpe(a));
+    return { pivot, regard: 1.2, dist: 4.6, haut: 1.5 };
+  }
+  function sceneHalo(a) {   // compagnon + anneaux du halo (comme sur le compagnon du jeu)
+    const pivot = new THREE.Group(); let o = null;
+    try {
+      const c = partie.equipe && (partie.equipe.find(x => x.pv > 0) || partie.equipe[0]);
+      if (c && typeof modele === "function") {
+        o = typeof optsModele === "function" ? modele(c.nom, optsModele(c)) : modele(c.nom);
+        o.scale.multiplyScalar(0.8);
+      }
+    } catch (e) { o = null; }
+    const parent = o || new THREE.Group();
+    const s = o ? Math.max(0.1, o.scale.x) : 1;
+    if (o) { pivot.add(o); pivot.updateMatrixWorld(true); }
+    const b = o ? new THREE.Box3().setFromObject(o) : null;
+    if (o) { const ct = b.getCenter(new THREE.Vector3()); o.position.x -= ct.x; o.position.z -= ct.z; o.position.y -= b.min.y; }
+    const rayon = o ? Math.max(0.6, Math.min(2.2, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.55)) / s : 1;
+    const g = new THREE.Group();
+    a.halo.couleurs.forEach((col, i) => {
+      const e = rayon * (1 + i * 0.09), l = rayon * 0.06;
+      const m = new THREE.Mesh(new THREE.RingGeometry(e - l, e, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.position.y = (0.22 + i * 0.01) / s; g.add(m);
+    });
+    const disque = new THREE.Mesh(new THREE.CircleGeometry(rayon, 40), new THREE.MeshBasicMaterial({ color: a.halo.couleurs[0], transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+    disque.rotation.x = -Math.PI / 2; disque.position.y = 0.2 / s; g.add(disque);
+    parent.add(g); if (!o) pivot.add(parent);
+    pivot.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(pivot), sz = bb.getSize(new THREE.Vector3());
+    const diag = Math.sqrt(sz.x * sz.x + sz.y * sz.y + sz.z * sz.z);
+    return { pivot, regard: Math.max(0.1, sz.y * 0.4), dist: Math.max(1.2, diag * 0.5 / Math.sin(15 * Math.PI / 180) * 0.85), haut: sz.y * 0.5 + Math.max(0.5, diag * 0.35) };
+  }
+  function lancerApercu(boite, a) {   // boite = le cadre de l'article ; remet le canvas dedans et démarre la rotation
+    arreterApercu(false);
+    const m = moteurApercu(); if (!m) { boite.textContent = "L'aperçu 3D ne marche pas sur cet appareil."; return; }
+    let r;
+    try { r = a.echarpe ? scenePerso(a) : sceneHalo(a); } catch (e) { console.error(e); boite.textContent = "Aperçu indisponible."; return; }
+    m.pivot = r.pivot; m.sc.add(r.pivot);
+    m.cam.position.set(0, r.haut, r.dist * 0.98); m.cam.lookAt(0, r.regard, 0);
+    boite.appendChild(m.cv);
+    const calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    m.t0 = 0; m.derniere = 0;
+    const image = t => { if (!ap || ap !== m || !m.pivot) return; m.pivot.rotation.y = calme ? 0.5 : (t / 1000) * 0.9; m.rendu.render(m.sc, m.cam); };
+    const boucle = t => {
+      if (!ap || ap !== m || !m.pivot) return;
+      m.raf = requestAnimationFrame(boucle);
+      if (t - m.derniere < 33) return;   // environ 30 images par seconde
+      m.derniere = t; if (!m.t0) m.t0 = t; image(t - m.t0);
+    };
+    image(0);
+    if (!calme) m.raf = requestAnimationFrame(boucle);
+  }
+
   // ---------- l'écran ----------
   let fen = null, onglet = "utile", confirmation = null, retourFn = null, message = "";
   function css() {
@@ -104,6 +208,8 @@
       ".ec-msg{background:#e6f5e0;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.ec-pied{flex:none;margin-top:6px;text-align:right;background:#fffaf0;padding:6px 0 2px;border-top:1px solid #ead9a8}" +
       ".ec-tete,.ec-sous,.ec-onglets{flex:none}.ec-zone{position:relative;flex:1 1 auto;min-height:0;display:flex}.ec-liste{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
       ".ec-plus{position:absolute;left:0;right:0;bottom:0;height:34px;display:none;align-items:flex-end;justify-content:center;pointer-events:none;background:linear-gradient(rgba(255,250,240,0),#fffaf0 85%);font-size:13px;font-weight:700;color:#8a6a10;padding-bottom:2px}.ec-zone.encore .ec-plus{display:flex}" +
+      ".ec-voir{display:inline-block;margin-top:4px;min-height:34px;border:2px solid #d9a82c;background:#fff4cf;border-radius:10px;padding:2px 10px;font-size:14px;font-weight:700;color:#5a4208;cursor:pointer;font-family:inherit}.ec-voir.sel{background:#ffd966}" +
+      ".ec-apercu{flex:1 1 100%;display:flex;justify-content:center;border-radius:12px;background:linear-gradient(#cfe8f6,#e9f3d8);margin-top:2px;min-height:150px}.ec-cv{width:200px;height:150px;max-width:100%;display:block}" +
       ".ec-onglet{padding:0 4px}@media (max-height:520px){.ec-boite{padding:6px 12px}.ec-pied{margin-top:2px;padding:4px 0 0}.ec-onglet{min-height:40px}.ec-btn{min-height:40px}.ec-txt{font-size:13px}.ec-msg{padding:4px 8px;margin:3px 0;font-size:14px}.ec-art{padding:5px 8px;margin:4px 0}.ec-sous{margin:2px 0 4px}.ec-onglets{margin:3px 0 4px}.ec-tete h2{font-size:18px}.ec-ico{font-size:22px}}" +
       "#ec-boussole{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:850;display:none;align-items:center;gap:10px;background:rgba(255,250,230,.93);border:2px solid #d9a82c;border-radius:30px;padding:4px 14px 4px 8px;font-size:15px;font-weight:700;color:#2a2a2a;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:92vw}" +
       "#ec-boussole .ec-fl{width:34px;height:34px;flex:none}#ec-boussole small{font-weight:600;opacity:.75}#ec-boussole span{white-space:nowrap}" +
@@ -112,10 +218,11 @@
   }
   function fermer() {
     if (!fen) return;
+    arreterApercu(true); apercuId = null;
     fen.remove(); fen = null; confirmation = null; message = ""; setEtat("pre");
     const r = retourFn; retourFn = null; if (r) { try { r(); } catch (e) { /* rien */ } }
   }
-  function ligneArticle(a) {
+  function ligneBase(a) {
     const l = document.createElement("div"); l.className = "ec-art";
     const pts = a.halo ? '<span class="ec-pts">' + a.halo.couleurs.map(c => '<span class="ec-pt" style="background:#' + c.toString(16).padStart(6, "0") + '"></span>').join("") + "</span>" : "";
     l.innerHTML = '<div class="ec-ico">' + (a.icone || "&#10024;") + '</div><div class="ec-txt"><b>' + a.nom + "</b>" + pts + "<br>" + a.desc + "</div>";
@@ -145,8 +252,25 @@
     l.appendChild(b);
     return l;
   }
+  function ligneArticle(a) {
+    const l = ligneBase(a);
+    if (!(a.echarpe || a.halo)) return l;
+    const txt = l.querySelector(".ec-txt");
+    if (txt && confirmation !== a.id) {
+      const v = document.createElement("button"); v.type = "button"; v.className = "ec-voir" + (apercuId === a.id ? " sel" : "");
+      v.textContent = apercuId === a.id ? "Cacher l'aperçu" : "\u{1F441} Voir en 3D";
+      v.addEventListener("click", () => { apercuId = apercuId === a.id ? null : a.id; confirmation = null; dessiner(); });
+      txt.appendChild(document.createElement("br")); txt.appendChild(v);
+    }
+    if (apercuId === a.id) {
+      l.style.flexWrap = "wrap";
+      const p = document.createElement("div"); p.className = "ec-apercu"; p.dataset.id = a.id; l.appendChild(p);
+    }
+    return l;
+  }
   function dessiner() {
     if (!fen) return;
+    arreterApercu(false);
     const bo = fen.firstChild; bo.innerHTML = "";
     const t = document.createElement("div"); t.className = "ec-tete";
     t.innerHTML = '<h2>L\'échoppe de Basile</h2><span class="ec-pieces">' + fmt(partie.pieces) + " pièces</span>";
@@ -155,7 +279,7 @@
     const on = document.createElement("div"); on.className = "ec-onglets";
     for (const [id, nom] of RAYONS) {
       const b = document.createElement("button"); b.type = "button"; b.className = "ec-onglet" + (id === onglet ? " sel" : ""); b.textContent = nom;
-      b.addEventListener("click", () => { onglet = id; confirmation = null; message = ""; dessiner(); });
+      b.addEventListener("click", () => { onglet = id; confirmation = null; message = ""; apercuId = null; dessiner(); });
       on.appendChild(b);
     }
     bo.appendChild(on);
@@ -165,6 +289,8 @@
     if (message) { const m = document.createElement("div"); m.className = "ec-msg"; m.textContent = message; liste.appendChild(m); }
     for (const a of ARTICLES) if (a.rayon === onglet) liste.appendChild(ligneArticle(a));
     bo.appendChild(zone);
+    const pa = liste.querySelector(".ec-apercu");
+    if (pa) { const a = ARTICLES.find(x => x.id === pa.dataset.id); if (a) { lancerApercu(pa, a); setTimeout(() => { try { pa.scrollIntoView({ block: "nearest" }); } catch (e) { /* rien */ } }, 0); } }
     const indice = () => zone.classList.toggle("encore", liste.scrollHeight - liste.scrollTop - liste.clientHeight > 6);
     liste.addEventListener("scroll", indice); setTimeout(indice, 0); requestAnimationFrame(indice);
     if (!dessiner.rz) { dessiner.rz = true; window.addEventListener("resize", () => { const l = document.querySelector(".ec-liste"), z = document.querySelector(".ec-zone"); if (l && z) z.classList.toggle("encore", l.scrollHeight - l.scrollTop - l.clientHeight > 6); }); }
@@ -175,7 +301,7 @@
   function ouvrir(opts) {
     if (!donnees()) return;
     css(); if (fen) fen.remove();
-    retourFn = opts && opts.retour || null; confirmation = null; message = ""; onglet = (opts && opts.onglet) || "utile";
+    retourFn = opts && opts.retour || null; confirmation = null; message = ""; apercuId = null; onglet = (opts && opts.onglet) || "utile";
     fen = document.createElement("div"); fen.className = "ec-fond";
     const bo = document.createElement("div"); bo.className = "ec-boite"; fen.appendChild(bo);
     fen.addEventListener("click", e => { if (e.target === fen) fermer(); });
@@ -194,12 +320,18 @@
       if (actuelle && a && actuelle.userData.echarpe === a.id) return;
       if (actuelle) { joueur.remove(actuelle); actuelle.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
       if (!a) return;
-      const g = new THREE.Group(); g.userData.perso = true; g.userData.echarpe = a.id;
-      const mat = new THREE.MeshStandardMaterial({ color: a.echarpe.couleur, roughness: 0.9 });
-      const tour = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.09, 8, 16), mat); tour.rotation.x = Math.PI / 2; tour.position.y = 1.47; tour.scale.set(1, 0.9, 1);
-      const bout = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.34, 0.05), mat); bout.position.set(0.14, 1.28, 0.375); bout.rotation.z = 0.12;
-      tour.castShadow = bout.castShadow = true; g.add(tour); g.add(bout); joueur.add(g);
+      const g = fabEcharpe(a);
+      joueur.add(g);
     } catch (x) { /* rien */ }
+  }
+  // l'écharpe (anneau + bout qui pend) : sert au personnage du jeu et à l'aperçu de l'échoppe
+  function fabEcharpe(a) {
+    const g = new THREE.Group(); g.userData.perso = true; g.userData.echarpe = a.id;
+    const mat = new THREE.MeshStandardMaterial({ color: a.echarpe.couleur, roughness: 0.9 });
+    const tour = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.09, 8, 16), mat); tour.rotation.x = Math.PI / 2; tour.position.y = 1.47; tour.scale.set(1, 0.9, 1);
+    const bout = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.34, 0.05), mat); bout.position.set(0.14, 1.28, 0.375); bout.rotation.z = 0.12;
+    tour.castShadow = bout.castShadow = true; g.add(tour); g.add(bout);
+    return g;
   }
   setInterval(majEcharpe, 1500);   // revient si le personnage est rhabillé (personnage.js retire ses morceaux)
   setTimeout(majEcharpe, 500);
@@ -243,5 +375,5 @@
   }
   setInterval(majBoussole, 250);
 
-  window.ECHOPPE = { ouvrir, articles: ARTICLES, etat: donnees, boussole: plusProcheInconnue, acheter, raison, fermer, DUREE_BOUSSOLE };
+  window.ECHOPPE = { ouvrir, articles: ARTICLES, etat: donnees, boussole: plusProcheInconnue, acheter, raison, fermer, DUREE_BOUSSOLE, echarpePortee, apercu: () => ap ? { actif: !!ap.pivot, id: apercuId, raf: !!ap.raf, geo: ap.rendu.info.memory.geometries, tex: ap.rendu.info.memory.textures, prog: ap.rendu.info.programs ? ap.rendu.info.programs.length : 0 } : null };
 })();
