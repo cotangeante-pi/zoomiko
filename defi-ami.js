@@ -189,6 +189,7 @@
       ".da-in{flex:1 1 200px;min-width:0;min-height:46px;box-sizing:border-box;font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;padding:6px 10px;border:2px solid #b9a77a;border-radius:10px;background:#fff;color:#2a2a2a}" +
       ".da-bt{min-height:46px;padding:6px 16px;font:700 16px system-ui,sans-serif;border:0;border-radius:10px;background:#e8dfc8;color:#2a2a2a;cursor:pointer}.da-bt.v{background:#3f9a3a;color:#fff}.da-bt:disabled{opacity:.5;cursor:default}" +
       ".da-msg{min-height:20px;margin:4px 0;font-size:14px;font-weight:700}.da-msg.mal{color:#b3261e}.da-msg.bien{color:#2f7a2b}" +
+      ".da-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;max-width:min(420px,calc(100vw - 24px));background:#fffaf0;color:#2a2a2a;border:2px solid #e2b23a;border-radius:12px;padding:10px 14px;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);text-align:center}" +
       ".da-bas{display:flex;justify-content:flex-end;margin-top:8px}" +
       "@media (max-width:440px){.da-in{font-size:16px;letter-spacing:0;padding:6px}.da-code{font-size:21px;letter-spacing:1px}}" +
       "@media (max-height:520px){.da-boite{padding:8px 14px 10px}.da-boite h2{font-size:18px}.da-boite h3{margin:6px 0 2px;font-size:14px}.da-txt{font-size:12px;margin:1px 0 3px}.da-code{font-size:19px;padding:5px 4px;margin:3px 0}.da-bt,.da-in{min-height:40px}.da-in{font-size:17px}.da-msg{margin:2px 0;font-size:13px;min-height:16px}.da-bas{margin-top:4px}}";
@@ -200,6 +201,29 @@
       try { const z = document.createElement("textarea"); z.value = texte; z.style.cssText = "position:fixed;left:-999px;top:0"; document.body.appendChild(z); z.select(); document.execCommand("copy"); z.remove(); fait(); } catch (e) { /* le code reste sélectionnable */ }
     };
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(fait, repli); else repli(); } catch (e) { repli(); }
+  }
+  // Codeur 408 : le lien de partage = adresse de la page sans paramètres (ni #) + index.html?defi=CODE. Rien d'écrit en dur, rien d'autre que le code.
+  function lienDefi(code) {
+    const base = String(location.href).split(/[?#]/)[0].replace(/[^\/]*$/, "");
+    return base + "index.html?defi=" + encodeURIComponent(code);
+  }
+  function copierLien(lien, pm) {
+    const dire = () => { if (pm && pm.isConnected) { pm.className = "da-msg bien"; pm.textContent = T("Lien copié !"); setTimeout(() => { if (pm.isConnected) { pm.textContent = ""; pm.className = "da-msg"; } }, 2500); } };
+    const repli = () => {
+      try { const z = document.createElement("textarea"); z.value = lien; z.style.cssText = "position:fixed;left:-999px;top:0"; document.body.appendChild(z); z.select(); const ok = document.execCommand("copy"); z.remove(); if (ok) dire(); else if (pm) { pm.className = "da-msg mal"; pm.textContent = T("Copie impossible : recopie le code à la main."); } } catch (e) { if (pm) { pm.className = "da-msg mal"; pm.textContent = T("Copie impossible : recopie le code à la main."); } }
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lien).then(dire, repli); else repli(); } catch (e) { repli(); }
+  }
+  function partager(code, pm) {
+    const lien = lienDefi(code);
+    const titre = T("Défi d'un ami"), texte = T("Viens affronter mon équipe dans Zoomiko !");
+    if (typeof navigator.share === "function") {
+      try {
+        Promise.resolve(navigator.share({ title: titre, text: texte, url: lien })).catch(e => { if (!e || e.name !== "AbortError") copierLien(lien, pm); });
+        return;
+      } catch (e) { /* on copie le lien */ }
+    }
+    copierLien(lien, pm);
   }
   function fermer(sansRetour) {
     if (!fen) return;
@@ -221,7 +245,7 @@
       '<div class="da-boite" role="dialog" aria-modal="true"><h2>' + esc(T("Défi d'un ami")) + '</h2>' +
       '<h3>' + esc(T("Mon code")) + '</h3>' +
       (mon
-        ? '<span class="da-code" data-no-tr id="da-mon">' + mon + '</span><div class="da-ligne"><button class="da-bt" type="button" id="da-copier">' + esc(T("Copier")) + '</button></div>' +
+        ? '<span class="da-code" data-no-tr id="da-mon">' + mon + '</span><div class="da-ligne"><button class="da-bt" type="button" id="da-copier">' + esc(T("Copier")) + '</button><button class="da-bt v" type="button" id="da-partager">' + esc(T("Partager")) + '</button></div><div class="da-msg" id="da-pmsg" role="status" aria-live="polite"></div>' +
           '<p class="da-txt">' + esc(T("Donne ce code à un ami : il pourra affronter ton équipe dans son jeu. Il ne contient rien sur toi, seulement tes créatures et leurs niveaux.")) + '</p>'
         : '<p class="da-txt">' + esc(T("Attrape d'abord une créature : ton code apparaîtra ici.")) + '</p>') +
       '<h3>' + esc(T("Le code d'un ami")) + '</h3>' +
@@ -234,6 +258,8 @@
     const q = id => fen.querySelector("#" + id), msg = q("da-msg"), champ = q("da-in");
     if (options.code) champ.value = String(options.code);
     const cp = q("da-copier"); if (cp) cp.addEventListener("click", () => copier(mon, cp));
+    const pa = q("da-partager"), pm = q("da-pmsg");
+    if (pa) pa.addEventListener("click", () => partager(mon, pm));
     const go = () => {
       const r = affronter(champ.value);
       if (!r.ok && fen) { msg.className = "da-msg mal"; msg.textContent = r.texte; try { champ.focus(); } catch (e) { /* rien */ } }
@@ -248,8 +274,40 @@
   }
   window.addEventListener("keydown", e => { if (fen && (e.key === "Escape" || e.key === "Esc")) { e.preventDefault(); e.stopImmediatePropagation(); fermer(); } }, true);
 
+  // ---------- Codeur 408 : ouverture par lien (?defi=CODE) ----------
+  // Le paramètre est lu et retiré de l'adresse tout de suite ; la fenêtre s'ouvre quand le jeu est en marche (état « pre »), jamais sur l'accueil ni en partie/combat.
+  function messageDoux(texte) {
+    css();
+    const d = document.createElement("div"); d.className = "da-toast"; d.setAttribute("role", "status"); d.textContent = texte;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+  }
+  function lienAuDemarrage() {
+    let code = null;
+    try {
+      const u = new URL(location.href);
+      if (!u.searchParams.has("defi")) return;
+      code = u.searchParams.get("defi");
+      u.searchParams.delete("defi");
+      history.replaceState(history.state, "", u.pathname + (u.search || "") + u.hash);
+    } catch (e) { return; }
+    const valide = decoder(code).ok;
+    let essais = 0;
+    const attendre = () => {
+      let pret = false;
+      try { pret = etat === "pre" && !fen; } catch (e) { /* jeu pas encore prêt */ }
+      if (pret) {
+        if (valide) ouvrir({ code: decoder(code).code, sansFocus: true });
+        else messageDoux(T("Ce lien de défi n'est pas bon. Demande à ton ami de t'en envoyer un autre !"));
+        return;
+      }
+      if (++essais < 7200) setTimeout(attendre, 500);   // au plus une heure, sans rien gêner
+    };
+    setTimeout(attendre, 500);
+  }
+  try { lienAuDemarrage(); } catch (e) { console.error(e); }
+
   window.DEFI_AMI = {
-    codeEquipe, ouvrir, fermer: () => fermer(), decoder, affronter,
+    codeEquipe, ouvrir, lienDefi, fermer: () => fermer(), decoder, affronter,
     etat() { return { ouvert: !!fen, jour: donnees(), pieces: PIECES, parJour: MAX_PAR_JOUR, ecart: ECART }; },
   };
 })();
