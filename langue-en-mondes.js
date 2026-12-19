@@ -255,4 +255,13 @@
     "la vallée des mélèzes": "the larch valley", "la toundra": "the tundra", "le lac gelé des aurores": "the frozen aurora lake", "le glacier bleu": "the blue glacier",
     "les pentes de roche": "the rocky slopes", "les cols venteux": "the windy passes", "le sommet des aurores": "the aurora summit"
   });
+  // ---- Codeur 412 : collection, défis du jour et trophées propres à chaque monde ----
+  LANGUE.ajouter({
+    "Autres mondes :": "Other worlds:", "{nom} : {a} attrapées sur {n}": "{nom}: {a} caught out of {n}",
+    "Attrape une créature qui vit dans « {z} ».": "Catch a creature that lives in “{z}”.",
+    "Carnet des îles à moitié": "Island journal, halfway", "Attraper la moitié des créatures des îles Soleil (le monde 2)": "Catch half of the creatures of the Sun Islands (world 2)",
+    "Carnet des îles complet": "Island journal complete", "Attraper toutes les créatures des îles Soleil (le monde 2), sauf les Colossaux": "Catch every creature of the Sun Islands (world 2), except the Colossals",
+    "Carnet des cimes à moitié": "Peaks journal, halfway", "Attraper la moitié des créatures des Cimes Boréales (le monde 3)": "Catch half of the creatures of the Northern Peaks (world 3)",
+    "Carnet des cimes complet": "Peaks journal complete", "Attraper toutes les créatures des Cimes Boréales (le monde 3), sauf les Colossaux": "Catch every creature of the Northern Peaks (world 3), except the Colossals"
+  });
 })();

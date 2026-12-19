@@ -509,8 +509,30 @@ const TROPHEES = [
   { id: "petit-explorateur-plage", nom: "Trésors de la plage", texte: "Observer les 8 trouvailles du bord de mer (flaques et laisse de mer)", test: p => typeof mareeComplete === "function" && mareeComplete(p) },
   { id: "petit-temoin-metamorphoses", nom: "Métamorphoses en vrai", texte: "Observer les 3 métamorphoses (grenouille, papillon, libellule), toutes les étapes", test: p => typeof cycleComplet === "function" && cycleComplet(p) },
   { id: "ami-des-colossaux", nom: "Ami des Colossaux", texte: "Attraper Colossium, le dernier gardien, au sommet des aurores", test: p => !!(p.colossaux && p.colossaux.colossium === "capture") },
+  // Codeur 412 : les carnets des mondes 2 et 3 (champ monde : montrés dans la salle des trophées seulement à qui a gagné le trophée ou visité un autre monde, voir trophee_visible)
+  { id: "carnet-iles-moitie", monde: 2, nom: "Carnet des îles à moitié", texte: "Attraper la moitié des créatures des îles Soleil (le monde 2)", test: p => carnetMondePart(p, 2) >= 0.5 },
+  { id: "carnet-iles-complet", monde: 2, nom: "Carnet des îles complet", texte: "Attraper toutes les créatures des îles Soleil (le monde 2), sauf les Colossaux", test: p => carnetMondePart(p, 2) >= 1 },
+  { id: "carnet-cimes-moitie", monde: 3, nom: "Carnet des cimes à moitié", texte: "Attraper la moitié des créatures des Cimes Boréales (le monde 3)", test: p => carnetMondePart(p, 3) >= 0.5 },
+  { id: "carnet-cimes-complet", monde: 3, nom: "Carnet des cimes complet", texte: "Attraper toutes les créatures des Cimes Boréales (le monde 3), sauf les Colossaux", test: p => carnetMondePart(p, 3) >= 1 },
   { id: "pieces-1000", nom: "Petite fortune", texte: "Gagner 1000 pièces en tout", test: p => p.stats.piecesGagnees >= 1000 },
 ];
+// Codeur 412 : part (0 à 1) des créatures du monde m (champ monde de creatures.js, sans les Colossaux, qui ont leur propre trophée) déjà attrapées. 0 si rien n'existe.
+function carnetMondePart(p, m) {
+  try {
+    const l = CREATURES.filter(c => c.monde === m && c.rang !== "supergiga"), cap = (p && p.capturees) || {};
+    if (!l.length) return 0;
+    return l.filter(c => cap[c.nom]).length / l.length;
+  } catch (e) { return 0; }
+}
+// Un trophée d'un autre monde n'apparaît dans la salle des trophées (et les compteurs) que s'il est gagné, ou si le joueur a déjà un autre monde (partie.mondes) ou y est : le monde 1 d'un joueur normal garde sa liste.
+function trophee_visible(t, p) {
+  if (!t || !t.monde) return true;
+  try {
+    if (p && Array.isArray(p.trophees) && p.trophees.includes(t.id)) return true;
+    if (p && p.mondes && (p.mondes[2] || p.mondes[3])) return true;
+    const n = window.MONDES && MONDES.actif && MONDES.actif(); return n === 2 || n === 3;
+  } catch (e) { return false; }
+}
 function verifierTrophees(partie) {
   initStats(partie);
   if (!Array.isArray(partie.trophees)) partie.trophees = [];

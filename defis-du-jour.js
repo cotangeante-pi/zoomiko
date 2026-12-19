@@ -49,12 +49,34 @@
   function niveauMoyen() { try { const e = partie.equipe; return e.reduce((s, c) => s + c.niv, 0) / e.length || 5; } catch (e) { return 5; } }
   function balade() { try { return typeof enBalade === "function" && enBalade(); } catch (e) { return false; } }
   function eau() { try { return typeof mi_aLEau === "function" ? mi_aLEau() : false; } catch (e) { return false; } }
+  // Codeur 412 : monde actuel (1, 2 ou 3) ; dans les mondes 2 et 3 les défis ne demandent que ce qui vit / existe dans ce monde
+  function mondeNum() { try { const n = window.MONDES && MONDES.actif && MONDES.actif(); return n === 2 || n === 3 ? n : 1; } catch (e) { return 1; } }
+  function zonesMonde() {   // [{ nom, element, noms: [créatures qui y vivent] }] : zones déjà ouvertes (mi_zones) du monde actuel, avec leurs créatures (habitatsCarnet)
+    const r = [];
+    try {
+      const hab = typeof habitatsCarnet === "function" ? habitatsCarnet() : [];
+      (typeof mi_zones === "function" ? mi_zones() : []).forEach(z => {
+        const h = hab.find(x => x.zone === z.nom); if (!h || !h.noms.length) return;
+        r.push({ nom: z.nom, element: z.element, noms: h.noms });
+      });
+    } catch (e) { /* rien */ }
+    return r;
+  }
+  function elementsDe(nom) { try { const f = FICHE[nom]; return f ? (f.elements || [f.element]) : []; } catch (e) { return []; } }
+  function elementsMonde() {   // éléments des zones ouvertes du monde actuel pour lesquels une créature vit vraiment dans la zone
+    const l = [];
+    zonesMonde().forEach(z => { if (z.element && !l.includes(z.element) && z.noms.some(n => elementsDe(n).includes(z.element))) l.push(z.element); });
+    return l;
+  }
+  function inconnuesMonde() { try { return typeof k_creatures === "function" ? k_creatures().filter(c => k_etat(c.nom) === 0).length : 0; } catch (e) { return 0; } }
   function elementsOuverts() {
+    if (mondeNum() > 1) { const l = elementsMonde(); if (l.length) return l; }
     try { if (typeof mi_zones === "function") { const l = []; mi_zones().forEach(z => { if (z.element && !l.includes(z.element)) l.push(z.element); }); if (l.length) return l; } } catch (e) { /* rien */ }
     return ["Plante"];
   }
   function areneOuverte() {
     const a = partie.arene, s = partie.stats || {};
+    if (mondeNum() > 1) return !!(a && (a.matchs > 0 || a.gagnes > 0));   // Codeur 412 : l'arène d'un autre monde : seulement si on y a déjà joué (partie.arene est celle de ce monde)
     return !!(a && (a.matchs > 0 || a.gagnes > 0)) || s.combatsGagnes >= 5;
   }
   function pieces(niv, coef) { return Math.max(20, Math.min(70, Math.round((15 + 2.5 * niv) * coef / 5) * 5)); }
@@ -66,13 +88,15 @@
     { type: "combats", ok: () => !balade(), faire: (r, n) => { const but = n < 8 ? 2 : 3; return { but, texte: "Gagne " + but + " combats.", pieces: pieces(n, 1) }; } },
     { type: "arene", ok: () => !balade() && areneOuverte(), faire: (r, n) => ({ but: 1, texte: "Gagne 1 match d'arène.", pieces: pieces(n, 1.4) }) },
     { type: "grandir", ok: () => true, faire: (r, n) => ({ but: 1, texte: "Fais grandir une créature d'un niveau (combats, arène ou potion).", pieces: pieces(n, 0.9) }) },
-    { type: "carnet", ok: () => true, faire: (r, n) => { const but = n < 8 ? 2 : 3; return { but, texte: "Découvre " + but + " nouvelles créatures dans le carnet.", pieces: pieces(n, 1) }; } },
+    { type: "carnet", ok: () => mondeNum() === 1 || inconnuesMonde() >= 3, faire: (r, n) => { const but = n < 8 ? 2 : 3; return { but, texte: "Découvre " + but + " nouvelles créatures dans le carnet.", pieces: pieces(n, 1) }; } },
     { type: "photo", ok: () => true, faire: (r, n) => ({ but: 2, texte: "Prends 2 photos de créatures (tout près d'elles).", pieces: pieces(n, 0.9) }) },
-    { type: "fruits", ok: () => true, faire: (r, n) => ({ but: 4, texte: "Cueille 4 fruits dans les arbres fruitiers.", pieces: pieces(n, 0.8) }) },
-    { type: "peche", ok: () => eau(), faire: (r, n) => ({ but: 1, texte: "Pêche une créature (étang, plage ou trou dans la glace).", pieces: pieces(n, 0.9) }) },
+    { type: "fruits", ok: () => mondeNum() === 1,   // mondes 2 et 3 : pas d'arbres fruitiers (seulement un panneau de cueillette) : pas de défi « arbres fruitiers »
+      faire: (r, n) => ({ but: 4, texte: "Cueille 4 fruits dans les arbres fruitiers.", pieces: pieces(n, 0.8) }) },
+    { type: "capture-zone", ok: () => mondeNum() > 1 && !balade() && zonesMonde().length > 0, faire: (r, n) => { const l = zonesMonde(), z = l[Math.floor(r() * l.length)]; return { but: 1, zone: z.nom, texte: "Attrape une créature qui vit dans « " + z.nom + " ».", pieces: pieces(n, 1.2) }; } },
+    { type: "peche", ok: () => mondeNum() === 1 && eau(), faire: (r, n) => ({ but: 1, texte: "Pêche une créature (étang, plage ou trou dans la glace).", pieces: pieces(n, 0.9) }) },
   ];
   function tirer(date) {
-    const r = generateur(graine("petits-defis|" + date)), n = niveauMoyen();
+    const r = generateur(graine("petits-defis|" + date + (mondeNum() > 1 ? "|monde" + mondeNum() : ""))), n = niveauMoyen();
     const dispo = MODELES.filter(m => { try { return m.ok(); } catch (e) { return false; } });
     const pris = [];
     while (pris.length < 3 && dispo.length) pris.push(dispo.splice(Math.floor(r() * dispo.length), 1)[0]);
@@ -100,12 +124,30 @@
     let vues = 0; try { vues = Object.keys(partie.vues || {}).length; } catch (e) { /* rien */ }
     return { combats: s.combatsGagnes | 0, arene: a.gagnes | 0, carnet: vues };
   }
+  // Codeur 412 : un jeu de 3 défis PAR monde. Monde 1 : le jeu est partie.petitsDefis lui-même (rien ne change). Monde 2 ou 3 : une « vue » dont date, défis, bonus, vu et neuf
+  // sont rangés dans partie.petitsDefis.autres[n], et dont la série, les halos et le halo choisi sont ceux de la racine (communs à tous les mondes).
+  function vueMonde(r, m) {
+    if (!r.autres || typeof r.autres !== "object" || Array.isArray(r.autres)) r.autres = {};
+    let s = r.autres[m];
+    if (!s || typeof s !== "object") s = r.autres[m] = { date: "", defis: [], bonus: false, vu: null };
+    const v = {};
+    ["date", "defis", "bonus", "vu", "neuf"].forEach(k => Object.defineProperty(v, k, { get: () => s[k], set: x => { s[k] = x; }, enumerable: true }));
+    ["serie", "halos", "halo"].forEach(k => Object.defineProperty(v, k, { get: () => r[k], set: x => { r[k] = x; }, enumerable: true }));
+    return v;
+  }
   function lire() {
     if (typeof partie === "undefined" || !partie) return null;
-    let p = partie.petitsDefis;
-    const auj = aujourdhui();
-    if (!p || typeof p !== "object" || !Array.isArray(p.defis) || p.defis.length !== 3 || !dateOk(p.date)) {
-      p = partie.petitsDefis = { date: "", defis: [], bonus: false, vu: null, serie: lireSerie(null), halos: [], halo: "" };
+    let r = partie.petitsDefis;
+    const auj = aujourdhui(), m = mondeNum();
+    if (m > 1) {
+      if (!r || typeof r !== "object") r = partie.petitsDefis = { date: "", defis: [], bonus: false, vu: null, serie: lireSerie(null), halos: [], halo: "" };
+    } else if (!r || typeof r !== "object" || !Array.isArray(r.defis) || r.defis.length !== 3 || !dateOk(r.date)) {
+      r = partie.petitsDefis = { date: "", defis: [], bonus: false, vu: null, serie: lireSerie(null), halos: [], halo: "" };
+    }
+    let p = r;
+    if (m > 1) {
+      p = vueMonde(r, m);
+      if (!Array.isArray(p.defis) || p.defis.length !== 3 || !dateOk(p.date)) { p.date = ""; p.defis = []; p.bonus = false; p.vu = null; }
     }
     p.serie = lireSerie(p.serie);
     if (!Array.isArray(p.halos)) p.halos = [];
@@ -117,6 +159,8 @@
     }
     p.defis.forEach(d => { d.but = Math.max(1, d.but | 0); d.prog = Math.max(0, d.prog | 0); d.ok = !!d.ok; d.pieces = Math.max(0, d.pieces | 0); });
     if (!p.vu || typeof p.vu !== "object") p.vu = compteurs();
+    if (typeof r.dernierMonde === "number" && r.dernierMonde !== m) { p.vu = compteurs(); r.dernierMonde = m; }   // on vient de changer de monde : ce qui a été fait ailleurs ne compte pas ici
+    else if (r.dernierMonde !== m && m > 1) r.dernierMonde = m;
     return p;
   }
   function restants() { const p = lire(); return p ? p.defis.filter(d => !d.ok).length : 0; }
@@ -243,6 +287,7 @@
           avancer("capture-n", 1);
           let els = []; try { const fi = FICHE[d.nom]; els = fi ? (fi.elements || [fi.element]) : []; } catch (e) { /* rien */ }
           avancer("capture-element", 1, x => els.includes(x.element));
+          avancer("capture-zone", 1, x => { try { const z = zonesMonde().find(y => y.nom === x.zone); return !!z && z.noms.includes(d.nom); } catch (e) { return false; } });
         } else if (type === "photo") avancer("photo", 1);
         else if (type === "fruits") avancer("fruits", Math.max(0, d.n | 0));
         else if (type === "peche") avancer("peche", 1);

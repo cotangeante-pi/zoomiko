@@ -15,16 +15,40 @@ const COL_PAL_EL = [[5, { pieces: 30, paniers: 2 }], [15, { pieces: 70, paniers:
 const COL_REC_FAMILLE = { pieces: 40 };
 const COL_HALO_ZONE = ["arc", "or", "violet", "rose", "vert", "ciel", "orange", "perle", "argent", "etoile"];   // halo de la médaille de zone : selon le rang de la zone
 const COL_HALO_EL = { "Feu": "orange", "Eau": "ciel", "Plante": "vert", "Électrique": "or", "Air": "rose", "Glace": "perle", "Métal": "argent", "Pierre": "violet", "Terre": "etoile" };
-let col_familles = null, col_minuteur = null, col_essais = 0;
+let col_familles = null, col_toutesFam = null, col_minuteur = null, col_essais = 0;
 
+// Codeur 412 : la collection est PAR MONDE. Monde 1 : exactement comme avant (les créatures sans champ « monde »). Monde 2 ou 3 : les créatures du carnet de ce monde
+// (k_creatures() de carnet.js : celles du monde + les anciennes qui y vivent), des paliers à part (identifiants préfixés « m2: », « m3: » : rien ne se mélange avec le monde 1).
+// Les créatures vues / attrapées sont communes à tous les mondes (partie.vues, partie.capturees) : rien n'est jamais perdu en changeant de monde.
+function col_monde() { try { const n = window.MONDES && MONDES.actif && MONDES.actif(); return n === 2 || n === 3 ? n : 1; } catch (e) { return 1; } }
+function col_pre() { const m = col_monde(); return m > 1 ? "m" + m + ":" : ""; }
+function col_creatures() {   // les créatures dont on compte la collection dans le monde actuel
+  const m = col_monde();
+  if (m === 1) return CREATURES.filter(c => !c.monde);
+  try { if (typeof k_creatures === "function") return k_creatures(); } catch (e) { /* rien */ }
+  return CREATURES.filter(c => c.monde === m);
+}
+function col_baseDe(nom) { return typeof formeDeBase === "function" ? formeDeBase(nom) : nom; }
 function col_nomsFamilles() {   // familles de 2 formes ou plus : [{ id (forme de base), noms: [...] }]
   if (col_familles) return col_familles;
-  const par = {};
-  CREATURES.forEach(c => { if (c.monde) return; const b = typeof formeDeBase === "function" ? formeDeBase(c.nom) : c.nom; (par[b] = par[b] || []).push(c.nom); });
+  const par = {}, m = col_monde();
+  if (m === 1) CREATURES.forEach(c => { if (c.monde) return; const b = col_baseDe(c.nom); (par[b] = par[b] || []).push(c.nom); });
+  else {   // monde 2 ou 3 : seulement les familles dont TOUTES les formes sont dans ce monde (sinon on ne pourrait jamais les finir ici)
+    const ici = new Set(col_creatures().map(c => c.nom)), tout = {};
+    CREATURES.forEach(c => { const b = col_baseDe(c.nom); (tout[b] = tout[b] || []).push(c.nom); });
+    Object.keys(tout).forEach(b => { if (tout[b].every(n => ici.has(n))) par[b] = tout[b]; });
+  }
   col_familles = Object.keys(par).filter(b => par[b].length >= 2).map(b => ({ id: b, noms: par[b] }));
   return col_familles;
 }
-function col_famDe(nom) { const b = typeof formeDeBase === "function" ? formeDeBase(nom) : nom; return col_nomsFamilles().find(f => f.id === b) || null; }
+function col_famDe(nom) {   // la famille (de n'importe quel monde) d'une créature : pour l'étoile « famille complète » vue dans l'équipe
+  if (!col_toutesFam) {
+    const par = {};
+    CREATURES.forEach(c => { const b = col_baseDe(c.nom); (par[b] = par[b] || []).push(c.nom); });
+    col_toutesFam = {}; Object.keys(par).forEach(b => { if (par[b].length >= 2) col_toutesFam[b] = { id: b, noms: par[b] }; });
+  }
+  return col_toutesFam[col_baseDe(nom)] || null;
+}
 function collectionFamilleComplete(nom) {
   try { const f = col_famDe(nom); return !!f && f.noms.every(n => k_etat(n) === 2); } catch (e) { return false; }
 }
@@ -34,6 +58,7 @@ function col_plus(txt, r) {   // « +20 pièces, +2 paniers »
 }
 function col_zoneDe(nom, zs) { const l = zs.filter(x => x.noms.indexOf(nom) >= 0), z = l.find(x => col_ouverte(x.id)) || l[0]; return z ? z.nom : null; }
 function col_ouverte(zoneId) {   // la zone est-elle ouverte ? (portes de monde-plus.js, en lecture seule ; sans ce fichier tout est ouvert)
+  if (col_monde() > 1) return true;   // Codeur 412 : les portes de monde-plus.js sont celles du monde 1
   try {
     const M = window.MONDE_PLUS; if (!M || !M.PORTES || !M.PORTES[zoneId]) return true;
     const d = partie && partie.monde2; if (d && d.ouvertes && d.ouvertes[zoneId]) return true;
@@ -50,7 +75,7 @@ function col_tout() {
     const v = z.noms.filter(x => k_etat(x) >= 1).length, c = z.noms.filter(x => k_etat(x) === 2).length;
     COL_PAL_ZONE.forEach(([cle, part, mode, rec]) => {
       const need = Math.max(1, Math.ceil(n * part)), cur = mode === "v" ? v : c;
-      out.push({ id: "z:" + z.id + ":" + cle, type: "zone", zone: z.id, ici: z.id === ici, cle, halo: rec.halo ? COL_HALO_ZONE[iz % COL_HALO_ZONE.length] : null, titre: (part === 1 ? "Toutes" : Math.round(part * 100) + " %") + (mode === "v" ? " des créatures vues" : " des créatures attrapées") + " : " + z.nom, cur: Math.min(cur, need), need, rec, medaille: rec.medaille,
+      out.push({ id: col_pre() + "z:" + z.id + ":" + cle, type: "zone", zone: z.id, ici: z.id === ici, cle, halo: rec.halo ? COL_HALO_ZONE[iz % COL_HALO_ZONE.length] : null, titre: (part === 1 ? "Toutes" : Math.round(part * 100) + " %") + (mode === "v" ? " des créatures vues" : " des créatures attrapées") + " : " + z.nom, cur: Math.min(cur, need), need, rec, medaille: rec.medaille,
         indice: () => {
           const reste = z.noms.filter(x => mode === "v" ? k_etat(x) < 1 : k_etat(x) < 2);
           const vue = mode === "c" ? reste.find(x => k_etat(x) === 1) : null;
@@ -59,9 +84,10 @@ function col_tout() {
     });
   });
   COL_ELEMENTS.forEach(el => {
-    const toutes = CREATURES.filter(c => !c.monde && col_elementsDe(c).includes(el)), cur = toutes.filter(c => k_etat(c.nom) === 2).length;
+    const toutes = col_creatures().filter(c => col_elementsDe(c).includes(el)), cur = toutes.filter(c => k_etat(c.nom) === 2).length;
     COL_PAL_EL.forEach(([need, rec]) => {
-      out.push({ id: "e:" + el + ":" + need, type: "element", el, titre: "Attrape " + need + " créatures " + el, cur: Math.min(cur, need), need, rec, halo: rec.halo ? COL_HALO_EL[el] || "or" : null, medaille: rec.medaille ? rec.medaille + " " + el : null,
+      if (need > toutes.length && col_monde() > 1) return;   // Codeur 412 : pas de palier impossible (ce monde a moins de créatures de cet élément)
+      out.push({ id: col_pre() + "e:" + el + ":" + need, type: "element", el, titre: "Attrape " + need + " créatures " + el, cur: Math.min(cur, need), need, rec, halo: rec.halo ? COL_HALO_EL[el] || "or" : null, medaille: rec.medaille ? rec.medaille + " " + el : null,
         indice: () => {
           const rest0 = toutes.filter(c => k_etat(c.nom) < 2), ouv = rest0.filter(c => zs.some(z => z.noms.indexOf(c.nom) >= 0 && col_ouverte(z.id))), rest = ouv.length ? ouv : rest0, vue = rest.find(c => k_etat(c.nom) === 1);
           if (vue) { const z = col_zoneDe(vue.nom, zs); return "Tu as vu " + vue.nom + (z ? " (" + z + ")" : "") + " : attrape-la."; }
@@ -72,7 +98,7 @@ function col_tout() {
   });
   col_nomsFamilles().forEach(f => {
     const cur = f.noms.filter(n => k_etat(n) === 2).length, need = f.noms.length;
-    out.push({ id: "f:" + f.id, type: "famille", fam: f, titre: "Famille " + f.id + " au complet", cur, need, rec: COL_REC_FAMILLE, etoile: true,
+    out.push({ id: col_pre() + "f:" + f.id, type: "famille", fam: f, titre: "Famille " + f.id + " au complet", cur, need, rec: COL_REC_FAMILLE, etoile: true,
       indice: () => {
         const m = f.noms.filter(n => k_etat(n) < 2), vue = m.find(n => k_etat(n) >= 1), z = col_zoneDe(vue || m[0], zs);
         return (vue ? "Il te manque " + vue : "Il te manque une forme") + (z ? " (" + z + ")" : "") + ".";
@@ -128,7 +154,7 @@ function col_acces(p, zs, ici) {   // { ok: faisable avec les zones ouvertes, ic
   const dansIci = nom => zonesDe(nom).some(z => z.id === ici && col_ouverte(z.id));
   if (p.type === "zone") return { ok: col_ouverte(p.zone), ici: p.zone === ici };
   if (p.type === "famille") { const m = p.fam.noms.filter(n => k_etat(n) < 2); return { ok: m.every(dispo), ici: m.some(dansIci) }; }
-  const rest = CREATURES.filter(c => !c.monde && col_elementsDe(c).includes(p.el) && k_etat(c.nom) < 2 && dispo(c.nom));
+  const rest = col_creatures().filter(c => col_elementsDe(c).includes(p.el) && k_etat(c.nom) < 2 && dispo(c.nom));
   return { ok: p.cur + rest.length >= p.need, ici: rest.some(c => dansIci(c.nom)) };
 }
 function col_prochain() {
@@ -150,6 +176,7 @@ function col_css() {
   .c_bar i { display: block; height: 100%; background: linear-gradient(90deg, #5fb257, #2f7a2b); border-radius: 6px; }
   #c_obj { margin: 6px 16px 0; padding: 6px 10px; border-radius: 10px; background: #fff7dd; border: 2px solid #e8d38a; font-size: 14px; line-height: 1.3; flex-shrink: 0; }
   #c_obj .c_bar { width: 140px; margin-left: 6px; } #c_obj small { display: block; color: #5b4c14; font-size: 12px; }
+  #c_mondes { margin: 6px 16px 0; font-size: 12px; color: #3f4f3c; flex-shrink: 0; line-height: 1.3; }
   .c_sec h3 { margin: 12px 0 6px; font-size: 17px; } .c_ligne { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; font-size: 14px; }
   .c_ligne b { min-width: 130px; } .c_pal { border-radius: 8px; padding: 2px 8px; font-size: 12px; background: #eef2ea; color: #3f4f3c; }
   .c_pal.ok { background: #2f7a2b; color: #fff; font-weight: 700; } .c_med { background: #fff0b8; border: 1px solid #d9b73f; border-radius: 10px; padding: 1px 8px; font-size: 12px; color: #6a5a1f; font-weight: 700; }
@@ -164,13 +191,31 @@ function col_css() {
   document.head.appendChild(s);
 }
 function collectionMedailles(zoneId) {
-  const fait = col_fait() || {}; return COL_PAL_ZONE.filter(p => p[3].medaille && fait["z:" + zoneId + ":" + p[0]]).map(p => p[3].medaille);
+  const fait = col_fait() || {}; return COL_PAL_ZONE.filter(p => p[3].medaille && fait[col_pre() + "z:" + zoneId + ":" + p[0]]).map(p => p[3].medaille);
+}
+// Codeur 412 : dans les mondes 2 et 3, une ligne dit dans quel monde on est et combien de créatures on a attrapées dans les autres mondes (rien n'est perdu).
+// Monde 1 : chaîne vide (rien ne change).
+const COL_NOMS_MONDES = { 1: "Le monde du départ", 2: "Les îles Soleil", 3: "Les Cimes Boréales" };
+function col_tr(fr, v) { try { if (typeof tr === "function") return tr(fr, v); } catch (e) { /* rien */ } return fr.replace(/\{(\w+)\}/g, (x, k) => v && v[k] != null ? v[k] : x); }
+function collectionAutresMondes() {
+  try {
+    const m = col_monde(); if (m === 1 || !partie) return "";
+    const ici = new Set(col_creatures().map(c => c.nom)), parts = [];
+    [1, 2, 3].forEach(w => {
+      if (w === m) return;
+      const cs = CREATURES.filter(c => (c.monde || 1) === w && !ici.has(c.nom)); if (!cs.length) return;
+      const a = cs.filter(c => k_etat(c.nom) === 2).length;
+      parts.push(col_tr("{nom} : {a} attrapées sur {n}", { nom: col_tr(COL_NOMS_MONDES[w]), a, n: cs.length }));
+    });
+    return `<div id="c_mondes">🌍 <b>${col_tr(COL_NOMS_MONDES[m])}</b>${parts.length ? " · " + col_tr("Autres mondes :") + " " + parts.join(" · ") : ""}</div>`;
+  } catch (e) { return ""; }
 }
 function collectionBandeau() {
   try {
     if (!partie) return ""; col_css();
-    const p = col_prochain(); if (!p) return `<div id="c_obj">🏅 <b>Tous les objectifs sont atteints !</b></div>`;
-    return `<div id="c_obj">🎯 <b>Prochain objectif :</b> ${p.titre} ${col_barre(p.cur, p.need)} <b>${p.cur}/${p.need}</b><small>${p.indice()} Récompense : ${col_plus("", p.rec)}${p.etoile ? " + ⭐" : ""}${p.medaille ? " + médaille « " + p.medaille + " »" : ""}${p.halo && col_haloNom(p.halo) ? " + halo « " + col_haloNom(p.halo) + " »" : ""}</small></div>`;
+    const autres = collectionAutresMondes();
+    const p = col_prochain(); if (!p) return autres + `<div id="c_obj">🏅 <b>Tous les objectifs sont atteints !</b></div>`;
+    return autres + `<div id="c_obj">🎯 <b>Prochain objectif :</b> ${p.titre} ${col_barre(p.cur, p.need)} <b>${p.cur}/${p.need}</b><small>${p.indice()} Récompense : ${col_plus("", p.rec)}${p.etoile ? " + ⭐" : ""}${p.medaille ? " + médaille « " + p.medaille + " »" : ""}${p.halo && col_haloNom(p.halo) ? " + halo « " + col_haloNom(p.halo) + " »" : ""}</small></div>`;
   } catch (e) { return ""; }
 }
 // Codeur 341 (évaluation 5, chantier 4) : l'onglet Objectifs tient en 2 écrans en portrait : une ligne par zone (nom, barre, « 2/4 paliers », médaille), la zone actuelle dépliée,
@@ -203,7 +248,7 @@ function collectionHtml() {
       h += col_det("z:" + z.id, z.id === ici, resume, corps, "c_zone");
     });
     h += `</div>`;
-    const els = COL_ELEMENTS.map(el => tout.filter(p => p.type === "element" && p.el === el));
+    const els = COL_ELEMENTS.map(el => tout.filter(p => p.type === "element" && p.el === el)).filter(ps => ps.length);   // Codeur 412 : un élément sans créature dans ce monde n'a pas de ligne
     const nbE = els.reduce((n, ps) => n + ps.filter(col_atteint).length, 0), totE = els.reduce((n, ps) => n + ps.length, 0);
     let ce = "";
     els.forEach(ps => {

@@ -335,7 +335,7 @@
     try { n = typeof k_creatures === "function" ? k_creatures().length : Object.keys(FICHE).length; vues = Object.keys(p.vues).length; cap = Object.keys(p.capturees).length; } catch (e) { /* rien */ }
     var min = Math.floor((p.tempsJeu || 0) / 60), temps = min >= 60 ? Math.floor(min / 60) + " h " + (min % 60) + " min" : min + " min";
     var nz = 0, tz = 12, nt = (p.trophees || []).length, tt = 0;
-    try { tz = ZONES.length; nz = (s.zonesVisitees || []).length; tt = TROPHEES.length; nt = (p.trophees || []).filter(function (id) { return TROPHEES.some(function (x) { return x.id === id; }); }).length; } catch (e) { /* rien */ }   // Codeur 263 : on ne compte que les trophées visibles (activités cachées : reglages-activites.js)
+    try { tz = ZONES.length; nz = (s.zonesVisitees || []).length; var tv = TROPHEES.filter(function (x) { return typeof trophee_visible !== "function" || trophee_visible(x, p); }); tt = tv.length; nt = (p.trophees || []).filter(function (id) { return tv.some(function (x) { return x.id === id; }); }).length; } catch (e) { /* rien */ }   // Codeur 263 : on ne compte que les trophées visibles (activités cachées : reglages-activites.js)
     return [
       ["Temps de jeu", p.tempsJeu ? temps : "—"],
       ["Créatures vues", vues + " sur " + n],

@@ -8,7 +8,7 @@
 (function () {
   // famille de chaque trophée (identifiant -> famille). Un identifiant absent de la table tombe dans « Autres ».
   var FAMILLES = [
-    ["creatures", "Créatures", "🐾", "premiere-capture capturees-10 capturees-50 especes-20 premiere-evolution premiere-rare premiere-rare2 toutes-rares2 premier-bebe premier-surnom premier-accessoire meilleure-amie calins-50 equipe-complete niveau-30"],
+    ["creatures", "Créatures", "🐾", "premiere-capture capturees-10 capturees-50 especes-20 premiere-evolution premiere-rare premiere-rare2 toutes-rares2 premier-bebe premier-surnom premier-accessoire meilleure-amie calins-50 equipe-complete niveau-30 carnet-iles-moitie carnet-iles-complet carnet-cimes-moitie carnet-cimes-complet"],
     ["aventure", "Aventure", "🧭", "combats-10 combats-100 zones-toutes insigne-1 insignes-9 tour-10 tour-50 gardiens-nature pieces-1000"],
     ["nature", "Nature", "🌿", "naturaliste panneaux-nature bon-flair herbier-complet photographe-talent petit-planteur petit-jardinier pro-compost-tri petit-fermier ami-pollinisateurs explorateur-sol explorateur-mare chaine-mare petit-pisteur mouleur-empreintes collection-cailloux detective-bourgeons coin-herbes graines-voyageuses oreille-nature petit-temoin-metamorphoses petit-explorateur-plage comptage-oiseaux mesureur-arbres"],
     ["experiences", "Expériences", "🔬", "pluviometre ricochets theatre-ombres quatre-noeuds maitre-du-temps bonne-balance attire-ou-pas point-appui eau-en-voyage allo-ficelle ballon-attire corde-poulie plan-incline engrenages ludion cristaux reflet-periscope courant-en-boucle nord-trouve petit-tisserand jardin-sous-verre couleurs-cachees petit-volcan empreintes-doigts plante-lumiere petit-orchestre flotte-coule cerf-volant mesure-vent"],
@@ -31,6 +31,7 @@
     var g = gagnes(), l = [];
     try {
       TROPHEES.forEach(function (t) {
+        if (typeof trophee_visible === "function" && !trophee_visible(t, partie)) return;   // Codeur 412 : trophées des mondes 2 et 3 cachés au monde 1 d'un joueur normal
         var f = DE[t.id] || AUTRES;
         l.push({ id: t.id, nom: String(t.nom || t.id), texte: String(t.texte || ""), famille: f[0], icone: f[2], gagne: g.indexOf(t.id) >= 0 });
       });

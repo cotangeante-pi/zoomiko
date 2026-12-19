@@ -20,7 +20,7 @@
 
 (function () {
   var CLE_MONDE = "zoomiko-monde-actif", CLE_GARDE = "zoomiko-monde-rechargements", MAX_RELOAD = 2;
-  var CLES = ["pos", "carte", "objetsRamasses", "pointsDeVue", "secrets", "monde2", "lieux", "grottes", "arene", "tour", "insignes", "panneauxLus", "tournoiMonde"];
+  var CLES = ["pos", "carte", "objetsRamasses", "pointsDeVue", "secrets", "monde2", "lieux", "grottes", "arene", "tour", "insignes", "panneauxLus", "tournoiMonde", "defiJour", "mission"];   // Codeur 412 : le grand défi du jour (defiJour) et la mission en cours (mission), de missions.js, sont propres à chaque monde
 
   function valide(n) { return n === 1 || n === 2 || n === 3; }
   function lireCle() {

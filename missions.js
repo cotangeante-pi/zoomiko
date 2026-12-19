@@ -22,6 +22,7 @@ function mi_niveau() { try { const e = partie.equipe; return e.reduce((s, c) => 
 let mi_alea = Math.random;   // remplacé un instant par un tirage fixé par la date pour le défi du jour
 function mi_choix(l) { return l[Math.floor(mi_alea() * l.length)]; }
 // zones déjà visitées (et pas trop fortes pour le niveau) : [{ nom (monde), nomLong (regles), element, niveaux }]
+function mi_monde() { try { const n = window.MONDES && MONDES.actif && MONDES.actif(); return n === 2 || n === 3 ? n : 1; } catch (e) { return 1; } }   // Codeur 412
 function mi_zones() {
   const niv = mi_niveau(), vis = (partie.stats && partie.stats.zonesVisitees) || [], r = [];
   monde.zones.forEach((z, i) => {
@@ -30,6 +31,7 @@ function mi_zones() {
     if (z.niveaux[0] > niv + 6) return;
     r.push({ nom: z.nom, nomLong: long || z.nom, element: z.element, niveaux: z.niveaux });
   });
+  if (!r.length && mi_monde() > 1 && monde.zones.length) { const z = monde.zones[0]; return [{ nom: z.nom, nomLong: (typeof ZONES !== "undefined" && ZONES[0]) || z.nom, element: z.element, niveaux: z.niveaux }]; }   // Codeur 412 : monde 2 ou 3 : la première zone du monde (pas « le pré »)
   return r.length ? r : [{ nom: "pré", nomLong: "Le pré", element: "Plante", niveaux: [2, 6] }];
 }
 function mi_aLEau() { return mi_zones().some(z => z.nom === "étang et rivière" || z.nom === "plage") || (partie.stats.zonesVisitees || []).includes("La neige"); }
@@ -43,6 +45,9 @@ function mi_creer(exclure, defi) {
   const types = Object.keys(MI_TYPES).filter(t => {
     if (t === exclure) return false;
     if (typeof enBalade === "function" && enBalade() && ["capture-element", "capture-n", "combats-zone", "dresseur"].includes(t)) return false;   // balade tranquille : ni combat ni capture
+    if (mi_monde() > 1) {   // Codeur 412 : mondes 2 et 3 : seulement ce qui existe dans ce monde (pas de pêche, de course du pré ni de cueillette dans les arbres fruitiers)
+      if (t === "peche" || t === "course" || t === "fruits") return false;
+    }
     if (t === "peche") return mi_aLEau();
     if (t === "objet") return mi_objetsRestants().length > 0;
     if (t === "trace-n" || t === "trace-net" || t === "piste") return mi_tracesRestantes() > 0;
