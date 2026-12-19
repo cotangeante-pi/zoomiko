@@ -2440,4 +2440,6 @@
     "{a#} attrapée / {b#}": "{a#} / {b#} caught", "{a#} attrapées / {b#}": "{a#} / {b#} caught",
     "{a#} vue sur {b#}": "{a#} of {b#} seen", "{a#} vues sur {b#}": "{a#} of {b#} seen"
   });
+  // Codeur 389 : silhouettes du journal
+  LANGUE.ajouter({ "Pas encore vue": "Not seen yet" });
 })();

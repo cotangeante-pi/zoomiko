@@ -185,6 +185,21 @@ function k_css() {
   .k_case .num { font-size: 12px; color: #4f5f4c; }
   .k_case b { display: block; font-size: 14px; margin: 2px 0; }
   .k_case .cap { font-size: 12px; color: #2f7a2b; font-weight: 600; }
+  /* Codeur 389 (E5) : case pas encore vue = silhouette sombre sur un fond teinté de l'élément ; éclat pour les Majestueux, Colossaux et rares */
+  .k_case.k_sil { position: relative; overflow: hidden; opacity: 1; filter: none; min-height: 112px; text-align: center; background: linear-gradient(160deg, var(--el1, #cfd8c8) 0%, var(--el2, #6f7f6c) 100%); border-color: rgba(255,255,255,.4); }
+  .k_case.k_sil .num { display: block; text-align: left; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
+  .k_case.k_sil b { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); letter-spacing: 2px; position: relative; z-index: 2; }
+  .k_sil_im { display: block; width: 72px; height: 72px; margin: 0 auto; position: relative; z-index: 1; }
+  .k_sil_im img { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .25s; }
+  .k_sil_im img.pret { opacity: .94; }
+  /* acces.js met « background:#fff; border:3px solid #000 !important » sur .k_case SANS le préfixe html.ac-contraste (sauf pour le 1er sélecteur de la liste) : on le reprend ici avec plus de poids, pour les cases-silhouettes seulement */
+  html #k_fond .k_case.k_sil { background: linear-gradient(160deg, var(--el1, #cfd8c8) 0%, var(--el2, #6f7f6c) 100%) !important; border: 3px solid rgba(255,255,255,.45) !important; color: #fff !important; }
+  html #k_fond .k_case.k_sil.k_eclat { border-color: var(--ecl, #e8c24a) !important; }
+  .k_case.k_sil.k_eclat::after { content: ""; position: absolute; inset: -40%; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.75) 0, rgba(255,255,255,0) 38%), conic-gradient(from 0deg, rgba(255,255,255,0) 0 8%, rgba(255,255,255,.55) 10%, rgba(255,255,255,0) 12% 33%, rgba(255,255,255,.55) 35%, rgba(255,255,255,0) 37% 58%, rgba(255,255,255,.55) 60%, rgba(255,255,255,0) 62% 83%, rgba(255,255,255,.55) 85%, rgba(255,255,255,0) 87%); animation: k_eclat 6s linear infinite; mix-blend-mode: soft-light; }
+  .k_case.k_sil.k_eclat { box-shadow: 0 0 0 2px var(--ecl, #e8c24a), 0 0 12px var(--ecl, #e8c24a); border-color: var(--ecl, #e8c24a); }
+  @keyframes k_eclat { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .k_case.k_sil.k_eclat::after { animation: none; } }
+  #k_cz .k_barre { display: block; height: 6px; border-radius: 3px; background: #dfe6da; margin-top: 4px; overflow: hidden; } #k_cz .k_barre i { display: block; height: 100%; background: #3f8f3a; }
   #k_fiche h3 { margin: 6px 0 4px; font-size: 22px; }
   #k_fiche .ligne { margin: 8px 0; line-height: 1.4; }
   #k_fiche .ligne b { color: #3f6a3c; }
@@ -217,6 +232,78 @@ function k_zoneActive(zs) {   // zone réellement affichée : le choix, sinon la
   return ici && zs.some(z => z.id === ici) ? ici : "*";
 }
 
+// ---- Codeur 389 (évaluation commerciale 3, E5) : silhouettes des créatures pas encore vues ----
+// Un seul rendu 3D partagé (matériau noir uni, aucune couleur ni détail), fait seulement pour les cases qui deviennent visibles (IntersectionObserver),
+// quelques-unes par image (pas de gel au défilement), puis mis en cache (une URL par créature, gardée tant que la page est ouverte).
+const k_SIL = { cache: new Map(), rend: null, scene: null, cam: null, file: [], obs: null, raf: 0, mat: null };
+function k_caseSil(c, num) {
+  const els = c.elements || [c.element], n0 = typeof COULEUR !== "undefined" && COULEUR[els[0]] != null ? COULEUR[els[0]] : 0x8a9a86;
+  const mel = (n, t, w) => "#" + [16, 8, 0].map(d => Math.round((((n >> d) & 255) * (1 - t)) + ((w >> d) & 255) * t).toString(16).padStart(2, "0")).join("");   // mélange de la couleur de l'élément avec du blanc / du bleu nuit
+  const col = "--el1:" + mel(n0, 0.45, 0xffffff) + ";--el2:" + mel(n0, 0.25, 0x1a2230);
+  const ecl = c.rang === "supergiga" ? "#c58bf0" : c.rang === "majestueux" ? "#f0c040" : (c.rare2 || c.rare) ? "#bfe9ff" : "";
+  const titre = tr("Pas encore vue");
+  return `<div class="k_case pas k_sil${ecl ? " k_eclat" : ""}" data-sil="${c.nom}" style="${col}${ecl ? ";--ecl:" + ecl : ""}" title="${titre}" role="img" aria-label="${titre}">${num ? `<span class="num">${num}</span>` : ""}<span class="k_sil_im"></span><b>???</b></div>`;
+}
+function k_silRendu(nom) {   // URL d'une silhouette (ou "" si le modèle ne peut pas être fait)
+  if (k_SIL.cache.has(nom)) return k_SIL.cache.get(nom);
+  let url = "";
+  try {
+    if (typeof modele === "function" && typeof THREE !== "undefined") {
+      if (!k_SIL.rend) {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+        k_SIL.rend = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
+        k_SIL.rend.setSize(128, 128, false); k_SIL.rend.setClearColor(0x000000, 0);
+        k_SIL.scene = new THREE.Scene(); k_SIL.mat = new THREE.MeshBasicMaterial({ color: 0x141a26 }); k_SIL.scene.overrideMaterial = k_SIL.mat;
+        k_SIL.cam = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+      }
+      const g = modele(nom, {});
+      g.rotation.y = -0.6; k_SIL.scene.add(g); g.updateMatrixWorld(true);
+      const bx = new THREE.Box3().setFromObject(g), s = bx.getSize(new THREE.Vector3()), ct = bx.getCenter(new THREE.Vector3());
+      const rs = Math.hypot(s.x, s.y, s.z) / 2, d = rs / Math.sin(16 * Math.PI / 180) * 0.78, cam = k_SIL.cam;   // la forme remplit la case (distance tirée de la sphère englobante, un peu serrée)
+      cam.position.set(ct.x + d * 0.5, ct.y + d * 0.12, ct.z + d * 0.85); cam.lookAt(ct);
+      k_SIL.rend.render(k_SIL.scene, cam);
+      url = k_SIL.rend.domElement.toDataURL("image/png");
+      k_SIL.scene.remove(g);
+      g.traverse(o => { try { if (o.geometry) o.geometry.dispose(); } catch (e) { /* rien */ } });
+    }
+  } catch (e) { url = ""; }
+  k_SIL.cache.set(nom, url);
+  return url;
+}
+function k_silPoser(el) {
+  const nom = el.dataset.sil, im = el.querySelector(".k_sil_im"); if (!im || im.firstChild) return true;
+  const url = k_silRendu(nom); if (!url) return true;
+  const img = new Image(); img.alt = ""; img.draggable = false; img.src = url; im.appendChild(img);
+  requestAnimationFrame(() => img.classList.add("pret"));
+  return true;
+}
+function k_silPas() {   // 2 rendus au plus par image, et jamais plus de ~10 ms
+  k_SIL.raf = 0;
+  const t0 = performance.now();
+  while (k_SIL.file.length && performance.now() - t0 < 10) {
+    const el = k_SIL.file.shift();
+    if (el.isConnected) k_silPoser(el);
+    if (!k_SIL.cache.has(el.dataset.sil) || performance.now() - t0 > 6) break;
+  }
+  if (k_SIL.file.length) k_SIL.raf = requestAnimationFrame(k_silPas);
+}
+function k_silObserver() {
+  if (k_SIL.obs) { try { k_SIL.obs.disconnect(); } catch (e) { /* rien */ } k_SIL.obs = null; }
+  k_SIL.file = [];
+  const cases = k_fenetre ? Array.from(k_fenetre.querySelectorAll(".k_sil")) : []; if (!cases.length) return;
+  const demande = el => { if (!k_SIL.file.includes(el)) k_SIL.file.push(el); if (!k_SIL.raf) k_SIL.raf = requestAnimationFrame(k_silPas); };
+  if (typeof IntersectionObserver !== "function") { cases.slice(0, 40).forEach(demande); return; }
+  k_SIL.obs = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) { demande(en.target); k_SIL.obs.unobserve(en.target); }
+  }), { root: k_fenetre.querySelector("#k_corps"), rootMargin: "160px 0px" });
+  cases.forEach(c => k_SIL.obs.observe(c));
+}
+function k_silArreter() {
+  if (k_SIL.obs) { try { k_SIL.obs.disconnect(); } catch (e) { /* rien */ } k_SIL.obs = null; }
+  k_SIL.file = []; if (k_SIL.raf) { cancelAnimationFrame(k_SIL.raf); k_SIL.raf = 0; }
+  // le rendu 3D (un seul petit contexte 128 px) est gardé pour la prochaine ouverture : le recréer coûte cher sur les machines sans carte graphique
+}
+
 function k_dessinerListe() {
   try { if (typeof VOIX !== "undefined") VOIX.arreter(); } catch (e) { /* rien */ }
   const vues = CREATURES.filter(c => k_etat(c.nom) >= 1).length;
@@ -239,17 +326,18 @@ function k_dessinerListe() {
   if (dansZone) liste = liste.sort((a, b) => (k_etat(b.c.nom) > 0) - (k_etat(a.c.nom) > 0));   // les créatures déjà vues d'abord
   const cases = liste.map(({ c, i }) => {
     const e = k_etat(c.nom), num = "N° " + String(i + 1).padStart(3, "0");
-    if (!e) return `<div class="k_case pas"><span class="num">${num}</span><b>???</b></div>`;
+    if (!e) return k_caseSil(c, num);
     return `<button class="k_case" data-nom="${c.nom}"><span class="num">${num}</span><b>${c.nom}</b>${pastille(c.elements || c.element)}${e === 2 ? ' <span class="cap">capturée</span>' : ""}</button>`;
   }).join("");
   const zv = zone ? zone.noms.filter(n => k_etat(n) >= 1).length : vues, zc = zone ? zone.noms.filter(n => k_etat(n) === 2).length : caps, zt = zone ? zone.noms.length : CREATURES.length;
-  const compteZone = k_onglet === "creatures" ? `<div id="k_cz"><b>${zone ? zone.nom : "Toutes les zones"}</b> : ${zv} vue${zv > 1 ? "s" : ""} / ${zt} &nbsp;·&nbsp; ${zc} attrapée${zc > 1 ? "s" : ""} / ${zt}${zv < zt ? " &nbsp;·&nbsp; encore " + (zt - zv) + " à découvrir" : " &nbsp;·&nbsp; bravo, toute la zone !"}</div>` : "";
+  const compteZone = k_onglet === "creatures" ? `<div id="k_cz"><b>${zone ? zone.nom : "Toutes les zones"}</b> : ${zv} vue${zv > 1 ? "s" : ""} / ${zt} &nbsp;·&nbsp; ${zc} attrapée${zc > 1 ? "s" : ""} / ${zt}${zv < zt ? " &nbsp;·&nbsp; encore " + (zt - zv) + " à découvrir" : " &nbsp;·&nbsp; bravo, toute la zone !"}<span class="k_barre" aria-hidden="true"><i style="width:${zt ? Math.round(100 * zv / zt) : 0}%"></i></span></div>` : "";
   k_fenetre.querySelector("#k_boite").innerHTML = `
     <div id="k_haut"><h2>Carnet</h2><span id="k_compte">Vues : ${vues} / ${CREATURES.length} &nbsp;·&nbsp; Capturées : ${caps} / ${CREATURES.length}${typeof panneauxLus === "function" ? ` &nbsp;·&nbsp; Panneaux<span class="k_long"> lus</span> : ${panneauxLus(partie)} / ${NB_PANNEAUX_NATURE}` : ""}</span><button class="k_btn" id="k_troph">Trophées</button>${typeof quoiFaireRetourHtml === "function" ? quoiFaireRetourHtml() : ""}<button class="k_btn" id="k_fermer">Fermer</button></div>
     ${k_rangees()}
     ${k_onglet !== "creatures" ? "" : (typeof collectionBandeau === "function" ? collectionBandeau() : "") + zonesHtml + compteZone + `<div id="k_filtres">${filtres}</div>`}
     <div id="k_corps">${k_html(k_onglet) !== null ? k_html(k_onglet) : `<div id="k_grille">${cases}</div>`}</div>`;
   k_ouverte = null;
+  k_silObserver();   // Codeur 389 : silhouettes des cases pas encore vues (rendu paresseux)
   try { const fa = k_fenetre.querySelector(".k_fa.on"); if (fa && fa.scrollIntoView) fa.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { /* rien */ }
   try { const fr = k_fenetre.querySelector(".k_fams"); if (fr) { const fond = () => { fr.style.setProperty("--mg", fr.scrollLeft > 4 ? "0.15" : "1"); fr.style.setProperty("--md", fr.scrollLeft + fr.clientWidth < fr.scrollWidth - 4 ? "0.15" : "1"); }; fr.addEventListener("scroll", fond); fond(); setTimeout(fond, 400); } } catch (e) { /* rien */ }   // Codeur 240 : fondu sur le bord de la rangée qui défile
   if (k_onglet === "dessin" && typeof dessinMonter === "function") { try { dessinMonter(k_fenetre.querySelector("#k_corps")); } catch (e) { console.error(e); } }   // dessin.js
@@ -277,7 +365,7 @@ function k_habitatsHtml() {
     const vues = z.noms.filter(n => k_etat(n) >= 1), reste = z.noms.length - vues.length;
     const cartes = z.noms.map(n => {
       const c = CREATURES.find(x => x.nom === n); if (!c) return "";
-      if (k_etat(n) < 1) return '<div class="k_case pas"><b>???</b></div>';
+      if (k_etat(n) < 1) return k_caseSil(c, "");
       const nuit = typeof nocturneCarnet === "function" && nocturneCarnet(n);
       const ic = nuit ? '<span class="k_ic" title="Surtout la nuit" aria-label="Surtout la nuit">☾</span>' : '<span class="k_ic" title="Le jour et la nuit" aria-label="Le jour et la nuit">☀☾</span>';
       const notes = [z.rares2.includes(n) ? "rare" : "", k_saisonsDe(c)].filter(Boolean).join(" · ");
@@ -372,6 +460,7 @@ function fermerCarnet() {
   window.removeEventListener("keydown", k_touche, true);
   window.removeEventListener("keyup", k_toucheHaut, true);
   try { if (typeof VOIX !== "undefined") VOIX.arreter(); } catch (e) { /* rien */ }
+  k_silArreter();
   k_fenetre.remove(); k_fenetre = null; k_ouverte = null;
   etat = k_etatAvant;
 }
