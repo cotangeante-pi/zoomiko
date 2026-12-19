@@ -1,4 +1,4 @@
-// langue.js : le système de langue FR / EN / ES du jeu (Codeur 370 ; espagnol : Codeur 414 : LANGUE.ajouterEs({...}) dans langue-es*.js, même syntaxe ; un texte sans traduction espagnole retombe sur l'anglais, puis le français ; LANGUE.manquants() en ES liste aussi les textes qui n'ont que l'anglais). Chargé TOUT EN PREMIER par index.html (après nom-du-jeu.js), puis les dictionnaires langue-en-*.js.
+// langue.js : le système de langue FR / EN / ES / PT du jeu (Codeur 370 ; portugais du Brésil : Codeur 428, LANGUE.ajouterPt({...}) ou LANGUE.ajouter("pt", {...}) dans langue-pt*.js, repli PT -> EN -> FR, bouton visible seulement si LANGUE.PT_PRET = true ou ?langue=pt ; espagnol : Codeur 414 : LANGUE.ajouterEs({...}) dans langue-es*.js, même syntaxe ; un texte sans traduction espagnole retombe sur l'anglais, puis le français ; LANGUE.manquants() en ES liste aussi les textes qui n'ont que l'anglais). Chargé TOUT EN PREMIER par index.html (après nom-du-jeu.js), puis les dictionnaires langue-en-*.js.
 //
 // ============================== MODE D'EMPLOI (pour les Codeurs qui traduisent) ==============================
 // PRINCIPE : le jeu est écrit en français. En anglais, ce fichier traduit TOUT SEUL les textes du DOM (nœuds de texte + attributs title, placeholder,
@@ -46,16 +46,18 @@
   // Un « état » par langue traduite (en, es) : dictionnaires ajoutés pas encore indexés (indexation paresseuse : rien à faire en français),
   // texte fr exact -> traduction, modèles (avec {x}) -> gabarit, motifs { pre, re, noms, en, lit }, index par préfixe (4 car.) ; motifs sans préfixe fixe : generiques
   function nouvelEtat() { return { pendant: [], dict: new Map(), gabarits: new Map(), motifs: [], parPrefixe: null, generiques: [] }; }
-  var ETATS = { en: nouvelEtat(), es: nouvelEtat() };
-  var CODE = "fr";             // "fr" | "en" | "es"
+  var ETATS = { en: nouvelEtat(), es: nouvelEtat(), pt: nouvelEtat() };
+  var CODES = { fr: 1, en: 1, es: 1, pt: 1 };   // Codeur 428 : langues acceptées
+  function chaineDe(code) { return code === "es" ? [ETATS.es, ETATS.en] : code === "pt" ? [ETATS.pt, ETATS.en] : code === "en" ? [ETATS.en] : []; }   // la langue d'abord, puis l'anglais (repli)
+  var CODE = "fr";             // "fr" | "en" | "es" | "pt"
   var CHAINE = [];             // états consultés, dans l'ordre : en espagnol, l'espagnol d'abord puis l'anglais (repli) ; en anglais, l'anglais
-  var ES = false;
+  var ES = false, PT = false;
   function pendantTous() { for (var i = 0; i < CHAINE.length; i++) if (CHAINE[i].pendant.length) return true; return false; }
   function indexerTous() { for (var i = 0; i < CHAINE.length; i++) indexer(CHAINE[i]); }
   var cache = new Map();       // texte fr (sans espaces autour) -> résultat (peut être identique : « pas de traduction »)
   function ajoutP(x) { if (suivi) produits.add(x); }   // seulement en mode ?langue_manquants=1 (sinon l'ensemble grossirait pour rien)
   var produits = new Set();    // textes anglais que nous avons écrits (pour ne pas les compter comme « manquants »)
-  var manquants = {}, nbManquants = 0, ignores = { "Français": 1, "English": 1, "Español": 1, "Langue / Language": 1, "Zoomiko": 1 };
+  var manquants = {}, nbManquants = 0, ignores = { "Français": 1, "English": 1, "Español": 1, "Português": 1, "Langue / Language": 1, "Zoomiko": 1 };
   var suivi = false;           // ?langue_manquants=1
   var obs = null, ecouteurs = [];
   var origT = new WeakMap();   // nœud de texte -> { fr, en }
@@ -66,11 +68,11 @@
   function langueNavigateur() {
     var n = "";
     try { n = String(navigator.language || (navigator.languages && navigator.languages[0]) || ""); } catch (e) { /* rien */ }
-    return /^fr/i.test(n) ? "fr" : /^es/i.test(n) ? "es" : "en";
+    return /^fr/i.test(n) ? "fr" : /^es/i.test(n) ? "es" : /^pt/i.test(n) ? "pt" : "en";
   }
   function langueInitiale() {
-    try { var m = /[?&]langue=(fr|en|es)\b/.exec(location.search); if (m) return m[1]; } catch (e) { /* rien */ }
-    try { var s = localStorage.getItem(CLE); if (s === "fr" || s === "en" || s === "es") return s; } catch (e) { /* rien */ }
+    try { var m = /[?&]langue=(fr|en|es|pt)\b/.exec(location.search); if (m) return m[1]; } catch (e) { /* rien */ }
+    try { var s = localStorage.getItem(CLE); if (CODES[s] === 1) return s; } catch (e) { /* rien */ }
     return langueNavigateur();
   }
   try { suivi = /[?&]langue_manquants=1\b/.test(location.search); } catch (e) { /* rien */ }
@@ -82,8 +84,12 @@
     ETATS[code].pendant.push(o); L.versions++;
     if (EN && CHAINE.indexOf(ETATS[code]) >= 0) { indexerTous(); cache.clear(); if (obs) traduireArbre(document.documentElement); }   // ajout tardif en langue traduite
   }
-  L.ajouter = function (o) { ajouterA("en", o); };      // dictionnaire FR -> EN
+  L.ajouter = function (a, b) { if (typeof a === "string") { if (ETATS[a]) ajouterA(a, b); } else ajouterA("en", a); };   // ajouter({...}) : FR -> EN ; ajouter("pt", {...}) : générique (Codeur 428)
   L.ajouterEs = function (o) { ajouterA("es", o); };    // dictionnaire FR -> ES (repli : l'anglais)
+  L.ajouterPt = function (o) { ajouterA("pt", o); };    // dictionnaire FR -> PT-BR (repli : l'anglais)
+  L.PT_PRET = false;                                    // vrai quand la traduction portugaise est complète : le bouton « Português » est alors visible (sinon seulement avec ?langue=pt ou si le portugais est la langue active)
+  L.ptVisible = function () { var v = !!L.PT_PRET; try { if (/[?&]langue=pt\b/.test(location.search)) v = true; } catch (e) { /* rien */ } return v || L.code === "pt"; };
+  L.codes = function () { return ["fr", "en", "es", "pt"]; };
   function indexer(et) {
     var pendant = et.pendant, dict = et.dict;
     if (!pendant.length) return;
@@ -164,7 +170,7 @@
     for (var i = 0; i < CHAINE.length; i++) {
       var d = CHAINE[i].dict.get(k);
       if (d === undefined) d = parMotif(CHAINE[i], k);
-      if (d !== undefined && d !== null) { if (ES && i > 0) repli = true; return d; }   // trouvé seulement dans le repli (anglais) : marqué pour LANGUE.manquants()
+      if (d !== undefined && d !== null) { if (i > 0) repli = true; return d; }   // trouvé seulement dans le repli (anglais) : marqué pour LANGUE.manquants()
     }
     return null;
   }
@@ -327,26 +333,27 @@
   function appliquer(code, sauver) {
     var avant = EN, avantCode = CODE;
     cache.clear();   // Codeur 427 : TOUT changement de langue (es -> fr -> en compris) vide le cache, sinon tr() ressert l'ancienne traduction
-    L.code = CODE = code; EN = code !== "fr"; ES = code === "es";
-    CHAINE = code === "es" ? [ETATS.es, ETATS.en] : code === "en" ? [ETATS.en] : [];
+    L.code = CODE = code; EN = code !== "fr"; ES = code === "es"; PT = code === "pt";
+    CHAINE = chaineDe(code);
     try { document.documentElement.lang = code; } catch (e) { /* rien */ }
     if (sauver) { try { localStorage.setItem(CLE, code); } catch (e) { /* rien */ } }
     if (EN && !avant) { if (document.body || document.readyState !== "loading") demarrerEn(); }
     else if (!EN && avant) arreterEn();
     else if (EN) {
       cache.clear();
-      if (avantCode !== code) { arreterEn(); demarrerEn(); }   // en <-> es : tout est retraduit depuis le français
+      if (avantCode !== code) { arreterEn(); demarrerEn(); }   // en <-> es <-> pt : tout est retraduit depuis le français
     }
   }
   L.choisir = function (code) {
-    if (code !== "fr" && code !== "en" && code !== "es") return;
+    if (CODES[code] !== 1) return;
     if (code === L.code) return;
     appliquer(code, true);
     for (var i = 0; i < ecouteurs.length; i++) { try { ecouteurs[i](code); } catch (e) { console.warn("[langue] écouteur", e && e.message); } }
     try { window.dispatchEvent(new CustomEvent("langue", { detail: code })); } catch (e) { /* rien */ }
   };
-  L.en = function () { return EN; };   // vrai pour toute langue traduite (en ou es) : les textes écrits en dur « en anglais » dans le code servent aussi de repli en espagnol
+  L.en = function () { return EN; };   // vrai pour toute langue traduite (en, es ou pt) : les textes écrits en dur « en anglais » dans le code servent aussi de repli en espagnol
   L.es = function () { return ES; };
+  L.pt = function () { return PT; };
   L.surChangement = function (f) { if (typeof f === "function") ecouteurs.push(f); };
   L.ignorer = function (l) { (l || []).forEach(function (s) { ignores[s] = 1; delete manquants[s]; }); };
   L.manquants = function () {
@@ -356,13 +363,13 @@
     try { console.log("[langue] sans traduction : " + phrases.length + " textes, " + mots.length + " mots seuls (noms ?)\n" + JSON.stringify(r, null, 1)); } catch (e) { /* rien */ }
     return r;
   };
-  L.mesure = function () { return { appels: stats.appels, ms: Math.round(stats.ms * 100) / 100, traductions: stats.traductions, enregistrements: stats.enregistrements, cache: cache.size, entrees: ETATS.en.dict.size + ETATS.es.dict.size, modeles: ETATS.en.motifs.length + ETATS.es.motifs.length, manquants: nbManquants }; };
-  L.dictSize = function () { indexer(ETATS.en); indexer(ETATS.es); return { exact: ETATS.en.dict.size, modeles: ETATS.en.motifs.length, es: ETATS.es.dict.size, modelesEs: ETATS.es.motifs.length }; };
+  L.mesure = function () { return { appels: stats.appels, ms: Math.round(stats.ms * 100) / 100, traductions: stats.traductions, enregistrements: stats.enregistrements, cache: cache.size, entrees: ETATS.en.dict.size + ETATS.es.dict.size + ETATS.pt.dict.size, modeles: ETATS.en.motifs.length + ETATS.es.motifs.length + ETATS.pt.motifs.length, manquants: nbManquants }; };
+  L.dictSize = function () { indexer(ETATS.en); indexer(ETATS.es); indexer(ETATS.pt); return { exact: ETATS.en.dict.size, modeles: ETATS.en.motifs.length, es: ETATS.es.dict.size, modelesEs: ETATS.es.motifs.length, pt: ETATS.pt.dict.size, modelesPt: ETATS.pt.motifs.length }; };
 
   // ---------------- démarrage ----------------
   var init = langueInitiale();
-  L.code = CODE = init; EN = init !== "fr"; ES = init === "es";
-  CHAINE = init === "es" ? [ETATS.es, ETATS.en] : init === "en" ? [ETATS.en] : [];   // tr() marche tout de suite ; l'observateur du DOM démarre à DOMContentLoaded (les scripts du jeu sont en fin de page)
+  L.code = CODE = init; EN = init !== "fr"; ES = init === "es"; PT = init === "pt";
+  CHAINE = chaineDe(init);   // tr() marche tout de suite ; l'observateur du DOM démarre à DOMContentLoaded (les scripts du jeu sont en fin de page)
   try { document.documentElement.lang = init; } catch (e) { /* rien */ }
   if (EN) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrerEn); else demarrerEn();

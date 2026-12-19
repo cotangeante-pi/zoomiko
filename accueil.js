@@ -66,6 +66,7 @@
       "#acc_langue{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:2;display:flex;gap:4px;background:rgba(10,20,10,.55);border-radius:12px;padding:4px}" +
       "#acc_langue button{font:inherit;font-size:15px;font-weight:700;min-height:40px;min-width:48px;padding:6px 12px;border:none;border-radius:9px;cursor:pointer;background:transparent;color:#fff}" +
       "#acc_langue button[aria-pressed=true]{background:#fff;color:#1f2a1f}#acc_langue button:focus-visible{outline:3px solid #ffd23a}" +
+      "@media (max-width:520px){#acc_langue{gap:2px;padding:3px}#acc_langue button{font-size:13px;min-width:0;padding:6px 7px}}" +   // Codeur 428 : 4 boutons de langue sur un téléphone en portrait (390 px)
       "@media (max-width:899px){#acc_page{padding-top:max(60px,7vh)}}@media (max-height:520px){#acc_langue button{min-height:34px;font-size:14px;padding:4px 10px}#acc_page{padding-top:12px}}" +
       "#acc_pied{text-align:center;font-size:13px;opacity:.85;margin-top:2px;text-shadow:0 1px 4px rgba(0,0,0,.8)}" +
       "html.ts-1 #acc_page{zoom:1.2}html.ts-2 #acc_page{zoom:1.4}" +
@@ -309,7 +310,8 @@
       document.body.appendChild(e);
       if (typeof LANGUE !== "undefined") {   // Codeur 370 : sélecteur FR / EN (langue.js), en haut à droite ; le changement est immédiat
         var sel = document.createElement("div"); sel.id = "acc_langue"; sel.setAttribute("role", "group"); sel.setAttribute("aria-label", "Langue / Language"); sel.setAttribute("data-no-tr", "1");
-        [["fr", "Français"], ["en", "English"], ["es", "Español"]].forEach(function (x) {
+        [["fr", "Français"], ["en", "English"], ["es", "Español"], ["pt", "Português"]].forEach(function (x) {
+          if (x[0] === "pt" && !(LANGUE.ptVisible && LANGUE.ptVisible())) return;   // Codeur 428 : Português caché tant que LANGUE.PT_PRET est faux (visible avec ?langue=pt)
           var bl = document.createElement("button"); bl.type = "button"; bl.textContent = x[1]; bl.setAttribute("lang", x[0]); bl.setAttribute("aria-pressed", LANGUE.code === x[0] ? "true" : "false");
           bl.addEventListener("click", function () { LANGUE.choisir(x[0]); majLangue(); dessiner(); });
           sel.appendChild(bl);

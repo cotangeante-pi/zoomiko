@@ -15,7 +15,8 @@ var VOIX = (function () {
     // Codeur 375 : en anglais (langue.js), on cherche une voix anglaise (en-US, en-GB d'abord) ; en français, rien ne change
     var en = false; try { en = !!(window.LANGUE && LANGUE.en && LANGUE.en()); } catch (e) { en = false; }
     var es = false; try { es = !!(window.LANGUE && LANGUE.es && LANGUE.es()); } catch (e) { es = false; }   // Codeur 415 : en espagnol, une voix es-* (es-ES d'abord)
-    var re = es ? /^es([-_]|$)/i : en ? /^en([-_]|$)/i : /^fr([-_]|$)/i, pref = es ? /^es[-_]es$/i : en ? /^en[-_](us|gb)$/i : /^fr[-_]fr$/i;
+    var pt = false; try { pt = !!(window.LANGUE && LANGUE.pt && LANGUE.pt()); } catch (e) { pt = false; }   // Codeur 428 : en portugais, une voix pt-* (pt-BR d'abord)
+    var re = pt ? /^pt([-_]|$)/i : es ? /^es([-_]|$)/i : en ? /^en([-_]|$)/i : /^fr([-_]|$)/i, pref = pt ? /^pt[-_]br$/i : es ? /^es[-_]es$/i : en ? /^en[-_](us|gb)$/i : /^fr[-_]fr$/i;
     var fr = l.filter(function (v) { return v && re.test(String(v.lang || "")); });
     fr.sort(function (a, b) { return (pref.test(b.lang) ? 1 : 0) - (pref.test(a.lang) ? 1 : 0); });
     return fr;
@@ -29,8 +30,8 @@ var VOIX = (function () {
   // texte propre pour la voix : pas d'emoji, pas de symboles lus bizarrement ; les nombres restent
   function nettoyer(t) {
     var s = String(t == null ? "" : t);
-    s = s.replace(/<\/(p|li|div|h\d|tr)>/gi, ". ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, (window.LANGUE && LANGUE.es && LANGUE.es()) ? " y " : (window.LANGUE && LANGUE.en && LANGUE.en()) ? " and " : " et ");   // Codeur 375
-    s = s.replace(/N°\s*/g, (window.LANGUE && LANGUE.es && LANGUE.es()) ? "número " : (window.LANGUE && LANGUE.en && LANGUE.en()) ? "number " : "numéro ");
+    s = s.replace(/<\/(p|li|div|h\d|tr)>/gi, ". ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, (window.LANGUE && LANGUE.pt && LANGUE.pt()) ? " e " : (window.LANGUE && LANGUE.es && LANGUE.es()) ? " y " : (window.LANGUE && LANGUE.en && LANGUE.en()) ? " and " : " et ");   // Codeur 375
+    s = s.replace(/N°\s*/g, (window.LANGUE && LANGUE.pt && LANGUE.pt()) ? "número " : (window.LANGUE && LANGUE.es && LANGUE.es()) ? "número " : (window.LANGUE && LANGUE.en && LANGUE.en()) ? "number " : "numéro ");
     s = s.replace(/K\.-O\./g, "K.O.");
     s = s.replace(/[…]|\.{3,}/g, ". ");
     s = s.replace(/[·•|\/\\]/g, ", ");
@@ -75,7 +76,7 @@ var VOIX = (function () {
       var voix = voixFr(), v = voix[0], nom = reg().voixNom;
       if (nom) { for (var i = 0; i < voix.length; i++) if (voix[i].name === nom) { v = voix[i]; break; } }
       var u = new SpeechSynthesisUtterance(propre), mon = id;
-      u.lang = (v && v.lang) || (window.LANGUE && LANGUE.es && LANGUE.es() ? "es-ES" : window.LANGUE && LANGUE.en && LANGUE.en() ? "en-US" : "fr-FR");
+      u.lang = (v && v.lang) || (window.LANGUE && LANGUE.pt && LANGUE.pt() ? "pt-BR" : window.LANGUE && LANGUE.es && LANGUE.es() ? "es-ES" : window.LANGUE && LANGUE.en && LANGUE.en() ? "en-US" : "fr-FR");
       try { if (v) u.voice = v; } catch (e) { /* rien */ }
       u.rate = reg().voixVitesse === "lente" ? 0.7 : 0.95;
       u.pitch = 1.05;

@@ -510,7 +510,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     b.appendChild(u_el("h2", null, "Réglages"));
     if (typeof LANGUE !== "undefined") {   // Codeur 370 : choix de la langue (langue.js) ; le changement est immédiat
       var ll = u_el("div", { "class": "u_ligne" }, "<label>Langue / Language</label>");
-      var sln = u_el("select", { "data-r": "langue", "data-no-tr": "1" }, '<option value="fr">Français</option><option value="en">English</option><option value="es">Español</option>');
+      var sln = u_el("select", { "data-r": "langue", "data-no-tr": "1" }, '<option value="fr">Français</option><option value="en">English</option><option value="es">Español</option>' + (LANGUE.ptVisible && LANGUE.ptVisible() ? '<option value="pt">Português</option>' : ''));   // Codeur 428 : Português seulement si LANGUE.PT_PRET ou ?langue=pt
       sln.value = LANGUE.code;
       sln.addEventListener("change", function () { LANGUE.choisir(sln.value); u_dessiner(); });
       window.addEventListener("langue", function () { if (sln.isConnected) sln.value = LANGUE.code; });   // Codeur 422 : le choix affiché suit toujours la langue réelle
