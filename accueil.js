@@ -273,7 +273,7 @@
       document.body.appendChild(e);
       if (typeof LANGUE !== "undefined") {   // Codeur 370 : sélecteur FR / EN (langue.js), en haut à droite ; le changement est immédiat
         var sel = document.createElement("div"); sel.id = "acc_langue"; sel.setAttribute("role", "group"); sel.setAttribute("aria-label", "Langue / Language"); sel.setAttribute("data-no-tr", "1");
-        [["fr", "Français"], ["en", "English"]].forEach(function (x) {
+        [["fr", "Français"], ["en", "English"], ["es", "Español"]].forEach(function (x) {
           var bl = document.createElement("button"); bl.type = "button"; bl.textContent = x[1]; bl.setAttribute("lang", x[0]); bl.setAttribute("aria-pressed", LANGUE.code === x[0] ? "true" : "false");
           bl.addEventListener("click", function () { LANGUE.choisir(x[0]); Array.prototype.forEach.call(sel.children, function (b2) { b2.setAttribute("aria-pressed", b2.getAttribute("lang") === LANGUE.code ? "true" : "false"); }); dessiner(); });
           sel.appendChild(bl);

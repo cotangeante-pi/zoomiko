@@ -1,4 +1,4 @@
-// langue.js : le système de langue FR / EN du jeu (Codeur 370). Chargé TOUT EN PREMIER par index.html (après nom-du-jeu.js), puis les dictionnaires langue-en-*.js.
+// langue.js : le système de langue FR / EN / ES du jeu (Codeur 370 ; espagnol : Codeur 414 : LANGUE.ajouterEs({...}) dans langue-es*.js, même syntaxe ; un texte sans traduction espagnole retombe sur l'anglais, puis le français ; LANGUE.manquants() en ES liste aussi les textes qui n'ont que l'anglais). Chargé TOUT EN PREMIER par index.html (après nom-du-jeu.js), puis les dictionnaires langue-en-*.js.
 //
 // ============================== MODE D'EMPLOI (pour les Codeurs qui traduisent) ==============================
 // PRINCIPE : le jeu est écrit en français. En anglais, ce fichier traduit TOUT SEUL les textes du DOM (nœuds de texte + attributs title, placeholder,
@@ -43,16 +43,19 @@
 
   var L = window.LANGUE = { code: "fr", dictionnaires: [], versions: 0 };
   var EN = false;
-  var pendant = [];            // dictionnaires ajoutés, pas encore indexés (indexation paresseuse : rien à faire en français)
-  var dict = new Map();        // texte fr exact -> texte en
-  var gabarits = new Map();    // modèle fr (avec {x}) -> gabarit en (pour tr(modele, vars))
-  var motifs = [];             // { pre, re, noms, en, lit }
-  var parPrefixe = null;       // Map préfixe (4 car.) -> liste de motifs ; motifs sans préfixe fixe : generiques
-  var generiques = [];
+  // Un « état » par langue traduite (en, es) : dictionnaires ajoutés pas encore indexés (indexation paresseuse : rien à faire en français),
+  // texte fr exact -> traduction, modèles (avec {x}) -> gabarit, motifs { pre, re, noms, en, lit }, index par préfixe (4 car.) ; motifs sans préfixe fixe : generiques
+  function nouvelEtat() { return { pendant: [], dict: new Map(), gabarits: new Map(), motifs: [], parPrefixe: null, generiques: [] }; }
+  var ETATS = { en: nouvelEtat(), es: nouvelEtat() };
+  var CODE = "fr";             // "fr" | "en" | "es"
+  var CHAINE = [];             // états consultés, dans l'ordre : en espagnol, l'espagnol d'abord puis l'anglais (repli) ; en anglais, l'anglais
+  var ES = false;
+  function pendantTous() { for (var i = 0; i < CHAINE.length; i++) if (CHAINE[i].pendant.length) return true; return false; }
+  function indexerTous() { for (var i = 0; i < CHAINE.length; i++) indexer(CHAINE[i]); }
   var cache = new Map();       // texte fr (sans espaces autour) -> résultat (peut être identique : « pas de traduction »)
   function ajoutP(x) { if (suivi) produits.add(x); }   // seulement en mode ?langue_manquants=1 (sinon l'ensemble grossirait pour rien)
   var produits = new Set();    // textes anglais que nous avons écrits (pour ne pas les compter comme « manquants »)
-  var manquants = {}, nbManquants = 0, ignores = { "Français": 1, "English": 1, "Langue / Language": 1, "Zoomiko": 1 };
+  var manquants = {}, nbManquants = 0, ignores = { "Français": 1, "English": 1, "Español": 1, "Langue / Language": 1, "Zoomiko": 1 };
   var suivi = false;           // ?langue_manquants=1
   var obs = null, ecouteurs = [];
   var origT = new WeakMap();   // nœud de texte -> { fr, en }
@@ -63,32 +66,35 @@
   function langueNavigateur() {
     var n = "";
     try { n = String(navigator.language || (navigator.languages && navigator.languages[0]) || ""); } catch (e) { /* rien */ }
-    return /^fr/i.test(n) ? "fr" : "en";
+    return /^fr/i.test(n) ? "fr" : /^es/i.test(n) ? "es" : "en";
   }
   function langueInitiale() {
-    try { var m = /[?&]langue=(fr|en)\b/.exec(location.search); if (m) return m[1]; } catch (e) { /* rien */ }
-    try { var s = localStorage.getItem(CLE); if (s === "fr" || s === "en") return s; } catch (e) { /* rien */ }
+    try { var m = /[?&]langue=(fr|en|es)\b/.exec(location.search); if (m) return m[1]; } catch (e) { /* rien */ }
+    try { var s = localStorage.getItem(CLE); if (s === "fr" || s === "en" || s === "es") return s; } catch (e) { /* rien */ }
     return langueNavigateur();
   }
   try { suivi = /[?&]langue_manquants=1\b/.test(location.search); } catch (e) { /* rien */ }
 
   // ---------------- dictionnaire ----------------
   function norm(s) { return s.replace(/[  ]/g, " "); }
-  L.ajouter = function (o) {
+  function ajouterA(code, o) {
     if (!o || typeof o !== "object") return;
-    pendant.push(o); L.versions++;
-    if (EN) { indexer(); cache.clear(); if (obs) traduireArbre(document.documentElement); }   // ajout tardif en anglais
-  };
-  function indexer() {
+    ETATS[code].pendant.push(o); L.versions++;
+    if (EN && CHAINE.indexOf(ETATS[code]) >= 0) { indexerTous(); cache.clear(); if (obs) traduireArbre(document.documentElement); }   // ajout tardif en langue traduite
+  }
+  L.ajouter = function (o) { ajouterA("en", o); };      // dictionnaire FR -> EN
+  L.ajouterEs = function (o) { ajouterA("es", o); };    // dictionnaire FR -> ES (repli : l'anglais)
+  function indexer(et) {
+    var pendant = et.pendant, dict = et.dict;
     if (!pendant.length) return;
-    var lot = pendant; pendant = [];
+    var lot = pendant.splice(0, pendant.length);
     for (var i = 0; i < lot.length; i++) {
       var o = lot[i];
       for (var k in o) {
         if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
         var v = o[k]; if (typeof v !== "string") continue;
         var nk = norm(k);
-        if (nk.indexOf("{") >= 0) { ajouterMotif(nk, v); }
+        if (nk.indexOf("{") >= 0) { ajouterMotif(et, nk, v); }
         else {
           if (suivi && dict.has(nk) && dict.get(nk) !== v) console.warn("[langue] deux traductions pour : " + nk);
           dict.set(nk, v);
@@ -96,7 +102,7 @@
       }
     }
     // tri : les motifs les plus précis (le plus de texte fixe) d'abord ; index par préfixe
-    parPrefixe = new Map(); generiques = [];
+    var motifs = et.motifs, parPrefixe = et.parPrefixe = new Map(), generiques = et.generiques = [];
     motifs.sort(function (a, b) { return b.lit - a.lit; });
     for (var j = 0; j < motifs.length; j++) {
       var m = motifs[j];
@@ -105,8 +111,9 @@
     }
   }
   var RE_VAR = /\{(\w+)([#@]?)\}/g;   // {x} = texte quelconque, {n#} = nombre, {x@} = UN seul mot (Codeur 379 : évite les modèles trop gourmands)
-  function ajouterMotif(cle, en) {
-    gabarits.set(cle, en);
+  function ajouterMotif(et, cle, en) {
+    var motifs = et.motifs;
+    et.gabarits.set(cle, en);
     var noms = [], re = "", dernier = 0, lit = 0, m, pre = null;
     RE_VAR.lastIndex = 0;
     while ((m = RE_VAR.exec(cle))) {
@@ -135,7 +142,8 @@
       return String(v);
     });
   }
-  function parMotif(s) {
+  function parMotif(et, s) {
+    var parPrefixe = et.parPrefixe, generiques = et.generiques;
     if (!parPrefixe) return null;
     var l = parPrefixe.get(s.slice(0, 4)), i, r;
     if (l) for (i = 0; i < l.length; i++) { r = essayer(l[i], s); if (r !== null) return r; }
@@ -151,11 +159,16 @@
 
   // ---------------- cœur : traduire un texte (sans espaces autour) ----------------
   function exact(s) {
-    if (pendant.length) indexer();
-    var k = norm(s), d = dict.get(k);
-    if (d !== undefined) return d;
-    return parMotif(k);
+    if (pendantTous()) indexerTous();
+    var k = norm(s);
+    for (var i = 0; i < CHAINE.length; i++) {
+      var d = CHAINE[i].dict.get(k);
+      if (d === undefined) d = parMotif(CHAINE[i], k);
+      if (d !== undefined && d !== null) { if (ES && i > 0) repli = true; return d; }   // trouvé seulement dans le repli (anglais) : marqué pour LANGUE.manquants()
+    }
+    return null;
   }
+  var repli = false;
   var FIN_PH = /[.!?…]/;
   function decouper(s) {   // [{ t: phrase, sep: espaces ou " · " qui suivent }]
     var out = [], deb = 0, n = s.length, i = 0;
@@ -180,14 +193,15 @@
     return out;
   }
   function chercher(s, silence) {
+    repli = false;
     var r = exact(s);
-    if (r !== null && r !== undefined) { ajoutP(r); return r; }
+    if (r !== null && r !== undefined) { ajoutP(r); if (repli && !silence) noter(s); return r; }
     var seg = decouper(s);
     if (seg.length > 1) {
       var sortie = "", un = false;
       for (var i = 0; i < seg.length; i++) {
-        var t = seg[i].t, e = t ? exact(t) : null;
-        if (e !== null && e !== undefined) { un = true; ajoutP(e); sortie += e; }
+        var t = seg[i].t; repli = false; var e = t ? exact(t) : null;
+        if (e !== null && e !== undefined) { un = true; ajoutP(e); if (repli && !silence) noter(t); sortie += e; }
         else { sortie += t; if (t && !silence) noter(t); }
         sortie += seg[i].sep;
       }
@@ -222,8 +236,9 @@
   function tr(fr, vars) {
     if (!EN) return vars ? remplir(String(fr), vars, false) : fr;
     fr = String(fr);
-    if (pendant.length) indexer();
-    var g = gabarits.get(norm(fr));
+    if (pendantTous()) indexerTous();
+    var nf = norm(fr), g;
+    for (var i = 0; i < CHAINE.length && g === undefined; i++) g = CHAINE[i].gabarits.get(nf);
     if (g !== undefined) { var r = remplir(g, vars, true); ajoutP(r); return r; }
     var base = vars ? remplir(fr, vars, false) : fr;
     var d = trad(base);
@@ -295,7 +310,7 @@
   }
   var titreFr = null;
   function demarrerEn() {
-    indexer();
+    indexerTous();
     if (!obs && window.MutationObserver) obs = new MutationObserver(surMutations);
     var racine = document.documentElement;
     traduireArbre(racine);
@@ -310,22 +325,27 @@
 
   // ---------------- changement de langue ----------------
   function appliquer(code, sauver) {
-    var avant = EN;
-    L.code = code; EN = code === "en";
+    var avant = EN, avantCode = CODE;
+    L.code = CODE = code; EN = code !== "fr"; ES = code === "es";
+    CHAINE = code === "es" ? [ETATS.es, ETATS.en] : code === "en" ? [ETATS.en] : [];
     try { document.documentElement.lang = code; } catch (e) { /* rien */ }
     if (sauver) { try { localStorage.setItem(CLE, code); } catch (e) { /* rien */ } }
     if (EN && !avant) { if (document.body || document.readyState !== "loading") demarrerEn(); }
     else if (!EN && avant) arreterEn();
-    else if (EN) { cache.clear(); }
+    else if (EN) {
+      cache.clear();
+      if (avantCode !== code) { arreterEn(); demarrerEn(); }   // en <-> es : tout est retraduit depuis le français
+    }
   }
   L.choisir = function (code) {
-    if (code !== "fr" && code !== "en") return;
+    if (code !== "fr" && code !== "en" && code !== "es") return;
     if (code === L.code) return;
     appliquer(code, true);
     for (var i = 0; i < ecouteurs.length; i++) { try { ecouteurs[i](code); } catch (e) { console.warn("[langue] écouteur", e && e.message); } }
     try { window.dispatchEvent(new CustomEvent("langue", { detail: code })); } catch (e) { /* rien */ }
   };
-  L.en = function () { return EN; };
+  L.en = function () { return EN; };   // vrai pour toute langue traduite (en ou es) : les textes écrits en dur « en anglais » dans le code servent aussi de repli en espagnol
+  L.es = function () { return ES; };
   L.surChangement = function (f) { if (typeof f === "function") ecouteurs.push(f); };
   L.ignorer = function (l) { (l || []).forEach(function (s) { ignores[s] = 1; delete manquants[s]; }); };
   L.manquants = function () {
@@ -335,12 +355,13 @@
     try { console.log("[langue] sans traduction : " + phrases.length + " textes, " + mots.length + " mots seuls (noms ?)\n" + JSON.stringify(r, null, 1)); } catch (e) { /* rien */ }
     return r;
   };
-  L.mesure = function () { return { appels: stats.appels, ms: Math.round(stats.ms * 100) / 100, traductions: stats.traductions, enregistrements: stats.enregistrements, cache: cache.size, entrees: dict.size, modeles: motifs.length, manquants: nbManquants }; };
-  L.dictSize = function () { indexer(); return { exact: dict.size, modeles: motifs.length }; };
+  L.mesure = function () { return { appels: stats.appels, ms: Math.round(stats.ms * 100) / 100, traductions: stats.traductions, enregistrements: stats.enregistrements, cache: cache.size, entrees: ETATS.en.dict.size + ETATS.es.dict.size, modeles: ETATS.en.motifs.length + ETATS.es.motifs.length, manquants: nbManquants }; };
+  L.dictSize = function () { indexer(ETATS.en); indexer(ETATS.es); return { exact: ETATS.en.dict.size, modeles: ETATS.en.motifs.length, es: ETATS.es.dict.size, modelesEs: ETATS.es.motifs.length }; };
 
   // ---------------- démarrage ----------------
   var init = langueInitiale();
-  L.code = init; EN = init === "en";   // tr() marche tout de suite ; l'observateur du DOM démarre à DOMContentLoaded (les scripts du jeu sont en fin de page)
+  L.code = CODE = init; EN = init !== "fr"; ES = init === "es";
+  CHAINE = init === "es" ? [ETATS.es, ETATS.en] : init === "en" ? [ETATS.en] : [];   // tr() marche tout de suite ; l'observateur du DOM démarre à DOMContentLoaded (les scripts du jeu sont en fin de page)
   try { document.documentElement.lang = init; } catch (e) { /* rien */ }
   if (EN) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrerEn); else demarrerEn();
