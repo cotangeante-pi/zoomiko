@@ -14,13 +14,10 @@
   var CONSEILS = [
     // id, quand (fonction), texte (fonction) ; l'ordre sert de priorité
     { id: "bouger", ou: "pre", quand: function (c) { return c.tPre > 2; }, texte: function () {
-      var esp = !!(window.LANGUE && LANGUE.es && LANGUE.es());   // Codeur 415 : espagnol
-      if (esp) return tactile() ? "Para avanzar, pon el dedo en el círculo grande de abajo a la izquierda y desliza. Para girar la vista, desliza el dedo por la parte derecha de la pantalla."
-        : "Para avanzar, usa " + TOUCHES.deplacement().replace("Z Q S D", "W A S D") + (TOUCHES.fleches() ? " o las flechas" : "") + ". Para girar la vista, mueve el ratón. Mantén " + TOUCHES.k("courir").replace("Maj", "Mayús") + " para correr.";
-      if (tactile() && window.LANGUE && LANGUE.en && LANGUE.en()) return "To move, put your finger on the big circle at the bottom left and slide. To turn the view, slide your finger on the right part of the screen.";   // Codeur 378 : le modèle « {d} à {h} » avalait la phrase
-      return tactile() ? "Pour avancer, pose le doigt sur le grand rond en bas à gauche et glisse. Pour tourner la vue, glisse le doigt sur la partie droite de l'écran."
-        : (window.LANGUE && LANGUE.en && LANGUE.en()) ? "To move, use " + TOUCHES.deplacement().replace("Z Q S D", "W A S D") + (TOUCHES.fleches() ? " or the arrow keys" : "") + ". To turn the view, move the mouse. Hold " + TOUCHES.k("courir").replace("Maj", "Shift") + " to run."   // Codeur 378 : phrase entière en anglais
-        : "Pour avancer, utilise " + TOUCHES.deplacement() + (TOUCHES.fleches() ? " ou les flèches" : "") + ". Pour tourner la vue, bouge la souris. Maintiens " + TOUCHES.k("courir") + " pour courir."; } },
+      // Codeur 419 : phrases passées par tr() (dictionnaires FR/EN/ES, langue-en-1.js et langue-es-3.js), plus de texte en dur par langue
+      var T = function (f, v) { return (typeof tr === "function") ? tr(f, v) : f.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] !== undefined ? v[k] : m; }); };
+      if (tactile()) return T("Pour avancer, pose le doigt sur le grand rond en bas à gauche et glisse.") + " " + T("Pour tourner la vue, glisse le doigt sur la partie droite de l'écran.");
+      return T(TOUCHES.fleches() ? "Pour avancer, utilise {k} ou les flèches." : "Pour avancer, utilise {k}.", { k: TOUCHES.deplacement() }) + " " + T("Pour tourner la vue, bouge la souris.") + " " + T("Maintiens {k} pour courir.", { k: TOUCHES.k("courir") }); } },
     { id: "balade", ou: "pre", quand: function (c) { return c.balade && c.tPre > 2; }, texte: function () {
       return "Tu es en balade tranquille : il n'y a aucun combat. Observe les créatures, prends des photos, cueille des fruits et aide les habitants. Tu peux changer de mode dans le menu, Réglages."; } },
     { id: "approcher", ou: "pre", quand: function (c) { return c.sauvageVu && c.tPre > 2; }, texte: function () {
