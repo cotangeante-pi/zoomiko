@@ -87,6 +87,17 @@
   }
 
   // Codeur 143 : hauteur de la bulle (--cs-h) et de l'invite E (--cs-i) pour que index.html pose l'invite et le message juste au-dessus sans chevaucher
+  // Codeur 434 (E15) : la bulle ouverte suit un changement de langue (texte recalculé ; les boutons sont traduits par langue.js)
+  window.addEventListener("langue", function () {
+    try {
+      if (!bulle || !courant) return;
+      var p = bulle.firstChild; if (!p) return;
+      p.textContent = TOUCHES.texte(courant.texte());
+      var ok = bulle.querySelector(".cs-ok"), non = bulle.querySelector(".cs-non");
+      if (ok) ok.textContent = (typeof tr === "function") ? tr("OK") : "OK";
+      if (non) non.textContent = (typeof tr === "function") ? tr("Ne plus afficher les conseils") : "Ne plus afficher les conseils";
+    } catch (e) { /* rien */ }
+  });
   function mesurer() {
     var r = document.documentElement.style;
     if (!bulle || !bulle.classList.contains("cs-pre")) { r.removeProperty("--cs-h"); r.removeProperty("--cs-i"); return; }

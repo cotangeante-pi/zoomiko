@@ -343,7 +343,7 @@
     G.extra.forEach((e, i) => {
       const o = ctx.ajouterPnj(e[0], POS[i][0], POS[i][1], { robe: i === 1 ? c.hasard() < 0.7 : false, chapeau: EST3[cle] ? "bonnet" : (i === 0 ? "paille" : "rien") }, i === 1, "villageois");
       o.dit = e[2].map(L); o.n = 0; o.regard = true;
-      const etiq = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.creerTexteSprite(T(e[1].replace(/^(la|le|l') ?/, "").replace(/^./, k => k.toUpperCase())), "#f3e2b8", "#3a2410", 256, 64), depthTest: true, fog: false }));
+      const etiq = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.creerTexteSprite(e[1].replace(/^(la|le|l') ?/, "").replace(/^./, k => k.toUpperCase()), "#f3e2b8", "#3a2410", 256, 64), depthTest: true, fog: false }));
       etiq.scale.set(1.6, 0.4, 1); etiq.position.set(0, 2.6, 0); o.g.add(etiq);
       ctx.action(() => ctx.posPnj(o), `Appuie sur E pour parler à ${e[0]}`, () => ctx.ecranParole(V, o), 3.5);
     });

@@ -283,19 +283,34 @@ function murs(g, w, d, h, mur, toit, type) {
   for (const s of [-1, 1]) if (w > 3.5) mesh(BOITE(0.7, 0.7, 0.08), 0xbfe3f2, s * (w / 2 - 1), h * 0.6, d / 2 + 0.03, g);
   mesh(BOITE(0.08, 0.7, 0.7), 0xbfe3f2, w / 2 + 0.03, h * 0.6, 0, g);
 }
-function creerTexteSprite(texte, fond, fg, w = 256, h = 64) {
-  texte = tr(texte);   // Codeur 375 : langue.js (en français : le même texte)
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const x = c.getContext("2d");
+// Codeur 434 (E14) : chaque panneau garde son texte d'origine (français) ; à l'événement « langue », on le redessine
+// dans le MÊME canvas et la même texture (needsUpdate) : rien n'est recréé, donc aucune texture ne fuit.
+const panneauxTexte = [];
+function dessinerTexteSprite(c, texte, fond, fg) {
+  const w = c.width, h = c.height, x = c.getContext("2d");
+  x.clearRect(0, 0, w, h);
   x.fillStyle = fond; x.fillRect(0, 0, w, h);
   x.strokeStyle = "#5a3a1a"; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6);
   x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle";
   let taille = 30; x.font = `bold ${taille}px sans-serif`;
   while (x.measureText(texte).width > w - 24 && taille > 12) { taille -= 2; x.font = `bold ${taille}px sans-serif`; }
   x.fillText(texte, w / 2, h / 2 + 2);
+}
+function creerTexteSprite(texte, fond, fg, w = 256, h = 64) {
+  const source = texte;
+  texte = tr(texte);   // Codeur 375 : langue.js (en français : le même texte)
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  dessinerTexteSprite(c, texte, fond, fg);
   const t = new THREE.CanvasTexture(c);
+  panneauxTexte.push({ t, c, source, fond, fg });
   return t;
 }
+window.addEventListener("langue", function () {
+  for (let i = panneauxTexte.length - 1; i >= 0; i--) {
+    const p = panneauxTexte[i];
+    try { dessinerTexteSprite(p.c, tr(p.source), p.fond, p.fg); p.t.needsUpdate = true; } catch (e) { /* rien */ }
+  }
+});
 
 // ---------- construction d'un village ----------
 const etatV = []; // un objet par village
@@ -306,7 +321,7 @@ const toutesActions = [];
 const aConstruire = [];
 let sceneV = null, mondeV = null, minuterieV = null;
 function construireVillages(scene, monde) {
-  etatV.length = 0; aConstruire.length = 0; QUETES.length = 0; QA.length = 0; groupeQ = null;
+  panneauxTexte.length = 0; etatV.length = 0; aConstruire.length = 0; QUETES.length = 0; QA.length = 0; groupeQ = null;
   clearTimeout(minuterieV); minuterieV = null;
   sceneV = scene; mondeV = monde;
   const dep = monde.depart || { x: 0, z: 0 };
@@ -1385,6 +1400,6 @@ function ecranArene(V) {
 window.construireVillages = construireVillages;
 window.majVillages = majVillages;
 window.actionProche = actionProche;
-// Codeur 315 : la liste des actions de village (texte, position, rayon), pour que jeu.js puisse comparer la distance d'une créature sauvage (première rencontre, priorité de l'invite)
+window.panneauxTexteEssais = () => panneauxTexte.map(p => p.c);   // Codeur 434 : pour les essais (canvas des panneaux redessinés à la langue)// Codeur 315 : la liste des actions de village (texte, position, rayon), pour que jeu.js puisse comparer la distance d'une créature sauvage (première rencontre, priorité de l'invite)
 window.actionsVillages = function () { const L = []; for (const V of etatV) for (const a of V.actions) { try { const p = a.get(); L.push({ texte: a.texte, x: p.x, z: p.z, r: a.r }); } catch (e) { /* rien */ } } return L; };
 })();

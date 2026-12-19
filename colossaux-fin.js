@@ -110,16 +110,26 @@
 
   // ---------- la scène : un gardien posé, avec son repère de lumière ----------
   // petite étiquette (comme celles de l'atelier) : le nom du gardien, visible seulement de près ; le nom est traduit à chaque dessin
-  function etiquetteNom(nom, final) {
-    const c = document.createElement("canvas"); c.width = 320; c.height = 64;
+  const ETIQ = [];   // Codeur 434 : redessinées à l'événement « langue » (même canvas, même texture : rien ne fuit)
+  function dessinerNom(c, nom, final) {
     const g = c.getContext("2d");
+    g.clearRect(0, 0, 320, 64);
     g.fillStyle = "rgba(255,247,226,.96)"; g.fillRect(0, 0, 320, 64);
     g.strokeStyle = final ? "#3a8fb0" : "#c9962a"; g.lineWidth = 5; g.strokeRect(2, 2, 316, 60);
     g.fillStyle = "#3a2410"; g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(T(nom), 160, 33);
-    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: true, fog: false }));
+  }
+  function etiquetteNom(nom, final) {
+    const c = document.createElement("canvas"); c.width = 320; c.height = 64;
+    dessinerNom(c, nom, final);
+    const tex = new THREE.CanvasTexture(c);
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, fog: false }));
     spr.scale.set(4, 0.8, 1); spr.name = "colossaux-nom";
+    ETIQ.push({ c, tex, nom, final });
     return spr;
   }
+  window.addEventListener("langue", function () {
+    ETIQ.forEach(function (e) { try { dessinerNom(e.c, e.nom, e.final); e.tex.needsUpdate = true; } catch (x) { /* rien */ } });
+  });
   const poses = {};   // id -> { id, nom, niv, x, z, groupe, corps, pilier, anneau, obstacle, t0 }
   function creerPose(id) {
     const g = id === 4 ? FINAL : GARDIENS[id];
