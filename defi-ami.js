@@ -189,6 +189,8 @@
       ".da-in{flex:1 1 200px;min-width:0;min-height:46px;box-sizing:border-box;font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;text-transform:uppercase;padding:6px 10px;border:2px solid #b9a77a;border-radius:10px;background:#fff;color:#2a2a2a}" +
       ".da-bt{min-height:46px;padding:6px 16px;font:700 16px system-ui,sans-serif;border:0;border-radius:10px;background:#e8dfc8;color:#2a2a2a;cursor:pointer}.da-bt.v{background:#3f9a3a;color:#fff}.da-bt:disabled{opacity:.5;cursor:default}" +
       ".da-msg{min-height:20px;margin:4px 0;font-size:14px;font-weight:700}.da-msg.mal{color:#b3261e}.da-msg.bien{color:#2f7a2b}" +
+      "#da-bandeau{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;max-width:min(520px,calc(100vw - 24px));box-sizing:border-box;background:#fffaf0;color:#2f5f2b;border:3px solid #e2b23a;border-radius:16px;padding:9px 16px;font:700 16px/1.3 system-ui,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none}" +
+      "@media (max-width:520px){#da-bandeau{top:auto;bottom:8px;font-size:14px;padding:7px 12px;max-width:calc(100vw - 20px)}}" +
       ".da-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;max-width:min(420px,calc(100vw - 24px));background:#fffaf0;color:#2a2a2a;border:2px solid #e2b23a;border-radius:12px;padding:10px 14px;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);text-align:center}" +
       ".da-bas{display:flex;justify-content:flex-end;margin-top:8px}" +
       "@media (max-width:440px){.da-in{font-size:16px;letter-spacing:0;padding:6px}.da-code{font-size:21px;letter-spacing:1px}}" +
@@ -281,26 +283,71 @@
     const d = document.createElement("div"); d.className = "da-toast"; d.setAttribute("role", "status"); d.textContent = texte;
     document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
   }
+  // Codeur 413 (E10) : le code reçu est gardé dans le localStorage (clé CLE_RECU) jusqu'à ce que le défi soit ouvert (ou s'il est invalide) : un rechargement ne le perd pas.
+  // Accueil / choix de la première créature (état « depart ») : bandeau doux. Joueur déjà installé : le défi s'ouvre dès l'état « pre » (comme avant).
+  // Nouveau joueur (partie neuve : conseilsDebut, ni combat ni capture) : le défi s'ouvre quand le tutoriel du début est fini = l'accueil de la chercheuse (histoire.js) est passé,
+  // plus de dialogue en attente, et la flèche vers la première créature (accueil.js, drapeau partie.guidePrairie) a disparu (ou 40 s de jeu libre au plus). Rien n'est envoyé nulle part.
+  const CLE_RECU = "zoomiko-defi-recu";
+  function lireRecu() { try { const c = localStorage.getItem(CLE_RECU); return c ? c : null; } catch (e) { return null; } }
+  function ecrireRecu(c) { try { if (c) localStorage.setItem(CLE_RECU, c); else localStorage.removeItem(CLE_RECU); } catch (e) { /* rien */ } }
+  function partieNow() { try { return typeof partie !== "undefined" ? partie : null; } catch (e) { return null; } }
+  // Sur l'accueil, accueil.js met `partie` à null : la partie déjà enregistrée est alors lue (en lecture seule) dans le localStorage.
+  function partieSauvee() { try { const p = JSON.parse(localStorage.getItem("nouveau-jeu-sauvegarde-1")); return p && typeof p === "object" ? p : null; } catch (e) { return null; } }
+  function etatNow() { try { return etat; } catch (e) { return ""; } }
+  function aUnePartie(p) { return !!(p && p.equipe && p.equipe.length); }
+  function nouveauJoueur(p) {
+    if (!aUnePartie(p)) return true;
+    const h = p.histoire || {}, st = p.stats || {};
+    return p.conseilsDebut === true && !(h.combats > 0) && !(h.captures > 0) && !(st.combatsGagnes > 0);
+  }
+  function tutoFini(p, tLibre) {
+    try {
+      if (!p.histoire || !p.histoire.intro) return false;
+      if (typeof histoireOuverte === "function" && histoireOuverte()) return false;
+      if (document.querySelector(".h-fen")) return false;
+      try { if (h_file.length) return false; } catch (e) { /* pas de file */ }
+      if (tLibre >= 40) return true;
+      return p.guidePrairie === true && !document.getElementById("acc_guide");
+    } catch (e) { return true; }
+  }
+  function bandeau(texte) {
+    css();
+    let b = document.getElementById("da-bandeau");
+    if (!texte) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("div"); b.id = "da-bandeau"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+    if (b.textContent !== texte) b.textContent = texte;
+  }
   function lienAuDemarrage() {
-    let code = null;
+    let recu = null, invalide = false;
     try {
       const u = new URL(location.href);
-      if (!u.searchParams.has("defi")) return;
-      code = u.searchParams.get("defi");
-      u.searchParams.delete("defi");
-      history.replaceState(history.state, "", u.pathname + (u.search || "") + u.hash);
-    } catch (e) { return; }
-    const valide = decoder(code).ok;
-    let essais = 0;
-    const attendre = () => {
-      let pret = false;
-      try { pret = etat === "pre" && !fen; } catch (e) { /* jeu pas encore prêt */ }
-      if (pret) {
-        if (valide) ouvrir({ code: decoder(code).code, sansFocus: true });
-        else messageDoux(T("Ce lien de défi n'est pas bon. Demande à ton ami de t'en envoyer un autre !"));
-        return;
+      if (u.searchParams.has("defi")) {
+        const brut = u.searchParams.get("defi");
+        u.searchParams.delete("defi");
+        history.replaceState(history.state, "", u.pathname + (u.search || "") + u.hash);
+        const d = decoder(brut);
+        if (d.ok) { recu = d.code; ecrireRecu(recu); } else { invalide = true; ecrireRecu(null); }
       }
-      if (++essais < 7200) setTimeout(attendre, 500);   // au plus une heure, sans rien gêner
+    } catch (e) { return; }
+    if (!recu && !invalide) {
+      const gardé = lireRecu();
+      if (gardé) { const d = decoder(gardé); if (d.ok) recu = d.code; else ecrireRecu(null); }
+    }
+    if (!recu && !invalide) return;
+    let essais = 0, tLibre = 0;
+    const attendre = () => {
+      const e = etatNow(), p = partieNow();
+      if (e === "depart") {
+        const ps = p || partieSauvee();
+        if (!invalide) bandeau(aUnePartie(ps) && !nouveauJoueur(ps) ? T("Un ami te lance un défi ! Il t'attend dans le jeu.") : T("Un ami te lance un défi ! Choisis ta première créature, puis affronte son équipe."));
+      } else bandeau(null);
+      if (e === "pre" && !fen && aUnePartie(p)) {
+        if (invalide) { messageDoux(T("Ce lien de défi n'est pas bon. Demande à ton ami de t'en envoyer un autre !")); return; }
+        tLibre += 0.5;
+        if (!nouveauJoueur(p) || tutoFini(p, tLibre)) { ecrireRecu(null); bandeau(null); ouvrir({ code: recu, sansFocus: true }); return; }
+      } else if (e !== "pre") tLibre = 0;
+      if (invalide && e === "pre" && !aUnePartie(p)) { messageDoux(T("Ce lien de défi n'est pas bon. Demande à ton ami de t'en envoyer un autre !")); return; }
+      if (++essais < 7200) setTimeout(attendre, 500);   // au plus une heure par chargement, sans rien gêner (le code reste gardé pour la prochaine fois)
     };
     setTimeout(attendre, 500);
   }

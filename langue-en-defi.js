@@ -8,6 +8,8 @@
     "Copier": "Copy",
     "Copié !": "Copied!",
     "Partager": "Share",
+    "Un ami te lance un défi ! Choisis ta première créature, puis affronte son équipe.": "A friend challenges you! Pick your first creature, then face their team.",
+    "Un ami te lance un défi ! Il t'attend dans le jeu.": "A friend challenges you! They are waiting for you in the game.",
     "Lien copié !": "Link copied!",
     "Copie impossible : recopie le code à la main.": "Could not copy: please write the code down by hand.",
     "Viens affronter mon équipe dans Zoomiko !": "Come and take on my team in Zoomiko!",
