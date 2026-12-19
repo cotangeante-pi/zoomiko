@@ -16,7 +16,11 @@
   // la vue : au nord de l'étang (côté du départ), la caméra regarde vers le sud, le soleil bas est à droite
   var CIBLE = { x: -63, z: 151.5 };
   // Codeur 289 : écran titre vivant : les trois créatures de départ qui jouent, un Majestueux au repos, une promeneuse, et au loin la silhouette de Colossium
-  var BETES = [["Ondrel", -2.4, 1.0, 2.6, "joie"], ["Tisonnet", 0.6, -2.2, 3.4, "joie"], ["Pousselin", 2.6, 0.6, 2.9, "joie"], ["Doralion", -7.2, 4.5, 2.2, "repos"], ["Castorin", 3.0, 3.8, 2.4, "marche"]];
+  // Codeur 418 : mise en scène : les trois créatures de départ en triangle au centre, face à la caméra ; décalages x, z autour de CIBLE
+  var BETES = [["Ondrel", -1.7, 0.7, 0, "joie"], ["Tisonnet", 0.1, -0.9, 0, "joie"], ["Pousselin", 1.9, 0.6, 0, "joie"], ["Doralion", -6.2, 4.2, 2.6, "repos"], ["Castorin", 3.6, 5.2, 2.4, "marche"]];
+  // la caméra tourne lentement autour du trio : distance, hauteur, demi-arc (radians), vitesse ; décalage du trio à l'écran (fractions de demi-écran)
+  var VUE = { dist: 7.4, haut: 2.2, arc: 0.4, vit: 0.09, bureau: { dx: 0.36, dy: 0.04 }, portrait: { dx: 0, dy: 0.3, k: 1.4 }, carre: { dx: 0, dy: 0.12 }, t: 0 };
+  window.accueilVue = VUE;   // réglage pour les essais
   var GEANT = ["Colossium", -16, 64];   // nom, décalage x, décalage z par rapport à CIBLE (loin, dans la brume)
   // Codeur 296 : Colossium plus près, plus grand et bien visible au-dessus des arbres ; téléphone en hauteur : au centre (sinon il sort du cadre) : [décalage x, décalage z, hauteur en mètres]
   var GEANT_VUE = { large: [-24, 48, 30], haut: [-30, 80, 46] };
@@ -41,28 +45,33 @@
       "#accueil{position:fixed;inset:0;z-index:30;overflow:auto;color:#fff;" +
       "background:linear-gradient(to bottom,rgba(10,20,10,.55) 0%,rgba(10,20,10,0) 28%,rgba(10,20,10,0) 45%,rgba(10,20,10,.72) 100%)}" +
       "#acc_page{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;padding:max(20px,5vh) 16px max(18px,4vh)}" +
-      "#acc_titre{margin:0;text-align:center;font-size:clamp(34px,8vw,64px);line-height:1.05;font-weight:800;text-shadow:0 3px 14px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.8)}" +
-      "#acc_sous{margin:8px 0 0;text-align:center;font-size:clamp(16px,2.6vw,20px);text-shadow:0 2px 8px rgba(0,0,0,.7)}" +
+      // Codeur 418 : le logo-titre : lettres dorées à orangées, contour brun, ombre douce, petit rebond et reflet qui passe (coupés si « réduire les animations »)
+      "#acc_titre{margin:0;text-align:center;font-size:clamp(50px,15vw,86px);line-height:1.02;font-weight:900;letter-spacing:1px;font-family:'Trebuchet MS','Avenir Next','Segoe UI',system-ui,sans-serif;" +
+      "background:linear-gradient(100deg,#ffe27a 0%,#ffb93a 38%,#ff8a3a 52%,#ffd25a 70%,#fff0a0 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;" +
+      "-webkit-text-stroke:4px #6b3314;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #4a210c) drop-shadow(0 10px 14px rgba(0,0,0,.45));animation:acc_rebond 4.2s ease-in-out infinite,acc_reflet 7s linear infinite}" +
+      "@keyframes acc_rebond{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}@keyframes acc_reflet{0%{background-position:0% 0}100%{background-position:220% 0}}" +
+      "@media (prefers-reduced-motion:reduce){#acc_titre{animation:none}}" +
+      "#acc_sous{display:inline-block;margin:12px 0 0;padding:6px 16px;text-align:center;font-size:clamp(16px,2.6vw,20px);font-weight:700;border-radius:999px;background:rgba(40,20,8,.55);border:2px solid rgba(255,214,110,.7);text-shadow:0 2px 6px rgba(0,0,0,.7)}" +
       "#acc_bas{width:min(420px,100%);display:flex;flex-direction:column;gap:12px}#acc_bas .sv_boite{width:100%}" +
       "#acc_boite{width:100%;display:flex;flex-direction:column;gap:10px}" +
       ".acc_bt{display:block;width:100%;min-height:52px;font:inherit;font-size:18px;font-weight:700;padding:12px 16px;border:none;border-radius:14px;cursor:pointer;" +
-      "background:rgba(255,255,255,.93);color:#1f2a1f;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.35)}" +
+      "background:rgba(255,255,255,.95);color:#1f2a1f;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.28),0 6px 14px rgba(0,0,0,.3);transition:transform .12s}" +
       ".acc_bt small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:2px}" +
-      ".acc_bt.acc_v{background:#2f7a2b;color:#fff}" +
+      ".acc_bt.acc_v{background:linear-gradient(#45a83c,#2a7527);color:#fff;font-size:22px;min-height:62px;box-shadow:0 4px 0 #1b4f19,0 6px 16px rgba(0,0,0,.4);text-shadow:0 1px 3px rgba(0,0,0,.45)}.acc_bt.acc_v small{font-size:14px}" +
       ".acc_bt.acc_r{background:#c94a3a;color:#fff}" +
-      ".acc_bt:hover{filter:brightness(1.06)}.acc_bt:focus,.acc_bt:focus-visible{outline:4px solid #ffd23a;outline-offset:2px}" +
+      ".acc_bt:hover{filter:brightness(1.06);transform:translateY(-2px)}.acc_bt:active{transform:translateY(2px)}.acc_bt:focus,.acc_bt:focus-visible{outline:4px solid #ffd23a;outline-offset:2px}" +
       ".acc_rang{display:flex;gap:10px}.acc_rang .acc_bt{min-height:48px;font-size:16px}" +
       "#acc_conf{background:rgba(255,255,255,.95);color:#1f2a1f;border-radius:14px;padding:14px;font-size:16px;line-height:1.4;box-shadow:0 3px 10px rgba(0,0,0,.35)}" +
       "#acc_conf p{margin:0 0 10px}" +
       "#acc_langue{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:2;display:flex;gap:4px;background:rgba(10,20,10,.55);border-radius:12px;padding:4px}" +
       "#acc_langue button{font:inherit;font-size:15px;font-weight:700;min-height:40px;min-width:48px;padding:6px 12px;border:none;border-radius:9px;cursor:pointer;background:transparent;color:#fff}" +
       "#acc_langue button[aria-pressed=true]{background:#fff;color:#1f2a1f}#acc_langue button:focus-visible{outline:3px solid #ffd23a}" +
-      "@media (max-width:899px){#acc_page{padding-top:max(62px,8vh)}}@media (max-height:520px){#acc_langue button{min-height:34px;font-size:14px;padding:4px 10px}#acc_page{padding-top:12px}}" +
+      "@media (max-width:899px){#acc_page{padding-top:max(60px,7vh)}}@media (max-height:520px){#acc_langue button{min-height:34px;font-size:14px;padding:4px 10px}#acc_page{padding-top:12px}}" +
       "#acc_pied{text-align:center;font-size:13px;opacity:.85;margin-top:2px;text-shadow:0 1px 4px rgba(0,0,0,.8)}" +
       "html.ts-1 #acc_page{zoom:1.2}html.ts-2 #acc_page{zoom:1.4}" +
       "@media (min-width:900px) and (min-aspect-ratio:4/3){#accueil{background:linear-gradient(to right,rgba(10,20,10,.72) 0%,rgba(10,20,10,.35) 38%,rgba(10,20,10,0) 62%),linear-gradient(to bottom,rgba(10,20,10,.35) 0%,rgba(10,20,10,0) 30%)}" +
       "#acc_page{align-items:flex-start;padding-left:6vw}#acc_page>div:first-child{max-width:min(520px,50vw)}#acc_titre,#acc_sous{text-align:left}}" +
-      "@media (max-height:520px){#acc_titre{font-size:30px}#acc_page{gap:8px;padding:10px 16px}}";
+      "@media (max-height:520px){#acc_titre{font-size:40px;-webkit-text-stroke-width:5px}#acc_page{gap:8px;padding:10px 16px}}";
     document.head.appendChild(s);
   }
 
@@ -93,9 +102,9 @@
         var b = BETES[i], o = modele(b[0]);
         var x = CIBLE.x + b[1], z = CIBLE.z + b[2];
         o.position.set(x, monde.hauteurSol(x, z), z);
-        o.rotation.y = b[3];
+        o.rotation.y = i < 3 ? faceCamera(x, z) : b[3];
         scene.add(o);
-        A.objets.push({ o: o, action: b[4], phase: i * 1.7, x: x, z: z, cap: b[3] });
+        A.objets.push({ o: o, action: b[4], phase: i * 1.7, x: x, z: z, cap: b[3], face: i < 3 });
       }
     } catch (e) { console.warn("accueil : créatures impossibles à poser", e && e.message); }
     try {   // la silhouette lointaine de Colossium
@@ -162,15 +171,23 @@
   }
 
   var cp = { x: 0, y: 0, z: 0 };
+  function faceCamera(x, z) { return Math.atan2(cp.x - x, cp.z - z); }   // la créature se tourne vers l'objectif
+  function posCamera(tt) {
+    // un lent va-et-vient en arc autour du trio (fixe en qualité Basse), avec un petit balancement de hauteur
+    var th = A.fixe ? 0 : Math.sin(tt * VUE.vit) * VUE.arc, d = VUE.dist * (window.innerHeight > window.innerWidth * 1.1 ? VUE.portrait.k : 1);
+    cp.x = CIBLE.x + Math.sin(th) * d; cp.z = CIBLE.z - Math.cos(th) * d;
+    cp.y = monde.hauteurSol(cp.x, cp.z) + VUE.haut + (A.fixe ? 0 : Math.sin(tt * 0.05) * 0.2);
+  }
   window.accueilMajCamera = function (dt, t) {
     if (!A.visible) return false;
-    var tt = t - A.t0;
-    // la caméra glisse très doucement d'un côté à l'autre (vue fixe en qualité Basse)
-    var k = A.fixe ? 0 : Math.sin(tt * 0.07);
-    cp.x = CIBLE.x + 1.5 + k * 7; cp.z = CIBLE.z - 13 + Math.cos(tt * 0.05) * (A.fixe ? 0 : 1.5);
-    cp.y = monde.hauteurSol(cp.x, cp.z) + 2.3 + (A.fixe ? 0 : Math.sin(tt * 0.04) * 0.25);
+    var tt = t - A.t0 + VUE.t;
+    posCamera(tt);
     camera.position.set(cp.x, cp.y, cp.z);
-    camera.lookAt(CIBLE.x - 1 - k * 2 + (window.innerWidth / window.innerHeight > 1.3 && window.innerWidth >= 900 ? 6 : 0), monde.hauteurSol(CIBLE.x, CIBLE.z) + 0.2, CIBLE.z + 5);
+    // le trio est décalé à l'écran : à droite sur un grand écran (le texte est à gauche), en haut sur un portrait (les boutons sont en bas)
+    var w = window.innerWidth, h = window.innerHeight, asp = w / h, mode = h > w * 1.1 ? VUE.portrait : (w >= 900 && asp > 1.3 ? VUE.bureau : VUE.carre);
+    var dx = CIBLE.x - cp.x, dz = CIBLE.z - cp.z, L = Math.hypot(dx, dz) || 1, fx = dx / L, fz = dz / L;
+    var demiH = Math.tan(27.5 * Math.PI / 180) * L, demiL = demiH * asp, sh = mode.dx * demiL, sv = mode.dy * demiH;
+    camera.lookAt(CIBLE.x + fz * sh, monde.hauteurSol(CIBLE.x, CIBLE.z) + 0.55 - sv, CIBLE.z - fx * sh);
     for (var i = 0; i < A.objets.length; i++) {
       var s = A.objets[i], m = s.o;
       if (s.action === "marche") {
@@ -182,6 +199,7 @@
       } else if (s.action === "joie") {
         // une petite danse : on joue un moment, on se repose un moment (décalé d'une créature à l'autre)
         var cyc = (tt * 0.22 + s.phase * 0.37) % 1;
+        if (s.face) m.rotation.y = faceCamera(s.x, s.z);
         animerModele(m, tt + s.phase, cyc < 0.6 ? "joie" : "repos", cyc < 0.6 ? 0.8 : 1);
       } else {
         animerModele(m, tt + s.phase, "repos", 1);
