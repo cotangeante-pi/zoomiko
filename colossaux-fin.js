@@ -266,6 +266,21 @@
     if (!(p.objets.panierTresBon >= n)) p.objets.panierTresBon = n;
     try { for (const c of p.equipe) c.pv = stats(c).pv; } catch (e) { /* rien */ }
   }
+  // Codeur 421 (valeurs de combat) : le gardien arrive à 60 % de ses PV et n'utilise que des coups doux (puissance <= 60 / 75 / 80) ; à la capture il retrouve toutes ses attaques
+  const PUISSANCE_MAX = { 1: 60, 2: 60, 3: 75, 4: 80 }, PV_DEPART = 0.6;
+  function adoucir(c, q) {
+    try {
+      const cap = PUISSANCE_MAX[q.id] || 75;
+      let l = c.attaques.filter(function (a) { return ATTAQUES[a] && ATTAQUES[a].puissance && ATTAQUES[a].puissance <= cap; });
+      if (!l.length) {
+        const f = FICHE[c.nom].attaques.map(function (x) { return x[1]; }).filter(function (a) { return ATTAQUES[a] && ATTAQUES[a].puissance; });
+        f.sort(function (a, b) { return ATTAQUES[a].puissance - ATTAQUES[b].puissance; });
+        l = f.length ? [f[0]] : c.attaques;
+      }
+      c.attaques = l;
+      c.pv = Math.max(1, Math.floor(stats(c).pv * PV_DEPART));
+    } catch (e) { /* le gardien reste tel quel */ }
+  }
   function lancer(q) {
     try {
       if (etatJeu() !== "pre") { setTimeout(function () { if (etatJeu() === "pre") lancer(q); }, 300); return; }
@@ -273,6 +288,7 @@
       if (!partie.equipe.some(function (c) { return c.pv > 0; }) && !(partie.equipe.length)) return;
       offrir(q);
       const c = nouvelleCreature(q.nom, q.niv); c.gardien = q.nom;
+      adoucir(c, q);   // Codeur 421 : il arrive un peu essoufflé et joue doucement (voir BUGS.md)
       lancerCombatSauvage(c, null, function () { apres(q, c); });
     } catch (e) { console.error(e); }
   }
@@ -284,6 +300,7 @@
         setTimeout(function () { try { if (etatJeu() === "pre") messageTemporaire(T("{nom} t'attend toujours, au même endroit. Reviens quand tu veux !", { nom: q.nom }), 5000); } catch (x) { /* rien */ } }, 600);
         return;
       }
+      try { c.attaques = attaquesConnues(c.nom, c.niv); } catch (x) { /* rien */ }   // Codeur 421 : toutes ses attaques après la capture
       if (q.id === 4) e.colossium = "capture"; else e.gardiens[q.id] = "capture";
       let tro = [];   // le trophée « Ami des Colossaux » : seulement ici, à la capture finale (pas pour un Colossium venu d'une ancienne partie)
       if (q.id === 4) { try { if (typeof verifierTrophees === "function") tro = verifierTrophees(p) || []; } catch (x) { tro = []; } }
