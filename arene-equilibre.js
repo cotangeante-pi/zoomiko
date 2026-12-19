@@ -597,16 +597,17 @@ Object.assign(window.ARENE_EQUILIBRE, {
   "Singelet": 0.887, "Singelor": 0.819
 });
 
+// Codeur 404 : Loutrégal 0,698->0,725, Chevrigel 0,625->0,64, Vigognor 0,657->0,71, Macaroi 0,684->0,663 (attaques de creatures.js baissées, remesurées).
 // Codeur 396 : les 10 familles du monde 3 « Les Cimes Boréales » (creatures.js : CREATURES_MONDE3). Facteurs CALIBRÉS par le Codeur 399 (simulation, voir BUGS.md) ; avant : estimés.
 Object.assign(window.ARENE_EQUILIBRE, {
-  "Macarino": 0.698, "Macaroi": 0.684,
-  "Loutrelin": 0.719, "Loutremor": 0.705, "Loutrégal": 0.698,
+  "Macarino": 0.698, "Macaroi": 0.663,
+  "Loutrelin": 0.719, "Loutremor": 0.705, "Loutrégal": 0.725,
   "Pikarin": 0.733, "Pikarond": 0.733,
   "Manulin": 0.638, "Manuloré": 0.625,
-  "Vigognet": 0.705, "Vigognor": 0.657,
+  "Vigognet": 0.705, "Vigognor": 0.71,
   "Condorin": 0.657, "Condoral": 0.595,
   "Sternelin": 0.756, "Sternaurore": 0.78,
   "Martrelin": 0.726, "Martrelor": 0.613,
-  "Chevrinou": 0.733, "Chevrimont": 0.625, "Chevrigel": 0.625,
+  "Chevrinou": 0.733, "Chevrimont": 0.625, "Chevrigel": 0.64,
   "Bruantin": 0.712, "Bruantiel": 0.657
 });

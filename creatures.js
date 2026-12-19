@@ -27184,7 +27184,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Macarino",
   "stats": {
    "pv": 118,
-   "attaque": 176,
+   "attaque": 169,
    "defense": 98,
    "vitesse": 196
   },
@@ -27272,7 +27272,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Loutrelin",
   "stats": {
    "pv": 147,
-   "attaque": 147,
+   "attaque": 141,
    "defense": 147,
    "vitesse": 147
   },
@@ -27316,7 +27316,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Loutremor",
   "stats": {
    "pv": 184,
-   "attaque": 184,
+   "attaque": 169,
    "defense": 184,
    "vitesse": 184
   },
@@ -27402,7 +27402,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Pikarin",
   "stats": {
    "pv": 118,
-   "attaque": 147,
+   "attaque": 141,
    "defense": 108,
    "vitesse": 216
   },
@@ -27489,7 +27489,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Manulin",
   "stats": {
    "pv": 176,
-   "attaque": 167,
+   "attaque": 160,
    "defense": 157,
    "vitesse": 88
   },
@@ -27576,7 +27576,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Vigognet",
   "stats": {
    "pv": 118,
-   "attaque": 147,
+   "attaque": 141,
    "defense": 108,
    "vitesse": 216
   },
@@ -27663,7 +27663,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Condorin",
   "stats": {
    "pv": 137,
-   "attaque": 186,
+   "attaque": 179,
    "defense": 118,
    "vitesse": 147
   },
@@ -27750,7 +27750,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Sternelin",
   "stats": {
    "pv": 118,
-   "attaque": 176,
+   "attaque": 169,
    "defense": 98,
    "vitesse": 196
   },
@@ -27836,7 +27836,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Martrelin",
   "stats": {
    "pv": 137,
-   "attaque": 186,
+   "attaque": 179,
    "defense": 118,
    "vitesse": 147
   },
@@ -27924,7 +27924,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Chevrinou",
   "stats": {
    "pv": 157,
-   "attaque": 137,
+   "attaque": 132,
    "defense": 216,
    "vitesse": 78
   },
@@ -27969,7 +27969,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Chevrimont",
   "stats": {
    "pv": 196,
-   "attaque": 172,
+   "attaque": 158,
    "defense": 270,
    "vitesse": 98
   },
@@ -28056,7 +28056,7 @@ const CREATURES_MONDE3 = [
   "evolue_de": "Bruantin",
   "stats": {
    "pv": 147,
-   "attaque": 147,
+   "attaque": 141,
    "defense": 147,
    "vitesse": 147
   },

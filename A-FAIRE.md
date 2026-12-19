@@ -559,7 +559,7 @@ Total estimé : environ 30 h ; avec des Codeurs qui tournent 24 h/24, environ 1,
 - [ ] Écran titre (toujours prévu).
 
 ## Trois mondes : reste à faire (19/12)
-- [ ] Équilibre (Codeur 399) : Loutrégal et Chevrigel attaque −8 % (+0,05 facteur), stade 2 du monde 3 attaque −4 % ; remesurer Sternaurore (19 %), Bécorail (79 %) et les 5 retouchées en fin.
+- [x] Équilibre (Codeur 399) : Loutrégal et Chevrigel attaque −8 % (+0,05 facteur), stade 2 du monde 3 attaque −4 % ; remesurer Sternaurore (19 %), Bécorail (79 %) et les 5 retouchées en fin. (fait par le Codeur 404, voir BUGS.md ; Sternaurore et Bécorail remesurés vers 50 %)
 - [ ] Retouches modèles monde 3 : loutre trop « ourson », vigogne/martre « chien » de face, pointes de glace de Chevrigel, condor ailes repliées.
 - [ ] Sommet du monde 3 trop calme ; aurores du ciel (profil.ciel non lu).
 - [ ] Monde 2 et 3 : collection, défis du jour et trophées restent ceux du monde 1.
