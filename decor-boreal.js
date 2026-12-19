@@ -4,6 +4,7 @@
 // Branchement : decor.js (Codeur 386) appelle monde.profil.decor(scene, monde) quand le profil a cette fonction : on la pose ici sur PROFILS_MONDE[3] (monde-3.js).
 // MÊME TECHNIQUE LÉGÈRE que decor-iles.js : rien n'est instancié, tout est « cuit » en quelques maillages (un par carré de 100 m, couleurs dans les sommets),
 //   un maillage de bois pour pontons et barques, aucune ombre portée, un seul matériau partagé.
+// Codeur 407 : le profil.ciel.aurores est lu ici (un maillage additif de 3 rubans, la nuit seulement, qui suit la caméra vers le nord), le sommet a des cairns (avec obstacle), 6 lagopèdes, 2 guirlandes de fanions qui bougent et des flocons ; tout est nettoyé par monde.dispose().
 // COLLISIONS (monde.ajouterObstacles) : seulement les troncs (r 0,4), les gros rochers (> 0,8 m) et les pierres dressées ; jamais à moins de 3 m de l'eau.
 //   Pontons, barques, blocs de glace, congères, buissons, touffes, cairns, traces : AUCUN obstacle (la barque du joueur passe partout).
 // Hasard : générateur à graine fixe, le décor est toujours le même. Chargé seulement en mode d'essai (bateau.js) tant que le monde 3 n'est pas branché dans index.html.
@@ -329,6 +330,33 @@
       // quelques congères douces et un grand cairn au bord, côté nord-est
       for (let i = 0; i < 6; i++) { const a = alea() * 6.28, d = entre(10, S.r - 3), x = S.x + Math.cos(a) * d, z = S.z + Math.sin(a) * d; congere(cuiseur(x, z), x, dessus(x, z), z, entre(1.0, 1.6)); total.congeres++; }
       { const x = S.x + 14, z = S.z - 16; cairn(cuiseur(x, z), x, dessus(x, z) - 0.02, z, 1.8); total.cairns++; }
+
+      // Codeur 407 : plus de vie au sommet. Cairns de pierres juste derrière le cercle (jamais du côté du chemin, au sud), avec un petit obstacle rond.
+      for (const [th, kk] of [[-2.6, 1.9], [-1.9, 1.5], [-1.1, 2.1], [1.1, 1.6], [1.9, 2.0], [2.6, 1.5]]) {
+        const x = S.x + Math.sin(th) * 27, z = S.z + Math.cos(th) * 27;
+        cairn(cuiseur(x, z), x, dessus(x, z) - 0.02, z, kk); total.cairns++; obstacles.push({ x, z, r: 0.45 * kk, cam: 0.55 * kk });
+      }
+      // des lagopèdes (vrais oiseaux des montagnes, plumage blanc et gris) posés dans la neige, face au vent, loin du chemin
+      const lagopede = (x, z, rot, sur) => {
+        const c = cuiseur(x, z), y = (sur || dessus(x, z)) + 0.05, ca = Math.cos(rot), sa = Math.sin(rot);
+        c.boule(x, y + 0.2, z, 0.22, 0.17, 0.3, 0xf2f4f6, 0.05, 0.1);                       // le corps rond
+        c.boule(x + sa * 0.24, y + 0.38, z + ca * 0.24, 0.11, 0.1, 0.11, 0xe9edf0, 0.04, 0.1);  // la tête
+        c.boule(x - sa * 0.27, y + 0.22, z - ca * 0.27, 0.12, 0.08, 0.16, 0x8a8f95, 0.05, 0.1);  // la queue grise
+        c.boite(x + sa * 0.36, y + 0.37, z + ca * 0.36, 0.05, 0.04, 0.07, rot, 0x3a3a3a);    // le bec
+        c.boite(x + sa * 0.3 + ca * 0.06, y + 0.33, z + ca * 0.3 - sa * 0.06, 0.05, 0.1, 0.05, rot, 0xd23a3a);   // le sourcil rouge
+        total.oiseaux = (total.oiseaux || 0) + 1;
+      };
+      for (const [th, d, rot] of [[-0.9, 17, 0.5], [-0.75, 18.2, 1.4], [0.7, 16, -1.0], [2.2, 12, 2.3], [-2.2, 9, -0.6]]) lagopede(S.x + Math.sin(th) * d, S.z + Math.cos(th) * d, rot);
+      lagopede(S.x + 14, S.z - 16, 0.8, dessus(S.x + 14, S.z - 16) + 1.05);   // un sixième sur le grand cairn
+      // quatre poteaux pour deux guirlandes de fanions (la guirlande bouge : voir plus bas) : mât -> poteaux -> poteaux du bord
+      var fanions = null;
+      {
+        const pts = [], posteHaut = 3.4;
+        const poteau = (x, z) => { const y = dessus(x, z); bois.boite(x, y + posteHaut / 2, z, 0.14, posteHaut, 0.14, 0, 0x6a5440); bois.boite(x, y + posteHaut + 0.08, z, 0.2, 0.16, 0.2, 0, 0xf2c94c); obstacles.push({ x, z, r: 0.25, cam: 0.4 }); return { x, z, y: y + posteHaut }; };
+        const mat = { x: mx, z: mz, y: my + 4.2 };
+        const g = poteau(S.x - 14, S.z - 24), d = poteau(S.x + 14, S.z - 24), g2 = poteau(S.x - 25, S.z - 17), d2 = poteau(S.x + 25, S.z - 17);
+        fanions = [[mat, g], [g, g2], [mat, d], [d, d2]];
+      }
     }
 
     // ----- pontons et barques du fjord (aucun obstacle : la barque du joueur passe partout) -----
@@ -378,8 +406,123 @@
     for (const k in cellules) { tris += cellules[k].n; fabrique(cellules[k], "decor-boreal-" + k); }
     tris += bois.n; fabrique(bois, "decor-boreal-bois");
     if (obstacles.length) monde.ajouterObstacles(obstacles);
+    // ----- Codeur 407 : la partie qui BOUGE (3 objets, 3 appels de dessin au plus, invisibles hors de leur zone) : aurores, fanions, flocons du sommet -----
+    const vivants = [];   // { obj, maj(dt, t, cam) }
+    const geos = [], mats = [];
+    const camPos = () => (typeof camera !== "undefined" && camera && camera.position) ? camera.position : null;
+    // (1) les aurores : UN maillage, 3 rubans à 3 rangées de sommets (bas doux, milieu vif, haut qui s'éteint), additif, qui suit la caméra vers le nord (comme un ciel).
+    const CI = P.ciel && P.ciel.aurores;
+    let aur = null;
+    if (CI) {
+      const NR = Math.min(3, CI.rubans || 3), NS = 28, cols = (CI.couleurs || [0x6dffb4, 0x59d8ff, 0xb08cff]).map(h => new THREE.Color(h));
+      const pos = new Float32Array(NR * (NS + 1) * 3 * 3), col = new Float32Array(pos.length), idx = [];
+      for (let r = 0; r < NR; r++) for (let i = 0; i <= NS; i++) {
+        const fin = Math.sin(i / NS * Math.PI), c = cols[r % cols.length];   // les bouts s'éteignent
+        for (let j = 0; j < 3; j++) {
+          const o = ((r * (NS + 1) + i) * 3 + j) * 3, k = fin * (j === 0 ? 0.3 : j === 1 ? 1 : 0.0);
+          col[o] = c.r * k; col[o + 1] = c.g * k; col[o + 2] = c.b * k;
+        }
+        if (i < NS) for (let j = 0; j < 2; j++) {
+          const a = (r * (NS + 1) + i) * 3 + j, b = a + 3;
+          idx.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setIndex(idx);
+      const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      const mesh = new THREE.Mesh(g, m); mesh.name = "decor-boreal-aurores"; mesh.frustumCulled = false; mesh.renderOrder = -500; mesh.visible = false; mesh.userData.decorBoreal = true;
+      scene.add(mesh); geos.push(g); mats.push(m);
+      const per = Math.max(8, CI.periode || 20), H = CI.hauteur || [120, 220];
+      let phase = 0, niv = 0;
+      aur = { mesh, intensite: 0 };
+      vivants.push({ obj: mesh, maj(dt, t, cam) {
+        // intensité : la nuit seulement (de 20 h 30 à 5 h 30, fondu d'une heure), un peu moins si le temps est mauvais
+        let cible = 1;
+        if (CI.nuitSeulement !== false) { const h = (typeof ambiance !== "undefined" && ambiance && isFinite(ambiance.heure)) ? ambiance.heure : 12; cible = h >= 20.5 || h < 5.5 ? 1 : h >= 19.5 ? h - 19.5 : h < 6.5 ? 6.5 - h : 0; }
+        if (typeof ambiance !== "undefined" && ambiance && ambiance.intensites) cible *= 1 - Math.min(0.8, (ambiance.intensites.pluie || 0) * 0.5 + (ambiance.intensites.orage || 0) * 0.4);
+        niv += (cible - niv) * Math.min(1, dt * 0.8);
+        aur.intensite = niv;
+        mesh.visible = niv > 0.02; if (!mesh.visible || !cam) return;
+        m.opacity = 0.42 * niv;
+        const far = (typeof camera !== "undefined" && camera.far) ? camera.far : 450, dist = Math.min(200, far * 0.5);
+        phase = t * Math.PI * 2 / per;
+        const base = H[0] * 0.25, haut = (H[1] - H[0]) * 0.9 + 25;
+        for (let r = 0; r < NR; r++) for (let i = 0; i <= NS; i++) {
+          const u = i / NS - 0.5, dx = u * 330 + (r - 1) * 40;
+          const ond = Math.sin(u * 7 + phase + r * 2.1) * 14 + Math.sin(u * 3.1 - phase * 0.7 + r) * 22;   // la ligne ondule lentement
+          const zz = cam.z - dist - r * 28 + ond, xx = cam.x + dx;
+          const hh = haut * (0.75 + 0.25 * Math.sin(u * 5 + phase * 1.3 + r * 1.7)), y0 = cam.y + base + r * 12 + Math.sin(u * 4 + phase + r) * 8;
+          for (let j = 0; j < 3; j++) {
+            const o = ((r * (NS + 1) + i) * 3 + j) * 3;
+            pos[o] = xx + (j === 2 ? Math.sin(phase + u * 5 + r) * 12 : 0); pos[o + 1] = y0 + hh * (j === 0 ? 0 : j === 1 ? 0.3 : 1); pos[o + 2] = zz;
+          }
+        }
+        g.attributes.position.needsUpdate = true;
+      } });
+    }
+    // (2) les fanions et (3) les flocons du sommet : seulement quand le joueur est à moins de 130 m
+    let flo = null, fan = null;
+    if (S) {
+      if (fanions) {
+        const NF = 8, cl = [0xe4572e, 0xf2c94c, 0x3f78b8, 0x5fae6b, 0xf4f6f8, 0xd96ba0].map(h => new THREE.Color(h));
+        const pos = new Float32Array(fanions.length * NF * 9), col = new Float32Array(pos.length);
+        fanions.forEach((s, a) => { for (let f = 0; f < NF; f++) { const c = cl[(a * 3 + f) % cl.length]; for (let v = 0; v < 3; v++) { const o = (a * NF + f) * 9 + v * 3; col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b; } } });
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+        const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(g, m); mesh.name = "decor-boreal-fanions"; mesh.frustumCulled = false; mesh.visible = false; mesh.userData.decorBoreal = true;
+        scene.add(mesh); geos.push(g); mats.push(m); fan = mesh;
+        const corde = (s, u, t) => { const x = s[0].x + (s[1].x - s[0].x) * u, z = s[0].z + (s[1].z - s[0].z) * u, y = s[0].y + (s[1].y - s[0].y) * u - Math.sin(u * Math.PI) * 1.1; return [x, y, z]; };   // la guirlande pend un peu
+        vivants.push({ obj: mesh, proche: 130, maj(dt, t) {
+          fanions.forEach((s, a) => {
+            for (let f = 0; f < NF; f++) {
+              const u0 = (f + 0.2) / NF, u1 = (f + 0.8) / NF, A = corde(s, u0), B = corde(s, u1), o = (a * NF + f) * 9;
+              const bat = Math.sin(t * 2.6 + f * 0.9 + a * 1.7), vent = 0.22 * bat;
+              const dx = s[1].x - s[0].x, dz = s[1].z - s[0].z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;   // perpendiculaire : le tissu part dans le vent
+              pos[o] = A[0]; pos[o + 1] = A[1]; pos[o + 2] = A[2]; pos[o + 3] = B[0]; pos[o + 4] = B[1]; pos[o + 5] = B[2];
+              pos[o + 6] = (A[0] + B[0]) / 2 + nx * vent; pos[o + 7] = (A[1] + B[1]) / 2 - 0.75 + 0.06 * bat; pos[o + 8] = (A[2] + B[2]) / 2 + nz * vent;
+            }
+          });
+          g.attributes.position.needsUpdate = true;
+        } });
+      }
+      // des flocons doux qui tombent sur le plateau, un seul nuage de points
+      const NFL = 130, W = 64, HT = 24, pos = new Float32Array(NFL * 3), ph = new Float32Array(NFL * 3), hS0 = haut(S.x, S.z);
+      for (let i = 0; i < NFL; i++) { ph[i * 3] = alea(); ph[i * 3 + 1] = alea(); ph[i * 3 + 2] = alea(); }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const m = new THREE.PointsMaterial({ color: 0xffffff, size: 0.28, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false });
+      const pts = new THREE.Points(g, m); pts.name = "decor-boreal-flocons"; pts.frustumCulled = false; pts.visible = false; pts.userData.decorBoreal = true;
+      scene.add(pts); geos.push(g); mats.push(m); flo = pts;
+      vivants.push({ obj: pts, proche: 130, maj(dt, t) {
+        for (let i = 0; i < NFL; i++) {
+          const y = ((ph[i * 3 + 1] - t * (0.035 + ph[i * 3 + 2] * 0.03)) % 1 + 1) % 1;   // chute lente, qui reboucle
+          pos[i * 3] = S.x + (ph[i * 3] - 0.5) * W + Math.sin(t * 0.6 + i) * 0.8 + t * 0 ;
+          pos[i * 3 + 2] = S.z + (((ph[i * 3 + 2] * 7.3 + i * 0.37) % 1) - 0.5) * W + Math.cos(t * 0.5 + i * 1.3) * 0.8;
+          pos[i * 3 + 1] = hS0 + 0.5 + y * HT;
+        }
+        g.attributes.position.needsUpdate = true;
+      } });
+    }
+    // branchement sur monde.maj / monde.dispose (decor.js ne garde pas de poignée) : on enveloppe, rien d'autre ne change
+    if (vivants.length) {
+      const majAvant = monde.maj, disposeAvant = monde.dispose;
+      monde.maj = function (dt, t) {
+        if (majAvant) majAvant.apply(monde, arguments);
+        const cam = camPos(); let tt = t;
+        if (!isFinite(tt)) tt = (typeof performance !== "undefined" ? performance.now() : 0) / 1000;
+        for (const v of vivants) {
+          if (v.proche) { const ok = !!cam && Math.hypot(cam.x - S.x, cam.z - S.z) < v.proche; if (v.obj.visible !== ok) v.obj.visible = ok; if (!ok) continue; }
+          v.maj(dt || 0.016, tt, cam);
+        }
+      };
+      monde.dispose = function () {
+        for (const v of vivants) { if (v.obj.parent) v.obj.parent.remove(v.obj); }
+        for (const me of meshes) { if (me.parent) me.parent.remove(me); me.geometry.dispose(); }
+        for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); matiere.dispose();
+        vivants.length = 0; monde.maj = majAvant;
+        if (disposeAvant) disposeAvant.apply(monde, arguments);
+      };
+    }
     const stats = { pontons: lieuxPontons, meshes: meshes.length, triangles: tris, obstacles: obstacles.length, total, ms: (typeof performance !== "undefined") ? Math.round(performance.now() - t0) : 0 };
-    window.DECOR_BOREAL = { stats, meshes };
+    window.DECOR_BOREAL = { stats, meshes, vivants: { aurores: aur, fanions: fan, flocons: flo } };
     return stats;
   };
 })();
