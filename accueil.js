@@ -19,7 +19,7 @@
   // Codeur 418 : mise en scène : les trois créatures de départ en triangle au centre, face à la caméra ; décalages x, z autour de CIBLE
   var BETES = [["Ondrel", -1.7, 0.7, 0, "joie"], ["Tisonnet", 0.1, -0.9, 0, "joie"], ["Pousselin", 1.9, 0.6, 0, "joie"], ["Doralion", -6.2, 4.2, 2.6, "repos"], ["Castorin", 3.6, 5.2, 2.4, "marche"]];
   // la caméra tourne lentement autour du trio : distance, hauteur, demi-arc (radians), vitesse ; décalage du trio à l'écran (fractions de demi-écran)
-  var VUE = { dist: 7.4, haut: 2.2, arc: 0.4, vit: 0.09, bureau: { dx: 0.36, dy: 0.04 }, portrait: { dx: 0, dy: 0.3, k: 1.4 }, carre: { dx: 0, dy: 0.12 }, t: 0 };
+  var VUE = { dist: 7.4, haut: 2.2, arc: 0.4, vit: 0.09, bureau: { dx: 0.36, dy: 0.04 }, portrait: { dx: 0, dy: 0.3, k: 1.4 }, carre: { dx: 0, dy: 0.12 }, bas: { dy: 0.08, plus: 0, k: 0.85 }, t: 0 };
   window.accueilVue = VUE;   // réglage pour les essais
   var GEANT = ["Colossium", -16, 64];   // nom, décalage x, décalage z par rapport à CIBLE (loin, dans la brume)
   // Codeur 296 : Colossium plus près, plus grand et bien visible au-dessus des arbres ; téléphone en hauteur : au centre (sinon il sort du cadre) : [décalage x, décalage z, hauteur en mètres]
@@ -71,7 +71,23 @@
       "html.ts-1 #acc_page{zoom:1.2}html.ts-2 #acc_page{zoom:1.4}" +
       "@media (min-width:900px) and (min-aspect-ratio:4/3){#accueil{background:linear-gradient(to right,rgba(10,20,10,.72) 0%,rgba(10,20,10,.35) 38%,rgba(10,20,10,0) 62%),linear-gradient(to bottom,rgba(10,20,10,.35) 0%,rgba(10,20,10,0) 30%)}" +
       "#acc_page{align-items:flex-start;padding-left:6vw}#acc_page>div:first-child{max-width:min(520px,50vw)}#acc_titre,#acc_sous{text-align:left}}" +
-      "@media (max-height:520px){#acc_titre{font-size:40px;-webkit-text-stroke-width:5px}#acc_page{gap:8px;padding:10px 16px}}";
+      "@media (max-height:520px){#acc_titre{font-size:40px;-webkit-text-stroke-width:5px}#acc_page{gap:8px;padding:10px 16px}}" +
+      // Codeur 423 : paysage bas (téléphone couché) : logo petit en haut à gauche, boutons en grille de 2 colonnes à gauche (sous le logo), trio 3D à droite ; le sélecteur de langue reste en haut à droite
+      "@media (max-height:520px) and (min-aspect-ratio:1/1){" +
+      "#accueil{background:linear-gradient(to right,rgba(10,20,10,.74) 0%,rgba(10,20,10,.5) 46%,rgba(10,20,10,0) 64%)}" +
+      "#acc_page{align-items:flex-start;justify-content:center;gap:8px;padding:14px 12px 10px max(12px,3vw)}" +
+      "#acc_page>div:first-child,#acc_bas{width:min(380px,50vw);max-width:none}#acc_titre,#acc_sous{text-align:left}" +
+      "#acc_titre{font-size:42px;line-height:1.1;-webkit-text-stroke-width:4px;animation-name:acc_rebond,acc_reflet;filter:drop-shadow(0 3px 0 #4a210c) drop-shadow(0 5px 8px rgba(0,0,0,.45))}" +
+      "#acc_sous{margin:4px 0 0;padding:3px 10px;font-size:12px;border-width:1px}" +
+      "#acc_boite{display:grid;grid-template-columns:1fr 1fr;gap:6px}" +
+      ".acc_bt{min-height:42px;font-size:15px;line-height:1.15;padding:5px 8px;border-radius:11px;box-shadow:0 3px 0 rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.3)}.acc_bt small{font-size:11px;margin-top:1px}.acc_bt:not(.acc_v) small{display:none}" +
+      ".acc_bt.acc_v{grid-column:1/-1;font-size:19px;min-height:52px;padding:4px 8px}.acc_bt.acc_v small{font-size:12px}" +
+      "#acc_conf,#acc_abimee{grid-column:1/-1}#acc_conf{padding:8px 10px;font-size:14px}#acc_conf p{margin:0 0 6px}.acc_rang .acc_bt{min-height:40px;font-size:14px}#acc_abimee{font-size:13px;margin:0 0 4px}" +
+      "#acc_pied,#acc_savais{display:none}" +
+      "#acc_langue{top:max(6px,env(safe-area-inset-top))}" +
+      // le bandeau du défi d'un ami (defi-ami.js, non modifié) : en bas à droite, sous le trio, au lieu de couvrir le haut et le sélecteur de langue ; seulement tant que l'accueil est là (classe acc-on)
+      "html.acc-on #da-bandeau{left:auto;right:10px;top:auto;bottom:8px;transform:none;max-width:min(330px,calc(100vw - 440px));font-size:13px;padding:6px 12px;border-width:2px;border-radius:12px}" +
+      "}";
     document.head.appendChild(s);
   }
 
@@ -174,17 +190,19 @@
   function faceCamera(x, z) { return Math.atan2(cp.x - x, cp.z - z); }   // la créature se tourne vers l'objectif
   function posCamera(tt) {
     // un lent va-et-vient en arc autour du trio (fixe en qualité Basse), avec un petit balancement de hauteur
-    var th = A.fixe ? 0 : Math.sin(tt * VUE.vit) * VUE.arc, d = VUE.dist * (window.innerHeight > window.innerWidth * 1.1 ? VUE.portrait.k : 1);
+    var th = A.fixe ? 0 : Math.sin(tt * VUE.vit) * VUE.arc, d = VUE.dist * (window.innerHeight > window.innerWidth * 1.1 ? VUE.portrait.k : (window.innerHeight <= 520 && window.innerWidth > window.innerHeight ? VUE.bas.k : 1));
     cp.x = CIBLE.x + Math.sin(th) * d; cp.z = CIBLE.z - Math.cos(th) * d;
     cp.y = monde.hauteurSol(cp.x, cp.z) + VUE.haut + (A.fixe ? 0 : Math.sin(tt * 0.05) * 0.2);
   }
+  // Codeur 423 : paysage bas (téléphone couché, hauteur <= 520) : colonne de boutons à gauche (largeur min(380px, 50vw) + marge max(12px, 3vw), voir css()), trio centré dans le reste
+  function basMode(w) { var col = Math.max(12, w * 0.03) + Math.min(380, w * 0.5); return { dx: Math.min(0.62, col / w + VUE.bas.plus), dy: VUE.bas.dy }; }
   window.accueilMajCamera = function (dt, t) {
     if (!A.visible) return false;
     var tt = t - A.t0 + VUE.t;
     posCamera(tt);
     camera.position.set(cp.x, cp.y, cp.z);
     // le trio est décalé à l'écran : à droite sur un grand écran (le texte est à gauche), en haut sur un portrait (les boutons sont en bas)
-    var w = window.innerWidth, h = window.innerHeight, asp = w / h, mode = h > w * 1.1 ? VUE.portrait : (w >= 900 && asp > 1.3 ? VUE.bureau : VUE.carre);
+    var w = window.innerWidth, h = window.innerHeight, asp = w / h, mode = h > w * 1.1 ? VUE.portrait : (h <= 520 && w > h ? basMode(w) : (w >= 900 && asp > 1.3 ? VUE.bureau : VUE.carre));
     var dx = CIBLE.x - cp.x, dz = CIBLE.z - cp.z, L = Math.hypot(dx, dz) || 1, fx = dx / L, fz = dz / L;
     var demiH = Math.tan(27.5 * Math.PI / 180) * L, demiL = demiH * asp, sh = mode.dx * demiL, sv = mode.dy * demiH;
     camera.lookAt(CIBLE.x + fz * sh, monde.hauteurSol(CIBLE.x, CIBLE.z) + 0.55 - sv, CIBLE.z - fx * sh);
@@ -307,6 +325,11 @@
       window.addEventListener("keydown", touche, true);
     }
     e.classList.remove("cache");
+    if (!e.__accOn && typeof MutationObserver === "function") {   // Codeur 423 : html.acc-on = l'accueil est affiché (sert au bandeau du défi en paysage bas)
+      e.__accOn = true;
+      var maj = function () { document.documentElement.classList.toggle("acc-on", A.visible && !e.classList.contains("cache")); };
+      new MutationObserver(maj).observe(e, { attributes: true, attributeFilter: ["class"] }); maj();
+    }
     partie = null;                  // rien n'est sauvegardé tant qu'on est sur l'accueil
     poserScene();
     dessiner();
