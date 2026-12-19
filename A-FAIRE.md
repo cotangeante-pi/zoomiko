@@ -542,3 +542,10 @@ Total estimé : environ 30 h ; avec des Codeurs qui tournent 24 h/24, environ 1,
 - [ ] Refaire les modèles des créatures phares (premières créatures, Majestueux, Colossium) : visage, expression, silhouette à elles.
 - [ ] Effets des attaques ultimes plus spectaculaires.
 - [ ] Essai sur un vrai téléphone et Safari (propriétaire).
+
+## Décision du propriétaire 18/12 : TROIS MONDES (« je m'ennuie, j'ai tout gagné »)
+- Monde 1 = le monde actuel ; puis monde 2 ; puis monde 3 ; après le monde 3, le but final est de CAPTURER Colossium.
+- Chaque monde : son paysage (idée : monde 2 îles et volcans, monde 3 montagnes glacées et aurores), ses villages, ses créatures sauvages plus fortes, ses médailles et son Tournoi.
+- Passage : après avoir gagné le Tournoi du monde, un bateau (ou portail) mène au monde suivant ; on peut toujours revenir dans les anciens mondes.
+- Colossaux : un gardien par monde. Rivetin à la fin du monde 1, Engrenot à la fin du monde 2, Titanor à la fin du monde 3. Titanor n'évolue plus : Colossium ne s'obtient QU'en le capturant après le monde 3 (fin du jeu). La récompense de fidélité (boussole colossale) est à revoir pour rester cohérente.
+- [ ] Étape 0 : étude et plan (CONCEPTION-MONDES.md)

@@ -14,7 +14,9 @@
   var CONSEILS = [
     // id, quand (fonction), texte (fonction) ; l'ordre sert de priorité
     { id: "bouger", ou: "pre", quand: function (c) { return c.tPre > 2; }, texte: function () {
+      if (tactile() && window.LANGUE && LANGUE.en && LANGUE.en()) return "To move, put your finger on the big circle at the bottom left and slide. To turn the view, slide your finger on the right part of the screen.";   // Codeur 378 : le modèle « {d} à {h} » avalait la phrase
       return tactile() ? "Pour avancer, pose le doigt sur le grand rond en bas à gauche et glisse. Pour tourner la vue, glisse le doigt sur la partie droite de l'écran."
+        : (window.LANGUE && LANGUE.en && LANGUE.en()) ? "To move, use " + TOUCHES.deplacement().replace("Z Q S D", "W A S D") + (TOUCHES.fleches() ? " or the arrow keys" : "") + ". To turn the view, move the mouse. Hold " + TOUCHES.k("courir").replace("Maj", "Shift") + " to run."   // Codeur 378 : phrase entière en anglais
         : "Pour avancer, utilise " + TOUCHES.deplacement() + (TOUCHES.fleches() ? " ou les flèches" : "") + ". Pour tourner la vue, bouge la souris. Maintiens " + TOUCHES.k("courir") + " pour courir."; } },
     { id: "balade", ou: "pre", quand: function (c) { return c.balade && c.tPre > 2; }, texte: function () {
       return "Tu es en balade tranquille : il n'y a aucun combat. Observe les créatures, prends des photos, cueille des fruits et aide les habitants. Tu peux changer de mode dans le menu, Réglages."; } },

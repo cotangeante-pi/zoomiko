@@ -342,10 +342,11 @@ const NOMS_OBJETS = { soinPetit: ["petit soin", "petits soins"], soinGrand: ["gr
 // parts = {pieces, paniers, objets{}, meubles[]} -> liste de textes
 function h_formater(parts) {
   const out = [];
-  if (parts.pieces) out.push(`${parts.pieces} pièces`);
-  if (parts.paniers) out.push(`${parts.paniers} ${parts.paniers > 1 ? "paniers" : "panier"}`);
-  for (const k in parts.objets) out.push(`${parts.objets[k]} ${NOMS_OBJETS[k] ? NOMS_OBJETS[k][parts.objets[k] > 1 ? 1 : 0] : k}`);
-  for (const m of parts.meubles) out.push(`un meuble (${m})`);
+  // Codeur 375 : chaque morceau passe par tr() (langue.js) pour que la liste « 50 pièces, 3 paniers… » soit traduite en anglais ; en français rien ne change
+  if (parts.pieces) out.push(tr("{n#} pièces", { n: parts.pieces }));
+  if (parts.paniers) out.push(tr(`${parts.paniers} ${parts.paniers > 1 ? "paniers" : "panier"}`));
+  for (const k in parts.objets) out.push(tr(`${parts.objets[k]} ${NOMS_OBJETS[k] ? NOMS_OBJETS[k][parts.objets[k] > 1 ? 1 : 0] : k}`));
+  for (const m of parts.meubles) out.push(tr("un meuble ({x})", { x: m }));
   return out;
 }
 function h_ajouterParts(a, b) {
@@ -639,10 +640,10 @@ function ouvrirObjectifs() {
     b.insertAdjacentHTML("beforeend", `<h3>Quête de ${CHERCHEUSE} : ${h_html(q.titre)}</h3><div class="h-msg">${h_html(q.obj)}</div>
       <div>${Math.min(a, t)} / ${t}</div><div class="h-barre"><div style="width:${pc}%"></div></div>`);
     const rec = q.recompense || {}, bits = [];
-    if (rec.pieces) bits.push(rec.pieces + " pièces");
-    if (rec.paniers) bits.push(rec.paniers + " paniers");
-    if (rec.objets) bits.push("des soins");
-    if (rec.meuble) bits.push("un meuble (" + MEUBLE[rec.meuble].nom + ")");
+    if (rec.pieces) bits.push(tr("{n#} pièces", { n: rec.pieces }));   // Codeur 375 : tr() (langue.js)
+    if (rec.paniers) bits.push(tr(rec.paniers + " paniers"));
+    if (rec.objets) bits.push(tr("des soins"));
+    if (rec.meuble) bits.push(tr("un meuble ({x})", { x: MEUBLE[rec.meuble].nom }));
     if (bits.length) b.insertAdjacentHTML("beforeend", `<div class="h-sous">Récompense : ${bits.join(", ")}</div>`);
   } else {
     b.insertAdjacentHTML("beforeend", `<div class="h-msg">Toutes les quêtes sont finies. Tu peux jouer comme tu veux !</div>`);
@@ -689,14 +690,14 @@ function ouvrirMaison() {
     for (let x = 0; x <= SALLE.cols; x++) { g.beginPath(); g.moveTo(x * c, 0); g.lineTo(x * c, cv.height); g.stroke(); }
     for (let y = 0; y <= SALLE.lignes; y++) { g.beginPath(); g.moveTo(0, y * c); g.lineTo(cv.width, y * c); g.stroke(); }
     g.fillStyle = "#7a5a3a"; g.fillRect(3 * c, cv.height - 6, 2 * c, 6);
-    g.fillStyle = "#5a3f25"; g.font = "11px sans-serif"; g.textAlign = "center"; g.fillText("porte", 4 * c, cv.height - 9);
+    g.fillStyle = "#5a3f25"; g.font = "11px sans-serif"; g.textAlign = "center"; g.fillText(tr("porte"), 4 * c, cv.height - 9);
     for (const pl of m.places) {
       const M = MEUBLE[pl.id]; if (!M) continue;
       const d = h_dim(pl), x = pl.x * c + 3, y = pl.y * c + 3, w = d.w * c - 6, hh = d.h * c - 6;
       g.fillStyle = M.couleur; g.strokeStyle = sel === pl.id ? "#e2a010" : "rgba(0,0,0,.4)"; g.lineWidth = sel === pl.id ? 4 : 2;
       g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, hh, 8); else g.rect(x, y, w, hh); g.fill(); g.stroke();
       g.fillStyle = "#1f2a1f"; g.font = "12px sans-serif"; g.textAlign = "center";
-      const mots = M.nom.split(" "); mots.forEach((t, k) => g.fillText(t, x + w / 2, y + hh / 2 + 4 + (k - (mots.length - 1) / 2) * 13));
+      const mots = tr(M.nom).split(" "); mots.forEach((t, k) => g.fillText(t, x + w / 2, y + hh / 2 + 4 + (k - (mots.length - 1) / 2) * 13));
     }
   }
   function actualiserListe() {

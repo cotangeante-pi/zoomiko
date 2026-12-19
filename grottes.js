@@ -130,7 +130,7 @@ function g_dessinerEntree(g, scene, monde) {
   const ecr = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.6, 0.1), planche); ecr.position.set(2.6, 1.55, 3); gr.add(ecr);
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const k = c.getContext("2d");
   k.fillStyle = "#c89a5c"; k.fillRect(0, 0, 256, 96); k.fillStyle = "#3b2514"; k.font = "bold 24px sans-serif"; k.textAlign = "center";
-  k.fillText("GROTTE", 128, 38); k.font = "17px sans-serif"; k.fillText("prends ta lampe !", 128, 70);
+  k.fillText(tr("GROTTE"), 128, 38); k.font = "17px sans-serif"; k.fillText(tr("prends ta lampe !"), 128, 70);
   const tex = new THREE.CanvasTexture(c);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), new THREE.MeshBasicMaterial({ map: tex })); face.position.set(2.6, 1.55, 3.06); gr.add(face);
   scene.add(gr); g.entreeMesh = gr;

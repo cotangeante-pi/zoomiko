@@ -281,6 +281,7 @@ function murs(g, w, d, h, mur, toit, type) {
   mesh(BOITE(0.08, 0.7, 0.7), 0xbfe3f2, w / 2 + 0.03, h * 0.6, 0, g);
 }
 function creerTexteSprite(texte, fond, fg, w = 256, h = 64) {
+  texte = tr(texte);   // Codeur 375 : langue.js (en français : le même texte)
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d");
   x.fillStyle = fond; x.fillRect(0, 0, w, h);

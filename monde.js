@@ -639,12 +639,12 @@ function construireMonde(scene) {
     g.fillStyle = "#b08246"; for (let y = 24; y < 192; y += 40) g.fillRect(0, y, 512, 3);
     g.strokeStyle = "#5e3f1f"; g.lineWidth = 12; g.strokeRect(6, 6, 500, 180);
     g.fillStyle = "#3b2512"; g.textAlign = "center";
-    let nom = zn.nom.charAt(0).toUpperCase() + zn.nom.slice(1), taille = 64;
+    let nom = tr(zn.nom); nom = nom.charAt(0).toUpperCase() + nom.slice(1); let taille = 64;   // Codeur 375 : tr() (langue.js)
     g.font = "bold " + taille + "px sans-serif";
     while (g.measureText(nom).width > 460 && taille > 24) { taille -= 4; g.font = "bold " + taille + "px sans-serif"; }
     g.fillText(nom, 256, 92);
     g.font = "bold 34px sans-serif"; g.fillStyle = "#6b4520";
-    g.fillText(zn.element + " · niveaux " + zn.niveaux[0] + " à " + zn.niveaux[1], 256, 150);
+    g.fillText(tr("{e} · niveaux {a#} à {b#}", { e: zn.element, a: zn.niveaux[0], b: zn.niveaux[1] }), 256, 150);
     const tex = new THREE.CanvasTexture(cv);
     if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;

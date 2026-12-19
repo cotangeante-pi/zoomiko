@@ -163,12 +163,14 @@
     let info = esc(T("L'équipe de ton ami : {liste}.", { liste }));
     if (eq.reduit) info += " " + esc(T("Pour que le défi reste équitable, ses créatures sont ramenées au niveau {n#} au plus (ton niveau moyen + 3).", { n: eq.plafond }));
     info += " " + esc(T("Si tu gagnes, tu reçois {n#} pièces (une fois par équipe et par jour). Si tu perds, tu ne perds rien.", { n: PIECES }));
-    fermer(true);
+    const pause = !!(fen && etatAvant !== null);
+    try { if (pause && etat === "village") etat = etatAvant; } catch (e) { /* rien */ }   // le match part de l'état normal du jeu (pas de l'état « fenêtre »)
     let ok = false;
     try {
       ok = lancerArene({ origine: "monde", adverses, titre: T("Défi d'un ami"), infoAvant: info, sansChoix: true, iaNiveau: 1, defiAmi: { code: dec.code, cle: cleEquipe(dec.equipe) } });
     } catch (e) { console.error(e); ok = false; }
-    if (!ok) return { ok: false, erreur: "arene", texte: T("L'arène n'est pas prête : réessaie dans un instant.") };
+    if (!ok) { try { if (pause) etat = "village"; } catch (e) { /* rien */ } return { ok: false, erreur: "arene", texte: T("L'arène n'est pas prête : réessaie dans un instant.") }; }
+    if (fen) { fen.remove(); fen = null; etatAvant = null; retourFn = null; }
     return { ok: true, equipe: eq.equipe, plafond: eq.plafond, reduit: eq.reduit };
   }
 
@@ -188,6 +190,7 @@
       ".da-bt{min-height:46px;padding:6px 16px;font:700 16px system-ui,sans-serif;border:0;border-radius:10px;background:#e8dfc8;color:#2a2a2a;cursor:pointer}.da-bt.v{background:#3f9a3a;color:#fff}.da-bt:disabled{opacity:.5;cursor:default}" +
       ".da-msg{min-height:20px;margin:4px 0;font-size:14px;font-weight:700}.da-msg.mal{color:#b3261e}.da-msg.bien{color:#2f7a2b}" +
       ".da-bas{display:flex;justify-content:flex-end;margin-top:8px}" +
+      "@media (max-width:440px){.da-in{font-size:16px;letter-spacing:0;padding:6px}.da-code{font-size:21px;letter-spacing:1px}}" +
       "@media (max-height:520px){.da-boite{padding:8px 14px 10px}.da-boite h2{font-size:18px}.da-boite h3{margin:6px 0 2px;font-size:14px}.da-txt{font-size:12px;margin:1px 0 3px}.da-code{font-size:19px;padding:5px 4px;margin:3px 0}.da-bt,.da-in{min-height:40px}.da-in{font-size:17px}.da-msg{margin:2px 0;font-size:13px;min-height:16px}.da-bas{margin-top:4px}}";
     document.head.appendChild(s);
   }

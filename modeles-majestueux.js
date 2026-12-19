@@ -1102,11 +1102,6 @@ FORMES.robot = (o, grand, st) => {
       const m = _m(GB(), c, true); m.material = matAcier(c); m.scale.set(w * K, h * K, d * K); m.position.set(x * K, y * K, z * K); m.rotation.set(rx, ry, rz); p.add(m); return m;
     };
     const brd = (p, x, y, z, w, d, rz = 0) => bxx(p, GO, x, y, z, w, 0.055, d, 0, 0, rz);
-    // Codeur 373 : cylindre d'acier (membre rond) et liseré d'or en anneau ovale (à plat), pour arrondir Colossium
-    const cyl = (p, r1, r2, h, c, x, y, z) => { const m = tube(p, r1 * K, r2 * K, h * K, c, x * K, y * K, z * K, 0, 0, 0); m.material = matAcier(c); return m; };
-    const ova = (p, rx, rz, ep, x, y, z) => { const m = anneau(p, 1 * K, ep * K, GO, x * K, y * K, z * K, 0, 0, true); m.scale.set(rx, rz, 1); return m; };
-    // Codeur 369 : une pièce arrondie (ellipsoïde) en acier brillant, à l'échelle K
-    const sph = (p, r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = boule(p, r * K, c, x * K, y * K, z * K, sx, sy, sz); m.material = matAcier(c); return m; };
     // un arc électrique ANIMÉ : une ligne brisée bleu-blanc qui change à chaque instant (robotMaj redessine les segments)
     const ARCS = [], PIST = [], SPK = [];
     const arc = (p, a, b, seed, amp, n = 4, ep = 0.028) => {
@@ -1249,30 +1244,33 @@ FORMES.robot = (o, grand, st) => {
       { const o = boule(g, 1.45 * K, 0x0b1018, 0, 0.012 * K, 0.1 * K, 1, 0.004, 0.8); o.material = matVoile(0x0b1018, 0.4, 0); o.userData.fixe = true; o.castShadow = false; o.receiveShadow = false; }
       for (const sx of [-1, 1]) {                                                                // les jambes : piliers larges, genoux d'or, ailerons
         const P = G(g, "patteAr" + cote(sx)), x = sx * 0.8;
-        sph(P, 1, DK3, x, 1.6, 0, 0.46, 0.2, 0.42);                                          // la hanche : un galet
-        ova(P, 0.4, 0.38, 0.03, x, 1.74, 0);
-        cyl(P, 0.43, 0.4, 0.62, DK, x, 1.28, 0.03);                                          // la cuisse : un pilier rond
-        sph(P, 1, DK2, x, 1.28, 0.36, 0.2, 0.22, 0.1);
-        sph(P, 1, GO, x, 0.92, 0.2, 0.32, 0.12, 0.28);                                       // le genou d'or, bombé
-        cyl(P, 0.38, 0.42, 0.74, DK, x, 0.5, 0.04);                                          // le mollet : un pilier rond
-        sph(P, 1, DK3, x, 0.15, 0.22, 0.52, 0.15, 0.56);                                     // le pied : une grosse pantoufle ronde
-        sph(P, 1, GO, x, 0.12, 0.74, 0.3, 0.08, 0.08);
+        bxx(P, DK3, x, 1.6, 0, 0.9, 0.34, 0.8);
+        brd(P, x, 1.78, 0, 0.78, 0.76);
+        bxx(P, DK, x, 1.28, 0.03, 0.82, 0.6, 0.82);
+        bxx(P, DK2, x, 1.28, 0.4, 0.5, 0.5, 0.06);
+        bxx(P, GO, x, 0.92, 0.24, 0.6, 0.13, 0.44);
+        bxx(P, DK, x, 0.5, 0.04, 0.74, 0.72, 0.76);
+        for (const d of [-1, 1]) bxx(P, DK2, x + d * 0.35, 0.52, 0.05, 0.1, 0.56, 0.5, 0, 0, d * 0.15);
+        bxx(P, DK3, x, 0.09, 0.2, 1.05, 0.2, 1.14);
+        bxx(P, GO, x, 0.1, 0.8, 0.72, 0.14, 0.1);
         sa(P, 0.32, 0.03, EL2, x, 1.28, 0.0, 0, 0, true);
         sa(P, 0.3, 0.03, EL, x, 0.3, 0.04, 0, 0, true);
         sa(P, 0.3, 0.03, EL2, x, 0.7, 0.04, 0, 0, true);
         piv["patteAr" + cote(sx)] = [x * K, 1.6 * K, 0];
       }
       // le tronc : bassin, taille, côtes dorées, torse énorme, ligne d'épaules, plaque de poitrail, chevrons
-      sph(g, 1, DK3, 0, 1.18, 0, 0.98, 0.22, 0.44); ova(g, 0.9, 0.4, 0.03, 0, 1.3, 0);      // Codeur 373 : le bassin, un galet rond
-      sph(g, 1, DK2, 0, 1.6, 0, 0.5, 0.34, 0.36);                                              // la taille : ronde
-      for (let d = 0; d < 3; d++) bxx(g, GO, 0, 1.44 + 0.16 * d, 0.33, 0.7 - 0.08 * d, 0.05, 0.05);
-      sph(g, 1, DK, 0, 2.3, 0.02, 1.5, 0.78, 0.5);                                              // le torse : un gros ventre de ballon d'acier
-      sph(g, 1, DK2, 0, 2.95, 0.04, 1.5, 0.2, 0.5);                                              // l'encolure d'épaules, arrondie
-      ova(g, 1.46, 0.46, 0.035, 0, 3.12, 0.04);
-      sph(g, 1, GO, 0, 2.25, 0.5, 0.95, 0.6, 0.12); sph(g, 1, DK2, 0, 2.25, 0.54, 0.88, 0.54, 0.1);   // la plaque ronde du poitrail
+      bxx(g, DK3, 0, 1.18, 0, 1.9, 0.28, 0.78); brd(g, 0, 1.34, 0, 1.92, 0.82);
+      bxx(g, DK2, 0, 1.6, 0, 0.96, 0.52, 0.64);
+      for (let d = 0; d < 3; d++) bxx(g, GO, 0, 1.44 + 0.16 * d, 0.33, 0.74 - 0.08 * d, 0.05, 0.05);
+      bxx(g, DK, 0, 2.3, 0.04, 3.0, 1.4, 1.15);
+      bxx(g, DK2, 0, 3.0, 0.05, 3.1, 0.34, 1.1); brd(g, 0, 3.2, 0.05, 3.12, 1.12);
+      bxx(g, DK3, 0, 2.7, 0.52, 1.8, 0.5, 0.12, -0.25);
+      bxx(g, GO, 0, 2.25, 0.58, 2.1, 1.2, 0.06); bxx(g, DK2, 0, 2.25, 0.61, 2.0, 1.1, 0.06);
+      for (const sx of [-1, 1]) { bxx(g, GO, sx * 1.3, 2.3, 0.56, 0.1, 1.25, 0.1); bxx(g, DK3, sx * 1.25, 2.3, 0.2, 0.08, 1.2, 0.8); }
       su(g, 0.26, EL2, 0, 2.25, 0.7, 1, 1, 0.5, 1);
       sa(g, 0.4, 0.045, EL, 0, 2.25, 0.7, 0, 0, true).rotation.set(0, 0, 0);
       sa(g, 0.56, 0.028, EL2, 0, 2.25, 0.68, 0, 0, true).rotation.set(0, 0, 0);
+      for (let d = 0; d < 3; d++) { bxx(g, GO, 0, 1.72 - 0.17 * d, 0.5, 1.3 - 0.34 * d, 0.08, 0.07); bxx(g, DK2, 0, 1.72 - 0.17 * d, 0.53, 1.2 - 0.34 * d, 0.1, 0.07); }
       // le dos : sac d'acier, deux grosses turbines qui luisent, jets, tuyaux et vapeur
       bxx(g, DK2, 0, 2.4, -0.66, 1.5, 1.1, 0.34); brd(g, 0, 2.97, -0.66, 1.52, 0.36);
       g.userData.robotTourne = [];
@@ -1292,51 +1290,28 @@ FORMES.robot = (o, grand, st) => {
       // les bras : épaulières en trois étages bordés d'or, pic doré, bobines, bras, coude d'or, avant-bras cerclé, poing lourd + arcs
       for (const sx of [-1, 1]) {
         const A = G(g, "patteAv" + cote(sx));
-        // Codeur 369 : épaulières en dômes arrondis (trois étages), liseré d'or en anneau (avant : trois boîtes empilées)
-        sph(A, 0.74, DK, sx * 1.7, 3.0, 0.04, 1.0, 0.62, 0.85).rotation.z = sx * -0.25;
-        sph(A, 0.6, DK2, sx * 2.05, 2.56, 0.04, 1.0, 0.62, 0.9).rotation.z = sx * -0.2;
-        sph(A, 0.5, DK, sx * 2.3, 2.14, 0.04, 1.0, 0.62, 0.95).rotation.z = sx * -0.12;
-        sa(A, 0.6, 0.04, GO, sx * 1.62, 3.0, 0.04, Math.PI / 2, sx * -0.25, false);
-        sa(A, 0.5, 0.035, GO, sx * 1.97, 2.6, 0.04, Math.PI / 2, sx * -0.2, false);
+        bxx(A, DK, sx * 1.7, 3.0, 0.04, 1.35, 0.56, 1.14, 0, 0, sx * -0.25); brd(A, sx * 1.7, 3.3, 0.04, 1.38, 1.18, sx * -0.25);
+        bxx(A, DK2, sx * 2.05, 2.56, 0.04, 1.1, 0.44, 1.04, 0, 0, sx * -0.2); brd(A, sx * 2.05, 2.79, 0.04, 1.12, 1.08, sx * -0.2);
+        bxx(A, DK, sx * 2.3, 2.14, 0.04, 0.9, 0.38, 0.94, 0, 0, sx * -0.12); brd(A, sx * 2.3, 2.34, 0.04, 0.92, 0.98, sx * -0.12);
         bxx(A, GO, sx * 1.65, 3.42, 0.04, 0.5, 0.12, 0.62, 0, 0, sx * -0.25);
         pointe(A, 0.17 * K, 0.8 * K, GO, sx * 1.6 * K, 3.5 * K, 0.04 * K, 0, sx * -0.2, 0, 5);
         for (let d = 0; d < 4; d++) sa(A, 0.17 + 0.02 * d, 0.03, EL2, sx * (1.5 + 0.04 * d), 3.34 + 0.1 * d, 0.04, 0, 0, true);
-        st2(A, 0.33, 0.29, 0.95, DK2, sx * 2.15, 1.85, 0.06, 0, 0);                                  // l'avant-bras : un gros cylindre
+        bxx(A, DK2, sx * 2.15, 1.85, 0.06, 0.6, 0.9, 0.62);
         sb(A, 0.3, GO, sx * 2.15, 1.34, 0.08);
-        sph(A, 0.5, DK, sx * 2.17, 0.98, 0.14, 1.0, 0.9, 1.0);                                       // le poignet rond
+        bxx(A, DK, sx * 2.17, 0.98, 0.14, 0.8, 0.8, 0.8);
         for (let d = 0; d < 3; d++) sa(A, 0.47, 0.03, d % 2 ? EL : EL2, sx * 2.17, 0.7 + 0.22 * d, 0.14, 0, 0, true);
         const fx = sx * 2.2, fy = 0.46, fz = 0.28;
-        sph(A, 1, DK2, fx, fy, fz, 0.58, 0.4, 0.54);                                              // Codeur 373 : le poing rond
-        sph(A, 1, GO, fx, fy + 0.3, fz + 0.2, 0.52, 0.07, 0.24);
-        for (let d = 0; d < 4; d++) su(A, 0.055, EL2, fx + (d - 1.5) * 0.2, fy - 0.12, fz + 0.5, 1, 1, 0.5, 1);
+        bxx(A, DK2, fx, fy, fz, 1.1, 0.7, 1.05);
+        bxx(A, GO, fx, fy + 0.3, fz + 0.22, 1.12, 0.12, 0.45);
+        for (let d = 0; d < 4; d++) su(A, 0.055, EL2, fx + (d - 1.5) * 0.2, fy - 0.12, fz + 0.47, 1, 1, 0.5, 1);
         sa(A, 0.66, 0.045, EL, fx, fy, fz, 0, 0, true);
         for (let d = 0; d < 5; d++) arc(A, [fx + sx * 0.1, fy + 0.15, fz + 0.1], [fx + sx * (0.42 + 0.08 * d), fy + 0.45 - 0.25 * d, fz + 0.3 + 0.1 * d], d + sx * 3 + 4, 0.1, 4, 0.05);
         piv["patteAv" + cote(sx)] = [sx * 1.7 * K, 2.9 * K, 0];
       }
       // la tête : casque biseauté, grande visière ; la couronne d'antennes qui crépite et le halo qui tourne
-      const T = G(g, "tete"), hy = 3.55, hz = 0.2, by = hy + 0.62;
+      const T = G(g, "tete"), hy = 3.55, hz = 0.2, by = hy + 0.4;
       bxx(T, DK3, 0, 3.2, 0.1, 0.64, 0.4, 0.58);
-      // Codeur 369 : un VRAI VISAGE doux : tête ronde d'acier, écran sombre ovale, gros yeux bleus lumineux (anneau clair, iris, pupille, deux reflets),
-      // paupières d'acier, petits sourcils dorés, sourire lumineux, joues orangées, oreilles-haut-parleurs dorées (pas de rouge, pas d'arme)
-      const F = new THREE.Group(); F.position.set(0, hy * K, (hz - 0.02) * K); F.scale.setScalar(1.4); T.add(F);   // la tête est agrandie de 40 % (un gros colosse a une grosse tête mignonne)
-      const FY = hy, FZ = hz - 0.02;
-      sph(F, 0.62, 0x7e90aa, 0, 0, 0, 1.0, 0.8, 0.98);
-      sph(F, 0.52, 0x16233a, 0, -0.02, 0.5, 1.0, 0.64, 0.36);                              // l'écran du visage
-      for (const sx of [-1, 1]) {
-        const ex = sx * 0.25, ey = 0.04, ez = 0.63;
-        su(F, 0.16, 0xeaf6ff, ex, ey, ez, 1, 1.08, 0.42, 0.6);                                       // le blanc de l'œil, doux
-        su(F, 0.115, EL2, ex, ey - 0.005, ez + 0.05, 1, 1.05, 0.4, 1);                                // l'iris bleu
-        sb(F, 0.058, 0x0a1830, ex, ey - 0.01, ez + 0.085, 1, 1.1, 0.4);                              // la pupille
-        su(F, 0.036, 0xffffff, ex + 0.05, ey + 0.065, ez + 0.1, 1, 1, 0.5, 1);                        // le gros reflet
-        su(F, 0.018, 0xffffff, ex - 0.045, ey - 0.055, ez + 0.1, 1, 1, 0.5, 1);                       // le petit reflet
-        sph(F, 0.17, 0x5a6a82, ex, ey + 0.16, ez - 0.02, 1.05, 0.2, 0.6).rotation.z = 0;          // la paupière du haut (fine : regard grand ouvert)
-        { const sb2 = sph(F, 0.15, GO, sx * 0.23, 0.38, ez - 0.1, 1.0, 0.16, 0.3); sb2.rotation.z = -sx * 0.02;            // Codeur 373 : le sourcil, arqué, bout intérieur levé (air tendre et fier)
-          const sb3 = sph(F, 0.1, GO, sx * 0.35, 0.355, ez - 0.1, 1.0, 0.16, 0.3); sb3.rotation.z = -sx * 0.32; }             // le sourcil doré, doux et un peu levé au bout
-        su(F, 0.055, 0xffa860, sx * 0.4, -0.13, ez - 0.1, 1, 0.7, 0.3, 0.5);                    // la joue qui rosit (orange doux)
-        st2(F, 0.1, 0.1, 0.12, GO, sx * 0.6, -0.02, 0, 0, Math.PI / 2);                // l'oreille : un petit haut-parleur doré
-        su(F, 0.055, EL, sx * 0.67, -0.02, 0, 0.4, 1, 1, 1);
-      }
-      for (let d = -2; d < 2; d++) { const q = x => [x * 0.075, -0.21 + 0.0042 * x * x * 2.2, 0.655]; sl(F, q(d), q(d + 1), 0.017, 0.017, 0xcfeeff, 5).material = matLueur(0xcfeeff, 0.9); }   // le sourire : un trait lumineux qui remonte aux coins
+      casque(T, hy, hz, 1.0, 0.66, 0.84, 1.15);
       bxx(T, GO, 0, by - 0.02, hz - 0.1, 1.06, 0.08, 0.9);
       const tops = [];
       for (let d = 0; d < 9; d++) {
@@ -1422,33 +1397,24 @@ FORMES.robot = (o, grand, st) => {
       const D1 = 0x4c5a6e, D2 = 0x36424f, D3 = 0x2a3442;
       if (s < 4) { const o = boule(g, tw * 2.1 * K, 0x0b1018, 0, 0.012 * K, 0.05 * K, 1, 0.004, 0.8); o.material = matVoile(0x0b1018, 0.4, 0); o.userData.fixe = true; o.castShadow = false; o.receiveShadow = false; }
       // sourcils lourds : deux plaques sombres bordées d'or, inclinées vers le centre (regard sérieux, déterminé) ; le dessous de la visière reste bleu clair
-      // (Codeur 369 : pas pour Colossium, qui a un visage doux avec de petits sourcils dorés, voir sa tête)
-      if (s < 4) for (const sx of [-1, 1]) {
+      for (const sx of [-1, 1]) {
         bxx(g, D3, sx * hw * 0.26, hy2 + hh2 * 0.3, hf + 0.03, hw * 0.52, hh2 * 0.24, 0.12 * Math.max(0.6, u), 0.0, 0, sx * -0.3);
         bxx(g, GO, sx * hw * 0.26, hy2 + hh2 * 0.43, hf + 0.04, hw * 0.5, 0.035 * Math.max(0.7, u), 0.13 * Math.max(0.6, u), 0, 0, sx * -0.3);
       }
       // épaulières géantes en deux étages (dessus + jupe), liserés d'or, rivets, bobine bleue : plus larges que le torse
       for (const sx of [-1, 1]) {
         const w1 = (0.5 + 0.1 * s) * u, ex = sx * (px + 0.35 * u);
-        if (s === 4) {   // Codeur 369 : Colossium : épaulières en gros dômes arrondis liserés d'or (avant : deux plaques plates)
-          sph(g, w1 * 0.5, D1, ex, py + 0.26 * u, 0.02, 1, 0.62, 0.95).rotation.z = sx * -0.12;
-          sa(g, w1 * 0.47, 0.05 * u, GO, ex, py + 0.3 * u, 0.02, Math.PI / 2, sx * -0.12, false);
-          sph(g, w1 * 0.42, D2, ex + sx * 0.18 * u, py - 0.02 * u, 0.02, 1, 0.6, 0.95).rotation.z = sx * -0.22;
-          sa(g, w1 * 0.4, 0.04 * u, GO, ex + sx * 0.18 * u, py + 0.02 * u, 0.02, Math.PI / 2, sx * -0.22, false);
-        } else {
         bxx(g, D1, ex, py + 0.3 * u, 0.02, w1, 0.26 * u, 0.85 * u, 0, 0, sx * -0.12);
         brd(g, ex, py + 0.43 * u, 0.02, w1 * 1.02, 0.89 * u, sx * -0.12);
         bxx(g, D2, ex + sx * 0.18 * u, py - 0.02 * u, 0.02, w1 * 0.85, 0.24 * u, 0.78 * u, 0, 0, sx * -0.22);
         brd(g, ex + sx * 0.18 * u, py + 0.1 * u, 0.02, w1 * 0.87, 0.82 * u, sx * -0.22);
-        }
-        if (s < 4) for (let d = 0; d < 3; d++) sb(g, 0.045 * u, GO2, ex + sx * (d - 1) * 0.0 + sx * 0.0, py + 0.46 * u, (d - 1) * 0.25 * u, 1, 0.6, 1);
+        for (let d = 0; d < 3; d++) sb(g, 0.045 * u, GO2, ex + sx * (d - 1) * 0.0 + sx * 0.0, py + 0.46 * u, (d - 1) * 0.25 * u, 1, 0.6, 1);
         for (let d = 0; d < 3; d++) sa(g, (0.13 + 0.025 * d) * u, 0.02 * u, d % 2 ? EL : EL2, ex, py + (0.55 + 0.08 * d) * u, 0.02, 0, 0, true);
         arc(g, [ex, py + 0.8 * u, 0.02], [ex + sx * 0.4 * u, py + 1.05 * u, 0.1], sx * 3 + 61, 0.1 * u, 4, 0.03);
       }
       arc(g, [-(px + 0.35 * u), py + 0.8 * u, 0.02], [px + 0.35 * u, py + 0.8 * u, 0.02], 66, 0.18 * u, 7, 0.03);
       // le gorgerin : plastron large derrière la tête, plus haut que le cou (la silhouette en « montagne »)
-      if (s < 4) { bxx(g, D3, 0, py + 0.05 * u, -0.38 * u, (px + 0.3 * u) * 1.7, 0.26 * u, 0.6 * u); brd(g, 0, py + 0.19 * u, -0.38 * u, (px + 0.3 * u) * 1.72, 0.64 * u); }
-      else { sph(g, 1, D3, 0, py + 0.05 * u, -0.38 * u, (px + 0.3 * u) * 0.85, 0.15 * u, 0.32 * u); }   // Codeur 373 : le gorgerin de Colossium, arrondi
+      bxx(g, D3, 0, py + 0.05 * u, -0.38 * u, (px + 0.3 * u) * 1.7, 0.26 * u, 0.6 * u); brd(g, 0, py + 0.19 * u, -0.38 * u, (px + 0.3 * u) * 1.72, 0.64 * u);
       // évents dorés et pistons sur le torse (de chaque côté du noyau) ; câbles gros comme des bras de la tête aux épaules
       for (const sx of [-1, 1]) {
         for (let d = 0; d < 3; d++) { bxx(g, GO, sx * tw * 0.8, ty + (0.18 - 0.16 * d) * u * 1.2, tf, tw * 0.3, 0.05 * u, 0.04); bxx(g, D3, sx * tw * 0.8, ty + (0.1 - 0.16 * d) * u * 1.2, tf, tw * 0.3, 0.07 * u, 0.04); }
@@ -1479,29 +1445,23 @@ FORMES.robot = (o, grand, st) => {
       }
       // la ceinture et les hanches blindées : jupes de plaques bordées d'or sur les cuisses (Engrenot, Titanor, Colossium)
       if (s >= 2) for (const sx of [-1, 1]) {
-        if (s < 4) {
         bxx(g, D1, sx * tw * 0.72, [0, 0.95, 1.15, 2.0][i], 0.02, tw * 0.75, 0.22 * u, 0.78 * u * 0.9, 0, 0, sx * 0.1);
         brd(g, sx * tw * 0.72, [0, 0.95, 1.15, 2.0][i] + 0.11 * u, 0.02, tw * 0.77, 0.8 * u * 0.9, sx * 0.1);
-        } else sph(g, 1, D1, sx * tw * 0.72, 2.0, 0.02, tw * 0.38, 0.14 * u, 0.4 * u * 0.9).rotation.z = sx * 0.1;   // Codeur 373 : la jupe de hanche, un dôme
       }
       // ===== Codeur 312 : FINITIONS : liserés lumineux, arêtes claires qui accrochent la lumière, joints de panneaux, rivets, étincelles =====
       {
         const AR = 0xc9d8ec, LIS = (x, y, z, w, h, d, rz = 0) => { const m = bxx(g, EL3, x, y, z, w, h, d, 0, 0, rz); m.material = PM(EL3, 0.9); m.castShadow = false; return m; };
         for (const sx of [-1, 1]) {
           const w1 = (0.5 + 0.1 * s) * u, ex = sx * (px + 0.35 * u);
-          if (s < 4) {
           LIS(ex, py + 0.3 * u, 0.02 + 0.43 * u, w1 * 0.84, 0.035 * u, 0.02, sx * -0.12);                 // liseré bleu sur la face de l'épaulière
           bxx(g, AR, ex, py + 0.44 * u, 0.02 + 0.42 * u, w1 * 1.0, 0.025 * u, 0.025 * u, 0, 0, sx * -0.12);   // arête claire en haut de l'épaulière
           for (let d = 0; d < 3; d++) sb(g, 0.04 * u, GO2, ex + sx * (d - 1) * 0.12 * u, py + 0.3 * u, 0.02 + 0.44 * u, 1, 1, 0.6);   // rivets dorés
-          }
-          if (s < 4) {   // Codeur 373 : Colossium n'a plus ces cadres rectangulaires (torse rond)
           LIS(sx * tw * 0.52, ty, tf + 0.02, 0.03 * u, 0.62 * u, 0.02);                                      // liserés verticaux de la poitrine
           for (let d = 0; d < 2; d++) bxx(g, D3, sx * tw * 0.8, ty + (0.3 - 0.6 * d) * u, tf + 0.005, tw * 0.5, 0.02 * u, 0.02);   // joints de panneaux
           bxx(g, AR, sx * tw * 0.8, ty + 0.46 * u, tf + 0.01, tw * 0.5, 0.02 * u, 0.02);                      // arête claire du haut du torse
-          }
           LIS(sx * hw * 0.62, hy2 - hh2 * 0.46, hf - 0.02, hw * 0.16, 0.03 * u, 0.02);                          // liserés sous la visière
         }
-        if (s < 4) LIS(0, ty - 0.52 * u, tf + 0.02, tw * 0.9, 0.025 * u, 0.02);                                         // ceinture lumineuse
+        LIS(0, ty - 0.52 * u, tf + 0.02, tw * 0.9, 0.025 * u, 0.02);                                         // ceinture lumineuse
         const org = [[-(px + 0.35 * u), py + 0.8 * u, 0.02], [px + 0.35 * u, py + 0.8 * u, 0.02], [-hw * 0.95, hy2 + 0.95 * u * (s >= 3 ? 1 : 0.3), -0.2], [hw * 0.95, hy2 + 0.95 * u * (s >= 3 ? 1 : 0.3), -0.2]];
         if (s === 4) org.push([0, hy2 + 1.25, 0.0], [0, ty + 0.9, -0.9]);
         org.forEach((o3, j) => {

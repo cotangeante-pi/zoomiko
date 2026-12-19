@@ -127,35 +127,35 @@
   function dans(z) {   // « village du pré|pré » -> « au village du pré » ou « dans le pré »
     if (!z) return "";
     var l = z.split("|");
-    if (l[0]) return " au " + l[0];
-    return l[1] && ZONE_DANS[l[1]] ? " " + ZONE_DANS[l[1]] : "";
+    if (l[0]) return " " + tr("au {x}", { x: l[0] });   // Codeur 375 : tr() (langue.js) ; en français rien ne change
+    return l[1] && ZONE_DANS[l[1]] ? " " + tr(ZONE_DANS[l[1]]) : "";
   }
-  function lieuCourt(z) { var l = (z || "").split("|"); return maj(l[0] || l[1] || ""); }
-  function pl(n, un, plu) { return n + " " + (n > 1 ? plu : un); }
+  function lieuCourt(z) { var l = (z || "").split("|"); return maj(tr(l[0] || l[1] || "")); }
+  function pl(n, un, plu) { return n + " " + tr(n > 1 ? plu : un); }
   var MODELE = {
-    capture: ["🧺", function (e) { return "Tu as capturé ta première créature" + (e.n ? " : " + e.n : "") + "."; }],
-    insigne: ["🏅", function (e) { return "Tu as gagné la médaille " + (e.n || "") + "."; }],
-    evolution: ["🌱", function (e) { return e.n2 ? e.n + " a évolué en " + e.n2 + " pour la première fois !" : "Une de tes créatures a évolué pour la première fois !"; }],
-    rare2: ["⭐", function (e) { return "Tu as attrapé ta première créature rare : " + (e.n || "") + "."; }],
-    couleur: ["🎨", function () { return "Tu as trouvé une créature d'une couleur rare."; }],
-    bebe: ["🥚", function () { return "Un bébé est né à l'enclos."; }],
-    surnom: ["💬", function () { return "Tu as donné un surnom à une créature."; }],
-    accessoire: ["🎀", function () { return "Tu as mis un accessoire à une créature."; }],
-    combat: ["⚔️", function () { return "Tu as gagné ton premier combat."; }],
-    observation: ["🔍", function () { return "Tu as lu ta première note d'observation dans le carnet."; }],
-    herbier: ["🌿", function (e) { return "Tu as ajouté ta première plante à ton herbier" + (e.n ? " : " + e.n : "") + "."; }],
-    panneau: ["🪧", function () { return "Tu as lu ton premier panneau nature."; }],
-    photo: ["📷", function () { return "Tu as pris ta première photo."; }],
-    photo5: ["🌟", function () { return "Une de tes photos a reçu 5 étoiles au concours photo !"; }],
-    defi: ["📅", function () { return "Tu as relevé ton premier défi du jour."; }],
-    mission: ["📜", function () { return "Tu as réussi ta première mission."; }],
-    habitant: ["🏡", function () { return "Tu as aidé un habitant pour la première fois."; }],
-    equipe6: ["👥", function () { return "Ton équipe a eu ses six créatures."; }],
-    niveau30: ["💪", function () { return "Une de tes créatures a atteint le niveau 30."; }],
-    vues50: ["📖", function () { return "Tu as vu 50 créatures différentes."; }],
-    vues100: ["📚", function () { return "Tu as vu 100 créatures différentes."; }],
-    ligue: ["🏆", function () { return "Tu as gagné le grand tournoi ! Bravo !"; }],
-    gardiens: ["🌿", function () { return "Tu protèges la nature ! Tu as fêté avec les Gardiens de la nature."; }]
+    capture: ["🧺", function (e) { return tr("Tu as capturé ta première créature") + (e.n ? " : " + e.n : "") + "."; }],
+    insigne: ["🏅", function (e) { return tr("Tu as gagné la médaille {x}.", { x: e.n || "" }); }],
+    evolution: ["🌱", function (e) { return e.n2 ? tr("{x} a évolué en {y} pour la première fois !", { x: e.n, y: e.n2 }) : tr("Une de tes créatures a évolué pour la première fois !"); }],
+    rare2: ["⭐", function (e) { return tr("Tu as attrapé ta première créature rare : ") + (e.n || "") + "."; }],
+    couleur: ["🎨", function () { return tr("Tu as trouvé une créature d'une couleur rare."); }],
+    bebe: ["🥚", function () { return tr("Un bébé est né à l'enclos."); }],
+    surnom: ["💬", function () { return tr("Tu as donné un surnom à une créature."); }],
+    accessoire: ["🎀", function () { return tr("Tu as mis un accessoire à une créature."); }],
+    combat: ["⚔️", function () { return tr("Tu as gagné ton premier combat."); }],
+    observation: ["🔍", function () { return tr("Tu as lu ta première note d'observation dans le carnet."); }],
+    herbier: ["🌿", function (e) { return tr("Tu as ajouté ta première plante à ton herbier") + (e.n ? " : " + e.n : "") + "."; }],
+    panneau: ["🪧", function () { return tr("Tu as lu ton premier panneau nature."); }],
+    photo: ["📷", function () { return tr("Tu as pris ta première photo."); }],
+    photo5: ["🌟", function () { return tr("Une de tes photos a reçu 5 étoiles au concours photo !"); }],
+    defi: ["📅", function () { return tr("Tu as relevé ton premier défi du jour."); }],
+    mission: ["📜", function () { return tr("Tu as réussi ta première mission."); }],
+    habitant: ["🏡", function () { return tr("Tu as aidé un habitant pour la première fois."); }],
+    equipe6: ["👥", function () { return tr("Ton équipe a eu ses six créatures."); }],
+    niveau30: ["💪", function () { return tr("Une de tes créatures a atteint le niveau 30."); }],
+    vues50: ["📖", function () { return tr("Tu as vu 50 créatures différentes."); }],
+    vues100: ["📚", function () { return tr("Tu as vu 100 créatures différentes."); }],
+    ligue: ["🏆", function () { return tr("Tu as gagné le grand tournoi ! Bravo !"); }],
+    gardiens: ["🌿", function () { return tr("Tu protèges la nature ! Tu as fêté avec les Gardiens de la nature."); }]
   };
   function phrase(e) {
     var ph, ic, lieuTxt = dans(e.z);
@@ -164,15 +164,15 @@
       if (e.ni) morceaux.push(pl(e.ni, "médaille", "médailles"));
       if (e.nc) morceaux.push(pl(e.nc, "espèce capturée", "espèces capturées"));
       if (e.nv) morceaux.push(pl(e.nv, "créature vue", "créatures vues"));
-      return { ic: "🗺️", tx: "Avant ce journal, ton aventure avait déjà commencé" + (morceaux.length ? " : " + morceaux.join(", ") : "") + ". Les prochaines premières fois seront notées ici.", sous: "" };
+      return { ic: "🗺️", tx: tr("Avant ce journal, ton aventure avait déjà commencé") + (morceaux.length ? " : " + morceaux.join(", ") : "") + ". " + tr("Les prochaines premières fois seront notées ici."), sous: "" };
     }
-    if (e.k.indexOf("el-") === 0) { ic = "🍃"; ph = "Tu as capturé ta première créature de type " + e.n2 + (e.n ? " : " + e.n : "") + "."; }
+    if (e.k.indexOf("el-") === 0) { ic = "🍃"; ph = tr("Tu as capturé ta première créature de type {x}", { x: e.n2 }) + (e.n ? " : " + e.n : "") + "."; }
     else if (MODELE[e.k]) { ic = MODELE[e.k][0]; ph = MODELE[e.k][1](e); }
     else return null;
     if (e.k === "capture" || e.k.indexOf("el-") === 0 || e.k === "rare2") ph = ph.replace(/\.$/, "") + (lieuTxt ? "," + lieuTxt : "") + ".";
-    return { ic: ic, tx: ph, sous: "Jour " + ((e.j || 0) + 1) + ", " + heureTexte(e.h) + (lieuCourt(e.z) ? " · " + lieuCourt(e.z) : "") };
+    return { ic: ic, tx: ph, sous: tr("Jour {n#}", { n: (e.j || 0) + 1 }) + ", " + heureTexte(e.h) + (lieuCourt(e.z) ? " · " + lieuCourt(e.z) : "") };
   }
-  function heureTexte(h) { var hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return (hh < 10 ? "0" : "") + hh + "h" + (mm < 10 ? "0" : "") + mm; }
+  function heureTexte(h) { var hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return tr("{h#}h{m#}", { h: (hh < 10 ? "0" : "") + hh, m: (mm < 10 ? "0" : "") + mm }); }
 
   // ---------- la fenêtre ----------
   function css() {

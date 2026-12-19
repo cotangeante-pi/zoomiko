@@ -450,7 +450,9 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
   }
   function u_amisListe() {   // Codeur 355 : entrées déplacées hors de « Plus » (rien n'est supprimé)
     var l = [["Viseur photo", "ouvrirViseur"], ["Album photo", "ouvrirAlbumPhotos"], ["Échanger avec un ami", "ouvrirEchange"], ["Combat à deux", "ouvrirCombatADeux"]];
+    if (window.DEFI_AMI && typeof window.DEFI_AMI.ouvrir === "function") l.push(["\uD83E\uDD1D Défi d'un ami", "__defiAmi"]);   // Codeur 378
     return l.filter(function (x) {
+      if (x[1] === "__defiAmi") return !(typeof window.enBalade === "function" && window.enBalade());
       if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return false;
       return typeof window[x[1]] === "function";
     });
@@ -460,7 +462,10 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     b.appendChild(u_el("h2", null, "Photos et amis"));
     var fermerPuis = function (f) { return function () { window.fermerMenu(); setTimeout(f, 30); }; };
     var premier = u_bouton(b, "Retour", function () { page = "principal"; plusOuvert = true; u_dessiner(); }, "u_v");
-    u_amisListe().forEach(function (x) { u_bouton(b, x[0], fermerPuis(function () { window[x[1]](); })); });
+    u_amisListe().forEach(function (x) { u_bouton(b, x[0], fermerPuis(function () {
+      if (x[1] === "__defiAmi") { try { window.DEFI_AMI.ouvrir({ retour: function () { window.ouvrirMenu(); page = "amis"; u_dessiner(); } }); } catch (e) { /* défi indisponible */ } return; }
+      window[x[1]]();
+    })); });
     premier.focus();
   }
   function u_pageAide() {   // Codeur 336 : les entrées d'aide et de sauvegarde sorties de « Plus »

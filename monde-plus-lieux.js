@@ -305,7 +305,7 @@ function panneau(txt) {
     const c = document.createElement("canvas"); c.width = 256; c.height = 96; const x = c.getContext("2d");
     x.fillStyle = "#e8cf9a"; x.fillRect(0, 0, 256, 96); x.strokeStyle = "#6a4a28"; x.lineWidth = 8; x.strokeRect(4, 4, 248, 88);
     x.fillStyle = "#4a2f18"; x.font = "bold 30px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
-    const mots = txt.split(" "); const l1 = mots.slice(0, Math.ceil(mots.length / 2)).join(" "), l2 = mots.slice(Math.ceil(mots.length / 2)).join(" ");
+    const mots = tr(txt).split(" "); const l1 = mots.slice(0, Math.ceil(mots.length / 2)).join(" "), l2 = mots.slice(Math.ceil(mots.length / 2)).join(" ");
     if (l2) { x.fillText(l1, 128, 32); x.fillText(l2, 128, 66); } else x.fillText(l1, 128, 48);
     tex = new THREE.CanvasTexture(c);
   } catch (e) { tex = null; }

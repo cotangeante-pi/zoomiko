@@ -12,8 +12,11 @@ var VOIX = (function () {
   function voixFr() {
     var s = synth(), l = [];
     try { l = s && s.getVoices ? Array.prototype.slice.call(s.getVoices() || []) : []; } catch (e) { l = []; }
-    var fr = l.filter(function (v) { return v && /^fr([-_]|$)/i.test(String(v.lang || "")); });
-    fr.sort(function (a, b) { return (/^fr[-_]fr$/i.test(b.lang) ? 1 : 0) - (/^fr[-_]fr$/i.test(a.lang) ? 1 : 0); });
+    // Codeur 375 : en anglais (langue.js), on cherche une voix anglaise (en-US, en-GB d'abord) ; en français, rien ne change
+    var en = false; try { en = !!(window.LANGUE && LANGUE.en && LANGUE.en()); } catch (e) { en = false; }
+    var re = en ? /^en([-_]|$)/i : /^fr([-_]|$)/i, pref = en ? /^en[-_](us|gb)$/i : /^fr[-_]fr$/i;
+    var fr = l.filter(function (v) { return v && re.test(String(v.lang || "")); });
+    fr.sort(function (a, b) { return (pref.test(b.lang) ? 1 : 0) - (pref.test(a.lang) ? 1 : 0); });
     return fr;
   }
   function dispo() {
@@ -25,8 +28,8 @@ var VOIX = (function () {
   // texte propre pour la voix : pas d'emoji, pas de symboles lus bizarrement ; les nombres restent
   function nettoyer(t) {
     var s = String(t == null ? "" : t);
-    s = s.replace(/<\/(p|li|div|h\d|tr)>/gi, ". ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, " et ");
-    s = s.replace(/N°\s*/g, "numéro ");
+    s = s.replace(/<\/(p|li|div|h\d|tr)>/gi, ". ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, (window.LANGUE && LANGUE.en && LANGUE.en()) ? " and " : " et ");   // Codeur 375
+    s = s.replace(/N°\s*/g, (window.LANGUE && LANGUE.en && LANGUE.en()) ? "number " : "numéro ");
     s = s.replace(/K\.-O\./g, "K.O.");
     s = s.replace(/[…]|\.{3,}/g, ". ");
     s = s.replace(/[·•|\/\\]/g, ", ");
@@ -65,13 +68,13 @@ var VOIX = (function () {
       var force = !!(opt && opt.force);
       if (!force && reg().voix !== true) return false;
       if (!dispo() || sonCoupe()) { if (force) arreter(); return false; }
-      var propre = nettoyer(texte);
+      var propre = nettoyer(typeof tr === "function" ? tr(String(texte == null ? "" : texte)) : texte);   // Codeur 375 : en anglais, le texte français du jeu est lu traduit
       if (!propre) return false;
       arreter();
       var voix = voixFr(), v = voix[0], nom = reg().voixNom;
       if (nom) { for (var i = 0; i < voix.length; i++) if (voix[i].name === nom) { v = voix[i]; break; } }
       var u = new SpeechSynthesisUtterance(propre), mon = id;
-      u.lang = (v && v.lang) || "fr-FR";
+      u.lang = (v && v.lang) || (window.LANGUE && LANGUE.en && LANGUE.en() ? "en-US" : "fr-FR");
       try { if (v) u.voice = v; } catch (e) { /* rien */ }
       u.rate = reg().voixVitesse === "lente" ? 0.7 : 0.95;
       u.pitch = 1.05;

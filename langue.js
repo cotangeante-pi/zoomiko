@@ -104,7 +104,7 @@
       else generiques.push(m);
     }
   }
-  var RE_VAR = /\{(\w+)(#?)\}/g;
+  var RE_VAR = /\{(\w+)([#@]?)\}/g;   // {x} = texte quelconque, {n#} = nombre, {x@} = UN seul mot (Codeur 379 : évite les modèles trop gourmands)
   function ajouterMotif(cle, en) {
     gabarits.set(cle, en);
     var noms = [], re = "", dernier = 0, lit = 0, m, pre = null;
@@ -113,7 +113,7 @@
       var fixe = cle.slice(dernier, m.index);
       if (pre === null) pre = fixe;
       lit += fixe.length;
-      re += echap(fixe) + (m[2] ? "(\\d+(?:[.,]\\d+)?)" : "(.+?)");
+      re += echap(fixe) + (m[2] === "#" ? "(\\d+(?:[.,]\\d+)?)" : m[2] === "@" ? "(\\S+)" : "(.+?)");
       noms.push(m[1]); dernier = m.index + m[0].length;
     }
     var fin = cle.slice(dernier); lit += fin.length; if (pre === null) pre = fin;
@@ -126,7 +126,7 @@
   function remplir(g, vars, trVars) {
     if (!vars) return g;
     g = g.replace(/\{(\w+)\?([^|}]*)\|([^}]*)\}/g, function (t, k, a, b) { return Number(vars[k]) === 1 ? a : b; });
-    return g.replace(/\{(\w+)#?\}/g, function (t, k) {
+    return g.replace(/\{(\w+)[#@]?\}/g, function (t, k) {
       if (!Object.prototype.hasOwnProperty.call(vars, k)) return t;
       var v = vars[k];
       if (typeof v === "string") {

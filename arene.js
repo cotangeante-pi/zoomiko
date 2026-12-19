@@ -1281,7 +1281,7 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     for (let i = sv.length - 1; i >= 0; i--) if (M.t - sv[i].t > 2) sv.splice(i, 1);
     sv.push({ f, id: f.id, equipe: f.equipe, x: f.x, z: f.z, dx: v.dx, dz: v.dz, t: M.t });
     superAttaque(f.famille, f, v);
-    message(nomDe(f) + " : " + ((window.SUPER_NOMS && window.SUPER_NOMS[f.famille]) || "attaque ultime !"));   // Codeur 269 : le nom de la super de la famille
+    message(nomDe(f) + " : " + tr((window.SUPER_NOMS && window.SUPER_NOMS[f.famille]) || "attaque ultime !"));   // Codeur 269 : le nom de la super de la famille
     return true;
   }
   function ligneLibre(x1, z1, x2, z2) {

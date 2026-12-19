@@ -20,6 +20,22 @@
     { nom: "normal", pense: [0.2, 0.3],   erreur: 0.08, avance: 0.6, esq: 0.6,  esqSuper: 0.3,  vit: 1,    cd: 1.5,  super: 1,    embuscade: true,  verifie: true,  protege: true,  recule: true,  focus: false, regroupe: true,  fuite: 0.28, soigne: true },
     { nom: "fort",   pense: [0.1, 0.18],  erreur: 0.02, avance: 1,   esq: 1,    esqSuper: 0.75, vit: 1,    cd: 1,    super: 1,    embuscade: true,  verifie: true,  protege: true,  recule: true,  focus: true,  regroupe: true,  fuite: 0.3,  soigne: true },
   ];
+  // Codeur 377 : PREMIER MATCH d'une partie (et seulement lui) : l'adversaire est plus doux que le niveau « doux » (il reste vivant et attaque, mais réagit plus lentement,
+  // vise moins bien, lance rarement son ultime et frappe moins fort) pour que la fin soit serrée et que la victoire du joueur soit très probable.
+  // Mémoire : partie.arenePremierFait = true, posé à la fin du match (événement « fin »). Une partie qui a déjà joué des matchs (partie.arene.matchs > 0) n'est pas concernée.
+  const PREMIER = Object.assign({}, NIV[0], { nom: "premier", pense: [0.5, 0.9], erreur: 0.4, esq: 0.04, esqSuper: 0.03, vit: 0.85, cd: 1.6, super: 0.1, fuite: 0.15 });
+  const PREMIER_DEG = 0.6;
+  const partieCourante = () => { try { return typeof partie !== "undefined" ? partie : null; } catch (e) { return null; } };
+  function premierMatch(M) {   // calculé une fois par match ; en simulation (M.sim) seulement si AREN_IA.forcerPremier === true
+    if (M.premier !== undefined) return M.premier;
+    let v = false;
+    if (M.sim) v = !!(window.AREN_IA && window.AREN_IA.forcerPremier === true);
+    else {
+      const P = partieCourante();
+      v = !!(P && !P.arenePremierFait && !(P.arene && P.arene.matchs > 0) && !(M.options && M.options.defiAmi));
+    }
+    return (M.premier = v);
+  }
   let A = null, X = null;   // ARENE.api, ARENE.interne
   const voit = (f, e) => (e.vuIA ? e.vuIA[f.equipe] : e.vu[f.equipe]);
   const unit = (x, z) => { const n = Math.hypot(x, z) || 1; return { x: x / n, z: z / n }; };
@@ -156,7 +172,9 @@
   function penser(f, dt) {
     A = A || window.ARENE.api; X = X || window.ARENE.interne;
     const M = window.ARENE.etat(); if (!M) return false;
-    const N = NIV[f.iaN] || NIV[1];
+    const prem = f.equipe === 1 && premierMatch(M);
+    const N = prem ? PREMIER : (NIV[f.iaN] || NIV[1]);
+    if (prem && f.iaDeg > PREMIER_DEG) f.iaDeg = PREMIER_DEG;
     const st = f.ia || (f.ia = init(f));
     st.t += dt; st.pause -= dt;
     st.penseT -= dt; if (st.penseT <= 0) { st.penseT = rnd(N.pense[0], N.pense[1]); reflechir(M, f, st, N); }
@@ -320,5 +338,18 @@
     for (const a of M.eq[f.equipe]) if (a !== f && a.cacheur2 === true) return false;   // déjà un
     f.cacheur2 = true; return true;
   }
-  window.AREN_IA = { penser, NIV };
+  // mémoriser que le premier match est joué (à la fin du match), en chaînant l'éventuel gestionnaire déjà posé
+  (function () {
+    const Ar = window.ARENE; if (!Ar) return;
+    const prec = Ar.surEvenement;
+    Ar.surEvenement = function (type, d) {
+      if (typeof prec === "function") { try { prec(type, d); } catch (e) { /* rien */ } }
+      if (type !== "fin") return;
+      try {
+        const M = Ar.etat(), P = partieCourante();
+        if (M && !M.sim && M.premier && P) { P.arenePremierFait = true; if (typeof sauver === "function") sauver(); }
+      } catch (e) { /* rien */ }
+    };
+  })();
+  window.AREN_IA = { penser, NIV, PREMIER, forcerPremier: undefined };
 })();

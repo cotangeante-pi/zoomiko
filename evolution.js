@@ -101,11 +101,11 @@
     const canvas = (document.querySelector("canvas") || null);
     let titre = null, aide = null;
     if (info.de && info.en) {
-      titre = document.createElement("div"); titre.textContent = info.de + " est devenu " + info.en + " !";
+      titre = document.createElement("div"); titre.textContent = tr("{de} est devenu {en} !", { de: info.de, en: info.en });   // Codeur 376 : tr() pour la langue
       titre.style.cssText = "position:fixed;left:0;right:0;top:12%;text-align:center;z-index:9999;pointer-events:none;font:bold " + (colossal ? 46 : gros ? 42 : 36) + "px Georgia,serif;color:#fff;text-shadow:0 0 14px #" + cEl.getHexString() + ",0 3px 8px rgba(0,0,0,.55);opacity:0;transition:opacity .5s;padding:0 12px";
       document.body.appendChild(titre);
     }
-    aide = document.createElement("div"); aide.textContent = "Touche l'écran pour passer";
+    aide = document.createElement("div"); aide.textContent = tr("Touche l'écran pour passer");
     aide.style.cssText = "position:fixed;left:0;right:0;top:22%;text-align:center;z-index:9999;pointer-events:none;font:16px Georgia,serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);opacity:0;transition:opacity .6s";
     document.body.appendChild(aide);
 
