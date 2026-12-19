@@ -67,6 +67,7 @@
     "Médailles ({a} / {b})": "Medals ({a} / {b})",
     "{a} / {b} combats": "{a} / {b} battles",
     "Revoir": "See again", "Défier": "Challenge",
+    "Appuie sur E pour entrer dans le Tournoi": "Press E to enter the Tournament",
     "Combat suivant": "Next battle", "Entrer dans le tournoi": "Enter the tournament",
     "Quatre combats de suite, ton équipe est soignée entre chaque.": "Four battles in a row, your team is healed between each one.",
     "(battu)": "(beaten)", "(prochain combat)": "(next battle)",

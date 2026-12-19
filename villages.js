@@ -559,7 +559,7 @@ function construireUn(scene, monde, vil, index) {
     V.enclosPos = () => ({ x: vil.x + EC.x - EC.w / 2 - 0.5, z: vil.z + EC.z });
     // arène
     const lienArene = () => ({ x: vil.x + AR.x, z: vil.z + AR.z - 1 });
-    if (!(skinV && skinV.sansDefi)) action(lienArene, `Appuie sur E pour le grand défi (${cfg.elems.join(" et ")})`, () => ecranDefis(V), 4.2);
+    if (!(skinV && skinV.sansDefi)) action(lienArene, vil && vil.tournoi ? "Appuie sur E pour entrer dans le Tournoi" : `Appuie sur E pour le grand défi (${cfg.elems.join(" et ")})`, () => ecranDefis(V), 4.2);   // Codeur 411 : au village du Tournoi (mondes 2 et 3), le texte dit « Tournoi » et plus « grand défi (Feu) »
     if (batArene) action(() => ({ x: vil.x + batArene.porte.x, z: vil.z + batArene.porte.z }), "Appuie sur E pour entrer dans l'arène de tournoi", () => ecranArene(V), 3.6);
     // maisons : portes décoratives, pas d'action ; dresseurs devant des maisons
     const posDresseurs = [[-5.5, 3.2], [6, -1.5], [-3.5, -7]];
