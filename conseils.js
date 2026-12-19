@@ -13,7 +13,7 @@
 (function () {
   var CONSEILS = [
     // id, quand (fonction), texte (fonction) ; l'ordre sert de priorité
-    { id: "bouger", ou: "pre", quand: function (c) { return c.tPre > 2; }, texte: function () {
+    { id: "bouger", ou: "pre", quand: function (c) { return c.tPre > 2 && !dejaJoue(); }, texte: function () {
       // Codeur 419 : phrases passées par tr() (dictionnaires FR/EN/ES, langue-en-1.js et langue-es-3.js), plus de texte en dur par langue
       var T = function (f, v) { return (typeof tr === "function") ? tr(f, v) : f.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] !== undefined ? v[k] : m; }); };
       if (tactile()) return T("Pour avancer, pose le doigt sur le grand rond en bas à gauche et glisse.") + " " + T("Pour tourner la vue, glisse le doigt sur la partie droite de l'écran.");
@@ -61,6 +61,14 @@
   function noter(id) {
     vu[id] = true;
     try { if (partie) { if (!partie.conseilsVus || typeof partie.conseilsVus !== "object") partie.conseilsVus = {}; partie.conseilsVus[id] = true; if (typeof sauver === "function") sauver(); } } catch (e) { /* rien */ }
+  }
+  // Codeur 420 : le conseil des touches ne revient pas après un voyage en bateau (page rechargée) ni pour un joueur qui a déjà joué (il a déjà bougé : créatures vues, médailles, combats)
+  function dejaJoue() {
+    try {
+      if (window.VOYAGE_ARRIVEE) return true;
+      if (partie && ((partie.insignes && partie.insignes.length) || (partie.histoire && (partie.histoire.combats > 0 || partie.histoire.captures > 0)))) return true;
+    } catch (e) { /* rien */ }
+    return false;
   }
   function etatJeu() { try { return etat; } catch (e) { return null; } }
 

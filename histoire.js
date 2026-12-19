@@ -398,6 +398,8 @@ function h_construireBulle() {
 }
 function h_verifier(prefixe) {
   const p = h_partie(); if (!p) return;
+  // Codeur 420 : les quêtes et le rival du monde 1 (Prune, Noa) ne se déclenchent jamais dans un monde 2 ou 3 (le palier se lit sur les médailles du monde actif)
+  try { if (window.MONDES && MONDES.actif() !== 1) return; } catch (e) { /* monde 1 : comme avant */ }
   const h = initHistoire();
   let garde = 0, fait = false;
   if (prefixe && prefixe.length) h_acc.prefixe = h_acc.prefixe.concat(prefixe);

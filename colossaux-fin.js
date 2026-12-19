@@ -395,10 +395,17 @@
       document.head.appendChild(s);
     }
     const e = etatData(), eq = (P().equipe || []).slice(0, 6);
+    // Codeur 420 : félicitations complètes seulement si les 4 gardiens sont amis et toutes les médailles gagnées ; sinon un message plus doux
+    let complet = true;
+    try {
+      const md = window.HISTOIRE_MONDES && HISTOIRE_MONDES.medaillesTousMondes(), ed = etatData();
+      const nbG = [1, 2, 3].filter(function (n) { return ed.gardiens[n] === "capture"; }).length + (ed.colossium === "capture" ? 1 : 0);
+      complet = nbG >= 4 && !(md && md.total && md.gagnees < md.total);
+    } catch (x) { complet = true; }
     fondFin = document.createElement("div"); fondFin.id = "cf-fond"; fondFin.setAttribute("role", "dialog"); fondFin.setAttribute("aria-label", T("Bravo !"));
     let h = "<div id='cf-boite'><h1>" + esc(T("Bravo, tu as réussi !")) + "</h1>" +
-      "<p>" + esc(T("Colossium, le dernier gardien, est devenu ton ami. Tu as traversé trois mondes, gagné des médailles et pris soin de toutes les créatures.")) + "</p>" +
-      "<p>" + esc(T("Les gardiens et les créatures te remercient : le monde est en paix grâce à toi.")) + "</p>" +
+      "<p>" + esc(complet ? T("Colossium, le dernier gardien, est devenu ton ami. Tu as traversé trois mondes, gagné des médailles et pris soin de toutes les créatures.") : T("Colossium, le dernier gardien, est devenu ton ami. Tu as déjà traversé des mondes et pris soin de beaucoup de créatures.")) + "</p>" +
+      "<p>" + esc(complet ? T("Les gardiens et les créatures te remercient : le monde est en paix grâce à toi.") : T("Il te reste des médailles à gagner ou des gardiens à retrouver, par exemple dans le premier monde : continue l'aventure à ton rythme !")) + "</p>" +
       "<div class='cf-res'>" + recap().map(function (r) { return "<div><span>" + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>"; }).join("") + "</div>" +
       "<p>" + esc(T("Ton équipe")) + "</p><div id='cf-eq'>" + eq.map(function (c) { return "<span>" + esc((typeof nomAffiche === "function" ? nomAffiche(c) : c.nom) + " · " + T("niv.") + " " + c.niv) + "</span>"; }).join("") + "</div>" +
       "<p><b>" + esc(T("Merci d'avoir joué !")) + "</b> " + esc(T("Ce n'est pas la fin : tu peux continuer à explorer, jouer et retrouver tes amis.")) + "</p>" +

@@ -178,6 +178,8 @@
     "Le monde est à toi : explore, joue et retrouve tes amis quand tu veux !": "The world is yours: explore, play and see your friends whenever you like!",
     "Bravo !": "Well done!", "Bravo, tu as réussi !": "Well done, you did it!",
     "Colossium, le dernier gardien, est devenu ton ami. Tu as traversé trois mondes, gagné des médailles et pris soin de toutes les créatures.": "Colossium, the last guardian, has become your friend. You crossed three worlds, won medals and took care of all the creatures.",
+    "Colossium, le dernier gardien, est devenu ton ami. Tu as déjà traversé des mondes et pris soin de beaucoup de créatures.": "Colossium, the last guardian, has become your friend. You have already crossed worlds and taken care of many creatures.",
+    "Il te reste des médailles à gagner ou des gardiens à retrouver, par exemple dans le premier monde : continue l'aventure à ton rythme !": "You still have medals to win or guardians to find again, for example in the first world: keep adventuring at your own pace!",
     "Les gardiens et les créatures te remercient : le monde est en paix grâce à toi.": "The guardians and the creatures thank you: the world is at peace thanks to you.",
     "Mondes visités": "Worlds visited", "Tournois gagnés": "Tournaments won", "Médailles": "Medals", "Créatures différentes attrapées": "Different creatures caught", "Gardiens devenus tes amis": "Guardians who became your friends",
     "Ton équipe": "Your team", "niv.": "lvl", "Merci d'avoir joué !": "Thank you for playing!",
