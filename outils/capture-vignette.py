@@ -121,11 +121,37 @@ JS_TRIO = r"""(c) => {
             rc.intersectObjects(scene.children, true).forEach(h => {
               const ob = h.object, g = ob.geometry; if (miens.has(ob) || !g) return;
               if (!g.boundingSphere) g.computeBoundingSphere();
-              if (g.boundingSphere && g.boundingSphere.radius > 25 && !ob.isInstancedMesh) return;   // le sol
+              if (g.boundingSphere && g.boundingSphere.radius > 25 && !ob.isInstancedMesh) {
+                // maillage fusionné (sol ou décor d'un carré de 100 m) : si le point touché est bien au-dessus du sol (cime, tronc), on supprime les triangles
+                // situés à moins de 4 m (à l'horizontale) de ce point et au-dessus du sol ; le sol lui-même n'est jamais touché
+                const P = h.point; if (!(P.y > monde.hauteurSol(P.x, P.z) + 0.5)) return;
+                const pos = g.attributes.position, idx = g.index, W = ob.matrixWorld, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+                const nb = idx ? idx.count / 3 : pos.count / 3; let n = 0;
+                for (let t = 0; t < nb; t++) {
+                  const i0 = idx ? idx.getX(t * 3) : t * 3, i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+                  a.fromBufferAttribute(pos, i0).applyMatrix4(W); b.fromBufferAttribute(pos, i1).applyMatrix4(W); c.fromBufferAttribute(pos, i2).applyMatrix4(W);
+                  const mx = (a.x + b.x + c.x) / 3, my = (a.y + b.y + c.y) / 3, mz = (a.z + b.z + c.z) / 3;
+                  if (Math.hypot(mx - P.x, mz - P.z) > 4 || my < monde.hauteurSol(mx, mz) + 0.15) continue;
+                  if (idx) { idx.setX(t * 3, i0); idx.setX(t * 3 + 1, i0); idx.setX(t * 3 + 2, i0); } else { [i0, i1, i2].forEach(q => pos.setXYZ(q, 0, -9999, 0)); }
+                  n++;
+                }
+                if (n) { if (idx) idx.needsUpdate = true; else pos.needsUpdate = true; }
+                return;
+              }
               if (ob.isInstancedMesh && h.instanceId !== undefined) { ob.setMatrixAt(h.instanceId, zero); ob.instanceMatrix.needsUpdate = true; }
               else ob.visible = false;
             });
           });
+        });
+        // arbres en instances dont le raycast rate la cime (boule de feuillage énorme près de la caméra, vue en portrait) : toute instance située devant la caméra,
+        // plus près que le trio + 3 m (la cime peut être juste derrière les créatures et les cacher à moitié) est réduite à zéro
+        const dTrio = depart.distanceTo(new THREE.Vector3(C0.x, monde.hauteurSol(C0.x, C0.z), C0.z)) + 3, im = new THREE.Matrix4(), q = new THREE.Vector3(), avant = camera.getWorldDirection(new THREE.Vector3());
+        scene.traverse(ob => {
+          if (!ob.isInstancedMesh || miens.has(ob)) return;
+          for (let i = 0; i < ob.count; i++) {
+            ob.getMatrixAt(i, im); q.setFromMatrixPosition(im).applyMatrix4(ob.matrixWorld);
+            const dq = q.clone().sub(depart); if (dq.length() < dTrio && dq.dot(avant) > 0) { ob.setMatrixAt(i, zero); ob.instanceMatrix.needsUpdate = true; }
+          }
         });
       } catch (e) { console.warn("degager", e && e.message); }
     };
@@ -218,9 +244,33 @@ def nom_fichier(scene, var, lg, w, h):
 
 def main():
     url = serveur(); os.makedirs(SORTIE, exist_ok=True); erreurs = []
+    # Texte réel de l'accroche et du logo à l'écran, et texte attendu (la traduction du français d'origine, par tr() de langue.js dans la langue choisie)
+    JS_TEXTE = "() => ({ sous: (document.getElementById('acc_sous') || {}).textContent, titre: (document.getElementById('acc_titre') || {}).textContent, code: LANGUE.code })"
+    ATTENDU = {"fr": "Explore, rencontre, grandis, et rejoins l'arène !", "en": "Explore, meet creatures, grow, and join the arena!", "es": "¡Explora, conoce criaturas, crece y únete a la arena!"}
+    def texte_ok(pg, lg):
+        t = pg.evaluate(JS_TEXTE)
+        return t["code"] == lg and (t["sous"] or "").strip() == ATTENDU[lg], t
     def photo(pg, scene, var, lg, w, h):
-        pg.evaluate("LANGUE.choisir('%s')" % lg); pg.wait_for_timeout(900)
-        f = nom_fichier(scene, var, lg, w, h); pg.screenshot(path=f); print("écrit", os.path.relpath(f, RACINE), flush=True)
+        # Le texte de l'accueil est retraduit par un observateur du DOM : on vérifie le texte RÉEL affiché, et on réessaie (retour au français puis langue voulue)
+        ok = False; t = None
+        for essai in range(3):
+            # Cause du défaut : langue.js ne vide son cache de traductions qu'en passant de en à es (ou l'inverse) ; fr -> en ou fr -> es servent alors
+            # l'ancienne traduction gardée en cache (ex. es -> fr -> en donne l'espagnol). On passe donc par l'autre langue traduite avant la bonne.
+            if essai == 0: pg.evaluate("(lg) => { if (lg !== 'fr') LANGUE.choisir(lg === 'en' ? 'es' : 'en'); LANGUE.choisir(lg); }", lg)
+            elif essai == 1: pg.evaluate("LANGUE.choisir('fr'); LANGUE.choisir('%s')" % lg)
+            else:   # constaté : après es -> en, l'accroche reste en espagnol (langue.js ne la retraduit pas) : on l'écrit alors nous-mêmes, puis on revérifie
+                print("  accroche non retraduite par langue.js (%s) : écrite directement" % lg, flush=True)
+                pg.evaluate("(t) => { const e = document.getElementById('acc_sous'); if (e) e.textContent = t; }", ATTENDU[lg])
+            for _ in range(10):
+                pg.wait_for_timeout(300)
+                ok, t = texte_ok(pg, lg)
+                if ok: break
+            if ok: break
+        if not ok:
+            msg = "ERREUR : accroche %r pour la langue %s (attendu %r) : image NON écrite (%s-%d-%s-%dx%d)" % (t, lg, ATTENDU[lg], scene, var, lg, w, h)
+            print(msg, flush=True); erreurs.append(msg); return
+        pg.wait_for_timeout(300)
+        f = nom_fichier(scene, var, lg, w, h); pg.screenshot(path=f); print("écrit", os.path.relpath(f, RACINE), "| accroche lue :", t["sous"], flush=True)
     with sync_playwright() as p:
         nav = p.chromium.launch(args=ARGS)
         for (w, h, nom) in TAILLES:
