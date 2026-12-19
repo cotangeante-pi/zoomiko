@@ -21,7 +21,7 @@
 
   var fond = null, cleTouche = null, etatAvant = null, filtre = "tous", estAlbum = false, gagnesDabord = true;   // tri (Codeur 207) : gagnés en premier, chaque groupe garde l'ordre par famille
 
-  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }   // Codeur 432 : l'apostrophe aussi (les attributs sont entre apostrophes : « l'étage » coupait l'aria-label)
   function gagnes() {   // identifiants gagnés : anciennes sauvegardes (null, [], 'x', identifiants inconnus) sans erreur
     var l = [];
     try { if (partie && Array.isArray(partie.trophees)) l = partie.trophees; } catch (e) { /* rien */ }

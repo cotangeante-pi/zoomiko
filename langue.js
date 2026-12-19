@@ -87,7 +87,7 @@
   L.ajouter = function (a, b) { if (typeof a === "string") { if (ETATS[a]) ajouterA(a, b); } else ajouterA("en", a); };   // ajouter({...}) : FR -> EN ; ajouter("pt", {...}) : générique (Codeur 428)
   L.ajouterEs = function (o) { ajouterA("es", o); };    // dictionnaire FR -> ES (repli : l'anglais)
   L.ajouterPt = function (o) { ajouterA("pt", o); };    // dictionnaire FR -> PT-BR (repli : l'anglais)
-  L.PT_PRET = false;                                    // vrai quand la traduction portugaise est complète : le bouton « Português » est alors visible (sinon seulement avec ?langue=pt ou si le portugais est la langue active)
+  L.PT_PRET = true;                                     // vrai quand la traduction portugaise est complète : le bouton « Português » est alors visible (sinon seulement avec ?langue=pt ou si le portugais est la langue active)
   L.ptVisible = function () { var v = !!L.PT_PRET; try { if (/[?&]langue=pt\b/.test(location.search)) v = true; } catch (e) { /* rien */ } return v || L.code === "pt"; };
   L.codes = function () { return ["fr", "en", "es", "pt"]; };
   function indexer(et) {

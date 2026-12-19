@@ -93,6 +93,7 @@
     if (t && ms !== 0) messageT = setTimeout(function () { if (info) { info.textContent = ""; info.style.display = "none"; } }, ms || 4000);
   }
   function k(id) { try { return TOUCHES.k(id); } catch (e) { return "P"; } }
+  function T(s, v) { try { return typeof tr === "function" ? tr(s, v) : s; } catch (e) { return s; } }   // Codeur 432
   function majBoutons() {
     if (zlab) zlab.textContent = "×" + (Math.round(zoomVoulu * 100) / 100).toString().replace(".", ",");
     if (gril) gril.classList.toggle("v_off", !grille);
@@ -113,7 +114,7 @@
     var tel = (window.reglages && reglages.tactile === "oui") || (!(window.reglages && reglages.tactile === "non") && (("ontouchstart" in window) || (navigator.maxTouchPoints || 0) > 0));
     if (info) info.classList.toggle("v_tel", !!tel);   // sur téléphone : aide courte, en bas, qui ne couvre pas le milieu
     if (tel) dire("Pince pour zoomer · « Photo » : photo · « 3 s » : retardateur", 5000); else
-    dire("Viseur : zoom avec la molette, + et −. " + k("photo") + " ou « Photo » prend la photo. " + (libreT ? "T ou « 3 s »" : "« 3 s »") + " : photo souvenir avec ta créature (3 s). " + (libreG ? "G : grille. " : "") + "Échap : fermer.", 7000);
+    dire(T("Viseur : zoom avec la molette, + et −.") + " " + T("{k} ou « Photo » prend la photo.", { k: k("photo") }) + " " + (libreT ? T("T ou « 3 s » : photo souvenir avec ta créature (3 s).") : T("« 3 s » : photo souvenir avec ta créature (3 s).")) + " " + (libreG ? T("G : grille.") + " " : "") + T("Échap : fermer."), 7000);   // Codeur 432 : phrase en morceaux pour que le portugais (langue-pt-restes.js) la traduise
     var b = barre.querySelector(".v_photo"); try { b.focus({ preventScroll: true }); } catch (e) { /* rien */ }
     return true;
   }
