@@ -157,6 +157,43 @@
     const c = coul(choisir([0xb0a46a, 0x93a572, 0xa8ab70])), a0 = alea() * 6.28;
     for (let i = 0; i < 6; i++) b.feuille(x, y, z, a0 + i / 6 * Math.PI * 2, entre(0.3, 0.55) * taille, 0.05 * taille, entre(0.3, 0.55) * taille, entre(0.15, 0.3) * taille, 1, nuance2([c.r, c.g, c.b], 0.85 + alea() * 0.3));
   }
+  // Codeur 425 : de la vie dans la toundra (voir plus bas, « la vie de la toundra »)
+  // une grosse touffe d'herbe sèche dorée : 9 lames arquées (un peu plus hautes et plus claires que l'herbe ordinaire)
+  function touffeDoree(b, x, y, z, taille) {
+    const h = choisir([0xc4a850, 0xb89c48, 0xcdb468, 0xa89448]), c = coul(h), a0 = alea() * 6.28;
+    b.boule(x, y + 0.12 * taille, z, 0.5 * taille, 0.2 * taille, 0.45 * taille, h, 0.2, 0.3);   // la base touffue
+    for (let i = 0; i < 6; i++) b.feuille(x, y + 0.08 * taille, z, a0 + i / 6 * Math.PI * 2 + (alea() - 0.5) * 0.3, entre(0.3, 0.6) * taille, 0.1 * taille, entre(0.3, 0.6) * taille, entre(0.12, 0.3) * taille, 1, nuance2([c.r, c.g, c.b], 0.9 + alea() * 0.3));
+  }
+  // un bouleau nain : quelques rameaux bruns bas et des feuilles d'automne arrondies (orange, rouille ou or)
+  function bouleauNain(b, x, y, z, taille) {
+    const f = choisir([0xc8742c, 0xd9a43a, 0xa8542a, 0xc89a30]);
+    const n = 2 + Math.floor(alea() * 2);
+    for (let i = 0; i < n; i++) {
+      const a = alea() * 6.28, d = 0.25 * taille, hh = entre(0.5, 0.9) * taille, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+      b.cyl([x, y - 0.03, z], [px, y + hh, pz], 0.045 * taille, 0.025 * taille, 4, nuance(0x6a4a38, 1));
+      b.boule(px, y + hh + 0.06 * taille, pz, 0.3 * taille, 0.22 * taille, 0.3 * taille, f, 0.18, 0.18);
+    }
+    if (alea() < 0.45) b.boule(x, y + 0.9 * taille, z, 0.3 * taille, 0.08 * taille, 0.28 * taille, 0xeef4fa, 0.1, 0.05);   // un peu de neige dessus
+  }
+  // un petit bouquet de fleurs arctiques (blanches, violettes ou jaunes) sur de courtes tiges
+  function fleursArctiques(b, x, y, z) {
+    const c = choisir([0xf4f4ff, 0xc8a0e8, 0xf2d86a, 0xf0b0d0]);
+    const n = 3 + Math.floor(alea() * 3);
+    for (let i = 0; i < n; i++) {
+      const a = alea() * 6.28, d = 0.28 * Math.sqrt(alea()), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, hh = entre(0.18, 0.34);
+      b.cyl([px, y - 0.02, pz], [px, y + hh, pz], 0.012, 0.01, 3, nuance(0x6a8a50, 1));
+      b.octo(px, y + hh + 0.03, pz, 0.055, nuance(c, 0.95 + alea() * 0.1));
+    }
+  }
+  // un lagopède posé (corps blanc, queue grise, sourcil rouge) : le même vrai oiseau des montagnes que celui du sommet
+  function lagopedePose(c, x, y, z, rot) {
+    const ca = Math.cos(rot), sa = Math.sin(rot);
+    c.boule(x, y + 0.2, z, 0.22, 0.17, 0.3, 0xf2f4f6, 0.05, 0.1);
+    c.boule(x + sa * 0.24, y + 0.38, z + ca * 0.24, 0.11, 0.1, 0.11, 0xe9edf0, 0.04, 0.1);
+    c.boule(x - sa * 0.27, y + 0.22, z - ca * 0.27, 0.12, 0.08, 0.16, 0x8a8f95, 0.05, 0.1);
+    c.boite(x + sa * 0.36, y + 0.37, z + ca * 0.36, 0.05, 0.04, 0.07, rot, 0x3a3a3a);
+    c.boite(x + sa * 0.3 + ca * 0.06, y + 0.33, z + ca * 0.3 - sa * 0.06, 0.05, 0.1, 0.05, rot, 0xd23a3a);
+  }
   // un cairn : quatre pierres plates empilées, la dernière claire
   function cairn(b, x, y, z, k) {
     for (let i = 0; i < 4; i++) b.boule(x + (alea() - 0.5) * 0.08, y + 0.1 * k + i * 0.19 * k, z + (alea() - 0.5) * 0.08, (0.5 - i * 0.1) * k, 0.12 * k, (0.45 - i * 0.09) * k, i === 3 ? 0xa0a6ad : choisir([0x7a828b, 0x8a9098, 0x6f7780]), 0.1, 0.1);
@@ -275,6 +312,47 @@
     for (const [x, h, z] of listes[5]) { baies(cuiseur(x, z), x, h - 0.03, z, entre(0.6, 1.1)); total.baies++; }
     for (const [x, h, z] of listes[6]) { herbe(cuiseur(x, z), x, h - 0.02, z, entre(0.8, 1.4)); total.herbes++; }
 
+    // ----- Codeur 425 : la vie de la toundra (R2 : en sortant de Port-Brume on ne voyait qu'une pente grise et lisse) -----
+    // Des tirages dans trois grandes zones : les abords de Port-Brume, la toundra de l'est et la pente est du fjord. Tout est posé dans les maillages DÉJÀ cuits (un par carré de 100 m) :
+    // aucun appel de dessin de plus. Les touffes, bouleaux, fleurs, congères n'ont pas d'obstacle ; seuls les gros rochers en ont (jamais près d'un chemin ni de l'eau).
+    {
+      const dChemin = (x, z) => { let m = 1e9; for (const sg of chemins) m = Math.min(m, dSeg(x, z, sg)); return m; };
+      const ZONES_VIE = [
+        { x: 0, z: 70, r: 62, n: 520 },        // les abords de Port-Brume (la grande pente grise vue en sortant du village)
+        { x: 125, z: 28, r: 92, n: 850 },      // la toundra
+        { x: 55, z: 100, r: 36, n: 100 },       // la colline est du fjord
+        { x: -55, z: 100, r: 36, n: 100 },      // la colline ouest du fjord
+      ];
+      const sem0 = sem; sem = 425;   // un hasard à part : le reste du décor (cairns, traces, sommet) ne change pas de place
+      total.touffes = 0; total.bouleaux = 0; total.fleurs = 0; total.oiseaux = total.oiseaux || 0;
+      for (const Z of ZONES_VIE) {
+        let ok = 0;
+        for (let essai = 0; essai < Z.n * 6 && ok < Z.n; essai++) {
+          const a = alea() * 6.28, d = Z.r * Math.sqrt(alea()), x = Z.x + Math.cos(a) * d, z = Z.z + Math.sin(a) * d, tirage = alea();
+          if (Math.abs(x) > TAILLE - 10 || Math.abs(z) > TAILLE - 10) continue;
+          if (eau(x, z) || interdit(x, z) || surGlace(x, z, 2)) continue;
+          const h = haut(x, z);
+          if (h < SEA + 0.5 || h > 16 || eauPres(x, z, 1.5)) continue;
+          const pente = Math.max(Math.abs(haut(x + 1.5, z) - h), Math.abs(haut(x, z + 1.5) - h)) / 1.5;
+          const c = cuiseur(x, z);
+          if (tirage < 0.52) { if (pente > 1.0) continue; touffeDoree(c, x, h - 0.02, z, entre(0.9, 1.5)); total.touffes++; }
+          else if (tirage < 0.65) { if (pente > 0.8) continue; bouleauNain(c, x, h - 0.03, z, entre(0.8, 1.3)); total.bouleaux++; }
+          else if (tirage < 0.78) { if (pente > 0.8) continue; fleursArctiques(c, x, h - 0.02, z); total.fleurs++; }
+          else if (tirage < 0.9) {
+            const gros = alea() < 0.2, r = gros ? entre(1.0, 1.7) : entre(0.35, 0.8);
+            if (dChemin(x, z) < 3.2 + r) continue;
+            rocher(c, x, h - 0.1, z, r, ROCHES, true); total.rochers++;
+            if (r > 0.8 && !eauPres(x, z, 3.5 + r)) obstacles.push({ x, z, r: r * 0.85, cam: r + 0.2 });
+          }
+          else if (tirage < 0.975) { congere(c, x, h, z, entre(0.8, 1.4)); total.congeres++; }
+          else if (Z.r > 80) { lagopedePose(c, x, h + 0.05, z, alea() * 6.28); total.oiseaux++; }
+          else continue;
+          ok++;
+        }
+      }
+      sem = sem0;
+    }
+
     // ----- les cairns : le long des chemins, du côté des montées (à 3 m du chemin) -----
     let nc = 0;
     for (let essai = 0; essai < 400 && nc < 20; essai++) {
@@ -337,15 +415,7 @@
         cairn(cuiseur(x, z), x, dessus(x, z) - 0.02, z, kk); total.cairns++; obstacles.push({ x, z, r: 0.45 * kk, cam: 0.55 * kk });
       }
       // des lagopèdes (vrais oiseaux des montagnes, plumage blanc et gris) posés dans la neige, face au vent, loin du chemin
-      const lagopede = (x, z, rot, sur) => {
-        const c = cuiseur(x, z), y = (sur || dessus(x, z)) + 0.05, ca = Math.cos(rot), sa = Math.sin(rot);
-        c.boule(x, y + 0.2, z, 0.22, 0.17, 0.3, 0xf2f4f6, 0.05, 0.1);                       // le corps rond
-        c.boule(x + sa * 0.24, y + 0.38, z + ca * 0.24, 0.11, 0.1, 0.11, 0xe9edf0, 0.04, 0.1);  // la tête
-        c.boule(x - sa * 0.27, y + 0.22, z - ca * 0.27, 0.12, 0.08, 0.16, 0x8a8f95, 0.05, 0.1);  // la queue grise
-        c.boite(x + sa * 0.36, y + 0.37, z + ca * 0.36, 0.05, 0.04, 0.07, rot, 0x3a3a3a);    // le bec
-        c.boite(x + sa * 0.3 + ca * 0.06, y + 0.33, z + ca * 0.3 - sa * 0.06, 0.05, 0.1, 0.05, rot, 0xd23a3a);   // le sourcil rouge
-        total.oiseaux = (total.oiseaux || 0) + 1;
-      };
+      const lagopede = (x, z, rot, sur) => { lagopedePose(cuiseur(x, z), x, (sur || dessus(x, z)) + 0.05, z, rot); total.oiseaux = (total.oiseaux || 0) + 1; };
       for (const [th, d, rot] of [[-0.9, 17, 0.5], [-0.75, 18.2, 1.4], [0.7, 16, -1.0], [2.2, 12, 2.3], [-2.2, 9, -0.6]]) lagopede(S.x + Math.sin(th) * d, S.z + Math.cos(th) * d, rot);
       lagopede(S.x + 14, S.z - 16, 0.8, dessus(S.x + 14, S.z - 16) + 1.05);   // un sixième sur le grand cairn
       // quatre poteaux pour deux guirlandes de fanions (la guirlande bouge : voir plus bas) : mât -> poteaux -> poteaux du bord
