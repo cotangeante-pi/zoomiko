@@ -216,7 +216,7 @@
 
   // ---------- 4. l'écran de voyage ----------
   var DUREE = 3600;
-  function ecranVoyage(n, quand) {
+  function ecranVoyage(n, quand, toutàcoup) {
     var css = "#bateau-voyage{position:fixed;inset:0;z-index:100000;overflow:hidden;background:linear-gradient(#9fdcf5 0%,#d6f3fb 46%,#3fb6d8 46%,#1b78b8 100%);color:#fff;opacity:0;transition:opacity .45s}" +
       "#bateau-voyage.on{opacity:1}#bateau-voyage .sol{position:absolute;left:62%;top:9%;width:15vmin;height:15vmin;border-radius:50%;background:#ffe27a;box-shadow:0 0 6vmin #fff3b0}" +
       "#bateau-voyage .nuage{position:absolute;height:5vmin;width:16vmin;border-radius:5vmin;background:#fff;opacity:.9;animation:bv-nuage 14s linear infinite}" +
@@ -237,8 +237,9 @@
     el.querySelector("h2").textContent = T("En route vers {nom} !", { nom: T(NOMS_DANS[n]) });
     el.querySelector("p").textContent = T(ASTUCES[Math.floor(Math.random() * ASTUCES.length)]);
     document.body.appendChild(el);
-    requestAnimationFrame(function () { el.classList.add("on"); });
-    setTimeout(quand, DUREE);
+    if (toutàcoup) { el.style.transition = "none"; el.classList.add("on"); }   // Codeur 406 : à l'arrivée, l'écran est déjà là (pas de fondu)
+    else requestAnimationFrame(function () { el.classList.add("on"); });
+    if (quand) setTimeout(quand, DUREE);
   }
 
   var enVoyage = false;
@@ -259,15 +260,27 @@
     });
   }
 
-  // à l'arrivée (page rechargée après un voyage) : un petit mot de bienvenue
+  // Codeur 406 : à l'arrivée (page rechargée après un voyage), l'écran de voyage en mer est remis TOUT DE SUITE (pas d'accueil, pas d'écran blanc) :
+  // window.VOYAGE_ARRIVEE = n dit à jeu.js de sauter l'écran d'accueil ; l'écran part (fondu) quand le monde est prêt (etat ni « chargement » ni « depart »), au bout de 1,5 s au moins.
+  // Sans voyage (pas de drapeau en sessionStorage) : rien ne change. Garde-fou : l'écran s'en va de toute façon après 40 s.
   function bienvenue() {
-    var n = 0; try { n = +sessionStorage.getItem("zoomiko-voyage"); sessionStorage.removeItem("zoomiko-voyage"); } catch (e) { return; }
-    if (n !== 1 && n !== 2 && n !== 3) return;
-    var essaie = 0, t = setInterval(function () {
-      essaie++;
-      try { if (etat === "pre" && typeof messageTemporaire === "function") { clearInterval(t); messageTemporaire(T("Tu arrives dans {nom} !", { nom: T(NOMS_DANS[n]) }), 4500); } } catch (e) { /* jeu pas prêt */ }
-      if (essaie > 120) clearInterval(t);
-    }, 500);
+    var n = 0; try { n = +sessionStorage.getItem("zoomiko-voyage"); } catch (e) { return; }
+    if (n !== 1 && n !== 2 && n !== 3) { try { sessionStorage.removeItem("zoomiko-voyage"); } catch (e) { /* rien */ } return; }
+    window.VOYAGE_ARRIVEE = n;
+    try { ecranVoyage(n, null, true); } catch (e) { console.error(e); }
+    var debut = Date.now(), fini = false;
+    function arrivee() {
+      if (fini) return; fini = true; clearInterval(t);
+      try { sessionStorage.removeItem("zoomiko-voyage"); } catch (e) { /* rien */ }
+      var el = document.getElementById("bateau-voyage");
+      if (el) { el.style.transition = "opacity .6s"; el.style.pointerEvents = "none"; el.classList.remove("on"); setTimeout(function () { try { el.remove(); } catch (e) { /* rien */ } }, 700); }
+      try { if (typeof messageTemporaire === "function" && etat !== "chargement" && etat !== "depart") messageTemporaire(T("Tu arrives dans {nom} !", { nom: T(NOMS_DANS[n]) }), 4500); } catch (e) { /* rien */ }
+    }
+    var t = setInterval(function () {
+      var pret = false;
+      try { pret = etat !== "chargement" && etat !== "depart" && !!(window.MONDES && MONDES.actif() === n); /* "pre" ou "histoire" (le petit récit d'arrivée) : le monde est là */ } catch (e) { /* jeu pas prêt */ }
+      if ((pret && Date.now() - debut > 1500) || Date.now() - debut > 40000) arrivee();
+    }, 200);
   }
   bienvenue();
 

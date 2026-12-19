@@ -2689,7 +2689,7 @@ async function demarrage() {
   partie = charger();
   if (typeof MONDES !== "undefined") { try { MONDES.accorder(partie); } catch (e) { console.error(e); } }   // Codeur 384 : le monde bâti doit être celui de la partie (un seul rechargement si besoin)
   pret = true;
-  const direct = /[?&](direct|arene)=1/.test(location.search);   // ?direct=1 : sans écran de démarrage (essais automatiques)
+  const direct = /[?&](direct|arene)=1/.test(location.search) || !!window.VOYAGE_ARRIVEE;   // Codeur 406 : après un voyage en bateau (bateau.js), on saute l'accueil ; // ?direct=1 : sans écran de démarrage (essais automatiques)
   if (typeof accueilMontrer === "function" && !direct) { etat = "depart"; accueilMontrer(partie); }
   else if (partie) { etat = "depart"; if (typeof initHistoire === "function") initHistoire(); $("depart").classList.add("cache"); commencer(); }
   else { etat = "depart"; ecranDepart(); }

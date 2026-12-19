@@ -245,4 +245,12 @@
     "la gardienne du refuge": "the lodge keeper", "Gardienne du refuge": "Lodge keeper",
     "le guide de montagne": "the mountain guide", "Guide de montagne": "Mountain guide"
   });
+  // ---- Codeur 406 (E9) : noms de zones et de ports des mondes 2 et 3 (affichés dans l'étiquette « village · zone ») ----
+  LANGUE.ajouter({
+    "Port-Palmier": "Port-Palmier", "Port-Brume": "Port-Brume",
+    "le lagon": "the lagoon", "la forêt des lianes": "the vine forest", "la mangrove": "the mangrove", "la plage de sable noir": "the black sand beach",
+    "l'île aux oiseaux": "the bird island", "les coulées de lave refroidie": "the cooled lava flows", "le grand volcan": "the great volcano",
+    "la vallée des mélèzes": "the larch valley", "la toundra": "the tundra", "le lac gelé des aurores": "the frozen aurora lake", "le glacier bleu": "the blue glacier",
+    "les pentes de roche": "the rocky slopes", "les cols venteux": "the windy passes", "le sommet des aurores": "the aurora summit"
+  });
 })();
