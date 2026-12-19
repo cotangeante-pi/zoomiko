@@ -162,6 +162,8 @@ body.essai .tuile { position:relative; }
 <script src="modeles-majestueux.js"></script>
 <script src="modeles-vegetaux.js"></script>
 <script src="modeles-anciens.js"></script>
+<script src="modeles-iles.js"></script>
+<script src="modeles-boreal.js"></script>
 <script>
 "use strict";
 // Galerie : tout vient des vrais fichiers du jeu (creatures.js, fiches.js, modeles.js). Seuls les 9 couleurs / emblèmes d'éléments
@@ -204,6 +206,10 @@ function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.c
 function teinte(elem) { const c = new THREE.Color(COULEUR_EL[elem] || 0xbbbbbb); c.lerp(new THREE.Color(0xffffff), 0.72); return c; }
 
 // ---------- données ----------
+// Codeur 388 : la galerie montre aussi les créatures du monde 2 « Les îles Soleil » (CREATURES_MONDE2, creatures.js) : elles ne sont ajoutées à CREATURES que si on le demande (le jeu, lui, ne le fait pas encore).
+if (typeof ajouterCreaturesMonde2 === "function") ajouterCreaturesMonde2();
+// Codeur 396 : idem pour le monde 3 « Les Cimes Boréales » (CREATURES_MONDE3, modeles-boreal.js)
+if (typeof ajouterCreaturesMonde3 === "function") ajouterCreaturesMonde3();
 const FICHE = Object.fromEntries(CREATURES.map(c => [c.nom, c]));
 const NUM = Object.fromEntries(CREATURES.map((c, i) => [c.nom, i + 1]));
 const MAXSTAT = { pv: 1, attaque: 1, defense: 1, vitesse: 1 };

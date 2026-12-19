@@ -549,3 +549,19 @@ Total estimé : environ 30 h ; avec des Codeurs qui tournent 24 h/24, environ 1,
 - Passage : après avoir gagné le Tournoi du monde, un bateau (ou portail) mène au monde suivant ; on peut toujours revenir dans les anciens mondes.
 - Colossaux : un gardien par monde. Rivetin à la fin du monde 1, Engrenot à la fin du monde 2, Titanor à la fin du monde 3. Titanor n'évolue plus : Colossium ne s'obtient QU'en le capturant après le monde 3 (fin du jeu). La récompense de fidélité (boussole colossale) est à revoir pour rester cohérente.
 - [ ] Étape 0 : étude et plan (CONCEPTION-MONDES.md)
+
+## Note commerciale n°3 (18/12) : 78/100 (evaluations/commercial-3.md)
+- [x] E4 non reproduite (créature dans un buisson) : classée.
+- [ ] E5 silhouettes du carnet (carnet.js) : Codeur 389 en cours.
+- [ ] Défi d'un ami en un geste : bouton Partager + lien index.html?defi=CODE (defi-ami.js, langue-en-defi.js) ; vérifier sur Poki.
+- [ ] E6 marqueur d'allié hors écran sous la barre d'aide (arene.js OU controles-arene.js).
+- [ ] Plus tard : espagnol puis portugais.
+- [ ] Écran titre (toujours prévu).
+
+## Trois mondes : reste à faire (19/12)
+- [ ] Équilibre (Codeur 399) : Loutrégal et Chevrigel attaque −8 % (+0,05 facteur), stade 2 du monde 3 attaque −4 % ; remesurer Sternaurore (19 %), Bécorail (79 %) et les 5 retouchées en fin.
+- [ ] Retouches modèles monde 3 : loutre trop « ourson », vigogne/martre « chien » de face, pointes de glace de Chevrigel, condor ailes repliées.
+- [ ] Sommet du monde 3 trop calme ; aurores du ciel (profil.ciel non lu).
+- [ ] Monde 2 et 3 : collection, défis du jour et trophées restent ceux du monde 1.
+- [ ] paquet-poki : ajouter tous les nouveaux fichiers des mondes.
+- [ ] Vérification complète puis MONDE2_PRET / MONDE3_PRET à true.

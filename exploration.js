@@ -31,8 +31,8 @@
 
 // ---------- réglages ----------
 const X_VITESSE = { marche: 1, velo: 1.8, barque: 1.4, monture: 1.6 };
-const X_L = 50;                    // cases du brouillard (50 x 50, une case = 16 unités)
-const X_PX = 200;                  // carte de base : 200 x 200 pixels (4 unités par pixel)
+let X_L = 50;                    // cases du brouillard (50 x 50, une case = 16 unités)
+let X_PX = 200;                  // carte de base : 200 x 200 pixels (4 unités par pixel)
 const X_RAYON_VUE = 3;             // cases découvertes autour du joueur
 const X_ETAT = { init: false, monde: null, scene: null, pos: { x: 0, y: 0, z: 0 }, cap: 0, dernierCap: false, dirty: true, sauveT: 0, miniT: 0, grandeT: 0, ouverte: false };
 let x_base = null, x_vue = null, x_brouillard = null, x_mini = null, x_grande = null, x_toast = null, x_tempsToast = 0;
@@ -78,6 +78,13 @@ function x_zone(nom) { return X_ETAT.monde.zones.find(z => z.nom === nom); }
 // chemins : même tracé que monde.js (maison -> entrée de chaque zone et chaque village, plus le petit pont)
 function x_construireChemins(monde) {
   x_chemins = [];
+  if (monde.profil && monde.profil.chemins) {   // Codeur 386 : monde « profil » : ses segments [x1, z1, x2, z2], ou "auto" (maison -> chaque village et chaque zone, comme monde-profil.js)
+    if (Array.isArray(monde.profil.chemins)) { for (const c of monde.profil.chemins) x_chemins.push(c.slice(0, 4)); return; }
+    const M = monde.maison || { x: 0, z: -2 };
+    for (const v of monde.villages) x_chemins.push([M.x, M.z, v.x, v.z]);
+    for (const z of monde.zones) if (z.dir) x_chemins.push([M.x, M.z, z.centre.x + z.dir.x * z.rayon * z.fin, z.centre.z + z.dir.z * z.rayon * z.fin]);
+    return;
+  }
   for (const z of monde.zones) {
     if (z.nom === "pré") continue;
     x_chemins.push([0, 3, z.centre.x + z.dir.x * z.rayon * z.fin, z.centre.z + z.dir.z * z.rayon * z.fin]);
@@ -274,7 +281,7 @@ function x_dessinerGrande() {
   const g = x_grande.getContext("2d"), S = x_grande.width, m = X_ETAT.monde;
   g.imageSmoothingEnabled = true; g.drawImage(x_vue, 0, 0, S, S);
   g.textAlign = "center"; g.font = "bold 14px sans-serif"; g.lineJoin = "round";
-  const ecrire = (t, x, y, col) => { g.lineWidth = 4; g.strokeStyle = "rgba(20,25,35,.85)"; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+  const ecrire = (t, x, y, col) => { t = tr(t); g.lineWidth = 4; g.strokeStyle = "rgba(20,25,35,.85)"; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
   for (const z of m.zones) if (x_connue(z.centre.x, z.centre.z)) { const [a, b] = x_versCarte(z.centre.x, z.centre.z, S); ecrire(z.nom, a, b, "#fff"); }
   g.font = "bold 12px sans-serif";
   for (const v of m.villages) if (x_connue(v.x, v.z)) { const [a, b] = x_versCarte(v.x, v.z, S); ecrire(v.nom, a, b - 9, "#ffd9a0"); }
@@ -296,12 +303,13 @@ const X_TYPES = {
   cristal: { nom: "cristal", msg: "Tu as trouvé un cristal brillant !" },
   rare: { nom: "trésor rare", msg: "Un trésor caché ! Tu as trouvé un objet rare :" },
 };
-const X_PLAN = {   // zone : [pièces, fruits, coquillages, cristaux]
+let X_PLAN = {   // zone : [pièces, fruits, coquillages, cristaux]
   "pré": [3, 1, 0, 0], "forêt": [3, 2, 0, 0], "étang et rivière": [2, 1, 3, 0], "plage": [2, 0, 8, 0],
   "rochers et montagne": [3, 1, 0, 0], "dunes": [3, 1, 0, 0], "champs de terre": [3, 1, 0, 0], "neige": [3, 1, 0, 0],
   "terre volcanique": [3, 1, 0, 0], "hauts plateaux": [3, 1, 0, 0], "falaises du vent": [3, 1, 0, 0], "vieille mine": [2, 0, 0, 7],
 };
 function x_pointDans(zone, rng, test) {
+  if (!zone) return null;
   for (let essai = 0; essai < 120; essai++) {
     const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * zone.rayon * 0.85;
     const x = zone.centre.x + Math.cos(a) * d, z = zone.centre.z + Math.sin(a) * d;
@@ -329,9 +337,12 @@ function x_placerObjets() {
 }
 function x_placerSecrets() {   // 4 passages : buissons (forêt, dunes) et cascades (montagne, neige)
   x_secrets = [];
-  const defs = [["forêt", "buissons", "fruit doré"], ["rochers et montagne", "cascade", "cristal rare"], ["dunes", "buissons", "perle du désert"], ["neige", "cascade", "flocon éternel"]];
+  // Codeur 386 : monde « profil » : monde.profil.secrets = [[zone, "buissons" | "cascade", objet rare], ...] (absent = aucun secret) ; les passages du monde 1 ne sont jamais posés
+  const P = X_ETAT.monde.profil;
+  const defs = P ? (P.secrets || []) : [["forêt", "buissons", "fruit doré"], ["rochers et montagne", "cascade", "cristal rare"], ["dunes", "buissons", "perle du désert"], ["neige", "cascade", "flocon éternel"]];
   defs.forEach(([nom, genre, rare], k) => {
     const zone = x_zone(nom), rng = x_alea(4242 + k * 131);
+    if (!zone) return;
     let meilleur = null;
     for (let essai = 0; essai < 80; essai++) {
       const p = x_pointDans(zone, rng, (x, z) => Math.hypot(x - zone.centre.x, z - zone.centre.z) > zone.rayon * 0.35 && x_profondeur(x, z) < -1);
@@ -354,8 +365,11 @@ function x_placerSecrets() {   // 4 passages : buissons (forêt, dunes) et casca
 }
 function x_placerVues() {
   const m = X_ETAT.monde; x_vues = [];
-  [["rochers et montagne", "montagne"], ["falaises du vent", "falaises"], ["terre volcanique", "volcan"], ["neige", "neige"]].forEach(([nom, lib]) => {
+  // Codeur 386 : monde « profil » : monde.profil.vues = [[zone, nom du point de vue], ...] (absent = aucun)
+  const P = m.profil;
+  (P ? (P.vues || []) : [["rochers et montagne", "montagne"], ["falaises du vent", "falaises"], ["terre volcanique", "volcan"], ["neige", "neige"]]).forEach(([nom, lib]) => {
     const z = x_zone(nom); let best = null;
+    if (!z) return;
     for (let a = -z.rayon * 0.8; a <= z.rayon * 0.8; a += 4) for (let b = -z.rayon * 0.8; b <= z.rayon * 0.8; b += 4) {
       const x = z.centre.x + a, zz = z.centre.z + b;
       if (Math.hypot(a, b) > z.rayon * 0.8 || x_profondeur(x, zz) > -0.4) continue;
@@ -462,6 +476,11 @@ function objetProche(joueurPos) {
 // ---------- initialisation et mise à jour ----------
 function initExploration(scene, monde) {
   X_ETAT.scene = scene; X_ETAT.monde = monde;
+  // Codeur 386 : un monde « profil » peut donner monde.profil.carte = { cases, px } (cases du brouillard par côté, pixels de la carte de base) et
+  // monde.profil.plan = { zone: [pièces, fruits, coquillages, cristaux] ; sans profil : valeurs d'avant (50, 200, X_PLAN du monde 1).
+  const PC = monde.profil && monde.profil.carte;
+  if (PC) { if (PC.cases > 0) X_L = PC.cases | 0; if (PC.px > 0) X_PX = PC.px | 0; }
+  if (monde.profil && monde.profil.plan) X_PLAN = monde.profil.plan;
   const p = x_partie();
   x_construireChemins(monde);
   x_base = typeof document !== "undefined" ? x_dessinerBase() : null;

@@ -82,6 +82,7 @@ const SUPERGIGA = {
   apres: () => { try { return !!(partie && partie.histoire && partie.histoire.ligue && partie.histoire.ligue.gagnee); } catch (e) { return false; } },
 };
 function s_peutSupergiga(zone) {
+  if (SV.deProfil) return false;   // Codeur 386 : un monde « profil » n'a pas la rencontre unique du monde 1 (les gardiens viendront de colossium-fin.js)
   if (!zone || zone.grotte || zone.nom !== SUPERGIGA.zone) return false;
   if (typeof partie === "undefined" || !partie || partie.supergigaVu) return false;
   if (SV.liste.some(s => s.supergiga) || !FICHE[SUPERGIGA.premier]) return false;
@@ -120,11 +121,26 @@ function s_zoneDeTexte(texte, zones) {
   return null;
 }
 // table zone -> petites créatures, et petite -> zone
+// Codeur 386 : table d'un monde « profil » : monde.profil.sauvages = { nomDeZone: { nouveaux: [noms], anciens: [noms], niv: [a, b] (facultatif) } }
+// (un nom de créature de CREATURES, de n'importe quel stade ; un nom inconnu est ignoré). Ni rares à deux éléments, ni majestueux, ni Colossal dans ce cas.
+function s_tableProfil(zones, tp) {
+  const parNom = {}; for (const c of CREATURES) parNom[c.nom] = c;
+  for (const z of zones) {
+    const d = tp[z.nom] || {}, vus = new Set(), liste = [];
+    for (const n of [].concat(d.nouveaux || [], d.anciens || [])) { const c = parNom[n]; if (c && !vus.has(n)) { vus.add(n); liste.push(c); if (!SV.zoneDe.has(n)) SV.zoneDe.set(n, z.nom); } }
+    SV.table.set(z.nom, liste);
+    if (Array.isArray(d.niv) && d.niv.length === 2) z.niveaux = [d.niv[0], d.niv[1]];
+  }
+}
 function s_construireTable(zones) {
   SV.table = new Map(); SV.zoneDe = new Map(); SV.majest = new Map();
   for (const z of zones) SV.table.set(z.nom, []);
+  const tp = SV.monde && SV.monde.profil && SV.monde.profil.sauvages;
+  SV.deProfil = !!tp;
+  if (tp) { s_tableProfil(zones, tp); return; }
   const fiches = (typeof FICHES !== "undefined") ? FICHES : {};
   for (const c of CREATURES) {
+    if (c.monde) continue;   // Codeur 394 : les créatures du monde 2 (CREATURES_MONDE2) ne vivent que dans leur monde (table du profil)
     if (c.stade !== 1 || c.rare2) continue;   // les rares à deux éléments ont leur propre tirage (s_tirerRare2)
     if (c.rang === "supergiga") continue;   // le Colossal : rencontre unique (SUPERGIGA), jamais dans la table ordinaire
     if (S_MAJESTUEUX[c.nom]) {   // une nouvelle famille majestueuse : tirage à part (s_tirerMajestueux), pas dans la liste courante
@@ -250,7 +266,7 @@ function s_obstacle(x, z, marge) {
 
 function s_insignes() { try { return partie && Array.isArray(partie.insignes) ? new Set(partie.insignes).size : null; } catch (e) { return null; } }
 function s_tirerRare2(zone) {
-  if (zone.grotte || Math.random() >= (SV.opt.chanceRare2 === undefined ? 1 / 60 : SV.opt.chanceRare2)) return null;
+  if (SV.deProfil || zone.grotte || Math.random() >= (SV.opt.chanceRare2 === undefined ? 1 / 60 : SV.opt.chanceRare2)) return null;
   const nb = s_insignes();
   if (nb !== null ? nb < 2 : ["forêt", "étang et rivière", "champs de terre", "plage", "pré"].includes(zone.nom)) return null;   // pas près du départ au début
   if (SV.liste.some(s => s.rare2)) return null;
@@ -277,7 +293,7 @@ function s_choisirNom(zone, nuitForcee) {
   const maj = s_tirerMajestueux(zone);
   if (maj) return maj;
   let pool = SV.table && SV.table.get(zone.nom);
-  if (!pool || !pool.length) pool = CREATURES.filter(c => c.stade === 1 && c.element === zone.element);   // zone inconnue : par élément
+  if (!pool || !pool.length) pool = CREATURES.filter(c => c.stade === 1 && c.element === zone.element && !c.monde);   // zone inconnue : par élément
   if (!pool.length) return null;
   const saison = s_saison();
   if (saison && Math.random() < 0.55) {
@@ -357,12 +373,12 @@ function s_etiquette(nom, niv, rare) {
   x.fillStyle = rare ? "#ffd23a" : "#ffffff";
   if (balade) {
     x.fillText((rare ? "★ " : "") + nom, 160, rare ? 30 : 40);
-    if (rare) { x.font = "26px sans-serif"; x.fillStyle = "#ffe9a0"; x.fillText("(rare)", 160, 58); }
+    if (rare) { x.font = "26px sans-serif"; x.fillStyle = "#ffe9a0"; x.fillText(tr("(rare)"), 160, 58); }
   } else {
     x.fillText((rare ? "★ " : "") + nom, 160, 28);
     x.font = "26px sans-serif";
     x.fillStyle = rare ? "#ffe9a0" : "#cfe8ff";
-    x.fillText("niv. " + niv + (rare ? "  (rare)" : ""), 160, 58);
+    x.fillText(tr("niv. {n#}", { n: niv }) + (rare ? "  " + tr("(rare)") : ""), 160, 58);   // Codeur 375 : tr() (langue.js)
   }
   const tex = new THREE.CanvasTexture(c);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false }));

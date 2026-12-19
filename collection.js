@@ -20,7 +20,7 @@ let col_familles = null, col_minuteur = null, col_essais = 0;
 function col_nomsFamilles() {   // familles de 2 formes ou plus : [{ id (forme de base), noms: [...] }]
   if (col_familles) return col_familles;
   const par = {};
-  CREATURES.forEach(c => { const b = typeof formeDeBase === "function" ? formeDeBase(c.nom) : c.nom; (par[b] = par[b] || []).push(c.nom); });
+  CREATURES.forEach(c => { if (c.monde) return; const b = typeof formeDeBase === "function" ? formeDeBase(c.nom) : c.nom; (par[b] = par[b] || []).push(c.nom); });
   col_familles = Object.keys(par).filter(b => par[b].length >= 2).map(b => ({ id: b, noms: par[b] }));
   return col_familles;
 }
@@ -59,7 +59,7 @@ function col_tout() {
     });
   });
   COL_ELEMENTS.forEach(el => {
-    const toutes = CREATURES.filter(c => col_elementsDe(c).includes(el)), cur = toutes.filter(c => k_etat(c.nom) === 2).length;
+    const toutes = CREATURES.filter(c => !c.monde && col_elementsDe(c).includes(el)), cur = toutes.filter(c => k_etat(c.nom) === 2).length;
     COL_PAL_EL.forEach(([need, rec]) => {
       out.push({ id: "e:" + el + ":" + need, type: "element", el, titre: "Attrape " + need + " créatures " + el, cur: Math.min(cur, need), need, rec, halo: rec.halo ? COL_HALO_EL[el] || "or" : null, medaille: rec.medaille ? rec.medaille + " " + el : null,
         indice: () => {
@@ -128,7 +128,7 @@ function col_acces(p, zs, ici) {   // { ok: faisable avec les zones ouvertes, ic
   const dansIci = nom => zonesDe(nom).some(z => z.id === ici && col_ouverte(z.id));
   if (p.type === "zone") return { ok: col_ouverte(p.zone), ici: p.zone === ici };
   if (p.type === "famille") { const m = p.fam.noms.filter(n => k_etat(n) < 2); return { ok: m.every(dispo), ici: m.some(dansIci) }; }
-  const rest = CREATURES.filter(c => col_elementsDe(c).includes(p.el) && k_etat(c.nom) < 2 && dispo(c.nom));
+  const rest = CREATURES.filter(c => !c.monde && col_elementsDe(c).includes(p.el) && k_etat(c.nom) < 2 && dispo(c.nom));
   return { ok: p.cur + rest.length >= p.need, ici: rest.some(c => dansIci(c.nom)) };
 }
 function col_prochain() {

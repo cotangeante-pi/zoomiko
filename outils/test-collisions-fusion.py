@@ -102,7 +102,7 @@ def lancer(b, url, tag):
         R["zones"][nom] = {"dist": round(math.hypot(px - z[0], pz - z[1]), 2), "B": round(B, 2), "pos": [round(px, 2), round(pz, 2)]}
         log(tag, "zone", nom, R["zones"][nom])
     if tag == "fus":   # Codeur 328 : aucun double orphelin (groupes retirés, sous-groupes d'un parent retiré, géométries libérées)
-        pg.evaluate("joueur.position.set(%f,sol(%f,%f),%f)" % (dep[0], dep[0], dep[1], dep[1])); images(pg, 10)
+        pg.evaluate("joueur.position.set(%f,sol(%f,%f),%f)" % (dep[0], dep[0], dep[1], dep[1])); images(pg, 240)   # Codeur 394 : 240 images (et non 10) : la fusion se fait par petits lots, elle doit être FINIE avant de compter (sinon le compte « avant » est plus bas et « pendant - 16 » ne veut rien dire)
         R["orph_avant"] = pg.evaluate("(()=>{const s=FUSION_MONDE.stats();return [s.fusionnes,s.doubles,FUSION_MONDE.orphelins()]})()")
         pg.evaluate("""(()=>{window.__T=[];const mk=(x,z)=>{const g=new THREE.Group();for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0x3366ff+i*90}));m.position.set(i*0.5,0.5+i*0.2,0);g.add(m)}g.position.set(x,sol(x,z),z);return g};
           const x0=joueur.position.x+20,z0=joueur.position.z+20;

@@ -18,7 +18,7 @@ const L = MP_LIEUX, PI = Math.PI;
 
 // ---------- réglages ----------
 const RESP = { piece: 300e3, fruit: 300e3, soinPetit: 480e3, soinGrand: 900e3, panier: 720e3, coffre: 1800e3, nid: 720e3, creature: 720e3, dresseur: 1500e3 };   // millisecondes
-const PORTES = {   // zone : village dont il faut le rang Couronne, et le décor de la barrière
+let PORTES = {   // zone : village dont il faut le rang Couronne, et le décor de la barrière
   "rochers et montagne": { cle: "pre", decor: "eboulis", garde: "Marcel", metier: "tailleur de pierre", cou: [0x8a8e90, 0x777c80] },
   "dunes": { cle: "pre", decor: "barriere", garde: "Samia", metier: "guide des sables", titre: "Dunes : chemin fermé" },
   "falaises du vent": { cle: "port", decor: "pont", garde: "Odile", metier: "gardienne du pont" },
@@ -27,12 +27,12 @@ const PORTES = {   // zone : village dont il faut le rang Couronne, et le décor
   "neige": { cle: "dunes", decor: "pont", garde: "Léa", metier: "randonneuse" },
   "terre volcanique": { cle: "sapins", decor: "eboulis", garde: "Sacha", metier: "forgeron", cou: [0x3a3338, 0x4a3b36] },
 };
-const NOM_VILLAGE = { pre: "village du pré", port: "village du port", carrieres: "village des carrières", dunes: "village des dunes", sapins: "village des sapins", forges: "village des forges", hauteurs: "village des hauteurs" };
+let NOM_VILLAGE = { pre: "village du pré", port: "village du port", carrieres: "village des carrières", dunes: "village des dunes", sapins: "village des sapins", forges: "village des forges", hauteurs: "village des hauteurs" };
 const COURONNES_MAJESTUEUX = 3;
 const ZONE_B = 0.9;   // rayon bloqué = ZONE_B x rayon de la zone
 
 // les lieux marquants : zone, modèle, nom, découverte (tres : type et place locale), nombre de pièces en cadeau
-const LIEUX = [
+let LIEUX = [
   { id: "chene", zone: "pré", nom: "Le grand chêne creux", f: "chene", R: 7, pos: [0.62, 0.9], tres: ["nid", 2.6, 4.2], dit: "Un énorme chêne, creux comme une petite maison !" },
   { id: "arche", zone: "forêt", nom: "L'arche de pierre moussue", f: "arche", R: 8, pos: [0.3, 0.6], tres: ["coffre", 0, 0.4], dit: "Une vieille arche de pierre couverte de mousse." },
   { id: "cascade", zone: "étang et rivière", nom: "La cascade claire", f: "cascade", R: 8, special: "cascade", tres: ["creature", 4.8, 2.4], dit: "Une cascade fraîche tombe dans un bassin." },
@@ -47,7 +47,7 @@ const LIEUX = [
   { id: "archevent", zone: "falaises du vent", nom: "L'arche du vent", f: "archeVent", R: 9, pos: [0.25, 0.6], tres: ["creature", 0, 4.4], dit: "Le vent a sculpté cette arche géante." },
   { id: "chevalement", zone: "vieille mine", nom: "La tour de la mine", f: "chevalement", R: 9, pos: [0.2, 0.55], tres: ["coffre", -3.8, 6.4], dit: "La grande roue de la mine tourne encore." },
 ];
-const PHRASES = {   // dresseurs : une phrase par zone
+let PHRASES = {   // dresseurs : une phrase par zone
   "pré": ["Les prés sont parfaits pour s'entraîner !", "Mon équipe adore courir dans l'herbe."],
   "forêt": ["Sous les arbres, on apprend à être malin !", "Tu as bien regardé où tu mets les pieds ?"],
   "étang et rivière": ["L'eau m'a appris la patience.", "Un petit duel au bord de l'étang ?"],
@@ -325,7 +325,7 @@ function ouvrirNid(s) {
 function poolZone(zone) {
   let noms = [];
   try { noms = (SV.table.get(zone.nom) || []).filter(c => c.stade === 1 && c.rang !== "supergiga" && !S_DEPARTS.includes(c.nom)).map(c => c.nom); } catch (e) { noms = []; }
-  if (!noms.length) noms = CREATURES.filter(c => c.stade === 1 && c.element === zone.element && !c.rang_special && c.rang !== "majestueux" && c.rang !== "supergiga").map(c => c.nom);
+  if (!noms.length) noms = CREATURES.filter(c => !c.monde && c.stade === 1 && c.element === zone.element && !c.rang_special && c.rang !== "majestueux" && c.rang !== "supergiga").map(c => c.nom);
   return noms;
 }
 function creatureRare(zone, id) {   // une des rares à deux éléments de la zone si elle existe, sinon une créature ordinaire à la couleur rare
@@ -467,7 +467,8 @@ function dresseursMaj(t, px, pz, dt) {
 // ---------- 3. portes : les zones hautes s'ouvrent avec les rangs d'arène ----------
 const rang = cle => { try { return window.areneLigue ? areneLigue.rangDe(cle) : 0; } catch (e) { return 0; } };
 const histoireGagnee = () => { try { return !!(partie.histoire && partie.histoire.ligue && partie.histoire.ligue.gagnee); } catch (e) { return false; } };
-const nbCouronnes = () => ["pre", "port", "carrieres", "dunes", "sapins", "forges", "hauteurs"].filter(c => rang(c) >= 3).length;
+let COURONNES = ["pre", "port", "carrieres", "dunes", "sapins", "forges", "hauteurs"];   // Codeur 386 : les villages dont on compte la Couronne (monde.profil.couronnes les remplace)
+const nbCouronnes = () => COURONNES.filter(c => rang(c) >= 3).length;
 function calculerOuvert(nom) {
   const d = D(), P = PORTES[nom]; if (!d || !P) return true;
   if (d.ouvertes[nom]) return true;
@@ -533,7 +534,7 @@ function texLimite(l1, l2, cle) {
     const c = document.createElement("canvas"); c.width = 256; c.height = 96; const x = c.getContext("2d");
     x.fillStyle = "#e8cf9a"; x.fillRect(0, 0, 256, 96); x.strokeStyle = "#a0301e"; x.lineWidth = 8; x.strokeRect(4, 4, 248, 88);
     x.fillStyle = "#7a1e12"; x.font = "bold 34px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillText(l1, 128, l2 ? 36 : 48); x.font = "bold 26px sans-serif"; if (l2) x.fillText(l2, 128, 68);
+    x.fillText(tr(l1), 128, l2 ? 36 : 48); x.font = "bold 26px sans-serif"; if (l2) x.fillText(tr(l2), 128, 68);
     TEX_LIMITE[cle] = new THREE.CanvasTexture(c);
   } catch (e) { TEX_LIMITE[cle] = false; }
   return TEX_LIMITE[cle] || null;
@@ -755,9 +756,17 @@ function maj(dt, t, pos) {
 }
 
 // ---------- mise en route ----------
+// Codeur 386 : un monde « profil » (monde.profil, voir CONCEPTION-MONDES.md) donne ses propres listes ; sans profil, rien ne change (monde 1).
+//   monde.profil.portes = { zone: { cle, decor, garde, metier, cou, titre } } (comme PORTES) ; .lieux = [ comme LIEUX ] ; .phrases = { zone: [phrases] } ;
+//   .nomsVillages = { cle: "village des ..." } ; .couronnes = [ cles de villages ]. Une clé absente du profil = liste vide (pas de portes, pas de lieux...).
+function lireProfil(monde) {
+  const P = monde && monde.profil; if (!P) return;
+  PORTES = P.portes || {}; LIEUX = P.lieux || []; PHRASES = P.phrases || {}; NOM_VILLAGE = P.nomsVillages || {}; COURONNES = P.couronnes || [];
+}
 function init(scene, monde) {
   if (E.init) return;
   E.scene = scene; E.monde = monde;
+  lireProfil(monde);
   for (const z of monde.zones) z.yaw2 = Math.atan2(z.dir.z, z.dir.x);   // angle de la direction vers la maison (repère x, z) pour la haie
   D(); migrer();
   // Codeur 309 : les gardes de la côte (monde.js, { eau: true }, posés au trait de côte de MARÉE HAUTE) arrêtaient le joueur

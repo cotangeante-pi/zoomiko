@@ -39,7 +39,7 @@ function h_setEtat(v) { try { etat = v; } catch (e) { /* pas de variable etat */
 function h_nb(o) { return !o ? 0 : Array.isArray(o) ? new Set(o).size : Object.keys(o).filter(k => o[k]).length; }
 function h_borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function h_html(t) { return String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
-function h_creatures() { try { return typeof CREATURES !== "undefined" ? CREATURES : []; } catch (e) { return []; } }
+function h_creatures() { try { return typeof CREATURES !== "undefined" ? CREATURES.filter(c => !c.monde) : []; } catch (e) { return []; } }
 function h_nbZonesTotal() { try { return typeof ZONES !== "undefined" ? ZONES.length : 12; } catch (e) { return 12; } }
 function h_nomRival() { try { return (typeof RIVAL !== "undefined" && RIVAL.nom) || "Noa"; } catch (e) { return "Noa"; } }
 const CHERCHEUSE = "Prune";
@@ -611,6 +611,7 @@ const LIEUX_INSIGNES = { Plante: "au village du pré, là où tout commence", Ea
   "Métal": "au village des forges (la forge du métal)", "Électrique": "au village des hauteurs, vers les plateaux des orages", Air: "au village des hauteurs, vers les falaises du vent" };
 // l'objectif réel du moment, calculé depuis l'état de la partie (jamais en retard sur la chaîne des quêtes de Prune)
 function h_objectifReel(p, h) {
+  try { if (window.HISTOIRE_MONDES && window.HISTOIRE_MONDES.actif()) return window.HISTOIRE_MONDES.objectif(); } catch (e) { /* monde 1 : comme avant */ }   // Codeur 391 : monde à profil (histoire-mondes.js)
   try { const go = typeof gardiensObjectif === "function" ? gardiensObjectif() : null; if (go) return { titre: go.titre, texte: go.texte }; } catch (e) { /* rien */ }   // suite ouverte (tournoi gagné, ou Balade)
   const n = h_insignes(p);
   if (n < 9) {
@@ -629,6 +630,7 @@ function h_objectifReel(p, h) {
 window.histoireObjectif = function () { const p = h_partie(); return p ? h_objectifReel(p, initHistoire()) : null; };   // Codeur 341 : « Quoi faire ? » affiche l'objectif d'histoire
 function ouvrirObjectifs() {
   const p = h_partie(); if (!p) return;
+  try { if (window.HISTOIRE_MONDES && window.HISTOIRE_MONDES.actif()) return window.HISTOIRE_MONDES.ouvrirObjectifs(); } catch (e) { console.error(e); }   // Codeur 391 : monde à profil (médailles du monde, Tournoi du monde)
   const h = initHistoire();
   const q = h_quete(h);
   const b = h_boite("Objectifs", `Ton aventure avec ${CHERCHEUSE}`);

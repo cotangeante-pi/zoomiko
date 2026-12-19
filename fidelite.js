@@ -1,8 +1,9 @@
 // fidelite.js (Codeur 363) : la récompense de fidélité du mois, tout en douceur.
 // Règle : on compte les JOURS DE JEU du mois civil (un jour compte une fois, même si on joue plusieurs fois ; pas besoin d'être d'affilée ;
 // rater un jour ne fait RIEN perdre). À 20 jours dans le mois : une « boussole colossale » (une seule par mois). Le compteur repart à 0 le mois suivant.
-// La boussole montre où trouver un Colossal pas encore attrapé (rang interne « supergiga », voir sauvages.js SUPERGIGA) : un Colossal apparaît dans une
-// zone déjà ouverte, une flèche y mène, et il faut quand même aller l'attraper. S'il n'en reste aucun à attraper : 500 pièces à la place.
+// La boussole montre où trouver un GARDIEN colossal (Rivetin, Engrenot, Titanor, puis Colossium au sommet : colossaux-fin.js, Codeur 398) dont le monde est
+// DÉJÀ GAGNÉ (Tournoi) et qui n'est pas encore capturé : une flèche mène à lui, et il faut quand même aller l'attraper. S'il n'y en a aucun : 500 pièces à la place.
+// Si le gardien est dans un autre monde que celui où l'on est, on le dit gentiment et la boussole n'est pas utilisée.
 // Le jour est compté au premier vrai moment de jeu (le joueur a marché de quelques mètres, ou un combat commence), jamais au simple chargement de la page.
 // Date LOCALE. Protégé contre le recul de l'horloge (un jour n'est compté que s'il est plus tard que le dernier jour compté) et contre le changement de mois.
 // DONNÉES : partie.fidelite = { mois: "2026-12", jours: [3, 5, ...], recu: false, boussoles: 0, guide: null | "Rivetin" }. Anciennes parties : clé créée au premier usage.
@@ -40,6 +41,7 @@
     return { mois: f.mois, jours: memeMois ? f.jours.slice() : [], nb: memeMois ? f.jours.length : 0, palier: PALIER, recu: memeMois ? f.recu : false, boussoles: f.boussoles, guide: f.guide, memeMois };
   }
   function sauvegarder() { try { if (typeof sauver === "function") sauver(); } catch (e) { /* rien */ } }
+  function T(s, v) { try { return typeof tr === "function" ? tr(s, v) : String(s).replace(/\{(\w+)#?\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); } catch (e) { return s; } }
   function dire(t, ms) { try { messageTemporaire(t, ms || 6000); } catch (e) { /* rien */ } }
 
   // ---------- compter le jour ----------
@@ -62,71 +64,35 @@
     return { compte: true, nb: f.jours.length, atteint };
   }
 
-  // ---------- les Colossaux pas encore attrapés ----------
-  function dejaAttrape(nom) {
-    try { return !!(typeof k_liste === "function" ? k_liste("capturees")[nom] : partie.capturees && partie.capturees[nom]); } catch (e) { return false; }
+  // ---------- les gardiens à trouver (colossaux-fin.js) ----------
+  function CF() { return window.COLOSSAUX_FIN || null; }
+  function dejaAttrape(nom) { try { return !CF() || CF().estCapture(nom); } catch (e) { return true; } }
+  function colossauxAAttraper() {   // [{ nom, monde, ici }] : gardiens dont le monde est gagné et pas encore capturés
+    try { return CF() ? CF().cibles() : []; } catch (e) { return []; }
   }
-  function colossauxAAttraper() {   // le premier stade de chaque famille de Colossaux dont AUCUN membre n'est attrapé
-    const res = [];
-    try {
-      for (const c of CREATURES) {
-        if (c.rang !== "supergiga" || c.stade !== 1 || !FICHE[c.nom]) continue;
-        const famille = CREATURES.filter(x => x.famille === c.famille && x.rang === "supergiga");
-        if (famille.some(x => dejaAttrape(x.nom))) continue;
-        res.push(c.nom);
-      }
-    } catch (e) { /* rien */ }
-    return res;
-  }
-
-  // ---------- faire apparaître le Colossal ----------
-  function zoneOuverte(z) { try { return !window.MONDE_PLUS || typeof MONDE_PLUS.calculerOuvert !== "function" || MONDE_PLUS.calculerOuvert(z.nom) !== false; } catch (e) { return true; } }
-  function vivant() { try { return SV.liste.find(s => s && !s.retiree && s.fidelite) || null; } catch (e) { return null; } }
-  function pret() { try { return typeof SV !== "undefined" && SV.monde && SV.groupe && typeof s_apparaitre1 === "function" && typeof joueur !== "undefined" && joueur; } catch (e) { return false; } }
-  function poser(nom) {
-    if (!pret()) return null;
-    const jx = joueur.position.x, jz = joueur.position.z;
-    let zones = (SV.monde.zones || []).filter(z => z && !z.grotte && zoneOuverte(z));
-    const natale = zones.filter(z => typeof SUPERGIGA !== "undefined" && z.nom === SUPERGIGA.zone);
-    // sa maison (la vieille mine) si elle est ouverte, sinon une autre zone déjà ouverte, la plus proche d'abord
-    zones = natale.concat(zones.filter(z => !natale.includes(z)).sort((a, b) => Math.hypot(a.centre.x - jx, a.centre.z - jz) - Math.hypot(b.centre.x - jx, b.centre.z - jz)));
-    const oc = s_choisirNom, om = s_milieu;
-    let res = null;
-    try {
-      s_choisirNom = () => nom; s_milieu = () => "sol";
-      for (const z of zones) {
-        for (let i = 0; i < 12 && !res; i++) {
-          const p = s_pointHabitat(z, "sol");
-          if (!p || Math.hypot(p.x - jx, p.z - jz) < 25) continue;
-          const s = s_apparaitre1(z, p);
-          if (s) { if (s.nom === nom) res = s; else { const k = SV.liste.indexOf(s); if (k >= 0) SV.liste.splice(k, 1); s_detruire(s); } }
-        }
-        if (res) break;
-      }
-    } catch (e) { console.error(e); } finally { s_choisirNom = oc; s_milieu = om; }
-    if (res) { res.fidelite = true; res.vie = 1e9; res.rare = false; }   // il ne repart pas : à toi d'aller le chercher
-    return res;
-  }
+  function pret() { try { return typeof joueur !== "undefined" && joueur && typeof camera !== "undefined" && typeof partie !== "undefined" && partie; } catch (e) { return false; } }
+  function cibleGuide(f) { try { return f && f.guide && CF() ? CF().cible(f.guide) : null; } catch (e) { return null; } }
 
   // ---------- utiliser la boussole ----------
   // renvoie { ok, message }
   function utiliserBoussole() {
     const f = donnees();
-    if (!f || f.boussoles < 1) return { ok: false, message: "Tu n'as pas de boussole colossale pour l'instant." };
-    if (f.guide) return { ok: false, message: "Ta boussole colossale te guide déjà : suis la flèche !" };
+    if (!f || f.boussoles < 1) return { ok: false, message: T("Tu n'as pas de boussole colossale pour l'instant.") };
+    if (f.guide) return { ok: false, message: T("Ta boussole colossale te guide déjà : suis la flèche !") };
     const reste = colossauxAAttraper();
     if (!reste.length) {
       f.boussoles--; partie.pieces = (partie.pieces || 0) + PIECES; sauvegarder();
-      const m = "Tu as déjà attrapé tous les Colossaux, bravo ! À la place, la boussole te donne " + PIECES + " pièces.";
+      const m = T("Aucun gardien colossal ne t'attend pour l'instant. À la place, la boussole te donne {n} pièces.", { n: PIECES });
       dire(m, 6000); return { ok: true, pieces: PIECES, message: m };
     }
-    if (typeof etat !== "undefined" && etat !== "pre") return { ok: false, message: "Reviens sur la carte pour utiliser ta boussole." };
-    const nom = reste[0], s = poser(nom);
-    if (!s) return { ok: false, message: "Le Colossal n'a pas trouvé sa place pour l'instant : réessaie dans un petit moment." };
+    if (typeof etat !== "undefined" && etat !== "pre") return { ok: false, message: T("Reviens sur la carte pour utiliser ta boussole.") };
+    const ici = reste.filter(x => x.ici);
+    if (!ici.length) return { ok: false, message: T("Un gardien colossal t'attend dans un autre monde : prends le bateau pour le retrouver, puis utilise ta boussole là-bas.") };
+    const nom = ici[0].nom;
     f.boussoles--; f.guide = nom; sauvegarder();
-    const m = "La boussole colossale s'éveille : suis la flèche pour trouver un Colossal !";
+    const m = T("La boussole colossale s'éveille : suis la flèche pour trouver {nom} !", { nom });
     dire(m, 6000); majFleche();
-    return { ok: true, nom, zone: s.zone && s.zone.nom, message: m };
+    return { ok: true, nom, message: m };
   }
 
   // ---------- la flèche ----------
@@ -148,7 +114,7 @@
     try {
       const f = donnees();
       if (!f || !f.guide || (typeof etat !== "undefined" && etat !== "pre") || !pret()) { if (hud) hud.style.display = "none"; return; }
-      const s = vivant();
+      const s = cibleGuide(f);
       if (!s) { if (hud) hud.style.display = "none"; return; }
       css();
       if (!hud) {
@@ -159,7 +125,7 @@
       const dx = s.x - joueur.position.x, dz = s.z - joueur.position.z, dir = new THREE.Vector3(); camera.getWorldDirection(dir);
       const rot = (Math.atan2(dir.x, dir.z) - Math.atan2(dx, dz)) * 180 / Math.PI;
       hud.querySelector("#fd-fl-g").setAttribute("transform", "rotate(" + rot.toFixed(1) + " 20 20)");
-      hud.querySelector("#fd-bt").textContent = "Colossal : " + Math.round(Math.hypot(dx, dz)) + " m";
+      hud.querySelector("#fd-bt").textContent = f.guide + " : " + Math.round(Math.hypot(dx, dz)) + " m";
       hud.style.display = "flex";
     } catch (x) { if (hud) hud.style.display = "none"; }
   }
@@ -178,10 +144,10 @@
       }
       const f = donnees();
       if (f && f.guide) {
-        if (dejaAttrape(f.guide)) { f.guide = null; sauvegarder(); }
-        else if (etat === "pre" && pret() && !vivant()) {   // page rechargée (ou Colossal parti) : il revient, la boussole n'est pas perdue
-          if (++absent >= 3) { absent = 0; if (!poser(f.guide)) { /* on réessaiera */ } }
-        }
+        if (dejaAttrape(f.guide)) { f.guide = null; sauvegarder(); }   // le gardien est devenu ton ami : la boussole a fini son travail
+        else if (CF() && etat === "pre" && !CF().valide(f.guide)) {   // vieille boussole (avant les gardiens) : le monde de ce gardien n'est pas gagné, on rend la boussole
+          if (++absent >= 3) { absent = 0; f.guide = null; if (f.boussoles < MAX_BOUSSOLES) f.boussoles++; sauvegarder(); }
+        } else absent = 0;
       }
       majFleche();
     } catch (e) { /* rien : la fidélité ne doit jamais gêner le jeu */ }

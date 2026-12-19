@@ -123,13 +123,16 @@ function creer(E, tr, p) {
 function init() {
   if (T.init || !cache()) return;
   const E = E_(); if (!E || !E.init) return;
-  for (const tr of TROUS) {
+  // Codeur 386 : un monde « profil » donne sa propre liste (monde.profil.trous = [ comme TROUS ]) ; sans profil : TROUS du monde 1, comme avant.
+  const P = E.monde && E.monde.profil;
+  const LISTE = P && Array.isArray(P.trous) ? P.trous : TROUS;
+  for (const tr of LISTE) {
     let ok = false;
     try { const p = trouverPlace(E, tr.x, tr.z); if (p) ok = creer(E, tr, p); } catch (e) { console.error("monde-trous :", tr.id, e); }
     if (!ok) T.ratees.push(tr.id);
   }
   T.init = true;
-  window.MONDE_TROUS = { TROUS, etat: T, cache };
+  window.MONDE_TROUS = { TROUS: LISTE, etat: T, cache };
 }
 
 // ---------- les panneaux et les conseillers ----------

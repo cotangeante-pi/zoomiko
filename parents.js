@@ -84,7 +84,7 @@
   function cachees() { return typeof ACTIVITES_VISIBLES !== "undefined" && !ACTIVITES_VISIBLES; }   // Codeur 263 : voir reglages-activites.js
   function decouvertes() {
     var p = partie || {}, L = [];
-    var CR = glob("CREATURES"), nCr = CR ? CR.length : null;
+    var CR = glob("CREATURES"), nCr = CR ? CR.filter(function (c) { return !c.monde; }).length : null;   // Codeur 394 : sans les créatures du monde 2
     var vues = cles(p.vues), caps = cles(p.capturees);
     L.push(ligne("Créatures observées", vues.length, nCr, exemples(caps.length ? caps : vues)));
     L.push(ligne("Créatures capturées", caps.length, nCr, ""));

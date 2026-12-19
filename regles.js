@@ -384,10 +384,23 @@ function recompenseTour(etage) {
 
 // ---------- trophées ----------
 
-const ZONES = [
+const ZONES_MONDE1 = [
   "Le pré", "La forêt", "L'étang et la rivière", "La plage", "Les rochers et la montagne", "Les dunes",
   "Les champs de terre", "La neige", "La terre volcanique", "Les hauts plateaux des orages", "Les falaises du vent", "La vieille mine",
 ];
+// Codeur 386 : ZONES = les noms (affichés) des zones du monde ACTIF, DANS L'ORDRE de monde.zones (jeu.js lit ZONES[i] pour la zone numéro i).
+// Monde 1 (pas de monde.profil) : exactement ZONES_MONDE1, comme avant. Monde « profil » : monde.profil.zonesNoms (un nom par zone de monde.zones).
+// ZONES est un Proxy qui lit la liste du monde actif à chaque accès (length, index, every, includes, forEach...) : aucun autre fichier à changer.
+function zonesActives() {
+  try { const P = typeof monde !== "undefined" && monde ? monde.profil : null; if (P && Array.isArray(P.zonesNoms)) return P.zonesNoms; } catch (e) { /* monde pas encore construit : monde 1 */ }
+  return ZONES_MONDE1;
+}
+const ZONES = new Proxy(ZONES_MONDE1, {
+  get(t, k) { return Reflect.get(zonesActives(), k); },
+  has(t, k) { return Reflect.has(zonesActives(), k); },
+  ownKeys() { return Reflect.ownKeys(zonesActives()); },
+  getOwnPropertyDescriptor(t, k) { const d = Reflect.getOwnPropertyDescriptor(zonesActives(), k); if (d && k !== "length") d.configurable = true; return d; },
+});
 function initStats(partie) {
   const s = partie.stats || (partie.stats = {});
   for (const k of ["capturees", "combatsGagnes", "evolutions", "raresTrouvees", "bebes", "surnoms", "calins", "accessoires", "etageTour", "piecesGagnees"]) {

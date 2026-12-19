@@ -454,6 +454,7 @@ function j_dessinerEchange(corps) {
 function j_choisirDonner(i) {
   const c = j_toutes()[i];
   if (!c) return;
+  { const pg = typeof gardienProtege === "function" ? gardienProtege(c) : null; if (pg) { j_message = "!" + pg; j_dessiner(); return; } }   // Codeur 398 : un gardien et Colossium ne partent jamais
   const code = codeCreature(c);
   j_marquerUtilise(j_normaliser(code)); // ce code est le mien : je ne pourrai pas me le redonner pour copier la créature
   j_sauver();
@@ -463,6 +464,7 @@ function j_choisirDonner(i) {
 function j_confirmerDon(avecRecu) {
   if (!j_donne) return;
   const c = j_donne.c;
+  { const pg = typeof gardienProtege === "function" ? gardienProtege(c) : null; if (pg) { j_message = "!" + pg; j_donne = null; j_dessiner(); return; } }   // Codeur 398
   if (!j_toutes().includes(c)) { j_message = "!Cette créature n'est plus là."; j_donne = null; j_dessiner(); return; }
   if (partie.equipe.includes(c) && partie.equipe.length <= 1) { j_message = "!Ta dernière créature d'équipe ne peut pas partir : mets-en une autre dans ton équipe d'abord."; j_dessiner(); return; }
   let texteAmi = "";

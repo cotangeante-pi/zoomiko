@@ -163,6 +163,7 @@ function completerPartie(p) {
     if (!Array.isArray(c.attaques) || !c.attaques.length) c.attaques = attaquesConnues(c.nom, c.niv);
     if (typeof c.pv !== "number" || !isFinite(c.pv) || c.pv < 0 || c.pv > stats(c).pv) c.pv = stats(c).pv;   // Codeur 242 : pv absurdes (-50, 1e99) = pleins
   }
+  if (typeof MONDES !== "undefined") { try { MONDES.completer(p); } catch (e) { /* rien */ } }   // Codeur 384 : monde / mondes invalides retirés (= monde 1), rien n'est ajouté
   listeDeNoms(p, "vues"); listeDeNoms(p, "capturees");
   for (const c of p.equipe.concat(p.enclos)) { p.vues.push(c.nom); p.capturees.push(c.nom); }
   if (typeof initStats === "function") { try { initStats(p); } catch (e) { /* rien */ } }
@@ -283,7 +284,9 @@ async function construireTout() {
   const fin = nom => { const n = performance.now(); CHARGEMENT.etapes[nom] = Math.round(n - t); t = n; };
 
   await etapeChargement("le relief et les zones…", 0.02);
-  monde = construireMonde(scene);
+  // Codeur 384 (mondes.js) : monde 2 ou 3 -> construireMondeProfil(scene, profil) s'il existe ; sinon (monde 1, ou essai sans profil) : comme avant
+  const profilMonde = (typeof MONDES !== "undefined" && typeof construireMondeProfil === "function") ? MONDES.profilActif() : null;
+  monde = profilMonde ? construireMondeProfil(scene, profilMonde) : construireMonde(scene);
   monde.majTerrain(0, 0, true);
   if (typeof initGrottes === "function") { try { initGrottes(scene, monde); } catch (e) { console.error(e); } }
   fin("monde");
@@ -658,6 +661,10 @@ function chercherInviteBase() {
   // un panneau d'achat (barque, vélo) tout proche passe avant les habitants du port : on le choisit à coup sûr
   const pp = panneauProche(p, true);
   if (pp) return { texte: pp.texte, faire: pp.faire };
+  if (typeof colossauxFinProche === "function") {   // Codeur 398 : gardiens et Colossium (colossaux-fin.js)
+    const a = colossauxFinProche(p);
+    if (a) return a;
+  }
   if (typeof gardiensProche === "function") {
     const a = gardiensProche(p);
     if (a) return a;
@@ -1221,9 +1228,9 @@ function copainDuo(nom) {
   try {
     const tete = x => String((FICHES[x] && FICHES[x].habitat) || "").split(",")[0].trim();
     const f = FICHE[nom], h = tete(nom);
-    const autres = h ? CREATURES.filter(c => c.nom !== nom && !c.rare2 && c.rang !== "majestueux" && c.rang !== "supergiga" && c.stade === f.stade && FICHES[c.nom] && tete(c.nom) === h) : [];
+    const autres = h ? CREATURES.filter(c => !c.monde && c.nom !== nom && !c.rare2 && c.rang !== "majestueux" && c.rang !== "supergiga" && c.stade === f.stade && FICHES[c.nom] && tete(c.nom) === h) : [];
     if (autres.length) return autres[Math.floor(Math.random() * autres.length)].nom;
-    const memeEl = CREATURES.filter(c => c.nom !== nom && !c.rare2 && c.rang !== "majestueux" && c.rang !== "supergiga" && c.stade === f.stade && c.element === elementsDe(nom)[0]);   // sinon : un autre animal du même élément (jamais deux fois la même rare)
+    const memeEl = CREATURES.filter(c => !c.monde && c.nom !== nom && !c.rare2 && c.rang !== "majestueux" && c.rang !== "supergiga" && c.stade === f.stade && c.element === elementsDe(nom)[0]);   // sinon : un autre animal du même élément (jamais deux fois la même rare)
     if (memeEl.length) return memeEl[Math.floor(Math.random() * memeEl.length)].nom;
   } catch (e) { /* tant pis : même espèce */ }
   return nom;
@@ -1380,6 +1387,7 @@ async function attaquer(qui, nomAtt) {
   if (reussiAction) mult *= qui === "moi" ? MOMENTS.BONUS : MOMENTS.PARE;   // Codeur 334 : Super coup x 1,25 / Paré x 0,6
   const degats = Math.max(1, Math.floor(base * mult));
   cible.pv = Math.max(0, cible.pv - degats);
+  const dirGardien = cible.gardien && typeof gardienPlancher === "function" && autre === "adv" ? gardienPlancher(cible) : null;   // Codeur 398 : un gardien reste à 1 PV (il attend le panier)
   try { if (window.SENSATION) SENSATION.coupClassique(combat.objets[autre], degats, eff, combat.objets[qui], stats(cible).pv); } catch (e) { /* retours de coup : facultatifs */ }   // Codeur 290 (sensation.js)
   const touche = typeof jouerTouche === "function" ? effet("jouerTouche", combat.objets[autre], eff) : secouer(combat.objets[autre]);
   majFiches();
@@ -1388,6 +1396,7 @@ async function attaquer(qui, nomAtt) {
   else if (eff < 1) { sonEffet("peu-efficace"); await dire("Ce n'est pas très efficace…", 900); }
   else await pause(350);
   await touche;
+  if (dirGardien) { majFiches(); await dire(dirGardien, 1500); }
   if (cible.pv <= 0) {
     const k = tenu(cible, "ko");
     if (k && k.type === "resteUnPV") {
@@ -1636,7 +1645,8 @@ async function lancerPanier(type) {
   await dire(`Tu lances un panier vers ${adv.nom}…`, 700);
   const o = combat.objets.adv;
   const mult = type === "panierTresBon" ? 2.5 : type === "panierBon" ? 1.6 : 1;
-  const chance = Math.min(0.95, (0.15 + 0.75 * (1 - adv.pv / s.pv)) * mult * (typeof estMajestueux === "function" && estMajestueux(adv.nom) ? 0.5 : typeof estSupergiga === "function" && estSupergiga(adv.nom) ? 0.3 : 1));   // Codeur 255 : le Colossal se capture encore plus difficilement (x0,3)   // Codeur 247 : un majestueux se capture deux fois moins facilement
+  let chance = Math.min(0.95, (0.15 + 0.75 * (1 - adv.pv / s.pv)) * mult * (typeof estMajestueux === "function" && estMajestueux(adv.nom) ? 0.5 : typeof estSupergiga === "function" && estSupergiga(adv.nom) ? 0.3 : 1));   // Codeur 255 : le Colossal se capture encore plus difficilement (x0,3)   // Codeur 247 : un majestueux se capture deux fois moins facilement
+  if (typeof gardienChance === "function") chance = gardienChance(adv, chance, mult);   // Codeur 398 (colossaux-fin.js) : gardiens et Colossium, capture de plus en plus facile
   const reussi = Math.random() < chance;
   const depart = combat.objets.moi.position.clone(); depart.y += 1.2;
   if (!(await effet("jouerPanier", depart, o, reussi))) for (let i = 0; i < 3; i++) { await secouer(o); await pause(250); }
@@ -2634,6 +2644,7 @@ async function demarrage() {
     if (typeof initMenu === "function") initMenu();
     await construireTout();
     poserCoinActivites();
+    if (typeof poserBateau === "function") { try { poserBateau(scene, monde); } catch (e) { console.error(e); } }   // bateau.js (Codeur 390) : le bateau du port et son panneau
     if (typeof construirePanneauxNature === "function") { try { construirePanneauxNature(scene, monde); } catch (e) { console.error(e); } }
     if (typeof preparerOrientation === "function") { try { preparerOrientation(scene, monde); } catch (e) { console.error(e); } }   // orientation.js : repères, Lou, boussole (avant la grille : ce sont des obstacles)
     construireGrille(monde.obstacles);
@@ -2676,6 +2687,7 @@ async function demarrage() {
   $("chargement").classList.add("cache");
   if (typeof cacherChargement === "function") cacherChargement();
   partie = charger();
+  if (typeof MONDES !== "undefined") { try { MONDES.accorder(partie); } catch (e) { console.error(e); } }   // Codeur 384 : le monde bâti doit être celui de la partie (un seul rechargement si besoin)
   pret = true;
   const direct = /[?&](direct|arene)=1/.test(location.search);   // ?direct=1 : sans écran de démarrage (essais automatiques)
   if (typeof accueilMontrer === "function" && !direct) { etat = "depart"; accueilMontrer(partie); }

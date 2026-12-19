@@ -27,6 +27,15 @@ function noterCapturee(nom) {
   v[nom] = true; c[nom] = true; sauver();
   if (typeof collectionPlusTard === "function") collectionPlusTard();   // Codeur 332
 }
+// Codeur 394 : le carnet est PAR MONDE. Monde 1 : les 577 créatures d'origine (aucune créature du monde 2). Monde 2 (ou 3) : les créatures de ce monde
+// (champ monde) + les anciennes qui vivent dans ses zones (table des sauvages du profil). Un enfant voit ainsi « sa » liste, avec son total.
+function k_creatures() {
+  let m = 1; try { m = (typeof MONDES !== "undefined" && MONDES.actif && MONDES.actif()) || 1; } catch (e) { m = 1; }
+  if (m === 1) return CREATURES.filter(c => !c.monde);
+  const noms = new Set();
+  try { (typeof habitatsCarnet === "function" ? habitatsCarnet() : []).forEach(z => z.noms.forEach(n => noms.add(n))); } catch (e) { /* rien */ }
+  return CREATURES.filter(c => c.monde === m || noms.has(c.nom));
+}
 function k_etat(nom) { return k_liste("capturees")[nom] ? 2 : k_liste("vues")[nom] ? 1 : 0; }
 
 // Codeur 262 : le rang (insigne) et la fiche des nouvelles familles (fiches-familles.js) ; les 90 premières familles gardent fiches.js
@@ -217,7 +226,7 @@ function k_css() {
 function k_zonesListe() {   // [{ id (nom court de la zone), nom (affiché), noms: [créatures] }]
   let hab = []; try { hab = typeof habitatsCarnet === "function" ? habitatsCarnet() : []; } catch (e) { hab = []; }
   // Codeur 321 : les 3 créatures de départ (S_DEPARTS) ne vivent dans aucune zone : on les compte dans la zone du pré (la 1re zone), pour que « vues » de la zone suive le total
-  const dep = typeof S_DEPARTS !== "undefined" ? S_DEPARTS.filter(n => typeof FICHE === "undefined" || FICHE[n]) : [];
+  const dep = typeof S_DEPARTS !== "undefined" && !(typeof monde !== "undefined" && monde && monde.profil) ? S_DEPARTS.filter(n => typeof FICHE === "undefined" || FICHE[n]) : [];
   return hab.map((z, i) => ({ id: z.zone, nom: typeof ZONES !== "undefined" && typeof ZONES[i] === "string" ? ZONES[i] : z.zone, noms: i === 0 ? z.noms.concat(dep.filter(n => z.noms.indexOf(n) < 0)) : z.noms }));
 }
 function k_zoneIci() {   // nom court de la zone où se trouve le joueur (ou null)
@@ -306,8 +315,9 @@ function k_silArreter() {
 
 function k_dessinerListe() {
   try { if (typeof VOIX !== "undefined") VOIX.arreter(); } catch (e) { /* rien */ }
-  const vues = CREATURES.filter(c => k_etat(c.nom) >= 1).length;
-  const caps = CREATURES.filter(c => k_etat(c.nom) === 2).length;
+  const LC = k_creatures();   // Codeur 394 : les créatures du carnet du monde actuel
+  const vues = LC.filter(c => k_etat(c.nom) >= 1).length;
+  const caps = LC.filter(c => k_etat(c.nom) === 2).length;
   const zs = k_zonesListe(), za = k_zoneActive(zs), ici = k_zoneIci();
   const zone = za === "*" ? null : zs.find(z => z.id === za);
   const dansZone = zone ? new Set(zone.noms) : null;
@@ -320,19 +330,19 @@ function k_dessinerListe() {
     zonesHtml = '<div id="k_zones" role="group" aria-label="Zones du carnet">' + ordre.map(z => {
       const n = z.noms.filter(x => k_etat(x) >= 1).length;
       return `<button class="k_f k_z ${z.id === za ? "on" : ""}" data-z="${z.id}" aria-pressed="${z.id === za}">${z.id === ici ? "📍 " : ""}${typeof collectionMedailles === "function" && collectionMedailles(z.id).length ? "🏅 " : ""}${z.nom}<small> ${n}/${z.noms.length}</small></button>`;
-    }).join("") + `<button class="k_f k_z ${za === "*" ? "on" : ""}" data-z="*" aria-pressed="${za === "*"}">Toutes<small> ${vues}/${CREATURES.length}</small></button></div>`;
+    }).join("") + `<button class="k_f k_z ${za === "*" ? "on" : ""}" data-z="*" aria-pressed="${za === "*"}">Toutes<small> ${vues}/${LC.length}</small></button></div>`;
   }
-  let liste = CREATURES.map((c, i) => ({ c, i })).filter(({ c }) => (!dansZone || dansZone.has(c.nom)) && (k_filtre === "Tous" || (c.elements || [c.element]).includes(k_filtre)));
+  let liste = LC.map((c, i) => ({ c, i })).filter(({ c }) => (!dansZone || dansZone.has(c.nom)) && (k_filtre === "Tous" || (c.elements || [c.element]).includes(k_filtre)));
   if (dansZone) liste = liste.sort((a, b) => (k_etat(b.c.nom) > 0) - (k_etat(a.c.nom) > 0));   // les créatures déjà vues d'abord
   const cases = liste.map(({ c, i }) => {
     const e = k_etat(c.nom), num = "N° " + String(i + 1).padStart(3, "0");
     if (!e) return k_caseSil(c, num);
     return `<button class="k_case" data-nom="${c.nom}"><span class="num">${num}</span><b>${c.nom}</b>${pastille(c.elements || c.element)}${e === 2 ? ' <span class="cap">capturée</span>' : ""}</button>`;
   }).join("");
-  const zv = zone ? zone.noms.filter(n => k_etat(n) >= 1).length : vues, zc = zone ? zone.noms.filter(n => k_etat(n) === 2).length : caps, zt = zone ? zone.noms.length : CREATURES.length;
+  const zv = zone ? zone.noms.filter(n => k_etat(n) >= 1).length : vues, zc = zone ? zone.noms.filter(n => k_etat(n) === 2).length : caps, zt = zone ? zone.noms.length : LC.length;
   const compteZone = k_onglet === "creatures" ? `<div id="k_cz"><b>${zone ? zone.nom : "Toutes les zones"}</b> : ${zv} vue${zv > 1 ? "s" : ""} / ${zt} &nbsp;·&nbsp; ${zc} attrapée${zc > 1 ? "s" : ""} / ${zt}${zv < zt ? " &nbsp;·&nbsp; encore " + (zt - zv) + " à découvrir" : " &nbsp;·&nbsp; bravo, toute la zone !"}<span class="k_barre" aria-hidden="true"><i style="width:${zt ? Math.round(100 * zv / zt) : 0}%"></i></span></div>` : "";
   k_fenetre.querySelector("#k_boite").innerHTML = `
-    <div id="k_haut"><h2>Carnet</h2><span id="k_compte">Vues : ${vues} / ${CREATURES.length} &nbsp;·&nbsp; Capturées : ${caps} / ${CREATURES.length}${typeof panneauxLus === "function" ? ` &nbsp;·&nbsp; Panneaux<span class="k_long"> lus</span> : ${panneauxLus(partie)} / ${NB_PANNEAUX_NATURE}` : ""}</span><button class="k_btn" id="k_troph">Trophées</button>${typeof quoiFaireRetourHtml === "function" ? quoiFaireRetourHtml() : ""}<button class="k_btn" id="k_fermer">Fermer</button></div>
+    <div id="k_haut"><h2>Carnet</h2><span id="k_compte">Vues : ${vues} / ${LC.length} &nbsp;·&nbsp; Capturées : ${caps} / ${LC.length}${typeof panneauxLus === "function" ? ` &nbsp;·&nbsp; Panneaux<span class="k_long"> lus</span> : ${panneauxLus(partie)} / ${NB_PANNEAUX_NATURE}` : ""}</span><button class="k_btn" id="k_troph">Trophées</button>${typeof quoiFaireRetourHtml === "function" ? quoiFaireRetourHtml() : ""}<button class="k_btn" id="k_fermer">Fermer</button></div>
     ${k_rangees()}
     ${k_onglet !== "creatures" ? "" : (typeof collectionBandeau === "function" ? collectionBandeau() : "") + zonesHtml + compteZone + `<div id="k_filtres">${filtres}</div>`}
     <div id="k_corps">${k_html(k_onglet) !== null ? k_html(k_onglet) : `<div id="k_grille">${cases}</div>`}</div>`;

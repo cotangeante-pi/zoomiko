@@ -25779,7 +25779,7 @@ const CREATURES = [
     "Pinces-câlins"
    ]
   ],
-  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois le grand tournoi gagné",
+  "habitat": "un seul dans tout le jeu : il garde le village du pré, une fois le grand tournoi gagné",
   "zones": []
  },
  {
@@ -25831,7 +25831,7 @@ const CREATURES = [
     "Charge blindée"
    ]
   ],
-  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois le grand tournoi gagné",
+  "habitat": "un seul dans tout le jeu : il garde les îles Soleil, près du Cratère, une fois le Tournoi des îles gagné",
   "zones": []
  },
  {
@@ -25887,7 +25887,7 @@ const CREATURES = [
     "Coup de foudre"
    ]
   ],
-  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois le grand tournoi gagné",
+  "habitat": "un seul dans tout le jeu : il garde les Cimes Boréales, près du Refuge, une fois le Tournoi des Cimes gagné",
   "zones": []
  },
  {
@@ -25945,7 +25945,7 @@ const CREATURES = [
     "Rayon des gros yeux"
    ]
   ],
-  "habitat": "un seul dans tout le jeu : il apparaît à la vieille mine, une fois le grand tournoi gagné",
+  "habitat": "un seul dans tout le jeu : il apparaît au sommet des Cimes Boréales, à la fin du jeu",
   "zones": []
  }
 ];
@@ -25977,10 +25977,2126 @@ function facteurExperience(nom) {
 }
 // une « petite forme » qu'on peut croiser partout, donner à un dresseur ou tirer au hasard (ni rare à deux éléments, ni une des 8 nouvelles familles majestueuses,
 // qui ont leur propre rencontre très rare : voir sauvages.js)
-function petiteCourante(c) { return !!c && c.stade === 1 && !c.rare2 && c.rang !== "majestueux" && c.rang !== "supergiga"; }
+function petiteCourante(c) { return !!c && c.stade === 1 && !c.rare2 && !c.monde && c.rang !== "majestueux" && c.rang !== "supergiga"; }   // Codeur 388 : !c.monde = pas les créatures du monde 2 (CREATURES_MONDE2, plus bas)
 // nom du stade, pour l'affichage : « petite forme », « grande forme », « 3e stade »…
 function nomDuStade(c) { return c.rare2 ? "rare" : c.stade === 1 ? "petite forme" : c.stade === 2 ? "grande forme" : c.stade + "e stade"; }
 // le Colossal (famille unique, robot géant) : jamais sauvage dans les tirages ordinaires, une seule rencontre par sauvegarde (voir SUPERGIGA dans sauvages.js)
 function estSupergiga(nom) { const f = CREATURES_PAR_NOM[nom]; return !!f && f.rang === "supergiga"; }
 // nom du rang, pour l'affichage
 function nomDuRang(c) { return c.rang === "majestueux" ? "majestueux" : c.rang === "supergiga" ? "supergiga" : c.rang || ""; }
+
+// =====================================================================================================
+// LE MONDE 2 « Les îles Soleil » (Codeur 388) : 10 familles (n° 236 à 245), 22 créatures, de vrais animaux des îles tropicales, des mangroves, des plages et des volcans.
+// ATTENTION : ces créatures ne sont PAS dans CREATURES tant qu'on n'appelle pas ajouterCreaturesMonde2() (monde 1 = exactement comme avant : mêmes tirages, mêmes totaux
+// de collection et de carnet, mêmes tables de sauvages). Elles portent monde: 2 (et petiteCourante() les refuse : pas de dresseur ni d'arène ordinaire qui les tire).
+// Pour le jeu : appeler ajouterCreaturesMonde2() APRES creatures.js et AVANT jeu.js (FICHE est construite sur CREATURES) ; ajouter modeles-iles.js après modeles-anciens.js.
+// Elles viennent à la FIN de CREATURES (les n° des anciennes ne bougent pas : codes défi-ami / deux joueurs). Niveaux : zones 18 à 36 ; évolutions au niveau 20 puis 34 (3 stades) ou 22 (2 stades).
+// Les nouvelles attaques de famille vont à la fin de ATTAQUES (ATTAQUES_MONDE2), pour la même raison.
+// =====================================================================================================
+const ATTAQUES_MONDE2 = {
+ "Croque-récif": {
+  "nom": "Croque-récif",
+  "element": "Eau",
+  "puissance": 75,
+  "precision": 95,
+  "effet": null,
+  "texte": "il croque le récif et lance un nuage de sable"
+ },
+ "Vol sous-marin": {
+  "nom": "Vol sous-marin",
+  "element": "Eau",
+  "puissance": 75,
+  "precision": 100,
+  "effet": null,
+  "texte": "elle glisse dans l'eau comme un grand oiseau"
+ },
+ "Gros bec coloré": {
+  "nom": "Gros bec coloré",
+  "element": "Air",
+  "puissance": 75,
+  "precision": 95,
+  "effet": null,
+  "texte": "il donne un grand coup de son gros bec"
+ },
+ "Piqué de fou": {
+  "nom": "Piqué de fou",
+  "element": "Air",
+  "puissance": 75,
+  "precision": 95,
+  "effet": null,
+  "texte": "il plonge du ciel, ailes serrées, tête la première"
+ },
+ "Plumes de la canopée": {
+  "nom": "Plumes de la canopée",
+  "element": "Plante",
+  "puissance": 75,
+  "precision": 100,
+  "effet": null,
+  "texte": "elle lance des plumes colorées tombées des arbres"
+ },
+ "Éternuement de sel": {
+  "nom": "Éternuement de sel",
+  "element": "Terre",
+  "puissance": 75,
+  "precision": 100,
+  "effet": null,
+  "texte": "il éternue un nuage de sel dans les yeux de l'adversaire"
+ },
+ "Pince à noix": {
+  "nom": "Pince à noix",
+  "element": "Terre",
+  "puissance": 75,
+  "precision": 95,
+  "effet": null,
+  "texte": "il serre de toute sa grosse pince, assez fort pour casser une noix de coco"
+ },
+ "Course sur la lave": {
+  "nom": "Course sur la lave",
+  "element": "Feu",
+  "puissance": 75,
+  "precision": 100,
+  "effet": null,
+  "texte": "il file sur la roche chaude sans s'arrêter"
+ },
+ "Saut de vase": {
+  "nom": "Saut de vase",
+  "element": "Eau",
+  "puissance": 75,
+  "precision": 100,
+  "effet": null,
+  "texte": "il saute de la vase en éclaboussant tout autour"
+ },
+ "Queue qui s'enroule": {
+  "nom": "Queue qui s'enroule",
+  "element": "Plante",
+  "puissance": 75,
+  "precision": 100,
+  "effet": null,
+  "texte": "sa longue queue s'enroule autour de l'adversaire"
+ }
+};
+const CREATURES_MONDE2 = [
+ {
+  "nom": "Bécorin",
+  "element": "Eau",
+  "style": "attaquant",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 236,
+  "evolue_en": "Bécorail",
+  "niveau_evolution": 20,
+  "stats": {
+   "pv": 84,
+   "attaque": 114,
+   "defense": 72,
+   "vitesse": 90
+  },
+  "apparence": "petit poisson-perroquet turquoise au ventre rose",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Échauffement"
+   ],
+   [
+    12,
+    "Croque-récif"
+   ]
+  ],
+  "habitat": "le lagon (récifs de corail)",
+  "zones": [
+   "le lagon"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Bécorail",
+  "element": "Eau",
+  "style": "attaquant",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 236,
+  "evolue_en": "Bécorarc",
+  "niveau_evolution": 34,
+  "evolue_de": "Bécorin",
+  "stats": {
+   "pv": 118,
+   "attaque": 160,
+   "defense": 101,
+   "vitesse": 126
+  },
+  "apparence": "poisson-perroquet au front bombé et au visage rayé",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Échauffement"
+   ],
+   [
+    12,
+    "Croque-récif"
+   ],
+   [
+    24,
+    "Grande vague"
+   ]
+  ],
+  "habitat": "le lagon (récifs de corail)",
+  "zones": [
+   "le lagon"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Bécorarc",
+  "element": "Eau",
+  "style": "attaquant",
+  "stade": 3,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 236,
+  "evolue_de": "Bécorail",
+  "stats": {
+   "pv": 147,
+   "attaque": 200,
+   "defense": 126,
+   "vitesse": 158
+  },
+  "apparence": "grand poisson-perroquet aux écailles bleues, roses et dorées",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Échauffement"
+   ],
+   [
+    12,
+    "Croque-récif"
+   ],
+   [
+    24,
+    "Grande vague"
+   ]
+  ],
+  "habitat": "le lagon (récifs de corail)",
+  "zones": [
+   "le lagon"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Mantinelle",
+  "element": "Eau",
+  "style": "rapide",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 237,
+  "evolue_en": "Mantazur",
+  "niveau_evolution": 22,
+  "stats": {
+   "pv": 72,
+   "attaque": 90,
+   "defense": 66,
+   "vitesse": 132
+  },
+  "apparence": "jeune raie manta bleu-ardoise aux épaules blanches",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Vol sous-marin"
+   ]
+  ],
+  "habitat": "le lagon (eaux claires)",
+  "zones": [
+   "le lagon"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Mantazur",
+  "element": "Eau",
+  "style": "rapide",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 237,
+  "evolue_de": "Mantinelle",
+  "stats": {
+   "pv": 101,
+   "attaque": 126,
+   "defense": 92,
+   "vitesse": 185
+  },
+  "apparence": "grande raie manta aux ailes pointues bordées de bleu clair",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Vol sous-marin"
+   ],
+   [
+    24,
+    "Grande vague"
+   ]
+  ],
+  "habitat": "le lagon (eaux claires)",
+  "zones": [
+   "le lagon"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Toucanet",
+  "element": "Air",
+  "style": "attaquant",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 238,
+  "evolue_en": "Toucabec",
+  "niveau_evolution": 20,
+  "stats": {
+   "pv": 84,
+   "attaque": 114,
+   "defense": 72,
+   "vitesse": 90
+  },
+  "apparence": "petit toucan noir au bavoir crème et au bec jaune",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Coup de vent"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Gros bec coloré"
+   ]
+  ],
+  "habitat": "l'île aux oiseaux (arbres et palmiers)",
+  "zones": [
+   "l'île aux oiseaux",
+   "la forêt des lianes"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Toucabec",
+  "element": "Air",
+  "style": "attaquant",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 238,
+  "evolue_en": "Toucarmin",
+  "niveau_evolution": 34,
+  "evolue_de": "Toucanet",
+  "stats": {
+   "pv": 118,
+   "attaque": 160,
+   "defense": 101,
+   "vitesse": 126
+  },
+  "apparence": "toucan au grand bec orange rayé de rouge",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Coup de vent"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Gros bec coloré"
+   ],
+   [
+    24,
+    "Grand souffle"
+   ]
+  ],
+  "habitat": "l'île aux oiseaux (arbres et palmiers)",
+  "zones": [
+   "l'île aux oiseaux",
+   "la forêt des lianes"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Toucarmin",
+  "element": "Air",
+  "style": "attaquant",
+  "stade": 3,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 238,
+  "evolue_de": "Toucabec",
+  "stats": {
+   "pv": 147,
+   "attaque": 200,
+   "defense": 126,
+   "vitesse": 158
+  },
+  "apparence": "grand toucan noir au bec énorme orange, vert et bleu",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Coup de vent"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Gros bec coloré"
+   ],
+   [
+    24,
+    "Grand souffle"
+   ]
+  ],
+  "habitat": "l'île aux oiseaux (arbres et palmiers)",
+  "zones": [
+   "l'île aux oiseaux",
+   "la forêt des lianes"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Azurpied",
+  "element": "Air",
+  "style": "rapide et fort",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 239,
+  "evolue_en": "Fouazur",
+  "niveau_evolution": 22,
+  "stats": {
+   "pv": 72,
+   "attaque": 108,
+   "defense": 60,
+   "vitesse": 120
+  },
+  "apparence": "petit fou blanc aux pieds bleus et au duvet clair",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Coup de vent"
+   ],
+   [
+    6,
+    "Concentration"
+   ],
+   [
+    12,
+    "Piqué de fou"
+   ]
+  ],
+  "habitat": "l'île aux oiseaux (falaises au bord de la mer)",
+  "zones": [
+   "l'île aux oiseaux"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Fouazur",
+  "element": "Air",
+  "style": "rapide et fort",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 239,
+  "evolue_de": "Azurpied",
+  "stats": {
+   "pv": 101,
+   "attaque": 151,
+   "defense": 84,
+   "vitesse": 168
+  },
+  "apparence": "grand fou blanc à pieds bleu vif et aux ailes brunes",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Coup de vent"
+   ],
+   [
+    6,
+    "Concentration"
+   ],
+   [
+    12,
+    "Piqué de fou"
+   ],
+   [
+    24,
+    "Grand souffle"
+   ]
+  ],
+  "habitat": "l'île aux oiseaux (falaises au bord de la mer)",
+  "zones": [
+   "l'île aux oiseaux"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Arapiou",
+  "element": "Plante",
+  "style": "équilibré",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 240,
+  "evolue_en": "Aracolor",
+  "niveau_evolution": 22,
+  "stats": {
+   "pv": 90,
+   "attaque": 90,
+   "defense": 90,
+   "vitesse": 90
+  },
+  "apparence": "jeune ara rouge aux ailes jaunes et bleues",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Lasso de liane"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Plumes de la canopée"
+   ]
+  ],
+  "habitat": "la forêt des lianes (cimes des arbres)",
+  "zones": [
+   "la forêt des lianes"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Aracolor",
+  "element": "Plante",
+  "style": "équilibré",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 240,
+  "evolue_de": "Arapiou",
+  "stats": {
+   "pv": 126,
+   "attaque": 126,
+   "defense": 126,
+   "vitesse": 126
+  },
+  "apparence": "grand ara rouge, jaune et bleu à très longue queue",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Lasso de liane"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Plumes de la canopée"
+   ],
+   [
+    24,
+    "Tempête de pétales"
+   ]
+  ],
+  "habitat": "la forêt des lianes (cimes des arbres)",
+  "zones": [
+   "la forêt des lianes"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Iguanelle",
+  "element": "Terre",
+  "style": "endurant",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 241,
+  "evolue_en": "Iguamarée",
+  "niveau_evolution": 22,
+  "stats": {
+   "pv": 132,
+   "attaque": 78,
+   "defense": 96,
+   "vitesse": 54
+  },
+  "apparence": "petit iguane marin gris-bleu à croûte de sel blanche",
+  "attaques": [
+   [
+    1,
+    "Bousculade"
+   ],
+   [
+    1,
+    "Jet de boue"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Éternuement de sel"
+   ]
+  ],
+  "habitat": "la plage de sable noir (rochers de lave)",
+  "zones": [
+   "la plage de sable noir"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Iguamarée",
+  "element": "Terre",
+  "style": "endurant",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 241,
+  "evolue_de": "Iguanelle",
+  "stats": {
+   "pv": 185,
+   "attaque": 109,
+   "defense": 134,
+   "vitesse": 76
+  },
+  "apparence": "grand iguane marin aux flancs rouges et à la crête claire",
+  "attaques": [
+   [
+    1,
+    "Bousculade"
+   ],
+   [
+    1,
+    "Jet de boue"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Éternuement de sel"
+   ],
+   [
+    24,
+    "Tremblement de terre"
+   ]
+  ],
+  "habitat": "la plage de sable noir (rochers de lave)",
+  "zones": [
+   "la plage de sable noir"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Pincocot",
+  "element": "Terre",
+  "style": "costaud",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 242,
+  "evolue_en": "Pincocotier",
+  "niveau_evolution": 22,
+  "stats": {
+   "pv": 108,
+   "attaque": 102,
+   "defense": 96,
+   "vitesse": 54
+  },
+  "apparence": "petit crabe de cocotier bleu-violet portant une demi-noix de coco",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Jet de boue"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Pince à noix"
+   ]
+  ],
+  "habitat": "la plage de sable noir et la mangrove (au pied des cocotiers)",
+  "zones": [
+   "la plage de sable noir",
+   "la mangrove"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Pincocotier",
+  "element": "Terre",
+  "style": "costaud",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 242,
+  "evolue_de": "Pincocot",
+  "stats": {
+   "pv": 151,
+   "attaque": 143,
+   "defense": 134,
+   "vitesse": 76
+  },
+  "apparence": "gros crabe de cocotier aux pinces énormes et à la noix de coco sur le dos",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Jet de boue"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Pince à noix"
+   ],
+   [
+    24,
+    "Tremblement de terre"
+   ]
+  ],
+  "habitat": "la plage de sable noir et la mangrove (au pied des cocotiers)",
+  "zones": [
+   "la plage de sable noir",
+   "la mangrove"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Lavertin",
+  "element": "Feu",
+  "style": "rapide",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 243,
+  "evolue_en": "Lavertor",
+  "niveau_evolution": 22,
+  "stats": {
+   "pv": 72,
+   "attaque": 90,
+   "defense": 66,
+   "vitesse": 132
+  },
+  "apparence": "petit lézard des laves brun à rayures claires",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Petite flamme"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Course sur la lave"
+   ]
+  ],
+  "habitat": "les coulées de lave refroidie et le grand volcan (roches chaudes)",
+  "zones": [
+   "les coulées de lave refroidie",
+   "le grand volcan"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Lavertor",
+  "element": "Feu",
+  "style": "rapide",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 243,
+  "evolue_de": "Lavertin",
+  "stats": {
+   "pv": 101,
+   "attaque": 126,
+   "defense": 92,
+   "vitesse": 185
+  },
+  "apparence": "lézard des laves à la gorge orange et à la crête de roche",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Petite flamme"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Course sur la lave"
+   ],
+   [
+    24,
+    "Vague de chaleur"
+   ]
+  ],
+  "habitat": "les coulées de lave refroidie et le grand volcan (roches chaudes)",
+  "zones": [
+   "les coulées de lave refroidie",
+   "le grand volcan"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Vasiot",
+  "element": "Eau",
+  "style": "équilibré",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 244,
+  "evolue_en": "Vasaut",
+  "niveau_evolution": 22,
+  "stats": {
+   "pv": 90,
+   "attaque": 90,
+   "defense": 90,
+   "vitesse": 90
+  },
+  "apparence": "petit poisson sauteur olive aux yeux sur le dessus de la tête",
+  "attaques": [
+   [
+    1,
+    "Bousculade"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Échauffement"
+   ],
+   [
+    12,
+    "Saut de vase"
+   ]
+  ],
+  "habitat": "la mangrove (vase et racines)",
+  "zones": [
+   "la mangrove"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Vasaut",
+  "element": "Eau",
+  "style": "équilibré",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 244,
+  "evolue_de": "Vasiot",
+  "stats": {
+   "pv": 126,
+   "attaque": 126,
+   "defense": 126,
+   "vitesse": 126
+  },
+  "apparence": "grand poisson sauteur à la grande voile orange sur le dos",
+  "attaques": [
+   [
+    1,
+    "Bousculade"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Échauffement"
+   ],
+   [
+    12,
+    "Saut de vase"
+   ],
+   [
+    24,
+    "Grande vague"
+   ]
+  ],
+  "habitat": "la mangrove (vase et racines)",
+  "zones": [
+   "la mangrove"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Singelet",
+  "element": "Plante",
+  "style": "rapide et fort",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 245,
+  "evolue_en": "Singelor",
+  "niveau_evolution": 22,
+  "stats": {
+   "pv": 72,
+   "attaque": 108,
+   "defense": 60,
+   "vitesse": 120
+  },
+  "apparence": "jeune singe-araignée brun au masque clair",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Lasso de liane"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Queue qui s'enroule"
+   ]
+  ],
+  "habitat": "la forêt des lianes (grands arbres)",
+  "zones": [
+   "la forêt des lianes"
+  ],
+  "monde": 2
+ },
+ {
+  "nom": "Singelor",
+  "element": "Plante",
+  "style": "rapide et fort",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 245,
+  "evolue_de": "Singelet",
+  "stats": {
+   "pv": 101,
+   "attaque": 151,
+   "defense": 84,
+   "vitesse": 168
+  },
+  "apparence": "grand singe-araignée à longs bras et longue queue enroulée",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Lasso de liane"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Queue qui s'enroule"
+   ],
+   [
+    24,
+    "Tempête de pétales"
+   ]
+  ],
+  "habitat": "la forêt des lianes (grands arbres)",
+  "zones": [
+   "la forêt des lianes"
+  ],
+  "monde": 2
+ }
+];
+// ajoute (une seule fois) les attaques et les créatures du monde 2 : renvoie le nombre de créatures ajoutées (0 si c'était déjà fait)
+function ajouterCreaturesMonde2() {
+  if (ajouterCreaturesMonde2.fait) return 0;
+  ajouterCreaturesMonde2.fait = true;
+  for (const k in ATTAQUES_MONDE2) if (!ATTAQUES[k]) ATTAQUES[k] = ATTAQUES_MONDE2[k];
+  let n = 0;
+  for (const c of CREATURES_MONDE2) if (!CREATURES_PAR_NOM[c.nom]) { CREATURES.push(c); CREATURES_PAR_NOM[c.nom] = c; n++; }
+  return n;
+}
+// vrai pour une créature des mondes 2 et 3 (les compteurs du monde 1 peuvent s'en servir pour les ignorer)
+function estDuMondePlus(c) { return !!c && c.monde > 1; }
+
+// =====================================================================================================
+// LE MONDE 3 « Les Cimes Boréales » (Codeur 396) : 10 familles (n° 246 à 255), 22 créatures, de vrais animaux des montagnes froides, de la toundra, des fjords et du Grand Nord
+// (aucun n'est déjà dans le monde 1 : macareux, loutre de mer, pika, chat de Pallas, vigogne, condor, sterne arctique, martre, chèvre des neiges, bruant des neiges).
+// ATTENTION : ces créatures ne sont PAS dans CREATURES tant qu'on n'appelle pas ajouterCreaturesMonde3() (monde 1 et 2 = exactement comme avant : mêmes tirages, mêmes totaux
+// de collection et de carnet, mêmes tables de sauvages). Elles portent monde: 3 (et petiteCourante() les refuse : pas de dresseur ni d'arène ordinaire qui les tire).
+// Pour le jeu : appeler ajouterCreaturesMonde3() APRES ajouterCreaturesMonde2() et AVANT jeu.js (FICHE est construite sur CREATURES) ; ajouter modeles-boreal.js après modeles-iles.js.
+// Elles viennent à la FIN de CREATURES (les n° des anciennes ne bougent pas : codes défi-ami / deux joueurs). Niveaux : zones 32 à 50 ; rang « forte » (stats x1,4 de celles du monde 2 à style égal) ;
+// évolutions aux niveaux 36 à 48 (champ niveau_evolution). Les noms de zones de `zones` sont ceux de monde-3.js (en minuscules).
+// Les nouvelles attaques de famille vont à la fin de ATTAQUES (ATTAQUES_MONDE3), pour la même raison.
+// =====================================================================================================
+const ATTAQUES_MONDE3 = {
+ "Pluie de petits poissons": {
+  "nom": "Pluie de petits poissons",
+  "element": "Glace",
+  "puissance": 80,
+  "precision": 95,
+  "effet": null,
+  "texte": "il lance en l'air les petits poissons qu'il tient dans son bec"
+ },
+ "Caillou sur le ventre": {
+  "nom": "Caillou sur le ventre",
+  "element": "Eau",
+  "puissance": 80,
+  "precision": 100,
+  "effet": null,
+  "texte": "elle casse un coquillage avec un caillou posé sur son ventre, et ça éclabousse"
+ },
+ "Foin en tas": {
+  "nom": "Foin en tas",
+  "element": "Pierre",
+  "puissance": 80,
+  "precision": 100,
+  "effet": null,
+  "texte": "il lance un tas de foin sec qu'il avait rangé pour l'hiver"
+ },
+ "Poils de givre": {
+  "nom": "Poils de givre",
+  "element": "Glace",
+  "puissance": 80,
+  "precision": 100,
+  "effet": null,
+  "texte": "il secoue sa fourrure épaisse et envoie des flocons partout"
+ },
+ "Course des hauts plateaux": {
+  "nom": "Course des hauts plateaux",
+  "element": "Terre",
+  "puissance": 80,
+  "precision": 100,
+  "effet": null,
+  "texte": "elle court très vite, comme sur les hauts plateaux de la montagne"
+ },
+ "Ailes immenses": {
+  "nom": "Ailes immenses",
+  "element": "Air",
+  "puissance": 80,
+  "precision": 95,
+  "effet": null,
+  "texte": "il ouvre ses ailes immenses et pousse l'adversaire avec un grand vent"
+ },
+ "Plongeon des aurores": {
+  "nom": "Plongeon des aurores",
+  "element": "Électrique",
+  "puissance": 80,
+  "precision": 95,
+  "effet": null,
+  "texte": "elle plonge comme un éclair, entourée de lueurs vertes"
+ },
+ "Saut de sapin en sapin": {
+  "nom": "Saut de sapin en sapin",
+  "element": "Plante",
+  "puissance": 80,
+  "precision": 100,
+  "effet": null,
+  "texte": "elle saute de branche en branche et retombe sur l'adversaire"
+ },
+ "Sabots sur la roche gelée": {
+  "nom": "Sabots sur la roche gelée",
+  "element": "Glace",
+  "puissance": 80,
+  "precision": 95,
+  "effet": null,
+  "texte": "elle s'accroche à la roche gelée et pousse d'un seul coup"
+ },
+ "Envol de flocons": {
+  "nom": "Envol de flocons",
+  "element": "Glace",
+  "puissance": 80,
+  "precision": 100,
+  "effet": null,
+  "texte": "il s'envole dans un tourbillon de flocons"
+ }
+};
+const CREATURES_MONDE3 = [
+ {
+  "nom": "Macarino",
+  "element": "Glace",
+  "style": "rapide et fort",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 246,
+  "evolue_en": "Macaroi",
+  "niveau_evolution": 42,
+  "stats": {
+   "pv": 84,
+   "attaque": 126,
+   "defense": 70,
+   "vitesse": 140
+  },
+  "apparence": "petit macareux au bec rayé de gris et d'orange et aux pattes orange",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Pluie de petits poissons"
+   ]
+  ],
+  "habitat": "le lac gelé des aurores et le glacier bleu (bords de l'eau et falaises de glace)",
+  "zones": [
+   "le lac gelé des aurores",
+   "le glacier bleu"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Macaroi",
+  "element": "Glace",
+  "style": "rapide et fort",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 246,
+  "evolue_de": "Macarino",
+  "stats": {
+   "pv": 118,
+   "attaque": 176,
+   "defense": 98,
+   "vitesse": 196
+  },
+  "apparence": "macareux à la grande huppe dorée et au gros bec rouge et jaune",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Pluie de petits poissons"
+   ],
+   [
+    24,
+    "Tempête de neige"
+   ]
+  ],
+  "habitat": "le lac gelé des aurores et le glacier bleu (bords de l'eau et falaises de glace)",
+  "zones": [
+   "le lac gelé des aurores",
+   "le glacier bleu"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Loutrelin",
+  "element": "Eau",
+  "style": "équilibré",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 247,
+  "evolue_en": "Loutremor",
+  "niveau_evolution": 36,
+  "stats": {
+   "pv": 105,
+   "attaque": 105,
+   "defense": 105,
+   "vitesse": 105
+  },
+  "apparence": "petite loutre de mer brune à la tête crème, qui tient un coquillage",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Caillou sur le ventre"
+   ]
+  ],
+  "habitat": "le lac gelé des aurores (eaux calmes et algues)",
+  "zones": [
+   "le lac gelé des aurores"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Loutremor",
+  "element": "Eau",
+  "style": "équilibré",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 247,
+  "evolue_en": "Loutrégal",
+  "niveau_evolution": 46,
+  "evolue_de": "Loutrelin",
+  "stats": {
+   "pv": 147,
+   "attaque": 147,
+   "defense": 147,
+   "vitesse": 147
+  },
+  "apparence": "loutre de mer à la tête crème, enroulée dans une algue",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Caillou sur le ventre"
+   ],
+   [
+    24,
+    "Grande vague"
+   ]
+  ],
+  "habitat": "le lac gelé des aurores (eaux calmes et algues)",
+  "zones": [
+   "le lac gelé des aurores"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Loutrégal",
+  "element": "Eau",
+  "style": "équilibré",
+  "stade": 3,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 247,
+  "evolue_de": "Loutremor",
+  "stats": {
+   "pv": 184,
+   "attaque": 184,
+   "defense": 184,
+   "vitesse": 184
+  },
+  "apparence": "grande loutre de mer au bonnet de fourrure givré, avec son coquillage et son écharpe d'algues",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Jet d'eau"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Caillou sur le ventre"
+   ],
+   [
+    24,
+    "Grande vague"
+   ]
+  ],
+  "habitat": "le lac gelé des aurores (eaux calmes et algues)",
+  "zones": [
+   "le lac gelé des aurores"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Pikarin",
+  "element": "Pierre",
+  "style": "rapide",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 248,
+  "evolue_en": "Pikarond",
+  "niveau_evolution": 40,
+  "stats": {
+   "pv": 84,
+   "attaque": 105,
+   "defense": 77,
+   "vitesse": 154
+  },
+  "apparence": "petit pika rond aux grandes oreilles rondes, avec un brin de foin",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Jet de cailloux"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Foin en tas"
+   ]
+  ],
+  "habitat": "les pentes de roche et les cols (éboulis de pierres)",
+  "zones": [
+   "les pentes de roche",
+   "les cols venteux"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Pikarond",
+  "element": "Pierre",
+  "style": "rapide",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 248,
+  "evolue_de": "Pikarin",
+  "stats": {
+   "pv": 118,
+   "attaque": 147,
+   "defense": 108,
+   "vitesse": 216
+  },
+  "apparence": "gros pika aux grandes oreilles, devant son tas de foin sec fleuri",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Jet de cailloux"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Foin en tas"
+   ],
+   [
+    24,
+    "Chute de pierres"
+   ]
+  ],
+  "habitat": "les pentes de roche et les cols (éboulis de pierres)",
+  "zones": [
+   "les pentes de roche",
+   "les cols venteux"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Manulin",
+  "element": "Glace",
+  "style": "costaud",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 249,
+  "evolue_en": "Manuloré",
+  "niveau_evolution": 40,
+  "stats": {
+   "pv": 126,
+   "attaque": 119,
+   "defense": 112,
+   "vitesse": 63
+  },
+  "apparence": "petit chat de Pallas gris, tout rond, au visage plat et aux petites oreilles basses",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Poils de givre"
+   ]
+  ],
+  "habitat": "la toundra et les pentes de roche (rochers et steppe froide)",
+  "zones": [
+   "la toundra",
+   "les pentes de roche"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Manuloré",
+  "element": "Glace",
+  "style": "costaud",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 249,
+  "evolue_de": "Manulin",
+  "stats": {
+   "pv": 176,
+   "attaque": 167,
+   "defense": 157,
+   "vitesse": 88
+  },
+  "apparence": "chat de Pallas à la fourrure épaisse et aux joues touffues, givrées de blanc",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Poils de givre"
+   ],
+   [
+    24,
+    "Tempête de neige"
+   ]
+  ],
+  "habitat": "la toundra et les pentes de roche (rochers et steppe froide)",
+  "zones": [
+   "la toundra",
+   "les pentes de roche"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Vigognet",
+  "element": "Terre",
+  "style": "rapide",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 250,
+  "evolue_en": "Vigognor",
+  "niveau_evolution": 42,
+  "stats": {
+   "pv": 84,
+   "attaque": 105,
+   "defense": 77,
+   "vitesse": 154
+  },
+  "apparence": "jeune vigogne fauve au long cou et au jabot blanc",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Jet de boue"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Course des hauts plateaux"
+   ]
+  ],
+  "habitat": "la toundra et la vallée (hauts plateaux, herbe rase)",
+  "zones": [
+   "la toundra",
+   "la vallée des mélèzes"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Vigognor",
+  "element": "Terre",
+  "style": "rapide",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 250,
+  "evolue_de": "Vigognet",
+  "stats": {
+   "pv": 118,
+   "attaque": 147,
+   "defense": 108,
+   "vitesse": 216
+  },
+  "apparence": "vigogne dorée au grand jabot blanc et à la laine fine",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Jet de boue"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Course des hauts plateaux"
+   ],
+   [
+    24,
+    "Tremblement de terre"
+   ]
+  ],
+  "habitat": "la toundra et la vallée (hauts plateaux, herbe rase)",
+  "zones": [
+   "la toundra",
+   "la vallée des mélèzes"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Condorin",
+  "element": "Air",
+  "style": "attaquant",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 251,
+  "evolue_en": "Condoral",
+  "niveau_evolution": 46,
+  "stats": {
+   "pv": 98,
+   "attaque": 133,
+   "defense": 84,
+   "vitesse": 105
+  },
+  "apparence": "petit condor duveteux gris au collier blanc naissant",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Coup de vent"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Ailes immenses"
+   ]
+  ],
+  "habitat": "les cols venteux et le sommet (courants d'air des hautes montagnes)",
+  "zones": [
+   "les cols venteux",
+   "le sommet des aurores"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Condoral",
+  "element": "Air",
+  "style": "attaquant",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 251,
+  "evolue_de": "Condorin",
+  "stats": {
+   "pv": 137,
+   "attaque": 186,
+   "defense": 118,
+   "vitesse": 147
+  },
+  "apparence": "condor noir au collier de plumes blanc et aux grandes ailes à bandes blanches",
+  "attaques": [
+   [
+    1,
+    "Coup d'épaule"
+   ],
+   [
+    1,
+    "Coup de vent"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Ailes immenses"
+   ],
+   [
+    24,
+    "Grand souffle"
+   ]
+  ],
+  "habitat": "les cols venteux et le sommet (courants d'air des hautes montagnes)",
+  "zones": [
+   "les cols venteux",
+   "le sommet des aurores"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Sternelin",
+  "element": "Électrique",
+  "style": "rapide et fort",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 252,
+  "evolue_en": "Sternaurore",
+  "niveau_evolution": 44,
+  "stats": {
+   "pv": 84,
+   "attaque": 126,
+   "defense": 70,
+   "vitesse": 140
+  },
+  "apparence": "petite sterne blanche à la calotte noire et au bec rouge",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Petite décharge"
+   ],
+   [
+    6,
+    "Concentration"
+   ],
+   [
+    12,
+    "Plongeon des aurores"
+   ]
+  ],
+  "habitat": "le lac gelé des aurores et le sommet (rives et ciel dégagé)",
+  "zones": [
+   "le lac gelé des aurores",
+   "le sommet des aurores"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Sternaurore",
+  "element": "Électrique",
+  "style": "rapide et fort",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 252,
+  "evolue_de": "Sternelin",
+  "stats": {
+   "pv": 118,
+   "attaque": 176,
+   "defense": 98,
+   "vitesse": 196
+  },
+  "apparence": "sterne aux longues plumes de queue et aux bouts d'ailes verts comme une aurore",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Petite décharge"
+   ],
+   [
+    6,
+    "Concentration"
+   ],
+   [
+    12,
+    "Plongeon des aurores"
+   ],
+   [
+    24,
+    "Coup de foudre"
+   ]
+  ],
+  "habitat": "le lac gelé des aurores et le sommet (rives et ciel dégagé)",
+  "zones": [
+   "le lac gelé des aurores",
+   "le sommet des aurores"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Martrelin",
+  "element": "Plante",
+  "style": "attaquant",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 253,
+  "evolue_en": "Martrelor",
+  "niveau_evolution": 38,
+  "stats": {
+   "pv": 98,
+   "attaque": 133,
+   "defense": 84,
+   "vitesse": 105
+  },
+  "apparence": "petite martre brune au bavoir jaune et aux oreilles rondes",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Lasso de liane"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Saut de sapin en sapin"
+   ]
+  ],
+  "habitat": "la vallée des mélèzes (forêt de conifères)",
+  "zones": [
+   "la vallée des mélèzes"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Martrelor",
+  "element": "Plante",
+  "style": "attaquant",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 253,
+  "evolue_de": "Martrelin",
+  "stats": {
+   "pv": 137,
+   "attaque": 186,
+   "defense": 118,
+   "vitesse": 147
+  },
+  "apparence": "martre à la queue en panache, au bavoir doré et à la touffe d'aiguilles de mélèze",
+  "attaques": [
+   [
+    1,
+    "Coup de dents"
+   ],
+   [
+    1,
+    "Lasso de liane"
+   ],
+   [
+    6,
+    "Agilité"
+   ],
+   [
+    12,
+    "Saut de sapin en sapin"
+   ],
+   [
+    24,
+    "Tempête de pétales"
+   ]
+  ],
+  "habitat": "la vallée des mélèzes (forêt de conifères)",
+  "zones": [
+   "la vallée des mélèzes"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Chevrinou",
+  "element": "Glace",
+  "style": "mur",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 254,
+  "evolue_en": "Chevrimont",
+  "niveau_evolution": 38,
+  "stats": {
+   "pv": 112,
+   "attaque": 98,
+   "defense": 154,
+   "vitesse": 56
+  },
+  "apparence": "petit chevreau blanc à barbichette et aux petites cornes noires",
+  "attaques": [
+   [
+    1,
+    "Bousculade"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Sabots sur la roche gelée"
+   ]
+  ],
+  "habitat": "le glacier bleu et les pentes de roche (falaises et corniches)",
+  "zones": [
+   "le glacier bleu",
+   "les pentes de roche"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Chevrimont",
+  "element": "Glace",
+  "style": "mur",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 254,
+  "evolue_en": "Chevrigel",
+  "niveau_evolution": 48,
+  "evolue_de": "Chevrinou",
+  "stats": {
+   "pv": 157,
+   "attaque": 137,
+   "defense": 216,
+   "vitesse": 78
+  },
+  "apparence": "chèvre des neiges à longue fourrure blanche, à barbe et à culottes touffues",
+  "attaques": [
+   [
+    1,
+    "Bousculade"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Sabots sur la roche gelée"
+   ],
+   [
+    24,
+    "Tempête de neige"
+   ]
+  ],
+  "habitat": "le glacier bleu et les pentes de roche (falaises et corniches)",
+  "zones": [
+   "le glacier bleu",
+   "les pentes de roche"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Chevrigel",
+  "element": "Glace",
+  "style": "mur",
+  "stade": 3,
+  "rang": "forte",
+  "nstades": 3,
+  "famille": 254,
+  "evolue_de": "Chevrimont",
+  "stats": {
+   "pv": 196,
+   "attaque": 172,
+   "defense": 270,
+   "vitesse": 98
+  },
+  "apparence": "grande chèvre des neiges à la crinière givrée et aux cornes noires lisses",
+  "attaques": [
+   [
+    1,
+    "Bousculade"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Se blottir"
+   ],
+   [
+    12,
+    "Sabots sur la roche gelée"
+   ],
+   [
+    24,
+    "Tempête de neige"
+   ]
+  ],
+  "habitat": "le glacier bleu et les pentes de roche (falaises et corniches)",
+  "zones": [
+   "le glacier bleu",
+   "les pentes de roche"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Bruantin",
+  "element": "Glace",
+  "style": "équilibré",
+  "stade": 1,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 255,
+  "evolue_en": "Bruantiel",
+  "niveau_evolution": 38,
+  "stats": {
+   "pv": 105,
+   "attaque": 105,
+   "defense": 105,
+   "vitesse": 105
+  },
+  "apparence": "petit bruant des neiges blanc et brun, tout rond",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Envol de flocons"
+   ]
+  ],
+  "habitat": "la toundra et la vallée (landes enneigées)",
+  "zones": [
+   "la toundra",
+   "la vallée des mélèzes"
+  ],
+  "monde": 3
+ },
+ {
+  "nom": "Bruantiel",
+  "element": "Glace",
+  "style": "équilibré",
+  "stade": 2,
+  "rang": "forte",
+  "nstades": 2,
+  "famille": 255,
+  "evolue_de": "Bruantin",
+  "stats": {
+   "pv": 147,
+   "attaque": 147,
+   "defense": 147,
+   "vitesse": 147
+  },
+  "apparence": "bruant des neiges blanc aux ailes noires et à la calotte dorée",
+  "attaques": [
+   [
+    1,
+    "Attaque éclair"
+   ],
+   [
+    1,
+    "Brise gelée"
+   ],
+   [
+    6,
+    "Prestance"
+   ],
+   [
+    12,
+    "Envol de flocons"
+   ],
+   [
+    24,
+    "Tempête de neige"
+   ]
+  ],
+  "habitat": "la toundra et la vallée (landes enneigées)",
+  "zones": [
+   "la toundra",
+   "la vallée des mélèzes"
+  ],
+  "monde": 3
+ }
+];
+// ajoute (une seule fois) les attaques et les créatures du monde 3 : renvoie le nombre de créatures ajoutées (0 si c'était déjà fait)
+function ajouterCreaturesMonde3() {
+  if (ajouterCreaturesMonde3.fait) return 0;
+  ajouterCreaturesMonde3.fait = true;
+  for (const k in ATTAQUES_MONDE3) if (!ATTAQUES[k]) ATTAQUES[k] = ATTAQUES_MONDE3[k];
+  let n = 0;
+  for (const c of CREATURES_MONDE3) if (!CREATURES_PAR_NOM[c.nom]) { CREATURES.push(c); CREATURES_PAR_NOM[c.nom] = c; n++; }
+  return n;
+}

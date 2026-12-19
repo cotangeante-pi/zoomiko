@@ -332,7 +332,7 @@
   }
   function resume() {
     var p = partie, s = (p.stats || {}), n = 0, vues = 0, cap = 0;
-    try { n = Object.keys(FICHE).length; vues = Object.keys(p.vues).length; cap = Object.keys(p.capturees).length; } catch (e) { /* rien */ }
+    try { n = typeof k_creatures === "function" ? k_creatures().length : Object.keys(FICHE).length; vues = Object.keys(p.vues).length; cap = Object.keys(p.capturees).length; } catch (e) { /* rien */ }
     var min = Math.floor((p.tempsJeu || 0) / 60), temps = min >= 60 ? Math.floor(min / 60) + " h " + (min % 60) + " min" : min + " min";
     var nz = 0, tz = 12, nt = (p.trophees || []).length, tt = 0;
     try { tz = ZONES.length; nz = (s.zonesVisitees || []).length; tt = TROPHEES.length; nt = (p.trophees || []).filter(function (id) { return TROPHEES.some(function (x) { return x.id === id; }); }).length; } catch (e) { /* rien */ }   // Codeur 263 : on ne compte que les trophées visibles (activités cachées : reglages-activites.js)
@@ -342,7 +342,7 @@
       ["Créatures capturées", cap + " sur " + n],
       ["Couleurs rares trouvées", s.raresTrouvees || 0],
       ["Combats gagnés", s.combatsGagnes || 0],
-      ["Médailles", (p.insignes || []).length + " sur 9"],
+      ["Médailles", (function () { try { var H = window.HISTOIRE_MONDES; if (H && (H.actif() || (p.mondes && (p.mondes[2] || p.mondes[3])))) { var m = H.medaillesTousMondes(); return m.gagnees + " sur " + m.total; } } catch (e) { /* monde 1 : comme avant */ } return (p.insignes || []).length + " sur 9"; })()],
       ["Zones visitées", nz + " sur " + tz],
       ["Trophées", nt + (tt ? " sur " + tt : "")],
     ];

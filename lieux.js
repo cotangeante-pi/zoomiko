@@ -8,7 +8,7 @@
 "use strict";
 (function () {
 const RAYON = 14;
-const LIEUX = [
+let LIEUX = [
   // id, nom, forme, couleur normale, couleur daltoniens, lettre
   { id: "refuge", nom: "Refuge", forme: "maison", c: "#59c24a", d: "#009e73", l: "R" },
   { id: "pepiniere", nom: "Pépinière", forme: "feuille", c: "#2fae6a", d: "#56b4e9", l: "P" },
@@ -42,7 +42,19 @@ const LIEUX = [
   { id: "nocturne", nom: "Balade du soir", forme: "lune", c: "#7a86d8", d: "#ffffff", l: "N" },
   { id: "flaque", nom: "Flaques (marée basse)", forme: "goutte", c: "#7fd8ff", d: "#0072b2", l: "~" },
 ];
-const PAR_ID = {}; for (const l of LIEUX) PAR_ID[l.id] = l;
+let PAR_ID = {}; for (const l of LIEUX) PAR_ID[l.id] = l;
+// Codeur 386 : un monde « profil » (monde.profil.lieux = [{ id, nom, forme, c, d, l, pos: [{x,z}, ...] }], mêmes champs que LIEUX + les positions) remplace la liste ;
+// sans profil, rien ne change (monde 1). Appelé au début de chaque fonction publique ; ne fait le travail qu'une fois.
+let profilLu = false, profilPos = null;
+function lireProfil() {
+  if (profilLu) return;
+  let P = null; try { P = typeof monde !== "undefined" && monde ? monde.profil : null; } catch (e) { P = null; }
+  if (!P) return;   // pas encore de monde (ou monde 1) : on réessaiera tant qu'il n'y a pas de profil, c'est gratuit
+  profilLu = true;
+  LIEUX = (P.lieux || []).map(l => ({ id: l.id, nom: l.nom, forme: l.forme, c: l.c, d: l.d, l: l.l }));
+  PAR_ID = {}; for (const l of LIEUX) PAR_ID[l.id] = l;
+  profilPos = {}; for (const l of P.lieux || []) profilPos[l.id] = (l.pos || []).map(pt).filter(Boolean);
+}
 let pos = {};            // id -> [{x,z}] positions connues
 let tCalc = 0, flaquesVis = [];
 
@@ -57,6 +69,8 @@ function donnees() {
 function pt(o) { return o && isFinite(o.x) && isFinite(o.z) ? { x: +o.x, z: +o.z } : null; }
 function lire(f) { try { return f(); } catch (e) { return null; } }
 function recalculer() {
+  lireProfil();
+  if (profilPos) { pos = {}; for (const id in profilPos) pos[id] = profilPos[id].slice(); flaquesVis = []; return; }
   const p = {};
   const un = (id, o) => { const q = pt(o); if (q) (p[id] = p[id] || []).push(q); };
   un("refuge", lire(() => etatRefuge().centre));
@@ -90,6 +104,7 @@ function recalculer() {
   pos = p;
 }
 function lieuxMaj(dt, jp) {
+  lireProfil();
   const now = performance.now(); if (now < tCalc) return; tCalc = now + 500;   // toutes les 0,5 s réelles (pas de dt : il est plafonné)
   const d = donnees(); if (!d || !jp) return;
   recalculer();
@@ -135,6 +150,7 @@ function icone(g, l, x, y, r, dal, avecLettre) {
 }
 // g : contexte 2D ; versPx(x, z) -> [px, py] ou null (hors de la carte) ; r : rayon de l'icône ; avecLettre : lettre dans l'icône
 function lieuxDessiner(g, versPx, r, avecLettre) {
+  lireProfil();
   const d = donnees(); if (!d) return;
   const dal = dalto();
   g.save(); g.textBaseline = "alphabetic";
@@ -149,9 +165,10 @@ function lieuxDessiner(g, versPx, r, avecLettre) {
 // découverts au village, un petit cadre jaune entoure le village sur la carte et un encart l'agrandit dans un coin (icônes écartées).
 const VILLAGE = ["refuge", "pepiniere", "potager", "compost", "tri", "feu", "musee", "ferme", "rucher", "pollin", "meteo", "eolienne", "atelier", "comptage", "cadran", "pont", "chene", "biblio", "nocturne", "sol", "pluvio"];
 function lieuxEncart(g, S, versPx) {
+  lireProfil();
   const d = donnees(); if (!d) return;
   const pts = [];
-  for (const id of VILLAGE) if (d[id]) for (const q of (pos[id] || [])) pts.push({ l: PAR_ID[id], x: q.x, z: q.z });
+  for (const id of VILLAGE) if (d[id] && PAR_ID[id]) for (const q of (pos[id] || [])) pts.push({ l: PAR_ID[id], x: q.x, z: q.z });
   if (new Set(pts.map(p => p.l.id)).size < 2) return;
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
@@ -170,7 +187,7 @@ function lieuxEncart(g, S, versPx) {
   g.fillStyle = "rgba(30,50,30,.93)"; g.fillRect(c[0], c[1], E, E);
   g.strokeStyle = "#ffe34a"; g.lineWidth = 3; g.strokeRect(c[0] + 1.5, c[1] + 1.5, E - 3, E - 3);
   g.font = "bold " + (etroit ? 12 : 14) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillStyle = "#ffe34a"; g.fillText(etroit ? "Village (zoom)" : "Village du pré (zoom)", c[0] + E / 2, c[1] + 13);
+  g.fillStyle = "#ffe34a"; g.fillText(tr(etroit ? "Village (zoom)" : "Village du pré (zoom)"), c[0] + E / 2, c[1] + 13);
   const r = Math.max(10, Math.round(E * 0.065)), top = 26, k = (E - 2 * r) / (2 * demi);
   const P = pts.map(p => ({ l: p.l, x: c[0] + r + (p.x - (cx - demi)) * k, y: c[1] + top + r + (p.z - (cz - demi)) * (E - top - 2 * r) / (2 * demi) }));
   const o = P.map(p => [p.x, p.y]);
@@ -188,6 +205,7 @@ function lieuxEncart(g, S, versPx) {
   g.restore();
 }
 function lieuxLegende(g, S) {
+  lireProfil();
   const d = donnees(); if (!d) return;
   const vus = LIEUX.filter(l => d[l.id]); if (!vus.length) return;
   const dal = dalto(), col = 2, lig = Math.ceil(vus.length / col), h = lig * 26 + 14, w = Math.min(S - 16, 400);
@@ -198,10 +216,10 @@ function lieuxLegende(g, S) {
   vus.forEach((l, i) => {
     const x = 8 + 6 + Math.floor(i / lig) * (w / col), y = 8 + 6 + (i % lig) * 26 + 12;
     icone(g, l, x + 10, y, 9, dal, false);
-    g.fillStyle = "#fff"; g.fillText(l.nom, x + 26, y);
+    g.fillStyle = "#fff"; g.fillText(tr(l.nom), x + 26, y);
   });
   g.restore();
 }
-function lieuxEssais() { return { decouverts: Object.keys(donnees() || {}), pos, flaquesVis, forcer: () => { tCalc = 0; recalculer(); }, liste: LIEUX.map(l => l.id) }; }
+function lieuxEssais() { lireProfil(); return { decouverts: Object.keys(donnees() || {}), pos, flaquesVis, forcer: () => { tCalc = 0; recalculer(); }, liste: LIEUX.map(l => l.id) }; }
 window.lieuxMaj = lieuxMaj; window.lieuxDessiner = lieuxDessiner; window.lieuxLegende = lieuxLegende; window.lieuxEncart = lieuxEncart; window.lieuxEssais = lieuxEssais;
 })();

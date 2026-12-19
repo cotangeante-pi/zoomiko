@@ -74,6 +74,7 @@
   function a(nom) { return typeof window[nom] === "function"; }
   function aujourdhui(boite) {
     const D = window.DEFIS_DU_JOUR, p = D && D.etat ? D.etat() : null;
+    try { if (window.COLOSSAUX_FIN) window.COLOSSAUX_FIN.carte(boite); } catch (e) { console.error(e); }   // Codeur 398 : gardiens, Colossium, « Retrouver mon Colossium »
     try { if (window.FIDELITE) window.FIDELITE.carte(boite); } catch (e) { console.error(e); }   // Codeur 363 : jours de jeu du mois (fidelite.js)
     boite.appendChild(t_el("div", "qf-h", "Les 3 défis du jour"));
     if (p && p.defis) p.defis.forEach(function (d) {

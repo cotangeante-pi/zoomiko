@@ -47,6 +47,7 @@ const PRISME = () => geo("prisme", () => {
   const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); return g;
 });
 let graine = 11;
+let skinV = null;   // Codeur 393 : le style du village en cours de construction dans un monde à profil (villages-mondes.js), sinon null = comme avant
 function hasard() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }
 function choisir(l) { return l[Math.floor(hasard() * l.length)]; }
 const COUL = (el) => (typeof COULEUR !== "undefined" && COULEUR[el]) || 0xbbbbbb;
@@ -196,6 +197,7 @@ const VILLAGES = [
     mission: { type: "capturer", element: "Air", texte: "Attrape une créature de l'Air, j'aimerais la voir voler de près.", objets: { soinGrand: 1 }, tenus: { "Pot de miel": 1 } } },
 ];
 function configDe(vil, index) {
+  try { const sk = window.VILLAGES_MONDES && window.VILLAGES_MONDES.cfg(vil, index); if (sk) return sk; } catch (e) { console.error(e); }   // Codeur 393 : villages des îles
   const n = (vil.nom || "").toLowerCase();
   return VILLAGES.find(c => c.mots.some(m => n.includes(m))) || VILLAGES[index % VILLAGES.length];
 }
@@ -268,6 +270,7 @@ function aleaPerso(extra) {
 
 // ---------- bâtiments ----------
 function murs(g, w, d, h, mur, toit, type) {
+  if (skinV && skinV.murs) return skinV.murs(g, w, d, h, mur, toit, type);   // Codeur 393 : maisons du style du village
   mesh(BOITE(w, h, d), mur, 0, h / 2, 0, g, true);
   if (type === "plat") {
     mesh(BOITE(w + 0.4, 0.3, d + 0.4), toit, 0, h + 0.15, 0, g, true);
@@ -345,9 +348,10 @@ function construireUn(scene, monde, vil, index) {
     const obst = []; V.obst = obst;
     const ob = (lx, lz, r, cam) => obst.push({ x: vil.x + lx, z: vil.z + lz, r, cam: cam || r + 0.3 });
     const principal = (cfg.elems[0]);
+    try { skinV = (window.VILLAGES_MONDES && window.VILLAGES_MONDES.style(vil, index, { V, mesh, BOITE, CYL, SPH, PYR, PRISME, geo, mat, ob, hasard, choisir, creerTexteSprite, COUL })) || null; } catch (e) { console.error(e); skinV = null; }   // Codeur 393
 
     // sol du village : place de terre battue
-    const place = mesh(CYL(15.5, 15.5, 0.06, 36), 0xcdb487, 0, 0.03, 0, groupe);
+    const place = mesh(CYL(15.5, 15.5, 0.06, 36), (skinV && skinV.sol) || 0xcdb487, 0, 0.03, 0, groupe);
     place.receiveShadow = true;
     const anneau = mesh(CYL(5, 5, 0.08, 24), 0xb9a77f, 0, 0.04, 0, groupe);
 
@@ -413,7 +417,7 @@ function construireUn(scene, monde, vil, index) {
     }
     // arène du grand défi
     const AR = { x: 0, z: 13.5, r: 4.4 };
-    {
+    if (skinV && skinV.defi) { const g = new THREE.Group(); g.position.set(AR.x, 0, AR.z); groupe.add(g); skinV.defi(g, AR); } else {   // Codeur 393 : bâtiment du défi propre au village
       const g = new THREE.Group(); g.position.set(AR.x, 0, AR.z); groupe.add(g);
       mesh(CYL(AR.r, AR.r + 0.2, 0.3, 28), 0xb9b2a0, 0, 0.15, 0, g, true);
       mesh(CYL(AR.r - 0.5, AR.r - 0.5, 0.34, 28), 0xe8dcc0, 0, 0.16, 0, g);
@@ -431,7 +435,7 @@ function construireUn(scene, monde, vil, index) {
       for (const s of [-1, 1]) mesh(BOITE(2.4, 0.5, 0.6), 0x8a6a40, s * 3, 0.4, -AR.r + 0.1, g, true);
     }
     // le bâtiment de l'arène de tournoi (Codeur 268) : petite enceinte de pierre et de bois, fanions aux couleurs du village ; l'entrée regarde le centre
-    const batArene = poser(-8.5, 10.8, g => {
+    const batArene = (skinV && skinV.sansLigue) ? null : poser(-8.5, 10.8, g => {   // Codeur 393 : pas d'arène de ligue dans les mondes à profil
       const PIERRE = 0x9a9890, BOIS = 0x7a5a3a, SABLE = 0xe8dcc0, cols = cfg.elems.map(COUL), c0 = cols[0], c1 = cols[cols.length > 1 ? 1 : 0];
       mesh(CYL(2.75, 2.85, 0.14, 24), PIERRE, 0, 0.07, 0, g, true);
       mesh(CYL(2.35, 2.35, 0.17, 24), SABLE, 0, 0.1, 0, g);
@@ -471,13 +475,13 @@ function construireUn(scene, monde, vil, index) {
       for (const sx of [-1, 1]) mesh(BOITE(0.5, 0.4, 1.6), BOIS, sx * 1.9, 0.3, -0.7, g, true);
     }, 5.6, 5.6);
     // enseigne « Arène » au-dessus de l'entrée (texture : reste hors de la fusion)
-    {
+    if (batArene) {
       const tex = creerTexteSprite("Arène de tournoi", "#f3e2b8", "#3a2410");
       const plan = new THREE.Mesh(geo("plan-arl", () => new THREE.PlaneGeometry(2.4, 0.6)), new THREE.MeshBasicMaterial({ map: tex }));
       plan.position.set(0, 3.0, 2.72); batArene.g.add(plan);
     }
     // puits
-    {
+    if (skinV && skinV.puits) skinV.puits(groupe); else {   // Codeur 393 : puits tropical
       mesh(CYL(1.1, 1.2, 0.9, 14), 0x9a9890, 0, 0.45, 0, groupe, true);
       mesh(CYL(0.85, 0.85, 0.05, 14), 0x4a9be0, 0, 0.85, 0, groupe);
       for (const s of [-1, 1]) mesh(BOITE(0.12, 1.8, 0.12), 0x6a4a2a, s * 1, 1.8, 0, groupe, true);
@@ -555,8 +559,8 @@ function construireUn(scene, monde, vil, index) {
     V.enclosPos = () => ({ x: vil.x + EC.x - EC.w / 2 - 0.5, z: vil.z + EC.z });
     // arène
     const lienArene = () => ({ x: vil.x + AR.x, z: vil.z + AR.z - 1 });
-    action(lienArene, `Appuie sur E pour le grand défi (${cfg.elems.join(" et ")})`, () => ecranDefis(V), 4.2);
-    action(() => ({ x: vil.x + batArene.porte.x, z: vil.z + batArene.porte.z }), "Appuie sur E pour entrer dans l'arène de tournoi", () => ecranArene(V), 3.6);
+    if (!(skinV && skinV.sansDefi)) action(lienArene, `Appuie sur E pour le grand défi (${cfg.elems.join(" et ")})`, () => ecranDefis(V), 4.2);
+    if (batArene) action(() => ({ x: vil.x + batArene.porte.x, z: vil.z + batArene.porte.z }), "Appuie sur E pour entrer dans l'arène de tournoi", () => ecranArene(V), 3.6);
     // maisons : portes décoratives, pas d'action ; dresseurs devant des maisons
     const posDresseurs = [[-5.5, 3.2], [6, -1.5], [-3.5, -7]];
     cfg.dresseurs.forEach((d, i) => {
@@ -583,6 +587,7 @@ function construireUn(scene, monde, vil, index) {
       o.dit = [choisir(PAROLES), choisir(PAROLES)]; o.n = 0;
       action(() => posPnj(o), `Appuie sur E pour parler à ${nom}`, () => ecranParole(V, o), 3.5);
     }
+    if (skinV && skinV.habitants) { try { skinV.habitants({ ajouterPnj, action, posPnj, ecranParole, creerTexteSprite }); } catch (e) { console.error(e); } }   // Codeur 393 : habitants des îles
     // nouvel habitant (boulangère, garde forestier ou vétérinaire) avec sa mission de nature
     const H = HABITANTS[cfg.cle];
     if (H) {
@@ -598,6 +603,7 @@ function construireUn(scene, monde, vil, index) {
     if (monde.ajouterObstacles) monde.ajouterObstacles(obst);
     fusionnerStatique(groupe);
     etatV.push(V);
+    skinV = null;
   }
 }
 
@@ -1220,7 +1226,7 @@ function ecranCarnet(V, nom) {
   ouvrir(nom, `${V.nomAffiche} · le carnet`, (c, ec) => {
     const vues = new Set(partie.vues.concat(toutes().map(x => x.nom), noms(partie.capturees)));
     const prises = new Set(toutes().map(x => x.nom).concat(noms(partie.capturees)));
-    const total = CREATURES.length;
+    const total = CREATURES.filter(c => !c.monde).length;   // Codeur 394 : sans les créatures du monde 2
     const p = document.createElement("div"); p.className = "v-parole";
     const n = vues.size;
     const felicite = n < 5 ? "C'est un beau début, continue à explorer !" : n < 25 ? "Tu en as déjà vu beaucoup, bravo !" : n < 60 ? "Quelle belle exploration ! Ton carnet se remplit bien." : "Incroyable, tu connais presque tout le monde !";
@@ -1298,6 +1304,7 @@ function ecranDresseur(V, i) {
   });
 }
 function ecranDefis(V) {
+  try { if (window.HISTOIRE_MONDES && window.HISTOIRE_MONDES.actif()) return window.HISTOIRE_MONDES.ouvrirVillage(V.vil); } catch (e) { console.error(e); }   // Codeur 391 : monde à profil (grand défi / Tournoi du monde)
   const cfg = V.cfg;
   if (typeof enBalade === "function" && enBalade()) {
     ouvrir("L'arène du grand défi", V.nomAffiche, (c) => { const p = document.createElement("div"); p.className = "v-parole"; p.textContent = "« Aujourd'hui, l'arène se repose : profite de la balade ! Reviens en mode Aventure quand tu veux relever le défi. »"; c.appendChild(p); });
@@ -1318,7 +1325,7 @@ function ecranDefis(V) {
         phrase: `Montre-moi ce que tu sais faire avec tes créatures de ${el} !`,
         pieces: aInsigne ? 30 : 100 + hi * 12, insigne: el,
         equipe: () => {
-          const pool = CREATURES.filter(x => x.element === el && petiteCourante(x)).map(x => x.nom);
+          const pool = CREATURES.filter(x => !x.monde && x.element === el && petiteCourante(x)).map(x => x.nom);
           const dec = (((Math.floor(V.vil.x * 7 + k) % pool.length) + pool.length) % pool.length);
           return niveaux.map((niv, j) => {
             let n = pool[((dec + j * 3) % pool.length + pool.length) % pool.length];
@@ -1338,6 +1345,7 @@ function ecranDefis(V) {
 
 // ---------- l'arène de tournoi du village (Codeur 268) : rangs, trophées, matchs libres, boutique (progression : arene-ligue.js) ----------
 function ecranArene(V) {
+  try { if (window.HISTOIRE_MONDES && window.HISTOIRE_MONDES.actif()) return window.HISTOIRE_MONDES.ouvrirArene(); } catch (e) { console.error(e); }   // Codeur 391 : pas de ligue d'arène dans les mondes à profil
   const L = window.areneLigue, cle = V.cfg.cle;
   if (typeof enBalade === "function" && enBalade()) {
     ouvrir("L'arène de ligue", V.nomAffiche, (c) => { const p = document.createElement("div"); p.className = "v-parole"; p.textContent = "« L'arène se repose pendant la balade tranquille. Reviens en mode Aventure ! »"; c.appendChild(p); });

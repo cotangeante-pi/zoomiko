@@ -582,3 +582,31 @@ window.ARENE_EQUILIBRE = Object.assign(window.ARENE_EQUILIBRE || {}, {
   "Étincel": 0.94,
   "Étincelou": 0.978
 });
+
+// Codeur 388 : les 10 familles du monde 2 « Les îles Soleil » (creatures.js : CREATURES_MONDE2). Facteurs CALIBRÉS par le Codeur 399 (simulation : 3 exemplaires contre 3 « forte » du même stade et du même niveau, ~50 %) ; avant : estimés.
+Object.assign(window.ARENE_EQUILIBRE, {
+  "Bécorin": 0.835, "Bécorail": 0.779, "Bécorarc": 0.763,
+  "Mantinelle": 0.97, "Mantazur": 0.942,
+  "Toucanet": 0.771, "Toucabec": 0.741, "Toucarmin": 0.803,
+  "Azurpied": 0.803, "Fouazur": 0.83,
+  "Arapiou": 0.905, "Aracolor": 0.923,
+  "Iguanelle": 0.852, "Iguamarée": 0.852,
+  "Pincocot": 0.719, "Pincocotier": 0.726,
+  "Lavertin": 1.03, "Lavertor": 0.942,
+  "Vasiot": 0.844, "Vasaut": 0.844,
+  "Singelet": 0.887, "Singelor": 0.819
+});
+
+// Codeur 396 : les 10 familles du monde 3 « Les Cimes Boréales » (creatures.js : CREATURES_MONDE3). Facteurs CALIBRÉS par le Codeur 399 (simulation, voir BUGS.md) ; avant : estimés.
+Object.assign(window.ARENE_EQUILIBRE, {
+  "Macarino": 0.698, "Macaroi": 0.684,
+  "Loutrelin": 0.719, "Loutremor": 0.705, "Loutrégal": 0.698,
+  "Pikarin": 0.733, "Pikarond": 0.733,
+  "Manulin": 0.638, "Manuloré": 0.625,
+  "Vigognet": 0.705, "Vigognor": 0.657,
+  "Condorin": 0.657, "Condoral": 0.595,
+  "Sternelin": 0.756, "Sternaurore": 0.78,
+  "Martrelin": 0.726, "Martrelor": 0.613,
+  "Chevrinou": 0.733, "Chevrimont": 0.625, "Chevrigel": 0.625,
+  "Bruantin": 0.712, "Bruantiel": 0.657
+});

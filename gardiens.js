@@ -340,7 +340,7 @@ function g_synchro(p, g) {
   } else if (!veut && crea) { groupe.remove(crea.o); crea = null; }
 }
 function g_nomCreature() {
-  try { const c = CREATURES.find(c => c.element === "Eau" && c.stade === 1 && !c.rare2 && c.nom !== "Ondrel"); return c ? c.nom : "Ondrel"; } catch (e) { return "Ondrel"; }
+  try { const c = CREATURES.find(c => !c.monde && c.element === "Eau" && c.stade === 1 && !c.rare2 && c.nom !== "Ondrel"); return c ? c.nom : "Ondrel"; } catch (e) { return "Ondrel"; }
 }
 function g_animer(dt, t, jp) {
   if (!crea) return;

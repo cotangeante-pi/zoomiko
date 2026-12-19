@@ -364,6 +364,7 @@ function n_creerFleurs() {
 const N_PAS_FLEURS = ["neige", "volcan", "dune", "plateau", "mine", "falaise", "plage", "rocher"];
 function n_flAcceptable(x, z) {
   const E = n_E, m = E.monde;
+  try { if (m.profil && m.profil.meteo && m.profil.meteo.neige) return false; } catch (e) { /* ok */ }   // Codeur 400 : monde à profil enneigé (monde 3) : pas de fleurs du printemps sur la neige ni la glace (monde 1 et 2 inchangés)
   let nom = ""; try { nom = m.zoneA(x, z) || ""; } catch (e) { return false; }
   if (N_PAS_FLEURS.some(s => nom.indexOf(s) >= 0)) return false;
   for (const v of m.villages || []) if (Math.hypot(x - v.x, z - v.z) < v.rayon - 6) return false;

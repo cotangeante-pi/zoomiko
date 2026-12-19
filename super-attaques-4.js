@@ -32,6 +32,72 @@
   S("Milabrase", "Piqué de braise", "bondir", { c: 0xff7a2a, c2: 0xffe0a0, d: 10, haut: 4.6, dur: 0.7, r: 3.2, m: 1.7, push: 5, sur: true, zone: { dur: 2.6, ti: 0.5, m: 0.12, lent: 0, rr: 0.9 } }, "ruee", 10.5);
 })();
 
+// Codeur 388 : les 10 familles du monde 2 « Les îles Soleil » (créatures de CREATURES_MONDE2, creatures.js) : une super chacune, avec les gabarits ci-dessus. Sans effet tant que ces créatures ne sont pas dans le jeu.
+(function () {
+  "use strict";
+  const W = window;
+  if (!W.SUPERS || !W.SUPERS.ajouter || W.SUPERS.v4iles) return;
+  W.SUPERS.v4iles = true;
+  const REPLI = { chaine: "salve", embuscade: "ruee", bondir: "ruee" };
+  const S = function (petite, nom, gab, params, quand, pt) {
+    const ok = W.SUPERS.DEF[gab] || (W.SUPERS.ALIAS && W.SUPERS.ALIAS[gab]);
+    return W.SUPERS.ajouter(petite, nom, ok ? gab : (REPLI[gab] || "nova"), ok ? params : { c: params && params.c, c2: params && params.c2 }, quand, pt);
+  };
+  // Bécorin (poisson-perroquet) : des éclats de corail et de sable fin qui jaillissent en éventail
+  S("Bécorin", "Éclats de corail", "salve", { c: 0xf08ab0, c2: 0xfff0d8, n: 6, ang: 1.2, m: 0.6, vit: 12, dur: 0.9, forme: "bille", s: 0.9, push: 1 });
+  // Mantinelle (raie manta) : un grand vol sous l'eau, deux ondes douces qui poussent
+  S("Mantinelle", "Grand vol de la manta", "nova", { c: 0x6a8ac8, c2: 0xe8eef8, r: 6.5, m: 1.5, push: 6, lent: 0.8, vagues: 2, par: 16 });
+  // Toucanet (toucan) : charge de gros bec coloré, éclat d'arc-en-ciel à l'arrivée
+  S("Toucanet", "Charge du gros bec", "ruee", { c: 0xf2a02a, c2: 0xfff0b0, m: 1.7, fin: { r: 4.2, m: 0.6, push: 6, lent: 0.8, vagues: 1 } });
+  // Azurpied (fou à pieds bleus) : piqué tête la première, des éclaboussures qui ralentissent
+  S("Azurpied", "Plongeon de l'oiseau fou", "bondir", { c: 0x2f9be8, c2: 0xeaf6ff, d: 10, haut: 4.6, dur: 0.7, r: 3.2, m: 1.7, push: 5, sur: true, zone: { dur: 2.4, ti: 0.5, m: 0.1, lent: 0.5, rr: 0.9 } }, "ruee", 10.5);
+  // Arapiou (ara) : une pluie de plumes de toutes les couleurs, en éventail
+  S("Arapiou", "Pluie de plumes d'ara", "salve", { c: 0xd83a2a, c2: 0xf8c820, n: 7, ang: 1.5, m: 0.62, vit: 13, dur: 0.95, forme: "feuille", s: 1.2, push: 1 });
+  // Iguanelle (iguane marin) : un gros éternuement de sel autour de lui
+  S("Iguanelle", "Grand éternuement de sel", "nova", { c: 0xf4f1ea, c2: 0xb8c4d8, r: 5, m: 1.3, push: 5, lent: 1.0, vagues: 1, par: 22 });
+  // Pincocot (crabe de cocotier) : des noix de coco qui roulent derrière l'ennemi
+  S("Pincocot", "Noix de coco qui roulent", "suivi", { c: 0x7a5232, c2: 0xe0c898, n: 3, m: 0.7, vit: 6, dur: 4.5, s: 0.7, forme: "bille", lent: 0.4 });
+  // Lavertin (lézard des laves) : un sprint sur la roche chaude, une traînée tiède
+  S("Lavertin", "Sprint sur la roche chaude", "ruee", { c: 0xf06a3a, c2: 0xffe0a0, m: 1.6, traine: "zone", zr: 1.2, zm: 0.1, zl: 0.8, fin: { r: 3.6, m: 0.5, push: 5, lent: 0.6, vagues: 1 } });
+  // Vasiot (poisson sauteur) : un grand saut qui éclabousse de vase
+  S("Vasiot", "Grand saut dans la vase", "bondir", { c: 0x8a6a40, c2: 0xd8c898, d: 8, haut: 3.2, dur: 0.6, r: 3.4, m: 1.5, push: 4, sur: true, zone: { dur: 2.6, ti: 0.5, m: 0.1, lent: 0.6, rr: 1.2 } }, "ruee", 9);
+  // Singelet (singe-araignée) : sa longue queue attrape de loin et ramène l'ennemi
+  S("Singelet", "Queue qui attrape", "rayon", { c: 0x6a8a3a, c2: 0xe8d8b8, len: 8, w: 1.5, dur: 1.0, m: 0.3, ti: 0.15, tire: 5, push: 1 }, "cible", 8);
+})();
+
+// Codeur 396 : les 10 familles du monde 3 « Les Cimes Boréales » (créatures de CREATURES_MONDE3, creatures.js) : une super chacune, avec les gabarits ci-dessus. Sans effet tant que ces créatures ne sont pas dans le jeu.
+(function () {
+  "use strict";
+  const W = window;
+  if (!W.SUPERS || !W.SUPERS.ajouter || W.SUPERS.v4boreal) return;
+  W.SUPERS.v4boreal = true;
+  const REPLI = { chaine: "salve", embuscade: "ruee", bondir: "ruee" };
+  const S = function (petite, nom, gab, params, quand, pt) {
+    const ok = W.SUPERS.DEF[gab] || (W.SUPERS.ALIAS && W.SUPERS.ALIAS[gab]);
+    return W.SUPERS.ajouter(petite, nom, ok ? gab : (REPLI[gab] || "nova"), ok ? params : { c: params && params.c, c2: params && params.c2 }, quand, pt);
+  };
+  // Macarino (macareux) : une rafale de petits poissons argentés lancés en éventail
+  S("Macarino", "Rafale de petits poissons", "salve", { c: 0xa8d8f0, c2: 0xffffff, n: 6, ang: 1.2, m: 0.6, vit: 12, dur: 0.9, forme: "bille", s: 0.8, push: 1 });
+  // Loutrelin (loutre de mer) : des cailloux et des coquillages qui roulent derrière l'ennemi
+  S("Loutrelin", "Cailloux et coquillages", "suivi", { c: 0x8a8f98, c2: 0xf3d4c8, n: 3, m: 0.7, vit: 6, dur: 4.5, s: 0.7, forme: "bille", lent: 0.4 });
+  // Pikarin (pika) : le tas de foin s'écroule tout autour de lui
+  S("Pikarin", "Tas de foin qui s'écroule", "nova", { c: 0xd4b25a, c2: 0x9a8a6a, r: 5, m: 1.3, push: 5, lent: 0.8, vagues: 1, par: 20 });
+  // Manulin (chat de Pallas) : sa fourrure épaisse se secoue, deux ondes de flocons
+  S("Manulin", "Secousse de fourrure givrée", "nova", { c: 0xcfe6f2, c2: 0xffffff, r: 6.5, m: 1.4, push: 5, lent: 1.2, vagues: 2, par: 18 });
+  // Vigognet (vigogne) : un sprint sur le haut plateau, une traînée de poussière
+  S("Vigognet", "Sprint du haut plateau", "ruee", { c: 0xe0b878, c2: 0xfaf0d8, m: 1.7, traine: "zone", zr: 1.1, zm: 0.1, zl: 0.8, fin: { r: 3.6, m: 0.5, push: 5, lent: 0.6, vagues: 1 } });
+  // Condorin (condor) : un grand plané sur l'ennemi, un coup de vent à l'arrivée
+  S("Condorin", "Grand plané du condor", "bondir", { c: 0xe8e4da, c2: 0x4a4c58, d: 11, haut: 5, dur: 0.8, r: 3.4, m: 1.8, push: 6, sur: true, zone: { dur: 2.2, ti: 0.5, m: 0.1, lent: 0.5, rr: 1.0 } }, "ruee", 11);
+  // Sternelin (sterne arctique) : l'éclair vert des aurores saute d'un ennemi à l'autre
+  S("Sternelin", "Éclair des aurores", "chaine", { c: 0x6dffb4, c2: 0xb8e6ff, n: 3, portee: 10, saut: 6.5, m: 0.68, stun: 0.5 }, "cible", 10);
+  // Martrelin (martre) : des sauts de branche en branche, puis une retombée douce sur l'ennemi
+  S("Martrelin", "Sauts de branche en branche", "embuscade", { c: 0x6aa84a, c2: 0xe0b040, dur: 1.7, vit: 1.4, atk: 1.2, m: 2.0 }, "cible", 9);
+  // Chevrinou (chèvre des neiges) : un grand saut de falaise, du givre qui ralentit à l'arrivée
+  S("Chevrinou", "Saut de falaise gelée", "bondir", { c: 0xbfe6f8, c2: 0xffffff, d: 9, haut: 4.2, dur: 0.7, r: 3.4, m: 1.6, push: 5, sur: true, zone: { dur: 2.4, ti: 0.5, m: 0.1, lent: 0.8, rr: 1.0 } }, "ruee", 9.5);
+  // Bruantin (bruant des neiges) : un envol dans un tourbillon de flocons
+  S("Bruantin", "Tourbillon de flocons", "salve", { c: 0xffffff, c2: 0xcfe8ff, n: 8, ang: 1.6, m: 0.5, vit: 11, dur: 1.0, forme: "bille", s: 0.7, push: 1 });
+})();
+
 // =====================================================================================================
 // Codeur 372 : les attaques ULTIMES en mettent plein les yeux (effets VISUELS seulement : ni dégâts, ni équilibre).
 // Toutes les ultimes d'arène passent par window.SUPER_ATTAQUES[famille] : on enveloppe chacune ici (ce fichier est chargé en dernier).

@@ -43,6 +43,7 @@
       if (!c || typeof c !== "object" || typeof c.nom !== "string" || typeof FICHE === "undefined" || !FICHE[c.nom]) return non("Ce fichier est abîmé ou parle de créatures que je ne connais pas. Ta partie n'a pas changé.");
     }
     if (Array.isArray(p.enclos) && p.enclos.some(function (c) { return !c || typeof c.nom !== "string" || !FICHE[c.nom]; })) return non("Ce fichier est abîmé : l'enclos contient une créature inconnue. Ta partie n'a pas changé.");
+    try { var mf = +p.monde; if ((mf === 2 || mf === 3) && typeof MONDES !== "undefined" && !MONDES.estOuvert(mf)) return non(tr("Ce fichier vient d'un monde qui n'est pas encore ouvert dans ce jeu. Ta partie n'a pas changé.")); } catch (e) { /* rien */ }   // Codeur 384 : monde 2 ou 3 sans profil (et hors essai) : refusé doucement
     try { o.partie = completerPartie(JSON.parse(JSON.stringify(p))); } catch (e) { return non("Ce fichier est abîmé : la partie ne peut pas être remise en route. Ta partie n'a pas changé."); }   // Codeur 242 : on garde la copie remise dans les bornes de jeu.js (paniers, pièces, niveaux, pv) : la confirmation n'affiche plus « niv. 1000000000 »
     if (o.album != null) {
       if (o.album && typeof o.album === "object" && typeof migrerNoms === "function") migrerNoms(o.album);   // Codeur 293
@@ -58,6 +59,8 @@
     try {
       try { var ancien = localStorage.getItem(cle()); if (ancien) localStorage.setItem(CLE_SECOURS, ancien); } catch (e) { /* rien */ }
       localStorage.setItem(cle(), JSON.stringify(f.partie));
+      // Codeur 384 (mondes.js) : le fichier dit dans quel monde on joue (champ monde, absent = 1) ; la clé locale suit pour que le bon monde soit bâti tout de suite
+      try { var m = f.partie && +f.partie.monde; m = (m === 2 || m === 3) ? m : 1; if (m !== 1 || localStorage.getItem("zoomiko-monde-actif") != null) localStorage.setItem("zoomiko-monde-actif", String(m)); } catch (e) { /* rien : mondes.js corrigera au démarrage */ }
       if (avecPhotos && f.album) localStorage.setItem(CLE_ALBUM, JSON.stringify(f.album));
     } catch (e) { window.importEnCours = false; return false; }
     try { location.reload(); } catch (e) { /* rien */ }
@@ -91,7 +94,7 @@
     var h = document.createElement("h2"); b.appendChild(h);
     if (vue === "confirmer" && fichierLu) {
       h.textContent = "Remplacer ta partie ?";
-      var p = fichierLu.partie, eq = p.equipe.map(function (c) { return c.nom + " niv. " + (c.niv || 1); }).join(", ");
+      var p = fichierLu.partie, eq = p.equipe.map(function (c) { return c.nom + " " + tr("niv. {n#}", { n: c.niv || 1 }); }).join(", ");
       var info = document.createElement("p"); info.textContent = "Ce fichier contient : " + eq + (typeof p.pieces === "number" ? " · " + p.pieces + " pièces" : "") + (fichierLu.album ? " · " + fichierLu.album.photos.length + " photo(s)" : "") + "."; b.appendChild(info);
       var q = document.createElement("p"); var existe = false; try { existe = !!localStorage.getItem(cle()); } catch (e) { /* rien */ } q.innerHTML = existe || !seulementCharger ? "<b>Ta partie actuelle sera remplacée.</b>" : "<b>Cette partie va être chargée.</b>"; b.appendChild(q);
       if (fichierLu.album) {

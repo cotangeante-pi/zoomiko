@@ -349,6 +349,9 @@ function arbresFruitiers() { return D_FRUITIERS; }
 const D_ABRIS = [];
 function arbresAbri() { return D_ABRIS; }
 function construireDecor(scene, monde) {
+  // Codeur 386 : un monde « profil » dont monde.profil.decor est une fonction (scene, monde) construit lui-même sa végétation (decor-mondes.js) : on lui laisse la place.
+  // Sans profil (monde 1), tout le code ci-dessous est exécuté exactement comme avant.
+  if (monde.profil && typeof monde.profil.decor === "function") return monde.profil.decor(scene, monde);
   if (typeof densiteQualite === "function") { try { DECOR_DENSITE = Math.max(0.4, Math.min(1.2, densiteQualite() / 0.7)); } catch (e) { /* garde la valeur */ } }
   d_sem = 7701234;
   const PI = Math.PI, listes = {}, chunks = [], obsNouveaux = [];
@@ -384,7 +387,9 @@ function construireDecor(scene, monde) {
 
   // chemins de terre de monde.js : on les évite
   const chemins = [];
-  for (const z of monde.zones) if (z.dir && z.fin !== undefined && z.nom !== "pré") chemins.push([0, 3, z.centre.x + z.dir.x * z.rayon * z.fin, z.centre.z + z.dir.z * z.rayon * z.fin]);
+  if (monde.profil && Array.isArray(monde.profil.chemins)) for (const c of monde.profil.chemins) chemins.push(c.slice(0, 4));   // Codeur 386 : monde « profil » ("auto" : maison -> chaque village et chaque zone)
+  else if (monde.profil && monde.profil.chemins === "auto") { const M = monde.maison || { x: 0, z: -2 }; for (const v of villages) chemins.push([M.x, M.z, v.x, v.z]); for (const z of monde.zones) if (z.dir && z.fin !== undefined) chemins.push([M.x, M.z, z.centre.x + z.dir.x * z.rayon * z.fin, z.centre.z + z.dir.z * z.rayon * z.fin]); }
+  else for (const z of monde.zones) if (z.dir && z.fin !== undefined && z.nom !== "pré") chemins.push([0, 3, z.centre.x + z.dir.x * z.rayon * z.fin, z.centre.z + z.dir.z * z.rayon * z.fin]);
   function distChemin(x, z) {
     let m = 1e9;
     for (const c of chemins) {
