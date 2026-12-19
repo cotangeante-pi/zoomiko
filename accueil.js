@@ -293,10 +293,15 @@
         var sel = document.createElement("div"); sel.id = "acc_langue"; sel.setAttribute("role", "group"); sel.setAttribute("aria-label", "Langue / Language"); sel.setAttribute("data-no-tr", "1");
         [["fr", "Français"], ["en", "English"], ["es", "Español"]].forEach(function (x) {
           var bl = document.createElement("button"); bl.type = "button"; bl.textContent = x[1]; bl.setAttribute("lang", x[0]); bl.setAttribute("aria-pressed", LANGUE.code === x[0] ? "true" : "false");
-          bl.addEventListener("click", function () { LANGUE.choisir(x[0]); Array.prototype.forEach.call(sel.children, function (b2) { b2.setAttribute("aria-pressed", b2.getAttribute("lang") === LANGUE.code ? "true" : "false"); }); dessiner(); });
+          bl.addEventListener("click", function () { LANGUE.choisir(x[0]); majLangue(); dessiner(); });
           sel.appendChild(bl);
         });
         e.appendChild(sel);
+        // Codeur 422 : le bouton en surbrillance suit TOUJOURS LANGUE.code (changement venu d'ailleurs : Réglages, LANGUE.choisir, autre onglet de code), pas seulement le clic
+        var majLangue = function () { Array.prototype.forEach.call(sel.children, function (b2) { b2.setAttribute("aria-pressed", b2.getAttribute("lang") === LANGUE.code ? "true" : "false"); }); };
+        if (LANGUE.surChangement) LANGUE.surChangement(majLangue);
+        window.addEventListener("langue", majLangue);
+        majLangue();
       }
       $("acc_titre").textContent = NOM_DU_JEU;
       window.addEventListener("keydown", touche, true);

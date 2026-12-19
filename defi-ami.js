@@ -191,6 +191,10 @@
       ".da-msg{min-height:20px;margin:4px 0;font-size:14px;font-weight:700}.da-msg.mal{color:#b3261e}.da-msg.bien{color:#2f7a2b}" +
       "#da-bandeau{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;max-width:min(520px,calc(100vw - 24px));box-sizing:border-box;background:#fffaf0;color:#2f5f2b;border:3px solid #e2b23a;border-radius:16px;padding:9px 16px;font:700 16px/1.3 system-ui,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none}" +
       "@media (max-width:520px){#da-bandeau{top:auto;bottom:8px;font-size:14px;padding:7px 12px;max-width:calc(100vw - 20px)}}" +
+      "@media (max-width:520px){#da-bandeau.dans{position:static;transform:none;max-width:none;width:100%;margin:0}}" +
+      ".da-toast{width:max-content}" +
+      ".da-toast.haut{bottom:auto;top:max(64px,calc(env(safe-area-inset-top) + 58px));z-index:96}" +
+      "@media (max-width:520px){html.da-defi #acc_savais{display:none}}" +
       ".da-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;max-width:min(420px,calc(100vw - 24px));background:#fffaf0;color:#2a2a2a;border:2px solid #e2b23a;border-radius:12px;padding:10px 14px;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);text-align:center}" +
       ".da-bas{display:flex;justify-content:flex-end;margin-top:8px}" +
       "@media (max-width:440px){.da-in{font-size:16px;letter-spacing:0;padding:6px}.da-code{font-size:21px;letter-spacing:1px}}" +
@@ -278,10 +282,10 @@
 
   // ---------- Codeur 408 : ouverture par lien (?defi=CODE) ----------
   // Le paramètre est lu et retiré de l'adresse tout de suite ; la fenêtre s'ouvre quand le jeu est en marche (état « pre »), jamais sur l'accueil ni en partie/combat.
-  function messageDoux(texte) {
+  function messageDoux(texte, haut) {
     css();
-    const d = document.createElement("div"); d.className = "da-toast"; d.setAttribute("role", "status"); d.textContent = texte;
-    document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+    const d = document.createElement("div"); d.className = "da-toast" + (haut ? " haut" : ""); d.setAttribute("role", "status"); d.textContent = texte;
+    document.body.appendChild(d); setTimeout(() => d.remove(), haut ? 8000 : 6000);
   }
   // Codeur 413 (E10) : le code reçu est gardé dans le localStorage (clé CLE_RECU) jusqu'à ce que le défi soit ouvert (ou s'il est invalide) : un rechargement ne le perd pas.
   // Accueil / choix de la première créature (état « depart ») : bandeau doux. Joueur déjà installé : le défi s'ouvre dès l'état « pre » (comme avant).
@@ -313,8 +317,14 @@
   function bandeau(texte) {
     css();
     let b = document.getElementById("da-bandeau");
+    document.documentElement.classList.toggle("da-defi", !!texte);   // Codeur 422 : en portrait, « Le savais-tu ? » s'efface tant que le bandeau est là (il le cachait en partie)
     if (!texte) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement("div"); b.id = "da-bandeau"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+    if (!b) { b = document.createElement("div"); b.id = "da-bandeau"; b.setAttribute("role", "status"); }
+    // Codeur 422 : en portrait, le bandeau prend la place de « Le savais-tu ? » dans la colonne de l'accueil (au lieu de flotter par-dessus les boutons)
+    const bas = document.getElementById("acc_bas"), dans = !!bas && window.matchMedia("(max-width:520px)").matches;
+    b.classList.toggle("dans", dans);
+    const parent = dans ? bas : document.body;
+    if (b.parentNode !== parent) parent.appendChild(b);
     if (b.textContent !== texte) b.textContent = texte;
   }
   function lienAuDemarrage() {
@@ -341,6 +351,7 @@
         const ps = p || partieSauvee();
         if (!invalide) bandeau(aUnePartie(ps) && !nouveauJoueur(ps) ? T("Un ami te lance un défi ! Il t'attend dans le jeu.") : T("Un ami te lance un défi ! Choisis ta première créature, puis affronte son équipe."));
       } else bandeau(null);
+      if (invalide && e === "depart") { messageDoux(T("Ce lien de défi n'est pas bon. Demande à ton ami de t'en envoyer un autre !"), true); return; }   // Codeur 422 : visible aussi sur l'accueil (en haut, sous le sélecteur de langue)
       if (e === "pre" && !fen && aUnePartie(p)) {
         if (invalide) { messageDoux(T("Ce lien de défi n'est pas bon. Demande à ton ami de t'en envoyer un autre !")); return; }
         tLibre += 0.5;

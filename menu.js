@@ -513,6 +513,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
       var sln = u_el("select", { "data-r": "langue", "data-no-tr": "1" }, '<option value="fr">Français</option><option value="en">English</option><option value="es">Español</option>');
       sln.value = LANGUE.code;
       sln.addEventListener("change", function () { LANGUE.choisir(sln.value); u_dessiner(); });
+      window.addEventListener("langue", function () { if (sln.isConnected) sln.value = LANGUE.code; });   // Codeur 422 : le choix affiché suit toujours la langue réelle
       ll.appendChild(sln); b.appendChild(ll);
     }
     var pc = function (x) { return Math.round(x * 100) + " %"; };
