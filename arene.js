@@ -615,7 +615,10 @@ body.en-arene > *:not(:first-child):not(#ar-ui):not(#ar-tact):not(script):not(st
     const jeu = (M.phase === "jeu" || M.phase === "compte") && M.hum && !M.evo;
     const W = window.innerWidth, H = window.innerHeight, tac = tactile(), port = H > W;
     // Codeur 322 : marges tactiles paysage : colonnes de cartes (haut gauche / droite), joystick et boutons (bas) ; arrivée du bandeau haut
-    const paysT = tac && !port, mx = paysT ? 36 : 30, mh = port ? 64 : 58, mb = tac ? (port ? 300 : 178) : 56;   // paysage tactile : au-dessus de l'aide (bandeau du bas) et des boutons
+    let paysT = tac && !port, mx = paysT ? 36 : 30, mh = port ? 64 : 58, mb = tac ? (port ? 300 : 178) : 56;   // paysage tactile : au-dessus de l'aide (bandeau du bas) et des boutons
+    // Codeur 403 : les flèches ne passent jamais sous la barre d'aide du bas (sa hauteur varie : 1 à 3 lignes) : marge basse = de son bord haut + demi-flèche
+    const rAide = M.ui.aide && M.ui.aide.style.display !== "none" ? M.ui.aide.getBoundingClientRect() : null;
+    if (rAide && rAide.height) mb = Math.max(mb, H - rAide.top + 30);
     let ml = paysT ? 168 : mx, mr = paysT ? 168 : mx;   // en paysage tactile : on reste entre les cartes d'équipe (gauche / droite)
     // Codeur 330 : en paysage, marges MESURÉES sur les colonnes de cartes (avec la mini-carte) : les flèches ne passent plus dessous
     if (!port) {
