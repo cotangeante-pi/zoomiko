@@ -168,6 +168,8 @@
     "{nom} t'attend toujours, au même endroit. Reviens quand tu veux !": "{nom} is still waiting for you, in the same place. Come back whenever you like!",
     "{nom} est tout essoufflé… C'est le moment de lancer un panier !": "{nom} is all out of breath… Now is the time to throw a basket!",
     "{nom} est ton grand ami : il reste avec toi !": "{nom} is your great friend: he stays with you!",
+    "Ami des Colossaux": "Friend of the Colossals", "Attraper Colossium, le dernier gardien, au sommet des aurores": "Catch Colossium, the last guardian, at the summit of the auroras",
+    "Rivetin": "Rivetin", "Engrenot": "Engrenot", "Titanor": "Titanor", "Colossium": "Colossium",
     "Colossium est revenu auprès de toi !": "Colossium is back with you!",
     "Bravo ! Rivetin est ton ami pour toujours.": "Well done! Rivetin is your friend forever.", "Bravo ! Engrenot est ton ami pour toujours.": "Well done! Engrenot is your friend forever.", "Bravo ! Titanor est ton ami pour toujours.": "Well done! Titanor is your friend forever.",
     "Regarde là-haut : une lumière bleue brille au sommet des aurores. Le dernier gardien t'attend…": "Look up there: a blue light shines at the summit of the auroras. The last guardian is waiting for you…",

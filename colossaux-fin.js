@@ -109,6 +109,17 @@
   }
 
   // ---------- la scène : un gardien posé, avec son repère de lumière ----------
+  // petite étiquette (comme celles de l'atelier) : le nom du gardien, visible seulement de près ; le nom est traduit à chaque dessin
+  function etiquetteNom(nom, final) {
+    const c = document.createElement("canvas"); c.width = 320; c.height = 64;
+    const g = c.getContext("2d");
+    g.fillStyle = "rgba(255,247,226,.96)"; g.fillRect(0, 0, 320, 64);
+    g.strokeStyle = final ? "#3a8fb0" : "#c9962a"; g.lineWidth = 5; g.strokeRect(2, 2, 316, 60);
+    g.fillStyle = "#3a2410"; g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(T(nom), 160, 33);
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: true, fog: false }));
+    spr.scale.set(4, 0.8, 1); spr.name = "colossaux-nom";
+    return spr;
+  }
   const poses = {};   // id -> { id, nom, niv, x, z, groupe, corps, pilier, anneau, obstacle, t0 }
   function creerPose(id) {
     const g = id === 4 ? FINAL : GARDIENS[id];
@@ -125,10 +136,12 @@
     const anneau = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.2, 40),
       new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
     anneau.rotation.x = -Math.PI / 2; anneau.position.y = 0.08; groupe.add(anneau);
+    let haut = 3; try { const bb = new THREE.Box3().setFromObject(corps); if (isFinite(bb.max.y - bb.min.y) && bb.max.y > 0) haut = Math.min(14, bb.max.y); } catch (e) { /* rien */ }
+    const nomSpr = etiquetteNom(g.nom, id === 4); nomSpr.position.set(0, haut + 0.9, 0); nomSpr.visible = false; groupe.add(nomSpr);
     const y = monde.hauteurSol(v.x, v.z);
     groupe.position.set(v.x, y, v.z);
     scene.add(groupe);
-    const p = { id, nom: g.nom, niv: g.niv, x: v.x, z: v.z, groupe, corps, pilier, anneau, obstacle: null, t0: Math.random() * 10 };
+    const p = { id, nom: g.nom, niv: g.niv, x: v.x, z: v.z, groupe, corps, nomSpr, pilier, anneau, obstacle: null, t0: Math.random() * 10 };
     try {   // un cercle plein : on ne marche pas à travers lui
       const L = monde.obstacles, n = L.length;
       monde.ajouterObstacles([{ x: v.x, z: v.z, r: 1.5 }]);
@@ -189,6 +202,7 @@
         const p = poses[k], d = Math.hypot(joueur.position.x - p.x, joueur.position.z - p.z);
         p.groupe.visible = d < 260;
         if (!p.groupe.visible) continue;
+        if (p.nomSpr) p.nomSpr.visible = d < 28;
         p.corps.position.y = Math.sin(T0 * 1.6 + p.t0) * 0.06;
         p.pilier.material.opacity = 0.16 + Math.sin(T0 * 1.2 + p.t0) * 0.06;
         p.anneau.material.opacity = 0.45 + Math.sin(T0 * 1.2 + p.t0) * 0.15;
@@ -271,7 +285,10 @@
         return;
       }
       if (q.id === 4) e.colossium = "capture"; else e.gardiens[q.id] = "capture";
+      let tro = [];   // le trophée « Ami des Colossaux » : seulement ici, à la capture finale (pas pour un Colossium venu d'une ancienne partie)
+      if (q.id === 4) { try { if (typeof verifierTrophees === "function") tro = verifierTrophees(p) || []; } catch (x) { tro = []; } }
       sauvegarder();
+      if (tro.length) setTimeout(function () { try { messageTemporaire(T("Trophée : {x} !", { x: T(tro[0].nom) }), 6000); } catch (x) { /* rien */ } }, 1200);
       if (poses[q.id]) retirerPose(poses[q.id]);
       setTimeout(function () { surveiller(); celebrer(q); }, 500);
     } catch (x) { console.error(x); }

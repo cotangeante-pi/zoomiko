@@ -508,6 +508,7 @@ const TROPHEES = [
   { id: "tete-dans-les-nuages", nom: "Tête dans les nuages", texte: "Reconnaître les 4 nuages (cumulus, cirrus, stratus, cumulonimbus)", test: p => typeof nuagesComplets === "function" && nuagesComplets(p) },
   { id: "petit-explorateur-plage", nom: "Trésors de la plage", texte: "Observer les 8 trouvailles du bord de mer (flaques et laisse de mer)", test: p => typeof mareeComplete === "function" && mareeComplete(p) },
   { id: "petit-temoin-metamorphoses", nom: "Métamorphoses en vrai", texte: "Observer les 3 métamorphoses (grenouille, papillon, libellule), toutes les étapes", test: p => typeof cycleComplet === "function" && cycleComplet(p) },
+  { id: "ami-des-colossaux", nom: "Ami des Colossaux", texte: "Attraper Colossium, le dernier gardien, au sommet des aurores", test: p => !!(p.colossaux && p.colossaux.colossium === "capture") },
   { id: "pieces-1000", nom: "Petite fortune", texte: "Gagner 1000 pièces en tout", test: p => p.stats.piecesGagnees >= 1000 },
 ];
 function verifierTrophees(partie) {

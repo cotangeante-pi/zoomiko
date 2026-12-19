@@ -565,3 +565,4 @@ Total estimé : environ 30 h ; avec des Codeurs qui tournent 24 h/24, environ 1,
 - [ ] Monde 2 et 3 : collection, défis du jour et trophées restent ceux du monde 1.
 - [ ] paquet-poki : ajouter tous les nouveaux fichiers des mondes.
 - [ ] Vérification complète puis MONDE2_PRET / MONDE3_PRET à true.
+- [x] (fait par le Codeur 410, voir BUGS.md) Nom flottant au-dessus des gardiens (Rivetin, Engrenot, Titanor, Colossium) quand le joueur est proche ; trophée « Ami des Colossaux » (id ami-des-colossaux) à la capture finale de Colossium.
