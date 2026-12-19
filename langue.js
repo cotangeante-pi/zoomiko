@@ -326,6 +326,7 @@
   // ---------------- changement de langue ----------------
   function appliquer(code, sauver) {
     var avant = EN, avantCode = CODE;
+    cache.clear();   // Codeur 427 : TOUT changement de langue (es -> fr -> en compris) vide le cache, sinon tr() ressert l'ancienne traduction
     L.code = CODE = code; EN = code !== "fr"; ES = code === "es";
     CHAINE = code === "es" ? [ETATS.es, ETATS.en] : code === "en" ? [ETATS.en] : [];
     try { document.documentElement.lang = code; } catch (e) { /* rien */ }
