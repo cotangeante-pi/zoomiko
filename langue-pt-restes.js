@@ -24,6 +24,6 @@
     "Chacun a deux créatures, mais une seule sur le terrain : quand elle est K.O., la suivante arrive.": "Cada um tem duas criaturas, mas só uma em campo: quando ela cai K.O., a próxima entra.",
     "Chacun a trois créatures, mais une seule sur le terrain : quand elle est K.O., la suivante arrive.": "Cada um tem três criaturas, mas só uma em campo: quando ela cai K.O., a próxima entra.",
     // mots identiques en portugais (pour que LANGUE.manquants() ne les signale pas)
-    "halo": "halo", "1 min": "1 min",
+    "halo": "halo", "1 min": "1 min", "libre": "livre",
   });
 })();

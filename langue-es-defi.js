@@ -33,6 +33,20 @@
     "victoire ! Tu as déjà reçu les pièces de cette équipe aujourd'hui : reviens demain.": "¡victoria! Hoy ya has recibido las monedas de este equipo: vuelve mañana.",
     "victoire ! Tu as déjà reçu les pièces de {n#} équipes d'amis aujourd'hui : reviens demain.": "¡victoria! Hoy ya has recibido las monedas de {n#} equipos de amigos: vuelve mañana.",
     "victoire ! +{n#} pièces (tu en as {m#})": "¡victoria! +{n#} monedas (tienes {m#})",
-    "tu ne perds rien, ni pièces ni trophées. Retente ta chance !": "no pierdes nada, ni monedas ni trofeos. ¡Inténtalo otra vez!"
+    "tu ne perds rien, ni pièces ni trophées. Retente ta chance !": "no pierdes nada, ni monedas ni trofeos. ¡Inténtalo otra vez!",
+    // restes (Codeur 433) : viseur photo, aide illustrada, nombres de accesibilidad del dibujo
+    "Viseur : zoom avec la molette, + et −.": "Visor: zoom con la rueda del ratón, + y −.",
+    "{k} ou « Photo » prend la photo.": "{k} o «Foto» hace la foto.",
+    "T ou « 3 s » : photo souvenir avec ta créature (3 s).": "T o «3 s»: foto de recuerdo con tu criatura (3 s).",
+    "« 3 s » : photo souvenir avec ta créature (3 s).": "«3 s»: foto de recuerdo con tu criatura (3 s).",
+    "G : grille.": "G: cuadrícula.",
+    "Échap : fermer.": "Esc: cerrar.",
+    "ou les flèches pour avancer, tourner et reculer.": "o las flechas para avanzar, girar y retroceder.",
+    "pour courir.": "para correr.",
+    "pour courir,": "para correr,",
+    "Comment jouer (pages illustrées)": "Cómo jugar (páginas ilustradas)",
+    "Fond de la page": "Fondo de la página", "Couleurs": "Colores", "Outils": "Herramientas", "Mode": "Modo",
+    "halo": "halo", "1 min": "1 min",
+    "libre": "libre"
   });
 })();

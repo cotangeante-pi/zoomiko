@@ -265,6 +265,20 @@
     "Carnet des îles à moitié": "Island journal, halfway", "Attraper la moitié des créatures des îles Soleil (le monde 2)": "Catch half of the creatures of the Sun Islands (world 2)",
     "Carnet des îles complet": "Island journal complete", "Attraper toutes les créatures des îles Soleil (le monde 2), sauf les Colossaux": "Catch every creature of the Sun Islands (world 2), except the Colossals",
     "Carnet des cimes à moitié": "Peaks journal, halfway", "Attraper la moitié des créatures des Cimes Boréales (le monde 3)": "Catch half of the creatures of the Northern Peaks (world 3)",
-    "Carnet des cimes complet": "Peaks journal complete", "Attraper toutes les créatures des Cimes Boréales (le monde 3), sauf les Colossaux": "Catch every creature of the Northern Peaks (world 3), except the Colossals"
+    "Carnet des cimes complet": "Peaks journal complete", "Attraper toutes les créatures des Cimes Boréales (le monde 3), sauf les Colossaux": "Catch every creature of the Northern Peaks (world 3), except the Colossals",
+    // ---- restes (Codeur 433) : viseur photo, aide illustrée, noms d'accessibilité du dessin ----
+    "Viseur : zoom avec la molette, + et −.": "Viewfinder: zoom with the mouse wheel, + and −.",
+    "{k} ou « Photo » prend la photo.": "{k} or “Photo” takes the picture.",
+    "T ou « 3 s » : photo souvenir avec ta créature (3 s).": "T or “3 s”: souvenir photo with your creature (3 s).",
+    "« 3 s » : photo souvenir avec ta créature (3 s).": "“3 s”: souvenir photo with your creature (3 s).",
+    "G : grille.": "G: grid.",
+    "Échap : fermer.": "Esc: close.",
+    "ou les flèches pour avancer, tourner et reculer.": "or the arrow keys to move forward, turn and go back.",
+    "pour courir.": "to run.",
+    "pour courir,": "to run,",
+    "Comment jouer (pages illustrées)": "How to play (illustrated pages)",
+    "Fond de la page": "Page background", "Couleurs": "Colors", "Outils": "Tools", "Mode": "Mode",
+    "halo": "halo", "1 min": "1 min",
+    "libre": "free"
   });
 })();
