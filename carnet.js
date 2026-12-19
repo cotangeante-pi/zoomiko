@@ -208,6 +208,14 @@ function k_css() {
   .k_case.k_sil.k_eclat { box-shadow: 0 0 0 2px var(--ecl, #e8c24a), 0 0 12px var(--ecl, #e8c24a); border-color: var(--ecl, #e8c24a); }
   @keyframes k_eclat { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .k_case.k_sil.k_eclat::after { animation: none; } }
+  /* Codeur 405 (E7) : créature vue / attrapée = la même case colorée, mais l'image est en couleur et le nom lisible ; plus belle que les inconnues */
+  .k_case.k_sil.k_vue { cursor: pointer; border-color: rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .k_case.k_sil.k_vue:hover, .k_case.k_sil.k_vue:focus { border-color: #fff; box-shadow: 0 0 0 3px #3f8f3a; }
+  .k_case.k_sil.k_vue b { letter-spacing: 0; }
+  .k_case.k_sil.k_vue .cap { display: inline-block; background: rgba(255,255,255,.92); color: #1f5f1b; border-radius: 8px; padding: 0 6px; margin-top: 2px; }
+  .k_case.k_sil.k_vue .pastille { filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+  .k_case.k_sil.k_vue .k_sil_im img.pret { opacity: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  html #k_fond .k_case.k_sil.k_vue { cursor: pointer; }
   #k_cz .k_barre { display: block; height: 6px; border-radius: 3px; background: #dfe6da; margin-top: 4px; overflow: hidden; } #k_cz .k_barre i { display: block; height: 100%; background: #3f8f3a; }
   #k_fiche h3 { margin: 6px 0 4px; font-size: 22px; }
   #k_fiche .ligne { margin: 8px 0; line-height: 1.4; }
@@ -245,16 +253,18 @@ function k_zoneActive(zs) {   // zone réellement affichée : le choix, sinon la
 // Un seul rendu 3D partagé (matériau noir uni, aucune couleur ni détail), fait seulement pour les cases qui deviennent visibles (IntersectionObserver),
 // quelques-unes par image (pas de gel au défilement), puis mis en cache (une URL par créature, gardée tant que la page est ouverte).
 const k_SIL = { cache: new Map(), rend: null, scene: null, cam: null, file: [], obs: null, raf: 0, mat: null };
-function k_caseSil(c, num) {
+function k_caseSil(c, num, etat) {   // etat : 0 = inconnue (silhouette sombre), 1 = vue, 2 = attrapée (image en couleur)
   const els = c.elements || [c.element], n0 = typeof COULEUR !== "undefined" && COULEUR[els[0]] != null ? COULEUR[els[0]] : 0x8a9a86;
   const mel = (n, t, w) => "#" + [16, 8, 0].map(d => Math.round((((n >> d) & 255) * (1 - t)) + ((w >> d) & 255) * t).toString(16).padStart(2, "0")).join("");   // mélange de la couleur de l'élément avec du blanc / du bleu nuit
   const col = "--el1:" + mel(n0, 0.45, 0xffffff) + ";--el2:" + mel(n0, 0.25, 0x1a2230);
   const ecl = c.rang === "supergiga" ? "#c58bf0" : c.rang === "majestueux" ? "#f0c040" : (c.rare2 || c.rare) ? "#bfe9ff" : "";
+  if (etat) return `<button class="k_case k_sil k_vue${ecl ? " k_eclat" : ""}" data-nom="${c.nom}" data-sil="${c.nom}" data-coul="1" style="${col}${ecl ? ";--ecl:" + ecl : ""}"><span class="num">${num}</span><span class="k_sil_im"></span><b>${c.nom}</b>${pastille(c.elements || c.element)}${etat === 2 ? ' <span class="cap">capturée</span>' : ""}</button>`;
   const titre = tr("Pas encore vue");
   return `<div class="k_case pas k_sil${ecl ? " k_eclat" : ""}" data-sil="${c.nom}" style="${col}${ecl ? ";--ecl:" + ecl : ""}" title="${titre}" role="img" aria-label="${titre}">${num ? `<span class="num">${num}</span>` : ""}<span class="k_sil_im"></span><b>???</b></div>`;
 }
-function k_silRendu(nom) {   // URL d'une silhouette (ou "" si le modèle ne peut pas être fait)
-  if (k_SIL.cache.has(nom)) return k_SIL.cache.get(nom);
+function k_silRendu(nom, coul) {   // URL d'une silhouette sombre, ou (coul) de la créature en couleur ; "" si le modèle ne peut pas être fait
+  const cle = coul ? nom + "|c" : nom;
+  if (k_SIL.cache.has(cle)) return k_SIL.cache.get(cle);
   let url = "";
   try {
     if (typeof modele === "function" && typeof THREE !== "undefined") {
@@ -262,9 +272,13 @@ function k_silRendu(nom) {   // URL d'une silhouette (ou "" si le modèle ne peu
         const cv = document.createElement("canvas"); cv.width = cv.height = 128;
         k_SIL.rend = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
         k_SIL.rend.setSize(128, 128, false); k_SIL.rend.setClearColor(0x000000, 0);
-        k_SIL.scene = new THREE.Scene(); k_SIL.mat = new THREE.MeshBasicMaterial({ color: 0x141a26 }); k_SIL.scene.overrideMaterial = k_SIL.mat;
+        k_SIL.scene = new THREE.Scene(); k_SIL.mat = new THREE.MeshBasicMaterial({ color: 0x141a26 });
+        k_SIL.scene.add(new THREE.HemisphereLight(0xffffff, 0x8aa088, 0.95));   // Codeur 405 : lumières du rendu en couleur (sans effet sur la silhouette, en matériau uni)
+        const so = new THREE.DirectionalLight(0xfff2d8, 0.85); so.position.set(3, 6, 4); k_SIL.scene.add(so);
+        const co = new THREE.DirectionalLight(0xbcd4ff, 0.3); co.position.set(-4, 2, -3); k_SIL.scene.add(co);
         k_SIL.cam = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
       }
+      k_SIL.scene.overrideMaterial = coul ? null : k_SIL.mat;
       const g = modele(nom, {});
       g.rotation.y = -0.6; k_SIL.scene.add(g); g.updateMatrixWorld(true);
       const bx = new THREE.Box3().setFromObject(g), s = bx.getSize(new THREE.Vector3()), ct = bx.getCenter(new THREE.Vector3());
@@ -276,12 +290,12 @@ function k_silRendu(nom) {   // URL d'une silhouette (ou "" si le modèle ne peu
       g.traverse(o => { try { if (o.geometry) o.geometry.dispose(); } catch (e) { /* rien */ } });
     }
   } catch (e) { url = ""; }
-  k_SIL.cache.set(nom, url);
+  k_SIL.cache.set(cle, url);
   return url;
 }
 function k_silPoser(el) {
   const nom = el.dataset.sil, im = el.querySelector(".k_sil_im"); if (!im || im.firstChild) return true;
-  const url = k_silRendu(nom); if (!url) return true;
+  const url = k_silRendu(nom, el.dataset.coul === "1"); if (!url) return true;
   const img = new Image(); img.alt = ""; img.draggable = false; img.src = url; im.appendChild(img);
   requestAnimationFrame(() => img.classList.add("pret"));
   return true;
@@ -291,8 +305,8 @@ function k_silPas() {   // 2 rendus au plus par image, et jamais plus de ~10 ms
   const t0 = performance.now();
   while (k_SIL.file.length && performance.now() - t0 < 10) {
     const el = k_SIL.file.shift();
-    if (el.isConnected) k_silPoser(el);
-    if (!k_SIL.cache.has(el.dataset.sil) || performance.now() - t0 > 6) break;
+    if (el.isConnected) { k_silPoser(el); if (k_SIL.obs) { try { k_SIL.obs.unobserve(el); } catch (e) { /* rien */ } } }
+    if (!k_SIL.cache.has(el.dataset.coul === "1" ? el.dataset.sil + "|c" : el.dataset.sil) || performance.now() - t0 > 6) break;
   }
   if (k_SIL.file.length) k_SIL.raf = requestAnimationFrame(k_silPas);
 }
@@ -300,10 +314,11 @@ function k_silObserver() {
   if (k_SIL.obs) { try { k_SIL.obs.disconnect(); } catch (e) { /* rien */ } k_SIL.obs = null; }
   k_SIL.file = [];
   const cases = k_fenetre ? Array.from(k_fenetre.querySelectorAll(".k_sil")) : []; if (!cases.length) return;
-  const demande = el => { if (!k_SIL.file.includes(el)) k_SIL.file.push(el); if (!k_SIL.raf) k_SIL.raf = requestAnimationFrame(k_silPas); };
+  const demande = el => { if (!k_SIL.file.includes(el)) k_SIL.file.unshift(el); if (!k_SIL.raf) k_SIL.raf = requestAnimationFrame(k_silPas); };   // Codeur 405 (E8) : la dernière case arrivée à l'écran passe en premier
   if (typeof IntersectionObserver !== "function") { cases.slice(0, 40).forEach(demande); return; }
   k_SIL.obs = new IntersectionObserver(es => es.forEach(en => {
-    if (en.isIntersecting) { demande(en.target); k_SIL.obs.unobserve(en.target); }
+    if (en.isIntersecting) demande(en.target);
+    else { const j = k_SIL.file.indexOf(en.target); if (j >= 0) k_SIL.file.splice(j, 1); }   // Codeur 405 (E8) : une case sortie de l'écran avant son dessin est reprise plus tard (avant : elle restait vide tant que la file était longue, puis jamais redemandée)
   }), { root: k_fenetre.querySelector("#k_corps"), rootMargin: "160px 0px" });
   cases.forEach(c => k_SIL.obs.observe(c));
 }
@@ -336,8 +351,7 @@ function k_dessinerListe() {
   if (dansZone) liste = liste.sort((a, b) => (k_etat(b.c.nom) > 0) - (k_etat(a.c.nom) > 0));   // les créatures déjà vues d'abord
   const cases = liste.map(({ c, i }) => {
     const e = k_etat(c.nom), num = "N° " + String(i + 1).padStart(3, "0");
-    if (!e) return k_caseSil(c, num);
-    return `<button class="k_case" data-nom="${c.nom}"><span class="num">${num}</span><b>${c.nom}</b>${pastille(c.elements || c.element)}${e === 2 ? ' <span class="cap">capturée</span>' : ""}</button>`;
+    return k_caseSil(c, num, e);   // Codeur 405 : inconnue = silhouette sombre ; vue / attrapée = image en couleur
   }).join("");
   const zv = zone ? zone.noms.filter(n => k_etat(n) >= 1).length : vues, zc = zone ? zone.noms.filter(n => k_etat(n) === 2).length : caps, zt = zone ? zone.noms.length : LC.length;
   const compteZone = k_onglet === "creatures" ? `<div id="k_cz"><b>${zone ? zone.nom : "Toutes les zones"}</b> : ${zv} vue${zv > 1 ? "s" : ""} / ${zt} &nbsp;·&nbsp; ${zc} attrapée${zc > 1 ? "s" : ""} / ${zt}${zv < zt ? " &nbsp;·&nbsp; encore " + (zt - zv) + " à découvrir" : " &nbsp;·&nbsp; bravo, toute la zone !"}<span class="k_barre" aria-hidden="true"><i style="width:${zt ? Math.round(100 * zv / zt) : 0}%"></i></span></div>` : "";
