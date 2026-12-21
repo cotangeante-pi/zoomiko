@@ -298,8 +298,8 @@
       if (!partie.equipe.some(function (c) { return c.pv > 0; }) && !(partie.equipe.length)) return;
       offrir(q);
       let niv = q.niv;
-      // Codeur 425 : avec Engrenot aligné dans l'équipe (moins fort qu'avant), Titanor ne dépasse pas le niveau moyen de l'équipe + 8 (sans Engrenot : rien ne change, niveau 50 inchangé)
-      try { if (q.id === 3 && partie.equipe.some(function (m) { return m.aligne; })) niv = Math.min(niv, Math.round(partie.equipe.reduce(function (a, m) { return a + m.niv; }, 0) / partie.equipe.length) + ALIGNEMENT.ecartTitanor); } catch (x) { niv = q.niv; }
+      // Codeur 439 : sans Engrenot aligné, Titanor ne dépasse pas non plus moyenne + ecartTitanorSans. Codeur 425 : avec Engrenot aligné dans l'équipe (moins fort qu'avant), Titanor ne dépasse pas le niveau moyen de l'équipe + 8 (sans Engrenot : rien ne change, niveau 50 inchangé)
+      try { if (q.id === 3) niv = Math.min(niv, Math.round(partie.equipe.reduce(function (a, m) { return a + m.niv; }, 0) / partie.equipe.length) + (partie.equipe.some(function (m) { return m.aligne; }) ? ALIGNEMENT.ecartTitanor : ALIGNEMENT.ecartTitanorSans)); } catch (x) { niv = q.niv; }
       const c = nouvelleCreature(q.nom, niv); c.gardien = q.nom;
       adoucir(c, q);   // Codeur 421 : il arrive un peu essoufflé et joue doucement (voir BUGS.md)
       lancerCombatSauvage(c, null, function () { apres(q, c); });
@@ -338,7 +338,7 @@
   // Codeur 425 (R1 : le monde 3 était gagné à 100 % avec Engrenot) : une fois CAPTURÉ, Engrenot (et Titanor, s'il évolue) n'a plus des forces de gardien (PV 450, attaque 375, défense 350)
   // mais celles d'une créature forte normale de son niveau (PV, attaque et défense x ALIGNEMENT.facteur = 0,4 ; la vitesse ne change pas ; mesuré avec le simulateur du Codeur 421). Seulement les créatures marquées `aligne` à la capture ;
   // le gardien sauvage du combat, lui, n'est pas touché (ni Rivetin, Titanor, Colossium, ni aucune autre créature).
-  const ALIGNEMENT = { facteur: 0.4, ecartTitanor: 8 };
+  const ALIGNEMENT = { facteur: 0.4, ecartTitanor: 6, ecartTitanorSans: 5 };   // Codeur 439 : 8 -> 6, et 5 sans Engrenot
   (function () {
     try {
       const stats0 = window.stats;

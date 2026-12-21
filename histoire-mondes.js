@@ -63,7 +63,7 @@
       ],
       recompenseTournoi: { pieces: 500, paniers: 6 },
     },
-    // Codeur 400 : le monde 3 (monde-3.js). Médailles Givre (Mélèzes), Roche (Toundra), Souffle (Col), Aurore (Lac) ; Tournoi au Refuge du sommet. Niveaux des zones : 32 à 50. Codeur 421 : niveaux des défis et des Tournois des mondes 2 et 3 baissés après simulation (voir BUGS.md).
+    // Codeur 400 : le monde 3 (monde-3.js). Médailles Givre (Mélèzes), Roche (Toundra), Souffle (Col), Aurore (Lac) ; Tournoi au Refuge du sommet. Niveaux des zones : 32 à 50. Codeur 421 : niveaux des défis et des Tournois des mondes 2 et 3 baissés après simulation (voir BUGS.md). Codeur 439 : Tournoi 3 et 4 du monde 3 baissés (-4 / -2) et `bonusMax: 1` (le bonus de niveau pour une équipe forte est plafonné à +1 au lieu de +5 ; champ facultatif de la table, absent = 5).
     // Les textes propres au monde (nomCourt, toutes, entree, arene, fete) remplacent ceux des îles ; absents : les textes des îles restent.
     3: {
       nom: "Les Cimes Boréales", tournoiNom: "le Tournoi des Cimes", nomCourt: "Les Cimes",
@@ -84,8 +84,8 @@
       tournoi: [
         { nom: "Capitaine Brume", phrase: "Premier combat du Tournoi : le fjord t'a vu arriver !", elements: ["Eau", "Glace", "Air", "Glace"], niveaux: [34, 37], noms: ["Loutrégal", "Macaroi", "Condoral", "Chevrimont"] },
         { nom: "Mélèze la bûcheronne", phrase: "J'ai tout un hiver de force dans les bras : montre ce que tu sais !", elements: ["Plante", "Terre", "Glace", "Glace"], niveaux: [35, 38], noms: ["Martrelor", "Vigognor", "Bruantiel", "Manuloré"] },
-        { nom: "Cime le guide de montagne", phrase: "Je connais chaque pierre du chemin. Et toi, tu tiens la montée ?", elements: ["Pierre", "Glace", "Air", "Électrique"], niveaux: [38, 41], noms: ["Pikarond", "Chevrigel", "Condoral", "Sternaurore"] },
-        { nom: "Borée la championne des Cimes", phrase: "Dernier combat du Tournoi : tout le refuge te regarde !", elements: ["Électrique", "Eau", "Air", "Glace"], niveaux: [35, 38], noms: ["Sternaurore", "Loutrégal", "Condoral", "Chevrigel"] },
+        { nom: "Cime le guide de montagne", phrase: "Je connais chaque pierre du chemin. Et toi, tu tiens la montée ?", elements: ["Pierre", "Glace", "Air", "Électrique"], niveaux: [34, 37], bonusMax: 1, noms: ["Pikarond", "Chevrigel", "Condoral", "Sternaurore"] },
+        { nom: "Borée la championne des Cimes", phrase: "Dernier combat du Tournoi : tout le refuge te regarde !", elements: ["Électrique", "Eau", "Air", "Glace"], niveaux: [33, 36], bonusMax: 1, noms: ["Sternaurore", "Loutrégal", "Condoral", "Chevrigel"] },
       ],
       recompenseTournoi: { pieces: 800, paniers: 8 },
     },
@@ -197,7 +197,7 @@
   }
   function fabriquer(spec, graine) {
     var nb = spec.noms && spec.noms.length ? spec.noms.filter(ok).length || spec.elements.length : spec.elements.length;
-    var niv = monterNiveaux(spec.niveaux, nb, bonus(spec.niveaux[1])), eq = [];
+    var niv = monterNiveaux(spec.niveaux, nb, Math.min(bonus(spec.niveaux[1]), spec.bonusMax == null ? 5 : spec.bonusMax)), eq = [];
     if (spec.noms && spec.noms.some(ok)) {
       spec.noms.filter(ok).forEach(function (n, j) { eq.push(nouvelleCreature(n, niv[j])); });
       return eq;
