@@ -939,16 +939,32 @@ function emplacementLibre(x0, z0) {
   }
   return { x: x0, z: z0 };
 }
-function etiquetteTexte(texte) {
-  const c = document.createElement("canvas"); c.width = 320; c.height = 64;
+// Codeur 437 (E16) : l'étiquette garde son texte d'origine (français) ; à l'événement « langue » on redessine le MÊME canvas
+// et la même texture (needsUpdate) : aucune texture n'est recréée, donc aucune fuite.
+const etiquettesTexte = [];
+function dessinerEtiquette(c, texte) {
   const g = c.getContext("2d");
+  g.clearRect(0, 0, 320, 64);
   g.fillStyle = "rgba(255,248,225,.95)"; g.fillRect(0, 0, 320, 64);
   g.strokeStyle = "#7a5232"; g.lineWidth = 5; g.strokeRect(2, 2, 316, 60);
-  g.fillStyle = "#3a2a18"; g.font = "bold 28px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tr(texte), 160, 33);
-  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: true, fog: false }));
+  g.fillStyle = "#3a2a18"; g.textAlign = "center"; g.textBaseline = "middle";
+  let taille = 28; g.font = "bold " + taille + "px sans-serif";
+  while (g.measureText(texte).width > 300 && taille > 12) { taille -= 2; g.font = "bold " + taille + "px sans-serif"; }
+  g.fillText(texte, 160, 33);
+}
+function etiquetteTexte(texte) {
+  const c = document.createElement("canvas"); c.width = 320; c.height = 64;
+  dessinerEtiquette(c, tr(texte));
+  const tex = new THREE.CanvasTexture(c);
+  etiquettesTexte.push({ tex, c, source: texte });
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, fog: false }));
   spr.scale.set(3.2, 0.64, 1);
   return spr;
 }
+window.addEventListener("langue", function () {
+  for (const p of etiquettesTexte) { try { dessinerEtiquette(p.c, tr(p.source)); p.tex.needsUpdate = true; } catch (e) { /* rien */ } }
+});
+window.panneauxEtiquettesEssais = () => etiquettesTexte.map(p => p.c);   // pour les essais
 function poserPanneau(titre, texteInvite, faire, personnage, ou, prioritaire) {
   const pos = emplacementLibre(ou ? ou.x : monde.depart.x + 14, ou ? ou.z : monde.depart.z + 8);
   const g = personnage ? fabriquerPersonnage(0x8a6a2a, 0xe0c060) : new THREE.Group();
