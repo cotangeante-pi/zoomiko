@@ -243,7 +243,8 @@
     const cellules = {}, bois = new Cuiseur(), obstacles = [], lieuxPontons = [], total = { sapins: 0, melezes: 0, rochers: 0, glaces: 0, congeres: 0, baies: 0, herbes: 0, cairns: 0, traces: 0, pierres: 0, pontons: 0, barques: 0 };
     // Codeur 435 : deux couches par carré : le décor « gros » (arbres, grosses pierres, glace, sommet : toujours dessiné) et les « petits détails » (herbes, touffes, fleurs, baies, bouleaux nains, congères,
     // petits rochers, traces, oiseaux) qui ne sont dessinés que près de la caméra (voir plus bas, « distance d'affichage »). Aucun tirage au hasard de plus : le décor est le même qu'avant.
-    const cuiseur = (x, z, det) => { const k = (det ? "d" : "") + Math.floor(x / 100) + "," + Math.floor(z / 100); return cellules[k] || (cellules[k] = new Cuiseur()); };
+    // Codeur 438 : trois couches. gros (carrés de 100 m, toujours dessiné) ; det = 1 : détails moyens (congères, baies, bouleaux nains, petits rochers), carrés de 50 m, jusqu'à DIST_DETAIL ; det = 2 : minuscules (herbes, touffes, fleurs, traces, oiseaux), carrés de 50 m, jusqu'à DIST_MINI.
+    const cuiseur = (x, z, det) => { const c = det ? 50 : 100, k = (det === 2 ? "e" : det ? "d" : "") + Math.floor(x / c) + "," + Math.floor(z / c); return cellules[k] || (cellules[k] = new Cuiseur()); };
     const haut = (x, z) => monde.hauteurSol(x, z);
     const eau = (x, z) => monde.dansLEau(x, z);
     const eauPres = (x, z, r) => { if (eau(x, z)) return true; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (eau(x + Math.cos(a) * r, z + Math.sin(a) * r)) return true; } return false; };
@@ -306,13 +307,13 @@
     }
     for (const [x, h, z, bm] of listes[2]) {
       const gros = alea() < 0.3, r = gros ? entre(1.1, 2.0) : entre(0.4, 0.9), sombre = bm === "les pentes de roche" || bm === "les cols venteux";
-      rocher(cuiseur(x, z, r < 0.7), x, h - 0.1, z, r, sombre ? ROCHES_SOMBRES : ROCHES, true); total.rochers++;
+      rocher(cuiseur(x, z, r < 0.7 ? 1 : 0), x, h - 0.1, z, r, sombre ? ROCHES_SOMBRES : ROCHES, true); total.rochers++;
       if (r > 0.8 && !eauPres(x, z, 3.5 + r)) obstacles.push({ x, z, r: r * 0.85, cam: r + 0.2 });
     }
     for (const [x, h, z] of listes[3]) { glace(cuiseur(x, z), x, h, z, entre(0.8, 1.5)); total.glaces++; }
-    for (const [x, h, z] of listes[4]) { congere(cuiseur(x, z, true), x, h, z, entre(0.8, 1.4)); total.congeres++; }
-    for (const [x, h, z] of listes[5]) { baies(cuiseur(x, z, true), x, h - 0.03, z, entre(0.6, 1.1)); total.baies++; }
-    for (const [x, h, z] of listes[6]) { herbe(cuiseur(x, z, true), x, h - 0.02, z, entre(0.8, 1.4)); total.herbes++; }
+    for (const [x, h, z] of listes[4]) { congere(cuiseur(x, z, 1), x, h, z, entre(0.8, 1.4)); total.congeres++; }
+    for (const [x, h, z] of listes[5]) { baies(cuiseur(x, z, 1), x, h - 0.03, z, entre(0.6, 1.1)); total.baies++; }
+    for (const [x, h, z] of listes[6]) { herbe(cuiseur(x, z, 2), x, h - 0.02, z, entre(0.8, 1.4)); total.herbes++; }
 
     // ----- Codeur 425 : la vie de la toundra (R2 : en sortant de Port-Brume on ne voyait qu'une pente grise et lisse) -----
     // Des tirages dans trois grandes zones : les abords de Port-Brume, la toundra de l'est et la pente est du fjord. Tout est posé dans les maillages DÉJÀ cuits (un par carré de 100 m) :
@@ -336,10 +337,10 @@
           const h = haut(x, z);
           if (h < SEA + 0.5 || h > 16 || eauPres(x, z, 1.5)) continue;
           const pente = Math.max(Math.abs(haut(x + 1.5, z) - h), Math.abs(haut(x, z + 1.5) - h)) / 1.5;
-          const c = cuiseur(x, z, true);
-          if (tirage < 0.52) { if (pente > 1.0) continue; touffeDoree(c, x, h - 0.02, z, entre(0.9, 1.5)); total.touffes++; }
+          const c = cuiseur(x, z, 1), c2 = cuiseur(x, z, 2);
+          if (tirage < 0.52) { if (pente > 1.0) continue; touffeDoree(c2, x, h - 0.02, z, entre(0.9, 1.5)); total.touffes++; }
           else if (tirage < 0.65) { if (pente > 0.8) continue; bouleauNain(c, x, h - 0.03, z, entre(0.8, 1.3)); total.bouleaux++; }
-          else if (tirage < 0.78) { if (pente > 0.8) continue; fleursArctiques(c, x, h - 0.02, z); total.fleurs++; }
+          else if (tirage < 0.78) { if (pente > 0.8) continue; fleursArctiques(c2, x, h - 0.02, z); total.fleurs++; }
           else if (tirage < 0.9) {
             const gros = alea() < 0.2, r = gros ? entre(1.0, 1.7) : entre(0.35, 0.8);
             if (dChemin(x, z) < 3.2 + r) continue;
@@ -347,7 +348,7 @@
             if (r > 0.8 && !eauPres(x, z, 3.5 + r)) obstacles.push({ x, z, r: r * 0.85, cam: r + 0.2 });
           }
           else if (tirage < 0.975) { congere(c, x, h, z, entre(0.8, 1.4)); total.congeres++; }
-          else if (Z.r > 80) { lagopedePose(c, x, h + 0.05, z, alea() * 6.28); total.oiseaux++; }
+          else if (Z.r > 80) { lagopedePose(c2, x, h + 0.05, z, alea() * 6.28); total.oiseaux++; }
           else continue;
           ok++;
         }
@@ -380,7 +381,7 @@
         if (eau(x, z) || surGlace(x, z, 0)) break;
         const lat = (i % 2 ? 1 : -1) * 0.12 * k;
         const px = x - Math.sin(ang) * lat, pz = z + Math.cos(ang) * lat;
-        empreinte(cuiseur(px, pz, true), px, haut(px, pz) + 0.035, pz, ang, k);
+        empreinte(cuiseur(px, pz, 2), px, haut(px, pz) + 0.035, pz, ang, k);
       }
       nt++; total.traces++;
     }
@@ -472,7 +473,7 @@
       g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
       const m = new THREE.Mesh(g, matiere); m.name = nom; m.frustumCulled = true;
       m.userData.decorBoreal = true; scene.add(m); meshes.push(m);
-      if (nom.indexOf("decor-boreal-d") === 0) details.push(m);
+      if (nom.indexOf("decor-boreal-d") === 0) { m.userData.dist = 1; details.push(m); } else if (nom.indexOf("decor-boreal-e") === 0) { m.userData.dist = 2; details.push(m); }
       c.p = null; c.c = null;
     };
     let tris = 0;
@@ -584,7 +585,7 @@
     //     juste après le rendu (scene.onAfterRender) on remet visible = true sur exactement ceux-là. Le jeu retrouve donc toujours SON propre `visible`
     //     (un objet ramassé et caché par le jeu ne peut pas réapparaître, et le jeu lit la vraie valeur).
     // Rien ne bouge côté jeu : seuls `visible` (le temps d'un rendu) et le moment du rendu changent, rien n'est retiré de la scène, les collisions et les ramassages ne dépendent pas de ça.
-    const DIST_DETAIL = 110, DIST_PETITS = 72, RAYON_MAX = 3.5, HAUT_MAX = 6;
+    const DIST_DETAIL = 80, DIST_MINI = 50, DIST_PETITS = 72, RAYON_MAX = 3.5, HAUT_MAX = 6;
     const tailles = new WeakMap(), cachesCetteImage = [], bbDetails = new Map();
     const vBox = new THREE.Box3();
     const lod = (cam) => {
@@ -593,7 +594,7 @@
       for (const m of details) {
         let bb = bbDetails.get(m); if (!bb) { bb = m.geometry.boundingBox; bbDetails.set(m, bb); }
         const dx = Math.max(bb.min.x - cx, 0, cx - bb.max.x), dz = Math.max(bb.min.z - cz, 0, cz - bb.max.z);
-        const ok = dx * dx + dz * dz < DIST_DETAIL * DIST_DETAIL; if (m.visible !== ok) m.visible = ok;
+        const dm = m.userData.dist === 2 ? DIST_MINI : DIST_DETAIL, ok = dx * dx + dz * dz < dm * dm; if (m.visible !== ok) m.visible = ok;
       }
       const R2 = DIST_PETITS * DIST_PETITS, ch = scene.children;
       cachesCetteImage.length = 0;   // (si un rendu précédent a été interrompu par une erreur, on repart de zéro)
