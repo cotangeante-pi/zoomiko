@@ -2245,14 +2245,15 @@ let pasCompte = 0, explorationPrete = false;
 // la caméra : derrière le joueur à hauteur d'épaule, ou à ses yeux (touche V)
 const regard = new THREE.Vector3(), voulu = new THREE.Vector3();
 let cameraPrete = false, combatCameraPrete = false;
+const MARGE_CAM_BATIMENT = 1.1;
 function distanceLibre(de, vers) {
   // le long du segment de -> vers (en plan), jusqu'où la caméra peut aller sans entrer dans un bâtiment ou un arbre (0 à 1)
   const dx = vers.x - de.x, dz = vers.z - de.z, a = dx * dx + dz * dz;
   let tMin = 1;
   if (a < 1e-9) return 1;
-  for (const o of obstaclesAutour(de.x, de.z, vers.x, vers.z)) {
+  for (const o of obstaclesAutour(de.x - 1, de.z - 1, vers.x + 1, vers.z + 1)) {
     if (!o.cam) continue;
-    const fx = de.x - o.x, fz = de.z - o.z, r = o.cam;
+    const fx = de.x - o.x, fz = de.z - o.z, r = o.cam + (o.r >= 2 ? MARGE_CAM_BATIMENT : 0);   // Codeur 440 : les bâtiments (cercles d'au moins 2 m) ont une marge de plus : plus de caméra collée au mur ni sous l'avant-toit
     const b = 2 * (fx * dx + fz * dz), c = fx * fx + fz * fz - r * r;
     if (c < 0) continue; // le joueur est déjà dans la zone : on ne peut rien rapprocher de plus
     const disc = b * b - 4 * a * c;
@@ -2317,6 +2318,13 @@ function placerCamera(dt) {
   }
   if (!cameraPrete || rapide) { camera.position.lerp(voulu, cameraPrete ? Math.min(1, dt * (calme ? 5 : 14)) : 1); cameraPrete = true; }
   else camera.position.lerp(voulu, Math.min(1, dt * (calme ? 2.5 : 6)));
+  // Codeur 440 : le lissage peut frôler un bâtiment : on repousse la caméra hors de la zone élargie (au plus à la distance du joueur : il longe parfois le mur)
+  for (const o of obstaclesAutour(camera.position.x - 1, camera.position.z - 1, camera.position.x + 1, camera.position.z + 1)) {
+    if (!o.cam || o.r < 2) continue;
+    const R = Math.min(o.cam + MARGE_CAM_BATIMENT, Math.hypot(p.x - o.x, p.z - o.z)), cx = camera.position.x - o.x, cz = camera.position.z - o.z, d2 = cx * cx + cz * cz;
+    if (d2 >= R * R || d2 < 1e-8 || R < o.r) continue;
+    const l = Math.sqrt(d2); camera.position.x = o.x + cx / l * R; camera.position.z = o.z + cz / l * R;
+  }
   // la caméra ne passe jamais sous le sol
   const gc = sol(camera.position.x, camera.position.z) + 0.7;
   if (camera.position.y < gc) camera.position.y = gc;
