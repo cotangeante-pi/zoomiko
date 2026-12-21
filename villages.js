@@ -1089,8 +1089,8 @@ const ARTICLES = [
   { id: "paniers", nom: "Panier", prix: 20, desc: "Pour attraper une créature." },
   { id: "panierBon", nom: "Bon panier", prix: 50, desc: "Attrape mieux qu'un panier simple." },
   { id: "panierTresBon", nom: "Très bon panier", prix: 120, desc: "Le meilleur panier du village." },
-  { id: "soinPetit", nom: "Petit soin", prix: 30, desc: "Rend 30 PV." },
-  { id: "soinGrand", nom: "Grand soin", prix: 80, desc: "Rend 80 PV." },
+  { id: "soinPetit", nom: "Petit soin", prix: 30, desc: "Rend 20 PV." },
+  { id: "soinGrand", nom: "Grand soin", prix: 80, desc: "Rend 60 PV." },
   { id: "fruit", nom: "Fruit", prix: 10, desc: "Un fruit bien mûr : rend des PV." },
 ];
 const PRIX_TENUS = { "Baie de soin": 60, "Bandeau": 150, "Coussin dur": 150, "Plume légère": 150, "Pelote porte-bonheur": 220, "Pot de miel": 180 };
