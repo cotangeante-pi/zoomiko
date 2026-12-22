@@ -128,14 +128,35 @@
       "#gd_zone .gd-voir{background:#e2b23a;color:#3a2a08;font-weight:700}" +
       "#gd_zone .gd-non{background:none;color:#6a3a2a;text-decoration:underline;font-weight:500;font-size:13px;padding:6px 4px;min-height:40px}" +
       "@keyframes gd-entre{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}" +
-      "@media (max-width:560px){#gd_zone{top:200px;left:6px;max-width:calc(100% - 12px)}#gd_zone .gd-med{width:52px;height:52px}#gd_zone .gd-b{font-size:14px;padding:8px 10px}}" +
+      "@media (max-width:560px){#gd_zone{top:auto;left:12px;bottom:190px;width:calc(100% - 84px);max-width:none;box-sizing:border-box}#gd_zone .gd-med{width:46px;height:46px}#gd_zone .gd-b{flex:1;min-width:0;font-size:14px;padding:8px 10px}}" +   /* Codeur 462 : en portrait la bulle du guide est en bas (comme les conseils, conseils.js) : elle recouvrait le lieu / l'heure / la météo en haut à droite ; l'invite E et le message s'empilent au-dessus (index.html, marqueur .cs-pre + --cs-h / --cs-i posés par placer()) */
+      "@media (max-width:380px){#gd_zone .gd-med{width:40px;height:40px}#gd_zone .gd-b{font-size:13px;padding:6px 9px}#gd_zone .gd-bt{margin-top:5px}#gd_zone button{min-height:36px}}" +   /* Codeur 462 : à 360 px de large la pile bulle + invite + message montait jusqu'au lieu / à l'heure */
       "@media (max-height:520px){#gd_zone{top:108px}#gd_zone .gd-med{width:46px;height:46px}#gd_zone .gd-b{font-size:13px;padding:6px 9px}#gd_zone .gd-bt{margin-top:4px}#gd_zone button{min-height:34px}}" +
+      "@media (pointer:coarse) and (min-width:561px) and (max-height:520px){#gd_zone{top:auto;left:176px;bottom:12px;width:calc(100% - 436px);min-width:236px;max-width:none;box-sizing:border-box}#gd_zone .gd-b{flex:1;min-width:0;padding:5px 9px}#gd_zone .gd-bt{margin-top:3px}#gd_zone button{min-height:30px}}" +   /* 436 px : la bulle s'arrête avant la rangée P B C M O (244 px + 8 + 8 + 176) */   /* Codeur 462 : téléphone en paysage : même bande que les conseils (entre le rond de marche et les boutons P B C M O), le haut est pris par l'équipe, le lieu et la mini-carte */
       "@media (prefers-reduced-motion:reduce){#gd_zone{animation:none}}";
     document.head.appendChild(s);
   }
 
+  // Codeur 462 : place la bulle sans chevaucher le reste de l'écran. Portrait et téléphone en paysage : la bulle est en bas (CSS) ; le marqueur .cs-pre
+  // (caché) fait suivre à l'invite E et au message le même empilement que pour les conseils, avec leurs hauteurs (--cs-h, --cs-i). Bureau : en haut à gauche,
+  // sous la carte d'équipe (qui grandit avec la taille de texte).
+  function placer() {
+    if (!bulle) return;
+    var h = document.documentElement.style, W = window.innerWidth;
+    var bas = W <= 560 || (window.matchMedia && window.matchMedia("(pointer: coarse) and (min-width: 561px) and (max-height: 520px)").matches);
+    bulle.style.top = "";
+    if (bas) {
+      var iv = document.getElementById("invite"), ih = (iv && !iv.classList.contains("cache") && iv.offsetHeight) ? iv.getBoundingClientRect().height + 8 : 0;
+      h.setProperty("--cs-h", Math.ceil(bulle.getBoundingClientRect().height) + "px"); h.setProperty("--cs-i", Math.ceil(ih) + "px");
+    } else {
+      h.removeProperty("--cs-h"); h.removeProperty("--cs-i");
+      var base = parseFloat(getComputedStyle(bulle).top) || 0, eq = document.getElementById("equipe"), b = eq ? eq.getBoundingClientRect().bottom + 8 : 0;
+      if (b > base) bulle.style.top = Math.round(b) + "px";
+    }
+  }
+  window.addEventListener("resize", placer);
   function fermer() {
-    if (bulle) { bulle.remove(); bulle = null; try { if (typeof VOIX !== "undefined") VOIX.arreterOrigine("guide"); } catch (e) { /* rien */ } }
+    if (bulle) { bulle.remove(); bulle = null;
+      if (!document.querySelector(".cs-bulle.cs-pre")) { document.documentElement.style.removeProperty("--cs-h"); document.documentElement.style.removeProperty("--cs-i"); } try { if (typeof VOIX !== "undefined") VOIX.arreterOrigine("guide"); } catch (e) { /* rien */ } }
     courant = null;
   }
   function dessiner() {
@@ -145,6 +166,7 @@
     bulle.querySelector(".gd-t").textContent = c.texte();
     var ok = bulle.querySelector(".gd-ok"), voir = bulle.querySelector(".gd-voir"), non = bulle.querySelector(".gd-non");
     if (ok) ok.textContent = T("ok"); if (voir) voir.textContent = T("montre"); if (non) non.textContent = T("stop");
+    placer();
   }
   function montrer(c) {
     css(); fermer();
@@ -170,8 +192,9 @@
     var med = document.createElement("div"); med.className = "gd-med"; med.innerHTML = herisson();
     med.addEventListener("click", function () { fermer(); });
     bulle.appendChild(med); bulle.appendChild(b);
+    var marque = document.createElement("span"); marque.className = "cs-pre"; marque.hidden = true; bulle.appendChild(marque);   // Codeur 462 : voir placer()
     document.body.appendChild(bulle);
-    dessiner();
+    dessiner(); placer();
     try { if (typeof VOIX !== "undefined") VOIX.lire(c.texte(), { origine: "guide" }); } catch (e) { /* rien */ }
   }
   window.addEventListener("langue", dessiner);
@@ -253,6 +276,7 @@
       if (s !== sig) { sig = s; tSans = 0; } else tSans += dt;
     }
     if (bulle) {
+      placer();   // Codeur 462 : l'invite E, la carte d'équipe... bougent : on re-mesure à chaque tour
       var dur = courant && courant.finTemps ? courant.finTemps : Math.max(10, Math.min(24, 8 + (bulle.textContent || "").length * 0.06));
       if (e !== "pre" && courant && courant.noter && temps - tMontre < 5) { try { delete g.vus[courant.id]; } catch (x) { /* rien */ } }   // une fenêtre l'a chassée avant qu'on la lise : elle reviendra
       if (e !== "pre" || temps - tMontre > dur) fermer();

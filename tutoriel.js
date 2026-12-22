@@ -105,7 +105,7 @@
   }
   window.addEventListener("langue", function () { if (S.ui) { S.ui.vu = ""; majUi(); } });
   function enleverUi() {
-    if (S.ui) { S.ui.bulle.remove(); S.ui.passer.remove(); S.ui.anneau.remove(); S.ui = null; }
+    if (S.ui) { S.ui.bulle.remove(); S.ui.passer.remove(); S.ui.anneau.remove(); S.ui = null; if (el("info")) el("info").style.visibility = ""; }
     if (S.conf) { S.conf.remove(); S.conf = null; }
   }
 
@@ -170,14 +170,36 @@
     } else {
       b.style.bottom = ""; b.style.maxHeight = ""; b.style.overflow = "";
       // portrait : sous la carte d'équipe et la mini-carte, pour ne cacher ni l'une ni l'autre
-      var pb = S.ui.passer.getBoundingClientRect();
-      b.style.top = portrait() && (e === "pre" || e === "carte") ? Math.max(198, Math.round(pb.bottom + 8)) + "px" : "";
+      var pb = S.ui.passer.getBoundingClientRect(), jeu = e === "pre" || e === "carte";
+      // Codeur 462 : la bulle ne recouvre plus le lieu / l'heure / la météo (#info), ni la notification des défis (#defis-toast) : elle se place dessous
+      var tb = visibleBas("defis-toast"), ib = visibleBas("info");
+      b.style.left = ""; b.style.width = ""; b.style.transform = ""; if (el("info")) el("info").style.visibility = "";
+      if (portrait() && jeu) b.style.top = Math.max(198, Math.round(pb.bottom + 8), ib ? Math.round(ib + 8) : 0, tb ? Math.round(tb + 8) : 0) + "px";
+      else if (jeu && compactPaysage()) {
+        // téléphone en paysage : colonne entre la carte d'équipe (à gauche) et le lieu / la mini-carte (à droite)
+        var q = el("equipe"), qr = q && q.getBoundingClientRect(), inf = el("info"), ir = inf && inf.getBoundingClientRect(), gauche = Math.round((qr && qr.width ? qr.right : 200) + 10);
+        var droite = (ir && ir.width && getComputedStyle(inf).display !== "none") ? ir.left - 8 : window.innerWidth - 184;
+        if (inf && droite - gauche < 190) { inf.style.visibility = "hidden"; droite = window.innerWidth - 184; }   // texte très grand sur petit téléphone : pas de place à côté du lieu / de l'heure, qui s'effacent le temps de la bulle
+        b.style.left = gauche + "px"; b.style.transform = "none"; b.style.width = Math.max(180, Math.min(440, Math.round(droite - gauche))) + "px";
+        b.style.top = Math.max(6, tb ? Math.round(tb + 6) : 0) + "px";
+      } else {
+        b.style.top = jeu && tb ? Math.round(Math.max(64, tb + 8)) + "px" : "";
+        // bureau, texte grand : la carte d'équipe (zoomée) dépassait sur la bulle centrée : la bulle se décale à droite de la carte
+        var q2 = el("equipe"), r2 = q2 && q2.getBoundingClientRect(), bw = Math.min(520, window.innerWidth - 24);
+        if (jeu && r2 && r2.width && r2.right + 10 > (window.innerWidth - bw) / 2 && window.innerWidth > 560) {
+          var gg = Math.round(r2.right + 10);
+          b.style.left = gg + "px"; b.style.transform = "none"; b.style.width = Math.max(260, Math.min(520, window.innerWidth - gg - 12)) + "px";
+        }
+      }
     }
   }
+  function visibleBas(id) { var x = el(id); if (!x) return 0; var c = getComputedStyle(x); if (c.display === "none" || c.visibility === "hidden") return 0; var r = x.getBoundingClientRect(); return r.width > 2 ? r.bottom : 0; }
+  function compactPaysage() { return window.innerWidth > 560 && !!(window.matchMedia && window.matchMedia("(pointer: coarse) and (max-height: 520px)").matches); }
   function portrait() { return window.innerWidth <= 560 && window.innerHeight > window.innerWidth; }
   function placerPasser() {
     var pa = S.ui.passer, e = E();
-    if (!portrait()) { pa.style.left = ""; pa.style.top = ""; pa.style.transform = ""; return; }
+    // Codeur 462 : en jeu libre le bouton « Passer le tutoriel » est partout sous la carte d'équipe, à gauche (au centre en haut il recouvrait la notification des défis)
+    if (!portrait() && !(e === "pre" || e === "carte")) { pa.style.left = ""; pa.style.top = ""; pa.style.transform = ""; return; }
     var top = 6, gauche = false;
     if (e === "combat") { var b = 0; ["fiche-adv", "fiche-moi"].forEach(function (i) { var f = el(i); if (f) b = Math.max(b, f.getBoundingClientRect().bottom); }); top = b + 6; }
     else if (e === "pre" || e === "carte") { var q = el("equipe"), r = q && q.getBoundingClientRect(); top = (r && r.height ? r.bottom : 100) + 8; gauche = true; }
@@ -200,6 +222,7 @@
     var u = S.ui, e = E();
     var voir = visibleBulle();
     u.bulle.style.display = voir ? "block" : "none";
+    if (!voir && el("info")) el("info").style.visibility = "";   // Codeur 462 : voir placerBulle()
     // le bouton Passer reste là tout le temps (sauf sur l'écran titre et pendant l'introduction)
     var passerVu = !intro() && e !== "depart" && e !== "chargement" && !S.conf;
     u.passer.style.display = passerVu ? "block" : "none";

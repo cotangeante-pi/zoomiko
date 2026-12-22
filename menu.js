@@ -245,6 +245,8 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
       ".u_pt{width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.65);background:rgba(0,0,0,.4);color:#fff;font:700 15px system-ui,sans-serif;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}" +
       ".u_pt small{font-size:9px;font-weight:400;opacity:.85}" +
       "#u_btE{right:26px;bottom:34px;width:78px;height:78px;background:rgba(63,143,58,.75)}#u_btV{right:116px;bottom:34px}" +
+      "@media (max-width:560px){#u_stick{left:12px;width:112px;height:112px}#u_pouce{left:23px;top:23px;width:60px;height:60px}}" +   /* Codeur 462 : téléphone en portrait : le rond de marche (140 px, bord droit à 162 px) recouvrait P et B (rangée qui commence à 138 px à 390 px de large, 108 px à 360) : rond de 112 px (bord droit 124 px) ; l'amplitude du pouce (55 px) ne change pas */
+      "@media (max-width:380px){.u_pt{width:40px;height:40px}#u_rang{gap:4px}}" +   /* Codeur 462 : à 360 px les 5 boutons P B C M O (216 px au lieu de 244) commencent à 136 px, après le rond */
       "#u_chbarre{width:min(360px,80%);height:12px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden}#u_chbarre>div{height:100%;width:0;background:#8fd16a;transition:width .25s}" +
       "#u_chphrase{font-size:15px;opacity:.8;text-align:center;padding:0 16px}" +
       /* taille du texte : zoom sur les fenêtres et les panneaux (jamais sur le jeu 3D ni sur les commandes tactiles) */

@@ -133,6 +133,39 @@
   /* Codeur 143 : à 360 px de large, la carte d'équipe (205 px) touchait la boussole de 27 px ; un peu plus compacte elle s'arrête avant */
   @media (max-width: 380px) { html body #equipe .membre { min-width: 0; padding: 5px 7px; font-size: 11.5px !important; } html body #equipe .membre b { font-size: 13px; } }
   @media (max-width: 560px) { .fiche { width: 46%; font-size: 13px; } .duo-bloc { padding: 3px 6px; font-size: 11px; } .membre { min-width: 150px; font-size: 12px; } }
+  /* Codeur 462 : chevauchements de l'interface (mesurés par le code, voir BUGS.md) */
+  /* portrait, texte grand : la carte d'équipe (zoomée) touchait la mini-carte et « ? », le message (#aide) sortait de l'écran à 360 px ; la notification des défis (#defis-toast) recouvrait équipe / ? / mini-carte : elle passe sous le lieu / l'heure (262 px) */
+  @media (max-width: 560px) {
+    html[class*=ts-] #equipe { max-width: calc((100vw - 156px) / var(--z, 1)); }
+    html[class*=ts-] #equipe .membre { min-width: 0; }
+    html[class*=ts-] body #aide, html[class*=ts-] body #u_avis { max-width: calc((100vw - 24px) / var(--z, 1)); }
+    html body #defis-toast { top: 262px; left: 12px; right: auto; transform: none; width: max-content; max-width: calc(100% - 24px); }
+  }
+  /* texte grand : l'invite E (#invite) et le message (#aide) sont zoomés (--z), leurs « bottom » en px l'étaient aussi (190 px devenait 266 px à z 1,4) : ils montaient sur la mini-carte et la carte d'équipe ; on divise par le zoom pour retrouver les mêmes positions qu'en texte normal */
+  @media (max-width: 560px) {
+    html[class*=ts-] body #invite { bottom: calc(190px / var(--z, 1)); }
+    html[class*=ts-] body #aide, html[class*=ts-] body #u_avis { bottom: calc(184px / var(--z, 1)); }
+    html[class*=ts-] body:not(:has(#dc_quete)):has(#aide:not(:empty)) #invite { bottom: calc(300px / var(--z, 1)); }
+    html[class*=ts-] body:has(#dc_quete) #invite { bottom: calc(332px / var(--z, 1)); }
+    html[class*=ts-] body:has(#dc_quete) #aide, html[class*=ts-] body:has(#dc_quete) #u_avis { bottom: calc(332px / var(--z, 1)); }
+    html[class*=ts-] body:has(#dc_quete):has(#invite:not(.cache)) #aide, html[class*=ts-] body:has(#dc_quete):has(#invite:not(.cache)) #u_avis { bottom: calc(396px / var(--z, 1)); }
+    /* bulle du guide (guide-compagnon.js) : même empilement, hauteurs réelles (--cs-h, --cs-i) */
+    html[class*=ts-] body:has(#gd_zone) #invite { bottom: calc((198px + var(--cs-h, 150px)) / var(--z, 1)) !important; }
+    html[class*=ts-] body:has(#gd_zone) #aide, html[class*=ts-] body:has(#gd_zone) #u_avis { bottom: calc((206px + var(--cs-h, 150px) + var(--cs-i, 0px)) / var(--z, 1)) !important; }
+  }
+  @media (pointer: coarse) and (min-width: 561px) and (max-height: 520px) {
+    html[class*=ts-] body #invite, html[class*=ts-] body #aide, html[class*=ts-] body #u_avis { left: calc(176px / var(--z, 1)); }   /* texte grand : « left » en px est zoomé aussi (176 px devenait 246 px : l'invite passait sur la carte d'équipe et P B C) */
+    html[class*=ts-] body #info { zoom: 1.1; }   /* le lieu / l'heure (zoom 1,4 : 200 px de large) mordait sur l'invite E et le message : ils restent lisibles à 1,1 */
+    html[class*=ts-] body #invite { font-size: 12px; padding: 5px 10px; max-width: min(340px, calc(100% - 494px / var(--z, 1))); }   /* l'invite (zoomée) tient en 2 ou 3 lignes entre la carte d'équipe et P B C M O */
+    html[class*=ts-] body #aide, html[class*=ts-] body #u_avis { font-size: 12px; line-height: 1.25; padding: 4px 8px; max-width: calc(100% - 380px / var(--z, 1)); }
+    html[class*=ts-] body:has(#aide:not(:empty)) #invite { bottom: calc(150px / var(--z, 1)); }   /* l'invite monte au-dessus du message (en bas, 12 px) */
+    html[class*=ts-] body:has(#gd_zone) #invite, html[class*=ts-] body:has(#gd_zone) #aide, html[class*=ts-] body:has(#gd_zone) #u_avis { max-width: calc(250px / var(--z, 1)); }
+    html[class*=ts-] body:has(#gd_zone) #invite { bottom: calc((20px + var(--cs-h, 172px)) / var(--z, 1)) !important; }
+    html[class*=ts-] body:has(#gd_zone) #aide, html[class*=ts-] body:has(#gd_zone) #u_avis { bottom: calc((20px + var(--cs-h, 100px) + var(--cs-i, 0px)) / var(--z, 1)) !important; }
+  }
+  /* bureau et paysage : la notification des défis reste entre la carte d'équipe (zoomée) et les boutons du haut, centrée dans cette place */
+  @media (min-width: 561px) { html body #defis-toast { left: calc(var(--z, 1) * 220px + 16px); right: 196px; transform: none; width: fit-content; max-width: none; margin: 0 auto; } }
+  @media (pointer: coarse) and (min-width: 561px) and (max-height: 520px) { html body #defis-toast { top: 6px; right: 184px; font-size: 12px; line-height: 1.2; padding: 4px 10px; } }
 </style>
 </head>
 <body>
