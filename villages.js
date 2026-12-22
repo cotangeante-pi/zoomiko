@@ -439,12 +439,13 @@ function construireUn(scene, monde, vil, index) {
       const col = COUL(principal);
       mesh(CYL(1.4, 1.4, 0.38, 20), col, 0, 0.17, 0, g);
       mesh(CYL(0.9, 0.9, 0.4, 20), 0xffffff, 0, 0.18, 0, g);
+      const pp = new THREE.Group(); pp.position.set(AR.x, 0, AR.z); pp.userData.poteauPlace = true; pp.userData.dyn = true; groupe.add(pp);   // Codeur 459 : poteaux à bannière de l'arène du défi, fusionnés à part (l'introduction peut les cacher)
       cfg.elems.forEach((el, i) => {
         const x = (i === 0 ? -1 : 1) * (cfg.elems.length === 1 ? 0 : 3.4) * (i === 0 && cfg.elems.length === 1 ? 0 : 1);
         const px = cfg.elems.length === 1 ? 0 : (i === 0 ? -3.4 : 3.4);
-        mesh(CYL(0.07, 0.07, 4.2, 6), 0x7a5a3a, px, 2.1, AR.r - 0.8, g, true);
-        mesh(BOITE(1.3, 0.9, 0.05), COUL(el), px + 0.7, 3.5, AR.r - 0.8, g);
-        mesh(SPH(0.14, 6, 5), COUL(el), px, 4.3, AR.r - 0.8, g);
+        mesh(CYL(0.07, 0.07, 4.2, 6), 0x7a5a3a, px, 2.1, AR.r - 0.8, pp, true);
+        mesh(BOITE(1.3, 0.9, 0.05), COUL(el), px + 0.7, 3.5, AR.r - 0.8, pp);
+        mesh(SPH(0.14, 6, 5), COUL(el), px, 4.3, AR.r - 0.8, pp);
         ob(AR.x + px, AR.z + AR.r - 0.8, 0.3, 0.4);
       });
       for (const s of [-1, 1]) mesh(BOITE(2.4, 0.5, 0.6), 0x8a6a40, s * 3, 0.4, -AR.r + 0.1, g, true);
@@ -619,6 +620,10 @@ function construireUn(scene, monde, vil, index) {
     V.fermeInfo = { EC };
     if (monde.ajouterObstacles) monde.ajouterObstacles(obst);
     fusionnerStatique(groupe);
+    for (const pp of groupe.children.filter(o => o.userData.poteauPlace)) {   // Codeur 459 : un petit maillage séparé par village (2 appels de dessin), listé dans window.POTEAUX_PLACE
+      pp.userData.dyn = false; fusionnerStatique(pp); pp.userData.dyn = true;
+      (window.POTEAUX_PLACE || (window.POTEAUX_PLACE = [])).push(pp);
+    }
     etatV.push(V);
     skinV = null;
   }

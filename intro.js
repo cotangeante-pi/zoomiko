@@ -162,8 +162,16 @@
     if (GRILLE) return GRILLE;
     GRILLE = {};
     for (var a = 0; a < GRILLE_DATA.length; a++) { var j = GRILLE_DATA[a][0], r = GRILLE_DATA[a][1]; for (var b = 0; b < r.length; b += 2) GRILLE[r[b] + "," + j] = r[b + 1] / 10; }
+    // Codeur 459 : les poteaux à bannière de la place sont cachés pendant l'intro (villages.js : window.POTEAUX_PLACE) : on les retire de la grille
+    var P = window.POTEAUX_PLACE || [];
+    for (var q = 0; q < P.length; q++) {
+      var wp = new THREE.Vector3(); try { P[q].updateWorldMatrix(true, false); P[q].getWorldPosition(wp); } catch (e) { continue; }
+      for (var gx = Math.round((wp.x - 5) / 0.5); gx <= Math.round((wp.x + 5) / 0.5); gx++) for (var gz = Math.round((wp.z + 2.4) / 0.5); gz <= Math.round((wp.z + 4.6) / 0.5); gz++) if (GRILLE[gx + "," + gz] >= 3) delete GRILLE[gx + "," + gz];
+    }
     return GRILLE;
   }
+  // les poteaux de la place (maillages à part) : cachés pendant toute l'intro, remis à la fin
+  function poteaux(v) { var P = window.POTEAUX_PLACE || []; for (var i = 0; i < P.length; i++) P[i].visible = v; }
   var DEC = [];
   (function () { var xs = [0, 1, -1, 2, -2, 3, -3, 4.5, -4.5, 6, -6, 8, -8, 10, -10]; for (var a = 0; a < xs.length; a++) for (var b = 0; b < 4; b++) DEC.push([xs[a], b * 1.2, Math.abs(xs[a]) + b * 1.4 + (b ? 0.5 : 0)]); DEC.sort(function (p, q) { return p[2] - q[2]; }); })();
   // coût d'une caméra candidate : les cellules de décor proches de l'objectif, dans l'image et devant le sujet, pèsent d'autant plus qu'elles sont près
@@ -347,6 +355,7 @@
     if (I.t0 === null) I.t0 = now;
     I.t = (now - I.t0) / 1000;
     var t = I.t;
+    poteaux(false);
     if (t >= DUREE) { terminer(false); return; }
     var n = 0; for (var i = 0; i < SCENES.length; i++) if (t >= SCENES[i].a) n = i;
     if (n !== I.sc) {
@@ -399,11 +408,13 @@
     bati();
     window.addEventListener("keydown", surTouche, true); window.addEventListener("keyup", surTouche, true);
     I.actif = true;
+    poteaux(false);
     return true;
   }
   function terminer(passee) {
     if (!I.actif) return;
     I.actif = false;
+    poteaux(true);
     clearTimeout(I.longTimer);
     window.removeEventListener("keydown", surTouche, true); window.removeEventListener("keyup", surTouche, true);
     var v = SCENES[I.sc]; if (v && v.sortir) { try { v.sortir(); } catch (e) { /* rien */ } }
