@@ -2442,4 +2442,33 @@
   });
   // Codeur 389 : silhouettes du journal
   LANGUE.ajouter({ "Pas encore vue": "Not seen yet" });
+  // Codeur 443 : galerie (Essai arène ouvert à tous, « Avoir des créatures » avec code secret)
+  LANGUE.ajouter({
+    "Essai arène": "Arena trial",
+    "Essai arène : fermer": "Arena trial: close",
+    "Avoir des créatures": "Get creatures",
+    "Avoir des créatures : fermer": "Get creatures: close",
+    "Code secret": "Secret code",
+    "Code secret :": "Secret code:",
+    "Code incorrect, essaie encore.": "Wrong code, try again.",
+    "Essai en arène ouvert : touche 1 à 3 créatures (les autres sont tirées au hasard), puis « Essayer en arène ». On ne gagne rien en essai.": "Arena trial open: tap 1 to 3 creatures (the others are picked at random), then \"Try in arena\". You win nothing in a trial.",
+    "Mode « Avoir des créatures » ouvert : touche les créatures à ajouter, choisis un niveau (1 à 50), puis « Ajouter à ma partie ».": "\"Get creatures\" mode open: tap the creatures to add, pick a level (1 to 50), then \"Add to my game\".",
+    "Touche les créatures à ajouter.": "Tap the creatures to add.",
+    "Retirer {x}": "Remove {x}",
+    "Ajouter à ma partie": "Add to my game",
+    "Ajoutée à ta partie !": "Added to your game!",
+    "Ajoutées à ta partie !": "Added to your game!",
+    "Commence d'abord une partie": "Start a game first",
+    "Impossible d'écrire dans la sauvegarde (stockage plein ou interdit).": "Cannot write to the save (storage full or blocked).",
+    "dans ton équipe": "in your team",
+    "dans l'enclos": "in the pen",
+    "Cette créature vient du monde 2 : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.": "This creature comes from world 2: it can only be added in a game that is played in that world.",
+    "Cette créature vient du monde 3 : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.": "This creature comes from world 3: it can only be added in a game that is played in that world.",
+    "Niveau des créatures (1 à 50)": "Level of the creatures (1 to 50)"
+  });
+  LANGUE.ajouter({
+    "Essayer en arène": "Try in arena",
+    "Essai en arène : pour tous, on ne gagne rien": "Arena trial: open to everyone, you win nothing",
+    "Avoir des créatures (code secret)": "Get creatures (secret code)"
+  });
 })();

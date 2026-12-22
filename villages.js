@@ -613,6 +613,8 @@ function construireUn(scene, monde, vil, index) {
       QUETES.push(Q); declarerActions(Q);
       action(() => posPnj(hab), `Appuie sur E pour parler à ${H.nom} (${H.titre})`, () => ecranHabitant(Q), 3.5);
     }
+    // Codeur 448 : le marchand de créatures (marchand.js), au village des dunes du monde 1 seulement ; la graine du hasard est rendue telle quelle (les autres villages ne changent pas)
+    if (cfg.cle === "dunes" && !skinV && typeof marchandBatir === "function") { const g448 = graine; try { marchandBatir({ poser, mesh, BOITE, CYL, SPH, creerTexteSprite, action, ajouterPnj, posPnj, geo }); } catch (e) { console.error(e); } graine = g448; }
     // créatures de la ferme (modèles créés quand on s'approche)
     V.fermeInfo = { EC };
     if (monde.ajouterObstacles) monde.ajouterObstacles(obst);

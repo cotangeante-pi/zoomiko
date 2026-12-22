@@ -1140,4 +1140,33 @@
     "{x@} -{a#} ({b#})": "{x@} -{a#} ({b#})",
     "surtout au printemps et en été": "sobre todo en primavera y en verano"
   });
+  // Codeur 443 : galerie (Essai arène ouvert à tous, « Avoir des créatures » avec code secret)
+  LANGUE.ajouterEs({
+    "Essai arène": "Prueba en la arena",
+    "Essai arène : fermer": "Prueba en la arena: cerrar",
+    "Avoir des créatures": "Conseguir criaturas",
+    "Avoir des créatures : fermer": "Conseguir criaturas: cerrar",
+    "Code secret": "Código secreto",
+    "Code secret :": "Código secreto:",
+    "Code incorrect, essaie encore.": "Código incorrecto, inténtalo otra vez.",
+    "Essai en arène ouvert : touche 1 à 3 créatures (les autres sont tirées au hasard), puis « Essayer en arène ». On ne gagne rien en essai.": "Prueba en la arena abierta: toca de 1 a 3 criaturas (las demás se eligen al azar) y luego \"Probar en la arena\". En una prueba no se gana nada.",
+    "Mode « Avoir des créatures » ouvert : touche les créatures à ajouter, choisis un niveau (1 à 50), puis « Ajouter à ma partie ».": "Modo \"Conseguir criaturas\" abierto: toca las criaturas que quieres añadir, elige un nivel (de 1 a 50) y luego \"Añadir a mi partida\".",
+    "Touche les créatures à ajouter.": "Toca las criaturas que quieres añadir.",
+    "Retirer {x}": "Quitar {x}",
+    "Ajouter à ma partie": "Añadir a mi partida",
+    "Ajoutée à ta partie !": "¡Añadida a tu partida!",
+    "Ajoutées à ta partie !": "¡Añadidas a tu partida!",
+    "Commence d'abord une partie": "Empieza primero una partida",
+    "Impossible d'écrire dans la sauvegarde (stockage plein ou interdit).": "No se puede escribir en la partida guardada (almacenamiento lleno o bloqueado).",
+    "dans ton équipe": "en tu equipo",
+    "dans l'enclos": "en el corral",
+    "Cette créature vient du monde 2 : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.": "Esta criatura viene del mundo 2: solo se puede añadir en una partida que se juega en ese mundo.",
+    "Cette créature vient du monde 3 : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.": "Esta criatura viene del mundo 3: solo se puede añadir en una partida que se juega en ese mundo.",
+    "Niveau des créatures (1 à 50)": "Nivel de las criaturas (de 1 a 50)"
+  });
+  LANGUE.ajouterEs({
+    "Essayer en arène": "Probar en la arena",
+    "Essai en arène : pour tous, on ne gagne rien": "Prueba en la arena: para todos, no se gana nada",
+    "Avoir des créatures (code secret)": "Conseguir criaturas (código secreto)"
+  });
 })();

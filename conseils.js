@@ -54,6 +54,7 @@
   }
   function actif() {
     try {
+      if (window.TUTO && TUTO.actif()) return false;   // Codeur 449 : le tutoriel (tutoriel.js) explique déjà tout : pas de doublon
       return !!(partie && partie.conseilsDebut === true && typeof reglages !== "undefined" && reglages.conseils !== false);
     } catch (e) { return false; }
   }

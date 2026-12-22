@@ -307,6 +307,7 @@
   function tutoFini(p, tLibre) {
     try {
       if (!p.histoire || !p.histoire.intro) return false;
+      if (p.tuto && !p.tuto.fini) return false;   // Codeur 449 : le tutoriel (tutoriel.js) est en cours
       if (typeof histoireOuverte === "function" && histoireOuverte()) return false;
       if (document.querySelector(".h-fen")) return false;
       try { if (h_file.length) return false; } catch (e) { /* pas de file */ }

@@ -32,7 +32,7 @@ const S_FORMES_EAU = ["poisson", "anguille", "meduse", "raie", "hippocampe", "te
 //   "sol"     défaut sûr : tout ce qui n'est pas dans la table marche sur terre
 const S_MILIEU_FORME = {};
 for (const f of S_FORMES_EAU) S_MILIEU_FORME[f] = "eau";
-for (const f of ["dauphin", "voilier", "pieuvre", "tortueMer", "salmonide", "poissonRecif", "lamantin", "thon", "sardine", "lune", "belouga", "otarie", "elephantMer", "silure", "hippocampeRoyal", "etoileMer", "oursin", "patelle", "ecrevisse", "triton", "tetardV", "loutrehippo"]) S_MILIEU_FORME[f] = "eau";
+for (const f of ["dauphin", "voilier", "pieuvre", "tortueMer", "salmonide", "poissonRecif", "lamantin", "thon", "sardine", "lune", "belouga", "otarie", "elephantMer", "silure", "hippocampeRoyal", "etoileMer", "oursin", "patelle", "ecrevisse", "triton", "tetardV", "loutrehippo", "poissonK", "moule"]) S_MILIEU_FORME[f] = "eau";
 for (const f of ["nenuphar", "lotus"]) S_MILIEU_FORME[f] = "surface";
 for (const f of ["cygne", "eider"]) S_MILIEU_FORME[f] = "nageur";
 for (const f of ["oiseau", "oiseauA", "oiseauE", "oiseau4", "heron", "ibis", "corneille", "choucas", "paradisier", "tichodrome", "oie"]) S_MILIEU_FORME[f] = "oiseau";

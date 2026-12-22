@@ -426,8 +426,8 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     var PRINCIPAUX = { ouvrirCarnet: 1, ouvrirCarte: 1 };
     var plusBt = null, reste = u_el("div", { id: "u_plus", "class": "u_plus" });
     var pointDefis = (typeof window.defisJourRestants === "function" && window.defisJourRestants() > 0) ? " ●" : "";   // Codeur 331 : un point quand il reste des défis du jour
-    var ordre = [["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Quoi faire ?" + pointDefis, "ouvrirQuoiFaire"], ["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Trophées", "ouvrirTrophees"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"]];   // Codeur 355 : photos, échange et combat à deux sont dans la page « Photos et amis »
-    PRINCIPAUX.ouvrirQuoiFaire = 1;
+    var ordre = [["Carnet", "ouvrirCarnet"], ["Carte", "ouvrirCarte"], ["Quoi faire ?" + pointDefis, "ouvrirQuoiFaire"], ["? Pose une question", "ouvrirAideIa"], ["Mes créatures", "ouvrirMesCreatures"], ["Mon personnage", "ouvrirMonPersonnage"], ["Trophées", "ouvrirTrophees"], ["Mon refuge", "ouvrirRefuge"], ["Ma pépinière", "ouvrirPepiniere"], ["Les marées", "ouvrirMaree"], ["\uD83C\uDF81 Récompenses du jour" + ((typeof window.recompenseJourDispo === "function" && window.recompenseJourDispo()) ? " ●" : ""), "ouvrirRecompensesJour"]];   // Codeur 445 : calendrier des récompenses de connexion (recompenses-jour.js)   // Codeur 355 : photos, échange et combat à deux sont dans la page « Photos et amis »
+    PRINCIPAUX.ouvrirQuoiFaire = 1; PRINCIPAUX.ouvrirAideIa = 1;   // Codeur 444 : « ? Pose une question » (aide-ia.js) est aussi sur la première page du menu
     ordre.forEach(function (x) {
       if ((x[1] === "ouvrirCombatADeux" || x[1] === "ouvrirEchange") && typeof window.enBalade === "function" && window.enBalade()) return;   // balade tranquille : pas de combat, pas d'échange
       if (typeof window[x[1]] === "function") u_bouton(PRINCIPAUX[x[1]] ? liste : reste, x[0], fermerPuis(function () { window[x[1]](); }));
@@ -475,6 +475,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     var premier = u_bouton(b, "Retour", function () { page = "principal"; plusOuvert = true; u_dessiner(); }, "u_v");
     if (typeof window.ouvrirDecouverte === "function") u_bouton(b, "Ce que je peux faire", fermerPuis(function () { window.ouvrirDecouverte(); }));   // Codeur 343 : sorti de « Plus »
     if (typeof window.ouvrirAideIllustree === "function") u_bouton(b, "Comment jouer", fermerPuis(function () { window.ouvrirAideIllustree(); }));
+    if (typeof window.refaireTutoriel === "function") u_bouton(b, "Refaire le tutoriel", fermerPuis(function () { window.refaireTutoriel(); }));   // Codeur 449 : tutoriel.js, sans toucher à la partie
     u_bouton(b, "Guide", function () { try { window.open("GUIDE.html", "_blank"); } catch (e) { /* rien */ } });   // Codeur 134 : GUIDE.html dans un nouvel onglet
     if (typeof window.ouvrirParents === "function") u_bouton(b, "Pour les parents", fermerPuis(function () { window.ouvrirParents(); }));
     if (typeof window.generiqueDisponible === "function" && window.generiqueDisponible()) u_bouton(b, "Revoir le générique", fermerPuis(function () { window.ouvrirGenerique(false); }));

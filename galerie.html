@@ -71,9 +71,9 @@ h1 a { font-size:14px; color:var(--accent); }
   #grille { grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:7px; padding:8px; }
 }
 /* Codeur 306 : essai en arène (code secret) */
-#bEssai { font:inherit; font-size:13px; min-height:32px; padding:2px 10px; border:1px dashed var(--bord); border-radius:999px; background:transparent; color:var(--doux); cursor:pointer; opacity:.75; }
-#bEssai:hover, #bEssai:focus-visible { opacity:1; }
-#bEssai[aria-pressed=true] { opacity:1; border-style:solid; border-color:#2d6cdf; color:#1b4aa8; font-weight:700; }
+#bEssai, #bAvoir { font:inherit; font-size:13px; min-height:32px; padding:2px 10px; border:1px dashed var(--bord); border-radius:999px; background:transparent; color:var(--doux); cursor:pointer; opacity:.75; }
+#bEssai:hover, #bEssai:focus-visible, #bAvoir:hover, #bAvoir:focus-visible { opacity:1; }
+#bEssai[aria-pressed=true], #bAvoir[aria-pressed=true] { opacity:1; border-style:solid; border-color:#2d6cdf; color:#1b4aa8; font-weight:700; }
 #codeBoite { display:none; margin-top:8px; gap:8px; flex-wrap:wrap; align-items:center; }
 #codeBoite.ouvert { display:flex; }
 #codeBoite input { font:inherit; padding:7px 10px; border:1px solid var(--bord); border-radius:8px; min-height:40px; width:150px; }
@@ -92,12 +92,28 @@ body.essai .tuile { position:relative; }
 .tuile .rang { display:none; position:absolute; top:4px; left:4px; width:30px; height:30px; border-radius:50%; background:#2d6cdf; color:#fff; font-weight:800; font-size:18px; line-height:30px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .tuile.choisie { border-color:#2d6cdf; box-shadow:0 0 0 3px rgba(45,108,223,.35); }
 .tuile.choisie .rang { display:block; }
+/* Codeur 443 : « Avoir des créatures » (code secret) */
+#bAvoir { margin-left:6px; }
+#avoirBarre { display:none; position:fixed; left:0; right:0; bottom:0; z-index:8; background:#e8f7e4; border-top:2px solid #2e8b3d; padding:8px 12px; gap:8px 12px; flex-wrap:wrap; align-items:center; }
+#avoirBarre.ouvert { display:flex; }
+#avoirBarre .choix { display:flex; gap:6px; flex:1 1 200px; flex-wrap:wrap; max-height:84px; overflow:auto; }
+#avoirBarre .puce { border:2px solid #2e8b3d; background:#fff; border-radius:999px; padding:3px 6px 3px 10px; font:inherit; font-size:14px; min-height:36px; cursor:pointer; }
+#avoirBarre .vide { border:2px dashed var(--bord); color:var(--doux); border-radius:999px; padding:5px 12px; font-size:14px; }
+#avoirNiv { font:inherit; padding:6px 8px; min-height:40px; width:72px; border:1px solid var(--bord); border-radius:8px; }
+#avoirGo { font:inherit; font-weight:700; padding:6px 14px; min-height:44px; border:2px solid #1f6b2c; border-radius:10px; background:#2e8b3d; color:#fff; cursor:pointer; }
+#avoirGo:disabled { opacity:.45; cursor:default; }
+#avoirMsg { flex:1 1 100%; font-size:15px; font-weight:700; color:#1f6b2c; }
+#avoirMsg.err { color:#a23b2a; }
+#avoirMsg:empty { display:none; }
+body.avoir #grille { padding-bottom:150px; }
+.tuile.grise { opacity:.4; filter:grayscale(1); cursor:not-allowed; }
+.tuile.choisie-a { border-color:#2e8b3d; box-shadow:0 0 0 3px rgba(46,139,61,.4); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Galerie des créatures <small id="total"></small><button type="button" id="bEssai" aria-pressed="false" title="Essai en arène (code secret)">&#128274; Essai arène</button><a href="index.html" style="margin-left:0">Retour au jeu</a></h1>
-  <form id="codeBoite" autocomplete="off"><label for="codeChamp" class="doux">Code secret :</label><input id="codeChamp" type="password" inputmode="text" enterkeyhint="go" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code secret de l'essai en arène"><button class="btn" type="submit">Valider</button><button class="btn" type="button" id="codeAnnuler">Annuler</button><span id="codeMsg" role="status" aria-live="polite"></span></form>
+  <h1>Galerie des créatures <small id="total"></small><button type="button" id="bEssai" aria-pressed="false" title="Essai en arène : pour tous, on ne gagne rien">Essai arène</button><button type="button" id="bAvoir" aria-pressed="false" title="Avoir des créatures (code secret)">&#128274; Avoir des créatures</button><a href="index.html" style="margin-left:0">Retour au jeu</a></h1>
+  <form id="codeBoite" autocomplete="off"><label for="codeChamp" class="doux">Code secret :</label><input id="codeChamp" type="password" inputmode="text" enterkeyhint="go" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Code secret"><button class="btn" type="submit">Valider</button><button class="btn" type="button" id="codeAnnuler">Annuler</button><span id="codeMsg" role="status" aria-live="polite"></span></form>
   <div class="barre">
     <input id="recherche" type="search" placeholder="Chercher une créature…" aria-label="Chercher une créature par nom" autocomplete="off">
     <select id="tri" aria-label="Trier">
@@ -123,6 +139,15 @@ body.essai .tuile { position:relative; }
   <button type="button" id="essaiGo" disabled>Essayer en arène</button>
 </div>
 
+<div id="avoirBarre" role="region" aria-label="Avoir des créatures">
+  <b>Avoir des créatures</b>
+  <div class="choix" id="avoirChoix"></div>
+  <label class="doux" for="avoirNiv">Niveau</label>
+  <input id="avoirNiv" type="number" min="1" max="50" value="5" inputmode="numeric" aria-label="Niveau des créatures (1 à 50)">
+  <button type="button" id="avoirGo" disabled>Ajouter à ma partie</button>
+  <span id="avoirMsg" role="status" aria-live="polite"></span>
+</div>
+
 <div id="voile" role="dialog" aria-modal="true" aria-label="Détail d'une créature">
   <div id="detail">
     <div class="nav">
@@ -144,10 +169,15 @@ body.essai .tuile { position:relative; }
 <script src="langue.js"></script>
 <script src="langue-en-1.js"></script>
 <script src="langue-en-3.js"></script>
+<script src="langue-es-6.js"></script>
+<script src="langue-pt-restes.js"></script>
+<script src="langue-lot-a.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="sons.js"></script>
 <script src="cris.js"></script>
 <script src="creatures.js"></script>
+<script src="creatures-lot-a.js"></script>
+<script>ajouterCreaturesLotA()</script>
 <script src="fiches.js"></script>
 <script src="modeles.js"></script>
 <script src="modeles-feu.js"></script>
@@ -164,6 +194,7 @@ body.essai .tuile { position:relative; }
 <script src="modeles-anciens.js"></script>
 <script src="modeles-iles.js"></script>
 <script src="modeles-boreal.js"></script>
+<script src="modeles-lot-a.js"></script>
 <script>
 "use strict";
 // Galerie : tout vient des vrais fichiers du jeu (creatures.js, fiches.js, modeles.js). Seuls les 9 couleurs / emblèmes d'éléments
@@ -277,7 +308,7 @@ const tuiles = CREATURES.map((c, i) => {
   b.appendChild(el("span", "nom", c.nom));
   b.appendChild(el("span", "force", "Force " + force(c)));
   const els = el("span", "els"); elementsDe(c).forEach(e => els.appendChild(pastille(e))); b.appendChild(els);
-  b.addEventListener("click", () => { if (essaiOn) basculerEssai(c.nom); else ouvrir(c.nom); });   // Codeur 306 : en mode essai, toucher = choisir
+  b.addEventListener("click", () => { if (avoirOn) basculerAvoir(c.nom); else if (essaiOn) basculerEssai(c.nom); else ouvrir(c.nom); });   // Codeur 443 : mode « Avoir » ; Codeur 306 : en mode essai, toucher = choisir
   grille.appendChild(b);
   return { c, b, cv, fait: false };
 });
@@ -501,7 +532,7 @@ voile.addEventListener("click", e => { if (e.target === voile) fermer(); });
 // (sessionStorage : même après un match d'essai et le retour à la galerie) ; il se referme avec l'onglet, ou avec le bouton « Essai arène ».
 // Toucher / cliquer une créature la choisit (1, 2, 3), la retoucher la retire ; le match se lance dans index.html (essai-arene.js), sur une partie jetable :
 // la sauvegarde du jeu n'est ni lue ni changée.
-const CODE_ESSAI = "31415!";
+const CODE_SECRET = "31415!";   // Codeur 443 : ne protège plus l'essai (ouvert à tous) mais « Avoir des créatures »
 let essaiOn = false, essaiChoix = [];
 const bEssai = document.getElementById("bEssai"), codeBoite = document.getElementById("codeBoite"), codeChamp = document.getElementById("codeChamp"), codeMsg = document.getElementById("codeMsg");
 const barreEssai = document.getElementById("essaiBarre"), essaiGo = document.getElementById("essaiGo"), essaiNiv = document.getElementById("essaiNiv");
@@ -510,7 +541,7 @@ function sessionEcrire(k, v) { try { if (v == null) sessionStorage.removeItem(k)
 function majEssai() {
   document.body.classList.toggle("essai", essaiOn);
   bEssai.setAttribute("aria-pressed", essaiOn ? "true" : "false");
-  bEssai.textContent = essaiOn ? "Essai arène : fermer" : "\uD83D\uDD12 Essai arène";
+  bEssai.textContent = tt(essaiOn ? "Essai arène : fermer" : "Essai arène");
   barreEssai.classList.toggle("ouvert", essaiOn);
   tuiles.forEach(t => {
     const i = essaiOn ? essaiChoix.indexOf(t.c.nom) : -1;
@@ -537,19 +568,23 @@ function basculerEssai(nom) {
   if (i >= 0) essaiChoix.splice(i, 1); else if (essaiChoix.length < 3) essaiChoix.push(nom); else { essaiChoix.shift(); essaiChoix.push(nom); }
   majEssai();
 }
+function tt(fr, vars) { try { return typeof tr === "function" ? tr(fr, vars) : fr; } catch (e) { return fr; } }
 function ouvrirCode() { codeBoite.classList.add("ouvert"); codeMsg.textContent = ""; codeChamp.value = ""; codeChamp.focus(); }
 function fermerCode() { codeBoite.classList.remove("ouvert"); codeMsg.textContent = ""; codeChamp.value = ""; }
 bEssai.addEventListener("click", () => {
+  // Codeur 443 : plus de code : l'essai est ouvert à tous (on ne gagne rien : partie jetable, voir essai-arene.js)
   if (essaiOn) { essaiOn = false; sessionEcrire("galerie-essai-ok", null); majEssai(); return; }
-  if (codeBoite.classList.contains("ouvert")) fermerCode(); else ouvrirCode();
+  if (avoirOn) fermerAvoir();
+  fermerCode();
+  essaiOn = true; sessionEcrire("galerie-essai-ok", "1"); majEssai();
+  document.getElementById("compte").textContent = tt("Essai en arène ouvert : touche 1 à 3 créatures (les autres sont tirées au hasard), puis « Essayer en arène ». On ne gagne rien en essai.");
 });
 document.getElementById("codeAnnuler").addEventListener("click", () => { fermerCode(); bEssai.focus(); });
 codeBoite.addEventListener("submit", e => {
   e.preventDefault();
-  if (codeChamp.value.trim() === CODE_ESSAI) {
-    essaiOn = true; sessionEcrire("galerie-essai-ok", "1"); fermerCode(); majEssai();
-    document.getElementById("compte").textContent = "Essai en arène ouvert : touche 1 à 3 créatures (les autres sont tirées au hasard), puis « Essayer en arène ».";
-  } else { codeMsg.textContent = "Code incorrect, essaie encore."; codeChamp.select(); }
+  if (codeChamp.value.trim() === CODE_SECRET) {
+    fermerCode(); ouvrirAvoir();
+  } else { codeMsg.textContent = tt("Code incorrect, essaie encore."); codeChamp.select(); }
 });
 essaiNiv.addEventListener("change", majEssai);
 essaiGo.addEventListener("click", lancerEssai);
@@ -568,6 +603,100 @@ if (sessionLire("galerie-essai-ok") === "1") {
   try { essaiChoix = (JSON.parse(sessionLire("galerie-essai-choix") || "[]") || []).filter(n => FICHE[n]).slice(0, 3); } catch (e) { essaiChoix = []; }
   const nv = sessionLire("galerie-essai-niv"); if (nv && [...essaiNiv.options].some(o => o.value === nv)) essaiNiv.value = nv;
 }
+
+// ---------- Codeur 443 : « Avoir des créatures » (code secret) ----------
+// Le code secret (CODE_SECRET) ouvre ce mode : on choisit des créatures dans la galerie + un niveau (1 à 50), « Ajouter à ma partie » les écrit dans la
+// VRAIE sauvegarde, au format d'une capture (jeu.js nouvelleCreature + carnet.js noterCapturee + stats de regles.js) : équipe s'il y a de la place (6 max), sinon enclos.
+// La galerie ne charge pas jeu.js : le format est recopié ici. Les créatures d'un autre monde que celui de la partie sont grisées.
+const CLE_PARTIE = "nouveau-jeu-sauvegarde-1";
+let avoirOn = false, avoirChoix = [];
+const bAvoir = document.getElementById("bAvoir"), barreAvoir = document.getElementById("avoirBarre"), avoirGo = document.getElementById("avoirGo"), avoirNiv = document.getElementById("avoirNiv"), avoirMsg = document.getElementById("avoirMsg");
+function lirePartie() { try { const p = JSON.parse(localStorage.getItem(CLE_PARTIE)); return p && typeof p === "object" && Array.isArray(p.equipe) ? p : null; } catch (e) { return null; } }
+function mondeDe(p) { const n = p && +p.monde; return n === 2 || n === 3 ? n : 1; }
+// null = ajoutable ; sinon la raison (texte français) pour laquelle la créature est grisée
+function raisonGrise(c, p) {
+  if (!p || !c.monde || c.monde === 1) return null;
+  return mondeDe(p) === c.monde ? null : "Cette créature vient du monde " + c.monde + " : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.";
+}
+function majAvoir() {
+  document.body.classList.toggle("avoir", avoirOn);
+  bAvoir.setAttribute("aria-pressed", avoirOn ? "true" : "false");
+  bAvoir.textContent = avoirOn ? tt("Avoir des créatures : fermer") : "🔒 " + tt("Avoir des créatures");
+  barreAvoir.classList.toggle("ouvert", avoirOn);
+  const p = avoirOn ? lirePartie() : null;
+  avoirChoix = avoirChoix.filter(n => FICHE[n] && !raisonGrise(FICHE[n], p));
+  tuiles.forEach(t => {
+    const sel = avoirOn && avoirChoix.includes(t.c.nom), r = avoirOn ? raisonGrise(t.c, p) : null;
+    t.b.classList.toggle("choisie-a", sel);
+    t.b.classList.toggle("grise", !!r);
+    if (avoirOn) t.b.setAttribute("aria-pressed", sel ? "true" : "false"); else if (!essaiOn) t.b.removeAttribute("aria-pressed");
+    if (r) { t.b.setAttribute("aria-disabled", "true"); t.b.title = tt(r); } else { t.b.removeAttribute("aria-disabled"); t.b.removeAttribute("title"); }
+  });
+  const zone = document.getElementById("avoirChoix"); zone.textContent = "";
+  if (!avoirChoix.length) zone.appendChild(el("span", "vide", tt("Touche les créatures à ajouter.")));
+  avoirChoix.forEach(nom => { const b = el("button", "puce", nom + "  ✕"); b.type = "button"; b.setAttribute("aria-label", tt("Retirer {x}", { x: nom })); b.addEventListener("click", () => basculerAvoir(nom)); zone.appendChild(b); });
+  avoirGo.disabled = avoirChoix.length < 1;
+}
+function basculerAvoir(nom) {
+  const p = lirePartie(), r = raisonGrise(FICHE[nom], p);
+  if (r) { avoirMsg.textContent = tt(r); avoirMsg.className = "err"; return; }
+  avoirMsg.textContent = ""; avoirMsg.className = "";
+  const i = avoirChoix.indexOf(nom);
+  if (i >= 0) avoirChoix.splice(i, 1); else if (avoirChoix.length < 30) avoirChoix.push(nom);
+  majAvoir();
+}
+function ouvrirAvoir() {
+  if (essaiOn) { essaiOn = false; sessionEcrire("galerie-essai-ok", null); majEssai(); }
+  avoirOn = true; avoirMsg.textContent = ""; avoirMsg.className = ""; majAvoir();
+  document.getElementById("compte").textContent = tt("Mode « Avoir des créatures » ouvert : touche les créatures à ajouter, choisis un niveau (1 à 50), puis « Ajouter à ma partie ».");
+}
+function fermerAvoir() { avoirOn = false; avoirChoix = []; avoirMsg.textContent = ""; majAvoir(); }
+bAvoir.addEventListener("click", () => {
+  if (avoirOn) { fermerAvoir(); return; }
+  if (codeBoite.classList.contains("ouvert")) fermerCode(); else ouvrirCode();
+});
+// les mêmes formules que jeu.js (attaquesConnues, stats, nouvelleCreature)
+function attaquesConnuesG(nom, niv) {
+  const f = FICHE[nom];
+  let liste = f.attaques.filter(([n]) => n <= niv).map(([, a]) => a);
+  const grande = liste.find(a => ATTAQUES[a] && ATTAQUES[a].puissance === 90);
+  if (grande) liste = liste.filter(a => !(elementsDe(f).includes(ATTAQUES[a].element) && ATTAQUES[a].puissance === 40));
+  return [...new Set(liste)].slice(-4);
+}
+function pvMax(nom, niv) { return Math.floor(2 * FICHE[nom].stats.pv * niv / 100) + niv + 10; }
+function ajouterALaPartie() {
+  const p = lirePartie();
+  if (!p) { avoirMsg.textContent = tt("Commence d'abord une partie"); avoirMsg.className = "err"; return; }
+  let niv = parseInt(avoirNiv.value, 10); if (!isFinite(niv)) niv = 5; niv = Math.max(1, Math.min(50, niv)); avoirNiv.value = niv;
+  const noms = avoirChoix.filter(n => FICHE[n] && !raisonGrise(FICHE[n], p));
+  if (!noms.length) return;
+  if (!Array.isArray(p.enclos)) p.enclos = [];
+  let nEq = 0, nEn = 0;
+  const marque = (cle, nom) => {   // vues / capturees : objet {nom:true} (forme du jeu) ou ancien tableau
+    if (Array.isArray(p[cle])) { if (!p[cle].includes(nom)) p[cle].push(nom); return; }
+    if (!p[cle] || typeof p[cle] !== "object") p[cle] = {};
+    p[cle][nom] = true;
+  };
+  if (!p.stats || typeof p.stats !== "object") p.stats = {};
+  if (typeof p.stats.capturees !== "number") p.stats.capturees = 0;
+  if (!Array.isArray(p.stats.especesCapturees)) p.stats.especesCapturees = [];
+  if (!Array.isArray(p.journal)) p.journal = [];
+  for (const nom of noms) {
+    const c = { nom, niv, xp: 0, attaques: attaquesConnuesG(nom, niv) }; c.pv = pvMax(nom, niv);
+    if (p.equipe.length < 6) { p.equipe.push(c); nEq++; } else { p.enclos.push(c); nEn++; }
+    marque("vues", nom); marque("capturees", nom);
+    p.stats.capturees++; if (!p.stats.especesCapturees.includes(nom)) p.stats.especesCapturees.push(nom);
+    p.journal.push({ texte: "Tu as attrapé " + nom + " (niv. " + niv + ").", t: Date.now() });
+  }
+  if (p.journal.length > 60) p.journal.splice(0, p.journal.length - 60);
+  try { localStorage.setItem(CLE_PARTIE, JSON.stringify(p)); }
+  catch (e) { avoirMsg.textContent = tt("Impossible d'écrire dans la sauvegarde (stockage plein ou interdit)."); avoirMsg.className = "err"; return; }
+  const lieux = [nEq ? tt("dans ton équipe") : "", nEn ? tt("dans l'enclos") : ""].filter(Boolean).join(" + ");
+  avoirMsg.textContent = tt(noms.length > 1 ? "Ajoutées à ta partie !" : "Ajoutée à ta partie !") + " (" + lieux + ")";
+  avoirMsg.className = "";
+  avoirChoix = []; majAvoir();
+}
+avoirGo.addEventListener("click", ajouterALaPartie);
 
 // ---------- clavier ----------
 function colonnes() {
@@ -608,7 +737,7 @@ function sonderManette() {
     } else {
       if (appui("droite")) deplacerFocus(1); if (appui("gauche")) deplacerFocus(-1);
       if (appui("bas")) deplacerFocus(colonnes()); if (appui("haut")) deplacerFocus(-colonnes());
-      if (appui("a") && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.nom) { if (essaiOn) basculerEssai(document.activeElement.dataset.nom); else ouvrir(document.activeElement.dataset.nom); }
+      if (appui("a") && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.nom) { if (avoirOn) basculerAvoir(document.activeElement.dataset.nom); else if (essaiOn) basculerEssai(document.activeElement.dataset.nom); else ouvrir(document.activeElement.dataset.nom); }
       if (appui("y") && essaiOn) lancerEssai();   // Codeur 306 : Y ou Start = Essayer en arène
     }
     manetteAvant = now;
@@ -619,6 +748,7 @@ window.addEventListener("gamepadconnected", () => requestAnimationFrame(sonderMa
 
 majGrille();
 majEssai();
+majAvoir();
 window.GALERIE_PRET = true;
 </script>
 </body>

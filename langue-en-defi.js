@@ -35,4 +35,28 @@
     "victoire ! +{n#} pièces (tu en as {m#})": "victory! +{n#} coins (you have {m#})",
     "tu ne perds rien, ni pièces ni trophées. Retente ta chance !": "you lose nothing, no coins and no trophies. Try again!"
   });
+
+  // Codeur 445 : calendrier des récompenses du jour (recompenses-jour.js)
+  LANGUE.ajouter({
+    "🎁 Récompenses du jour": "🎁 Daily rewards",
+    "🎁 Récompenses du jour ●": "🎁 Daily rewards ●",
+    "Récompenses du jour": "Daily rewards",
+    "Une récompense par jour. Si tu rates un jour, ce n'est pas grave : tu reprends à la case suivante !": "One reward every day. If you miss a day, no problem: you just carry on with the next box!",
+    "Jour": "Day",
+    "Prendre": "Take it",
+    "Pris": "Taken",
+    "Fermé": "Locked",
+    "Bravo ! Tu as gagné :": "Well done! You won:",
+    "Tu as pris ta récompense du jour. Reviens demain pour la case suivante !": "You took today's reward. Come back tomorrow for the next box!",
+    "L'horloge de ton appareil est en retard : reviens quand le jour sera arrivé !": "Your device's clock is behind: come back when the day has arrived!",
+    "50 pièces": "50 coins",
+    "100 pièces": "100 coins",
+    "300 pièces": "300 coins",
+    "3 paniers": "3 baskets",
+    "1 bon panier": "1 good basket",
+    "2 petits soins": "2 small heals",
+    "3 fruits": "3 fruits",
+    "Un halo pour ton compagnon": "A halo for your companion",
+    "+ 1 très bon panier": "+ 1 great basket"
+  });
 })();

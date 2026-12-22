@@ -49,4 +49,28 @@
     "halo": "halo", "1 min": "1 min",
     "libre": "libre"
   });
+
+  // Codeur 445 : calendrier des récompenses du jour (recompenses-jour.js)
+  LANGUE.ajouterEs({
+    "🎁 Récompenses du jour": "🎁 Recompensas del día",
+    "🎁 Récompenses du jour ●": "🎁 Recompensas del día ●",
+    "Récompenses du jour": "Recompensas del día",
+    "Une récompense par jour. Si tu rates un jour, ce n'est pas grave : tu reprends à la case suivante !": "Una recompensa cada día. Si te saltas un día, no pasa nada: sigues con la casilla siguiente.",
+    "Jour": "Día",
+    "Prendre": "Recoger",
+    "Pris": "Recogido",
+    "Fermé": "Cerrado",
+    "Bravo ! Tu as gagné :": "¡Muy bien! Has ganado:",
+    "Tu as pris ta récompense du jour. Reviens demain pour la case suivante !": "Ya recogiste la recompensa de hoy. ¡Vuelve mañana para la casilla siguiente!",
+    "L'horloge de ton appareil est en retard : reviens quand le jour sera arrivé !": "El reloj de tu aparato va atrasado: ¡vuelve cuando llegue el día!",
+    "50 pièces": "50 monedas",
+    "100 pièces": "100 monedas",
+    "300 pièces": "300 monedas",
+    "3 paniers": "3 cestas",
+    "1 bon panier": "1 buena cesta",
+    "2 petits soins": "2 curas pequeñas",
+    "3 fruits": "3 frutas",
+    "Un halo pour ton compagnon": "Un halo para tu compañero",
+    "+ 1 très bon panier": "+ 1 cesta muy buena"
+  });
 })();

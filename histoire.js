@@ -223,7 +223,9 @@ function h_pomper() {
     h_pompeTimer = null;
     if (!h_file.length) return;
     // une bulle ne s'ouvre jamais pendant un combat ou une autre fenêtre : on attend que le joueur soit libre
-    if (H || h_etat() !== "pre") { h_pomper(); return; }
+    // Codeur 449 : pendant le tutoriel (tutoriel.js), la bulle d'accueil de Prune attend l'étape « parler à Prune »
+    let tutoRetient = false; try { tutoRetient = !!(window.TUTO && TUTO.retient()); } catch (e) { /* rien */ }
+    if (H || h_etat() !== "pre" || tutoRetient) { h_pomper(); return; }
     const f = h_file.shift();
     try { f(); } catch (e) { console.error(e); }
     if (!H) h_pomper();

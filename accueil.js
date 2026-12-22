@@ -268,6 +268,8 @@
     var np = bouton(boite, A.ancienne ? "Nouvelle partie" : "Jouer", function () { if (A.ancienne) { A.vue = "confirmer"; dessiner(); } else nouvelle(); }, A.ancienne ? "" : "acc_v", A.ancienne ? "" : "Nouvelle partie : choisis ta première créature");
     if (!premier) premier = np;
     bouton(boite, "Charger depuis un fichier", function () { if (typeof ouvrirSauvegardeFichier === "function") ouvrirSauvegardeFichier({ seulementCharger: true }); });
+    // Codeur 447 : revoir l'introduction (intro.js) ; à la fin, l'écran de démarrage revient tel quel
+    if (window.INTRO && typeof INTRO.jouer === "function" && !/[?&](direct|arene)=1/.test(location.search)) bouton(boite, "Revoir l'introduction", function () { $("accueil").classList.add("cache"); if (!INTRO.jouer(function () { $("accueil").classList.remove("cache"); dessiner(); })) $("accueil").classList.remove("cache"); });
     bouton(boite, "Comment jouer", function () { if (typeof ouvrirAideIllustree === "function") ouvrirAideIllustree(); });
     bouton(boite, "Réglages", function () { if (typeof ouvrirReglages === "function") ouvrirReglages(); });
     bouton(boite, "Galerie des créatures", function () { try { window.open("galerie.html", "_blank", "noopener"); } catch (e) { /* rien */ } });
@@ -277,6 +279,7 @@
   }
   function continuer() {
     if (!A.ancienne) return;
+    A.nouvelle = false;
     try { if (typeof activerSon === "function") activerSon(); } catch (e) { /* rien */ }
     partie = A.ancienne;
     if (typeof initHistoire === "function") initHistoire();
@@ -285,10 +288,13 @@
   }
   function nouvelle() {
     var ancienne = A.ancienne;
+    A.nouvelle = true;   // Codeur 449 : le tutoriel (tutoriel.js) démarre après le choix de la 1re créature de CETTE nouvelle partie
     $("accueil").classList.add("cache");
     partie = null;                 // l'ancienne partie reste dans le navigateur jusqu'au choix de la première créature (elle est alors copiée en secours)
-    ecranDepart();
-    A.ancienne = ancienne;
+    var suite = function () { ecranDepart(); A.ancienne = ancienne; };
+    // Codeur 447 : au premier lancement d'une nouvelle partie, l'introduction (intro.js, passable) passe avant le choix de la première créature
+    if (window.INTRO && typeof INTRO.doitJouer === "function" && INTRO.doitJouer() && INTRO.jouer(suite)) return;
+    suite();
   }
   window.accueilRetour = function () {
     $("depart").classList.add("cache");
@@ -415,6 +421,9 @@
     } catch (e) { /* rien */ }
   }
   window.accueilFin = function () {
+    // Codeur 449 : nouvelle partie (après l'introduction et le choix de la créature) = le tutoriel interactif ; il remplace le guide « Une créature t'attend » (guidePrairie)
+    try { if (A.nouvelle && typeof partie !== "undefined" && partie && partie.conseilsDebut === true && !partie.tuto && window.TUTO) TUTO.demarrer(); } catch (e) { console.error(e); }
+    A.nouvelle = false;
     brancherInvite(); setTimeout(guidePrairie, 600);
     if (!A.visible) return;
     A.visible = false;

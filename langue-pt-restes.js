@@ -26,4 +26,57 @@
     // mots identiques en portugais (pour que LANGUE.manquants() ne les signale pas)
     "halo": "halo", "1 min": "1 min", "libre": "livre",
   });
+  // Codeur 443 : galerie (Essai arène ouvert à tous, « Avoir des créatures » avec code secret)
+  LANGUE.ajouterPt({
+    "Essai arène": "Teste na arena",
+    "Essai arène : fermer": "Teste na arena: fechar",
+    "Avoir des créatures": "Ganhar criaturas",
+    "Avoir des créatures : fermer": "Ganhar criaturas: fechar",
+    "Code secret": "Código secreto",
+    "Code secret :": "Código secreto:",
+    "Code incorrect, essaie encore.": "Código errado, tente de novo.",
+    "Essai en arène ouvert : touche 1 à 3 créatures (les autres sont tirées au hasard), puis « Essayer en arène ». On ne gagne rien en essai.": "Teste na arena aberto: toque em 1 a 3 criaturas (as outras são sorteadas) e depois em \"Testar na arena\". Num teste você não ganha nada.",
+    "Mode « Avoir des créatures » ouvert : touche les créatures à ajouter, choisis un niveau (1 à 50), puis « Ajouter à ma partie ».": "Modo \"Ganhar criaturas\" aberto: toque nas criaturas para adicionar, escolha um nível (de 1 a 50) e depois \"Adicionar ao meu jogo\".",
+    "Touche les créatures à ajouter.": "Toque nas criaturas para adicionar.",
+    "Retirer {x}": "Remover {x}",
+    "Ajouter à ma partie": "Adicionar ao meu jogo",
+    "Ajoutée à ta partie !": "Adicionada ao seu jogo!",
+    "Ajoutées à ta partie !": "Adicionadas ao seu jogo!",
+    "Commence d'abord une partie": "Comece antes um jogo",
+    "Impossible d'écrire dans la sauvegarde (stockage plein ou interdit).": "Não foi possível gravar no jogo salvo (armazenamento cheio ou bloqueado).",
+    "dans ton équipe": "na sua equipe",
+    "dans l'enclos": "no cercado",
+    "Cette créature vient du monde 2 : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.": "Esta criatura vem do mundo 2: só pode ser adicionada em um jogo que se joga nesse mundo.",
+    "Cette créature vient du monde 3 : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.": "Esta criatura vem do mundo 3: só pode ser adicionada em um jogo que se joga nesse mundo.",
+    "Niveau des créatures (1 à 50)": "Nível das criaturas (de 1 a 50)"
+  });
+  LANGUE.ajouterPt({
+    "Essayer en arène": "Testar na arena",
+    "Essai en arène : pour tous, on ne gagne rien": "Teste na arena: para todos, você não ganha nada",
+    "Avoir des créatures (code secret)": "Ganhar criaturas (código secreto)"
+  });
+
+  // Codeur 445 : calendrier des récompenses du jour (recompenses-jour.js)
+  LANGUE.ajouterPt({
+    "🎁 Récompenses du jour": "🎁 Recompensas do dia",
+    "🎁 Récompenses du jour ●": "🎁 Recompensas do dia ●",
+    "Récompenses du jour": "Recompensas do dia",
+    "Une récompense par jour. Si tu rates un jour, ce n'est pas grave : tu reprends à la case suivante !": "Uma recompensa por dia. Se você perder um dia, tudo bem: continua na casa seguinte!",
+    "Jour": "Dia",
+    "Prendre": "Pegar",
+    "Pris": "Pego",
+    "Fermé": "Fechado",
+    "Bravo ! Tu as gagné :": "Muito bem! Você ganhou:",
+    "Tu as pris ta récompense du jour. Reviens demain pour la case suivante !": "Você já pegou a recompensa de hoje. Volte amanhã para a casa seguinte!",
+    "L'horloge de ton appareil est en retard : reviens quand le jour sera arrivé !": "O relógio do seu aparelho está atrasado: volte quando o dia chegar!",
+    "50 pièces": "50 moedas",
+    "100 pièces": "100 moedas",
+    "300 pièces": "300 moedas",
+    "3 paniers": "3 cestas",
+    "1 bon panier": "1 boa cesta",
+    "2 petits soins": "2 cuidados pequenos",
+    "3 fruits": "3 frutas",
+    "Un halo pour ton compagnon": "Um halo para o seu companheiro",
+    "+ 1 très bon panier": "+ 1 cesta muito boa"
+  });
 })();
