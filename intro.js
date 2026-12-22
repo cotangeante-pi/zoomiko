@@ -171,7 +171,11 @@
     return GRILLE;
   }
   // les poteaux de la place (maillages à part) : cachés pendant toute l'intro, remis à la fin
-  function poteaux(v) { var P = window.POTEAUX_PLACE || []; for (var i = 0; i < P.length; i++) P[i].visible = v; }
+  function poteaux(v) {
+    var P = window.POTEAUX_PLACE || []; for (var i = 0; i < P.length; i++) P[i].visible = v;
+    // Codeur 460 : les panneaux flottants (Photographe, Lou...) trop près de la caméra sont cachés aussi (window.PANNEAUX_FLOTTANTS, jeu.js)
+    var F = window.PANNEAUX_FLOTTANTS || []; for (var j = 0; j < F.length; j++) F[j].visible = v;
+  }
   var DEC = [];
   (function () { var xs = [0, 1, -1, 2, -2, 3, -3, 4.5, -4.5, 6, -6, 8, -8, 10, -10]; for (var a = 0; a < xs.length; a++) for (var b = 0; b < 4; b++) DEC.push([xs[a], b * 1.2, Math.abs(xs[a]) + b * 1.4 + (b ? 0.5 : 0)]); DEC.sort(function (p, q) { return p[2] - q[2]; }); })();
   // coût d'une caméra candidate : les cellules de décor proches de l'objectif, dans l'image et devant le sujet, pèsent d'autant plus qu'elles sont près

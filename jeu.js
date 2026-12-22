@@ -976,6 +976,7 @@ function poserPanneau(titre, texteInvite, faire, personnage, ou, prioritaire) {
   g.position.set(pos.x, sol(pos.x, pos.z), pos.z);
   g.rotation.y = Math.atan2(monde.depart.x - pos.x, monde.depart.z - pos.z);
   scene.add(g);
+  (window.PANNEAUX_FLOTTANTS || (window.PANNEAUX_FLOTTANTS = [])).push(g);   // Codeur 460 : cachés pendant l'introduction (intro.js)
   panneaux.push({ x: pos.x, z: pos.z, texte: texteInvite, faire, prioritaire: !!prioritaire });
   monde.ajouterObstacles([{ x: pos.x, z: pos.z, r: 0.6 }]);
 }
