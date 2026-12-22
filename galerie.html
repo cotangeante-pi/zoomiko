@@ -167,12 +167,31 @@ body.avoir #grille { padding-bottom:150px; }
 
 <script src="nom-du-jeu.js"></script>
 <script src="langue.js"></script>
+<script src="langue-en-monde2.js"></script>
+<script src="langue-en-monde3.js"></script>
 <script src="langue-en-1.js"></script>
+<script src="langue-en-2.js"></script>
 <script src="langue-en-3.js"></script>
+<script src="langue-en-mondes.js"></script>
+<script src="langue-es.js"></script>
+<script src="langue-es-2.js"></script>
+<script src="langue-es-3.js"></script>
+<script src="langue-es-4.js"></script>
+<script src="langue-es-5.js"></script>
 <script src="langue-es-6.js"></script>
+<script src="langue-es-mondes.js"></script>
+<script src="langue-es-defi.js"></script>
+<script src="langue-pt.js"></script>
+<script src="langue-pt-2.js"></script>
+<script src="langue-pt-3.js"></script>
+<script src="langue-pt-4.js"></script>
+<script src="langue-pt-5.js"></script>
+<script src="langue-pt-mondes.js"></script>
 <script src="langue-pt-restes.js"></script>
 <script src="langue-lot-a.js"></script>
 <script src="langue-lot-b.js"></script>
+<script src="langue-en-defi.js"></script>
+<script src="langue-galerie.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="sons.js"></script>
 <script src="cris.js"></script>
@@ -217,11 +236,17 @@ const SYMBOLES = {
   "Métal": '<path fill="currentColor" fill-rule="evenodd" d="M8 1.5l5.6 3.25v6.5L8 14.5l-5.6-3.25v-6.5zM8 5.6a2.4 2.4 0 1 0 .01 0z"/>',
   "Neutre": '<circle cx="8" cy="8" r="4.5" fill="currentColor"/>'
 };
+// Codeur 456 : textes en français, traduits par tt() (langue-galerie.js) ; le nom du village est une valeur de « village {x} »
 const VILLAGE_INSIGNE = {
-  "Plante": "le village du pré (départ)", "Eau": "le village du port", "Pierre": "le village des carrières", "Terre": "le village des dunes",
-  "Glace": "le village des sapins", "Feu": "le village des forges", "Métal": "le village des forges",
-  "Électrique": "le village des hauteurs", "Air": "le village des hauteurs"
+  "Plante": "du village du pré (départ)", "Eau": "du village du port", "Pierre": "du village des carrières", "Terre": "du village des dunes",
+  "Glace": "du village des sapins", "Feu": "du village des forges", "Métal": "du village des forges",
+  "Électrique": "du village des hauteurs", "Air": "du village des hauteurs"
 };
+const MEDAILLE_NOM = { "Feu": "Médaille du feu", "Eau": "Médaille de l'eau", "Plante": "Médaille de la plante", "Pierre": "Médaille de la pierre", "Terre": "Médaille de la terre",
+  "Air": "Médaille de l'air", "Électrique": "Médaille de l'électricité", "Métal": "Médaille du métal", "Glace": "Médaille de la glace" };
+const RANG_NOM = { "normale": "rang normal", "forte": "rang fort", "faible": "rang faible", "majestueux": "rang majestueux", "supergiga": "rang colossal" };
+const minuscule1 = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+const majuscule1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const hex = c => "#" + c.toString(16).padStart(6, "0");
 function texteSur(c) {
   const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -237,6 +262,7 @@ function pastille(el) {
   return s;
 }
 const elementsDe = c => c.elements || [c.element];
+function listeEl(c) { const l = elementsDe(c).map(e => tt(e)); return l.length > 1 ? tt("{a} et {b}", { a: l[0], b: l[1] }) : l[0]; }
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function teinte(elem) { const c = new THREE.Color(COULEUR_EL[elem] || 0xbbbbbb); c.lerp(new THREE.Color(0xffffff), 0.72); return c; }
 
@@ -302,15 +328,16 @@ function dessinerVignette(canvas, nom, rare, fond) {
 function fondDe(c) { return teinte(elementsDe(c)[0]); }
 
 // ---------- la grille ----------
+try { if (window.LANGUE && LANGUE.code) document.documentElement.lang = LANGUE.code; } catch (e) { /* rien */ }
 const grille = document.getElementById("grille");
 const tuiles = CREATURES.map((c, i) => {
   const b = el("button", "tuile"); b.type = "button"; b.dataset.nom = c.nom;
-  b.setAttribute("aria-label", "Numéro " + (i + 1) + ", " + c.nom + ", " + elementsDe(c).join(" et "));
+  b.setAttribute("aria-label", tt("Numéro {n}, {nom}, {els}", { n: i + 1, nom: c.nom, els: listeEl(c) }));
   const cv = document.createElement("canvas"); cv.width = cv.height = 8;
   b.appendChild(cv);
-  b.appendChild(el("span", "num", "n° " + (i + 1) + (c.stade >= 2 ? " · " + nomDuStade(c) : c.rare2 ? " · rare" : "") + (c.rang === "majestueux" ? " · majestueux" : c.rang === "supergiga" ? " · COLOSSAL" : "")));
+  b.appendChild(el("span", "num", tt("n° {n}", { n: i + 1 }) + (c.stade >= 2 ? " · " + tt(nomDuStade(c)) : c.rare2 ? " · " + tt("rare") : "") + (c.rang === "majestueux" ? " · " + tt("majestueux") : c.rang === "supergiga" ? " · " + tt("COLOSSAL") : "")));
   b.appendChild(el("span", "nom", c.nom));
-  b.appendChild(el("span", "force", "Force " + force(c)));
+  b.appendChild(el("span", "force", tt("Force {n}", { n: force(c) })));
   const els = el("span", "els"); elementsDe(c).forEach(e => els.appendChild(pastille(e))); b.appendChild(els);
   b.addEventListener("click", () => { if (avoirOn) basculerAvoir(c.nom); else if (essaiOn) basculerEssai(c.nom); else ouvrir(c.nom); });   // Codeur 443 : mode « Avoir » ; Codeur 306 : en mode essai, toucher = choisir
   grille.appendChild(b);
@@ -336,7 +363,7 @@ function majGrille() {
   const ens = new Set(liste);
   tuiles.forEach(t => { t.b.style.display = ens.has(t) ? "" : "none"; });
   liste.forEach(t => grille.appendChild(t.b));
-  document.getElementById("compte").textContent = liste.length + " créature" + (liste.length > 1 ? "s" : "") + " affichée" + (liste.length > 1 ? "s" : "") + (liste.length === 0 ? " : aucune ne correspond." : ".");
+  document.getElementById("compte").textContent = liste.length === 0 ? tt("0 créature affichée : aucune ne correspond.") : liste.length === 1 ? tt("1 créature affichée.") : tt("{n} créatures affichées.", { n: liste.length });
   file();
 }
 const fFiltres = document.getElementById("filtres");
@@ -351,7 +378,7 @@ const fFiltres = document.getElementById("filtres");
 });
 document.getElementById("recherche").addEventListener("input", e => { recherche = e.target.value; majGrille(); });
 document.getElementById("tri").addEventListener("change", e => { tri = e.target.value; majGrille(); });
-document.getElementById("total").textContent = CREATURES.length + " créatures";
+document.getElementById("total").textContent = tt("{n} créatures", { n: CREATURES.length });
 
 // vignettes : quelques-unes par image, les visibles d'abord
 let enFile = false;
@@ -368,7 +395,7 @@ function travail() {
     if (++n >= 4) break;
   }
   const faites = tuiles.filter(t => t.fait).length;
-  document.getElementById("chargement").textContent = faites < tuiles.length ? "Préparation des modèles 3D : " + faites + " sur " + tuiles.length + "…" : "";
+  document.getElementById("chargement").textContent = faites < tuiles.length ? tt("Préparation des modèles 3D : {a} sur {b}…", { a: faites, b: tuiles.length }) : "";
   if (faites < tuiles.length) file();
   window.GALERIE_VIGNETTES = faites;
 }
@@ -433,7 +460,7 @@ function ligneStat(nom, v, k) {
 function insigneSVG(elem) {
   const col = hex(COULEUR_EL[elem]), fg = texteSur(COULEUR_EL[elem]);
   const ns = "http://www.w3.org/2000/svg";
-  const s = document.createElementNS(ns, "svg"); s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Médaille " + elem);
+  const s = document.createElementNS(ns, "svg"); s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("role", "img"); s.setAttribute("aria-label", tt(MEDAILLE_NOM[elem] || "Médaille"));
   s.innerHTML = '<polygon points="50,4 91,27 91,73 50,96 9,73 9,27" fill="#f3e2b8" stroke="#a87b2a" stroke-width="4"/>' +
     '<circle cx="50" cy="50" r="31" fill="' + col + '" stroke="#a87b2a" stroke-width="3"/>' +
     '<g style="color:' + fg + '" transform="translate(26 26) scale(3)">' + (SYMBOLES[elem] || "") + "</g>";
@@ -451,55 +478,55 @@ function remplirInfos() {
   const h = el("h2"); h.appendChild(document.createTextNode(c.nom));
   elementsDe(c).forEach(e => h.appendChild(pastille(e)));
   infos.appendChild(h);
-  infos.appendChild(el("p", "doux", "n° " + NUM[c.nom] + " sur " + CREATURES.length + " · style « " + c.style + " » · " + (c.rare2 ? "créature rare à deux éléments (adulte, n'évolue pas)" : nomDuStade(c) + (c.rang ? " · rang " + c.rang : ""))));
-  infos.appendChild(el("h3", null, "À quoi elle ressemble"));
-  infos.appendChild(el("p", null, c.apparence.charAt(0).toUpperCase() + c.apparence.slice(1) + "."));
+  infos.appendChild(el("p", "doux", tt("n° {n} sur {t}", { n: NUM[c.nom], t: CREATURES.length }) + " · " + tt("style « {x} »", { x: tt(c.style) }) + " · " + (c.rare2 ? tt("créature rare à deux éléments (adulte, n'évolue pas)") : tt(nomDuStade(c)) + (c.rang ? " · " + tt(RANG_NOM[c.rang] || "rang {x}", { x: c.rang }) : ""))));
+  infos.appendChild(el("h3", null, tt("À quoi elle ressemble")));
+  infos.appendChild(el("p", null, majuscule1(tt(c.apparence)) + "."));
   const fi = typeof FICHES !== "undefined" ? FICHES[formeDeBase(c.nom)] : null;
   if (fi) {
     const g = c.stade >= 2 && fi.grande ? fi.grande : fi;
     const sec = el("p", "doux");
-    sec.textContent = [fi.habitat ? "Elle vit : " + fi.habitat.charAt(0).toLowerCase() + fi.habitat.slice(1) + "." : "", fi.mange ? "Elle mange " + fi.mange + "." : "", g.anecdote || fi.anecdote || ""].filter(Boolean).join(" ");
+    sec.textContent = [fi.habitat ? tt("Elle vit : {x}.", { x: minuscule1(tt(fi.habitat)) }) : "", fi.mange ? tt("Elle mange {x}.", { x: tt(fi.mange) }) : "", tt(g.anecdote || fi.anecdote || "")].filter(Boolean).join(" ");
     infos.appendChild(sec);
   }
-  infos.appendChild(el("h3", null, "Statistiques (départ)"));
-  const fo = el("p", "forcetot"); fo.innerHTML = "<b>Force : " + force(c) + "</b> <span class='doux'>(PV + Attaque + Défense + Vitesse ; meilleure attaque : puissance " + meilleureAttaque(c) + ")</span>"; infos.appendChild(fo);
-  infos.appendChild(ligneStat("PV", c.stats.pv, "pv")); infos.appendChild(ligneStat("Attaque", c.stats.attaque, "attaque"));
-  infos.appendChild(ligneStat("Défense", c.stats.defense, "defense")); infos.appendChild(ligneStat("Vitesse", c.stats.vitesse, "vitesse"));
+  infos.appendChild(el("h3", null, tt("Statistiques (départ)")));
+  const fo = el("p", "forcetot"); fo.appendChild(el("b", null, tt("Force : {n}", { n: force(c) }))); fo.appendChild(document.createTextNode(" ")); fo.appendChild(el("span", "doux", tt("(PV + Attaque + Défense + Vitesse ; meilleure attaque : puissance {n})", { n: meilleureAttaque(c) }))); infos.appendChild(fo);
+  infos.appendChild(ligneStat(tt("PV"), c.stats.pv, "pv")); infos.appendChild(ligneStat(tt("Attaque"), c.stats.attaque, "attaque"));
+  infos.appendChild(ligneStat(tt("Défense"), c.stats.defense, "defense")); infos.appendChild(ligneStat(tt("Vitesse"), c.stats.vitesse, "vitesse"));
   // famille
-  infos.appendChild(el("h3", null, "Sa famille"));
+  infos.appendChild(el("h3", null, tt("Sa famille")));
   const fam = famille(c);
-  if (fam.length === 1) infos.appendChild(el("p", "doux", c.rare2 ? "Cette créature rare est déjà adulte : elle n'évolue pas." : "Cette créature n'a pas d'évolution."));
-  else infos.appendChild(el("p", "doux", fam.slice(0, -1).map((f, i) => f.nom + " évolue en " + fam[i + 1].nom + " au niveau " + (f.niveau_evolution || 16)).join(", puis ") + "."));
+  if (fam.length === 1) infos.appendChild(el("p", "doux", tt(c.rare2 ? "Cette créature rare est déjà adulte : elle n'évolue pas." : "Cette créature n'a pas d'évolution.")));
+  else infos.appendChild(el("p", "doux", fam.slice(0, -1).map((f, i) => tt(i ? "puis {a} évolue en {b} au niveau {n}" : "{a} évolue en {b} au niveau {n}", { a: f.nom, b: fam[i + 1].nom, n: f.niveau_evolution || 16 })).join(", ") + "."));
   const fb = el("div", "famille");
   fam.forEach(f => {
     const b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", f === c ? "true" : "false");
     vignettePrete(parNom[f.nom]);
     const cv = document.createElement("canvas"); cv.width = cv.height = T_VIGN;
     cv.getContext("2d").drawImage(parNom[f.nom].cv, 0, 0, T_VIGN, T_VIGN); b.appendChild(cv);
-    b.appendChild(el("div", null, f.nom)); b.appendChild(el("div", "doux", nomDuStade(f)));
+    b.appendChild(el("div", null, f.nom)); b.appendChild(el("div", "doux", tt(nomDuStade(f))));
     b.addEventListener("click", () => ouvrir(f.nom, true)); fb.appendChild(b);
   });
   infos.appendChild(fb);
-  const pr = el("p", "doux", "Version de couleur rare : bouton « Couleur rare » sous le modèle (dans le jeu, environ une créature sauvage sur dix est rare).");
+  const pr = el("p", "doux", tt("Version de couleur rare : bouton « Couleur rare » sous le modèle (dans le jeu, environ une créature sauvage sur dix est rare)."));
   infos.appendChild(pr);
   // attaques
-  infos.appendChild(el("h3", null, "Ses attaques (" + c.attaques.length + ")"));
-  infos.appendChild(el("p", "doux", "Une créature n'en garde que 4 en même temps : la grande attaque de l'élément (niveau 24) remplace la petite."));
+  infos.appendChild(el("h3", null, tt("Ses attaques ({n})", { n: c.attaques.length })));
+  infos.appendChild(el("p", "doux", tt("Une créature n'en garde que 4 en même temps : la grande attaque de l'élément (niveau 24) remplace la petite.")));
   c.attaques.forEach(([niv, nom]) => {
     const a = ATTAQUES[nom]; const d = el("div", "atq"); const t = el("div", "tete");
-    t.appendChild(el("span", "niv", "niveau " + niv)); t.appendChild(el("b", null, nom)); t.appendChild(pastille(a.element));
-    t.appendChild(el("span", "chiffres", (a.puissance ? "puissance " + a.puissance : "attaque de soutien") + " · précision " + a.precision + " %"));
+    t.appendChild(el("span", "niv", tt("niveau {n}", { n: niv }))); t.appendChild(el("b", null, tt(nom))); t.appendChild(pastille(a.element));
+    t.appendChild(el("span", "chiffres", (a.puissance ? tt("puissance {n}", { n: a.puissance }) : tt("attaque de soutien")) + " · " + tt("précision {n} %", { n: a.precision })));
     d.appendChild(t);
-    const txt = a.texte ? a.texte.charAt(0).toUpperCase() + a.texte.slice(1) : "";
-    d.appendChild(el("div", "doux", (a.effet ? "Effet : " + a.effet + ". " : "") + (a.texte && a.texte !== a.effet ? txt + "." : "")));
+    const txt = a.texte ? majuscule1(tt(a.texte)) : "";
+    d.appendChild(el("div", "doux", (a.effet ? tt("Effet : {x}.", { x: tt(a.effet) }) + " " : "") + (a.texte && a.texte !== a.effet ? txt + "." : "")));
     t.dataset.attaque = nom; infos.appendChild(d);
   });
   // insignes
-  infos.appendChild(el("h3", null, elementsDe(c).length > 1 ? "Les médailles de ses éléments" : "La médaille de son élément"));
+  infos.appendChild(el("h3", null, tt(elementsDe(c).length > 1 ? "Les médailles de ses éléments" : "La médaille de son élément")));
   elementsDe(c).forEach(e => {
     const b = el("div", "insigne"); b.appendChild(insigneSVG(e));
-    const d = el("div"); d.appendChild(el("b", null, "Médaille " + (e === "Air" ? "de l'" : e === "Feu" || e === "Métal" || e === "Électrique" ? "du " : "de la ") + e.toLowerCase()));
-    d.appendChild(el("p", "doux", "On la gagne en remportant le grand défi de " + VILLAGE_INSIGNE[e] + ". Il y a une médaille par élément : 9 en tout."));
+    const d = el("div"); d.appendChild(el("b", null, tt(MEDAILLE_NOM[e] || "Médaille")));
+    d.appendChild(el("p", "doux", tt("On la gagne en remportant le grand défi {x}. Il y a une médaille par élément : 9 en tout.", { x: tt(VILLAGE_INSIGNE[e]) })));
     b.appendChild(d); infos.appendChild(b);
   });
 }
@@ -532,11 +559,54 @@ voile.addEventListener("click", e => { if (e.target === voile) fermer(); });
 
 
 // ---------- Codeur 306 : essai en arène avec un code secret ----------
-// Le code est vérifié ici (un jeu hors ligne : une simple comparaison). Une fois bon, le mode essai reste ouvert tant que l'onglet reste ouvert
+// Le code est vérifié ici (un jeu hors ligne) : seule l'empreinte SHA-256 de « sel + saisie » est écrite dans la page, jamais le code lui-même (Codeur 456). Une fois bon, le mode essai reste ouvert tant que l'onglet reste ouvert
 // (sessionStorage : même après un match d'essai et le retour à la galerie) ; il se referme avec l'onglet, ou avec le bouton « Essai arène ».
 // Toucher / cliquer une créature la choisit (1, 2, 3), la retoucher la retire ; le match se lance dans index.html (essai-arene.js), sur une partie jetable :
 // la sauvegarde du jeu n'est ni lue ni changée.
-const CODE_SECRET = "31415!";   // Codeur 443 : ne protège plus l'essai (ouvert à tous) mais « Avoir des créatures »
+// Codeur 456 : le code n'est plus écrit en clair (dépôt public). On compare l'empreinte SHA-256 de CODE_SEL + saisie avec CODE_EMPREINTE (ne protège que « Avoir des créatures »).
+const CODE_SEL = "zoomiko-galerie|", CODE_EMPREINTE = "6abf43bfc0c20208ad3ef5003f80ec516c4edb9811eb80e15fb40a76fed4266f";
+// SHA-256 en JavaScript pur : repli quand crypto.subtle n'existe pas (page en http non sécurisé, vieux navigateur)
+function sha256Js(texte) {
+  const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const oct = unescape(encodeURIComponent(texte)), n = oct.length, mots = [];
+  for (let i = 0; i < n; i++) mots[i >> 2] = (mots[i >> 2] || 0) | (oct.charCodeAt(i) << (24 - 8 * (i & 3)));
+  mots[n >> 2] = (mots[n >> 2] || 0) | (0x80 << (24 - 8 * (n & 3)));
+  const total = (((n + 8) >> 6) + 1) << 4;
+  for (let i = 0; i < total; i++) if (mots[i] === undefined) mots[i] = 0;
+  mots[total - 2] = Math.floor(n * 8 / 4294967296); mots[total - 1] = (n * 8) >>> 0;
+  const rot = (x, k) => (x >>> k) | (x << (32 - k));
+  const w = new Array(64);
+  for (let b = 0; b < total; b += 16) {
+    for (let i = 0; i < 16; i++) w[i] = mots[b + i] | 0;
+    for (let i = 16; i < 64; i++) {
+      const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let [a, bb, c, d, e, f, g, hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (hh + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    h[0] = (h[0] + a) | 0; h[1] = (h[1] + bb) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0; h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+  }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+}
+// empreinte de la saisie : crypto.subtle si possible, sinon le repli en JS pur (même résultat)
+function empreinteCode(saisie) {
+  const t = CODE_SEL + saisie;
+  try {
+    if (window.crypto && crypto.subtle && typeof crypto.subtle.digest === "function" && typeof TextEncoder === "function") {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(buf => Array.from(new Uint8Array(buf), x => x.toString(16).padStart(2, "0")).join(""), () => sha256Js(t));
+    }
+  } catch (e) { /* repli */ }
+  return Promise.resolve(sha256Js(t));
+}
+let codeFaux = 0, codeBloqueJusqua = 0, codeMinuteur = 0, codeEnCours = false;
 let essaiOn = false, essaiChoix = [];
 const bEssai = document.getElementById("bEssai"), codeBoite = document.getElementById("codeBoite"), codeChamp = document.getElementById("codeChamp"), codeMsg = document.getElementById("codeMsg");
 const barreEssai = document.getElementById("essaiBarre"), essaiGo = document.getElementById("essaiGo"), essaiNiv = document.getElementById("essaiNiv");
@@ -559,12 +629,12 @@ function majEssai() {
   const zone = document.getElementById("essaiChoix"); zone.textContent = "";
   for (let i = 0; i < 3; i++) {
     const nom = essaiChoix[i];
-    if (nom) { const p = el("button", "puce", (i + 1) + ". " + nom + "  \u2715"); p.type = "button"; p.setAttribute("aria-label", "Retirer " + nom); p.addEventListener("click", () => basculerEssai(nom)); zone.appendChild(p); }
-    else zone.appendChild(el("span", "vide", (i + 1) + ". choisis une créature"));
+    if (nom) { const p = el("button", "puce", (i + 1) + ". " + nom + "  \u2715"); p.type = "button"; p.setAttribute("aria-label", tt("Retirer {x}", { x: nom })); p.addEventListener("click", () => basculerEssai(nom)); zone.appendChild(p); }
+    else zone.appendChild(el("span", "vide", tt("{n}. choisis une créature", { n: i + 1 })));
   }
   essaiGo.disabled = essaiChoix.length < 1;   // Codeur 330 : 1, 2 ou 3 créatures suffisent (le reste est complété au hasard)
   const nn = essaiChoix.length, ne = document.getElementById("essaiNote");
-  ne.textContent = nn < 1 ? "" : nn === 3 ? "" : nn === 2 ? "1 créature sera tirée au hasard pour compléter." : "2 créatures seront tirées au hasard pour compléter.";
+  ne.textContent = nn < 1 ? "" : nn === 3 ? "" : nn === 2 ? tt("1 créature sera tirée au hasard pour compléter.") : tt("2 créatures seront tirées au hasard pour compléter.");
   sessionEcrire("galerie-essai-choix", JSON.stringify(essaiChoix)); sessionEcrire("galerie-essai-niv", essaiNiv.value);
 }
 function basculerEssai(nom) {
@@ -573,7 +643,7 @@ function basculerEssai(nom) {
   majEssai();
 }
 function tt(fr, vars) { try { return typeof tr === "function" ? tr(fr, vars) : fr; } catch (e) { return fr; } }
-function ouvrirCode() { codeBoite.classList.add("ouvert"); codeMsg.textContent = ""; codeChamp.value = ""; codeChamp.focus(); }
+function ouvrirCode() { codeBoite.classList.add("ouvert"); codeMsg.textContent = ""; codeChamp.value = ""; majAttenteCode(); codeChamp.focus(); }
 function fermerCode() { codeBoite.classList.remove("ouvert"); codeMsg.textContent = ""; codeChamp.value = ""; }
 bEssai.addEventListener("click", () => {
   // Codeur 443 : plus de code : l'essai est ouvert à tous (on ne gagne rien : partie jetable, voir essai-arene.js)
@@ -584,11 +654,28 @@ bEssai.addEventListener("click", () => {
   document.getElementById("compte").textContent = tt("Essai en arène ouvert : touche 1 à 3 créatures (les autres sont tirées au hasard), puis « Essayer en arène ». On ne gagne rien en essai.");
 });
 document.getElementById("codeAnnuler").addEventListener("click", () => { fermerCode(); bEssai.focus(); });
+// Codeur 456 : après 3 essais faux de suite, on attend (10 s, puis plus longtemps à chaque série) avant de pouvoir réessayer
+function majAttenteCode() {
+  const reste = Math.ceil((codeBloqueJusqua - Date.now()) / 1000);
+  if (reste > 0) { codeMsg.textContent = tt("Trop d'essais : attends {n} secondes.", { n: reste }); return true; }
+  if (codeMinuteur) { clearInterval(codeMinuteur); codeMinuteur = 0; codeMsg.textContent = ""; }
+  return false;
+}
 codeBoite.addEventListener("submit", e => {
   e.preventDefault();
-  if (codeChamp.value.trim() === CODE_SECRET) {
-    fermerCode(); ouvrirAvoir();
-  } else { codeMsg.textContent = tt("Code incorrect, essaie encore."); codeChamp.select(); }
+  if (codeEnCours || majAttenteCode()) return;
+  const saisie = codeChamp.value.trim();
+  codeEnCours = true;
+  empreinteCode(saisie).then(emp => {
+    codeEnCours = false;
+    if (emp === CODE_EMPREINTE) { codeFaux = 0; fermerCode(); ouvrirAvoir(); return; }
+    codeFaux++;
+    if (codeFaux % 3 === 0) {
+      codeBloqueJusqua = Date.now() + 10000 * (codeFaux / 3);
+      majAttenteCode(); clearInterval(codeMinuteur); codeMinuteur = setInterval(majAttenteCode, 500);
+    } else codeMsg.textContent = tt("Code incorrect, essaie encore.");
+    codeChamp.select();
+  });
 });
 essaiNiv.addEventListener("change", majEssai);
 essaiGo.addEventListener("click", lancerEssai);
@@ -609,7 +696,7 @@ if (sessionLire("galerie-essai-ok") === "1") {
 }
 
 // ---------- Codeur 443 : « Avoir des créatures » (code secret) ----------
-// Le code secret (CODE_SECRET) ouvre ce mode : on choisit des créatures dans la galerie + un niveau (1 à 50), « Ajouter à ma partie » les écrit dans la
+// Le code secret (voir CODE_EMPREINTE) ouvre ce mode : on choisit des créatures dans la galerie + un niveau (1 à 50), « Ajouter à ma partie » les écrit dans la
 // VRAIE sauvegarde, au format d'une capture (jeu.js nouvelleCreature + carnet.js noterCapturee + stats de regles.js) : équipe s'il y a de la place (6 max), sinon enclos.
 // La galerie ne charge pas jeu.js : le format est recopié ici. Les créatures d'un autre monde que celui de la partie sont grisées.
 const CLE_PARTIE = "nouveau-jeu-sauvegarde-1";
@@ -617,10 +704,10 @@ let avoirOn = false, avoirChoix = [];
 const bAvoir = document.getElementById("bAvoir"), barreAvoir = document.getElementById("avoirBarre"), avoirGo = document.getElementById("avoirGo"), avoirNiv = document.getElementById("avoirNiv"), avoirMsg = document.getElementById("avoirMsg");
 function lirePartie() { try { const p = JSON.parse(localStorage.getItem(CLE_PARTIE)); return p && typeof p === "object" && Array.isArray(p.equipe) ? p : null; } catch (e) { return null; } }
 function mondeDe(p) { const n = p && +p.monde; return n === 2 || n === 3 ? n : 1; }
-// null = ajoutable ; sinon la raison (texte français) pour laquelle la créature est grisée
+// null = ajoutable ; sinon la raison (texte déjà traduit) pour laquelle la créature est grisée
 function raisonGrise(c, p) {
   if (!p || !c.monde || c.monde === 1) return null;
-  return mondeDe(p) === c.monde ? null : "Cette créature vient du monde " + c.monde + " : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.";
+  return mondeDe(p) === c.monde ? null : tt("Cette créature vient du monde {n} : elle ne peut être ajoutée que dans une partie qui se joue dans ce monde.", { n: c.monde });
 }
 function majAvoir() {
   document.body.classList.toggle("avoir", avoirOn);
@@ -634,7 +721,7 @@ function majAvoir() {
     t.b.classList.toggle("choisie-a", sel);
     t.b.classList.toggle("grise", !!r);
     if (avoirOn) t.b.setAttribute("aria-pressed", sel ? "true" : "false"); else if (!essaiOn) t.b.removeAttribute("aria-pressed");
-    if (r) { t.b.setAttribute("aria-disabled", "true"); t.b.title = tt(r); } else { t.b.removeAttribute("aria-disabled"); t.b.removeAttribute("title"); }
+    if (r) { t.b.setAttribute("aria-disabled", "true"); t.b.title = r; } else { t.b.removeAttribute("aria-disabled"); t.b.removeAttribute("title"); }
   });
   const zone = document.getElementById("avoirChoix"); zone.textContent = "";
   if (!avoirChoix.length) zone.appendChild(el("span", "vide", tt("Touche les créatures à ajouter.")));
@@ -643,7 +730,7 @@ function majAvoir() {
 }
 function basculerAvoir(nom) {
   const p = lirePartie(), r = raisonGrise(FICHE[nom], p);
-  if (r) { avoirMsg.textContent = tt(r); avoirMsg.className = "err"; return; }
+  if (r) { avoirMsg.textContent = r; avoirMsg.className = "err"; return; }
   avoirMsg.textContent = ""; avoirMsg.className = "";
   const i = avoirChoix.indexOf(nom);
   if (i >= 0) avoirChoix.splice(i, 1); else if (avoirChoix.length < 30) avoirChoix.push(nom);

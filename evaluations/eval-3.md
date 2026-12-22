@@ -1,6 +1,6 @@
 # Évaluation n°3 de Zoomiko (Noteur 3) — jeu rejoué après les Codeurs 323 à 328
 
-Méthode : Playwright/Chromium headless (rendu logiciel), tout via le verrou un-test-a-la-fois. Scripts et captures : `scratchpad/noteur3/` (f1.py fantômes, c2.py caméra de combat aux 3 tailles, t3.py conseils du monde, a3.py arène aux 3 tailles + match bot, h3.py galerie + 31415! + supers, spec.json + sim.log/o3.json simulation). Console : 0 erreur, 0 pageerror dans TOUS les essais.
+Méthode : Playwright/Chromium headless (rendu logiciel), tout via le verrou un-test-a-la-fois. Scripts et captures : `scratchpad/noteur3/` (f1.py fantômes, c2.py caméra de combat aux 3 tailles, t3.py conseils du monde, a3.py arène aux 3 tailles + match bot, h3.py galerie + [code retiré] + supers, spec.json + sim.log/o3.json simulation). Console : 0 erreur, 0 pageerror dans TOUS les essais.
 
 ## NOTE TOTALE : 83 / 100 (eval-2 : 79, eval-1 : 72 ; +4)
 
@@ -49,7 +49,7 @@ Méthode : Playwright/Chromium headless (rendu logiciel), tout via le verrou un-
 3. **Conseils** : portrait et paysage au monde ne cachent rien (E4 réglé). En combat portrait : le conseil recouvre le haut de l'adversaire sans toucher la question. En combat paysage : il couvre l'adversaire.
 4. **Arène** : texte du relais cohérent, mini-carte aux 3 tailles, flèches rouges (distance) et bleues, écran de choix entier. Match bot de 80 s au bureau, 0 erreur. Défaut : voir E4.
 5. **Équilibre** : voir tableau (50 %, 52 %, 75 %).
-6. **Galerie + code `31415!` + supers** : Rivetin (eval-2), Titanor niv. 50 (« Titanor : Tempête d'acier », h3_Titanor_*_0_a.png) et Colossium niv. 50 lancés chacun 2 fois, 0 erreur. Les trois Supergiga sont maintenant vérifiés.
+6. **Galerie + code `[code retiré]` + supers** : Rivetin (eval-2), Titanor niv. 50 (« Titanor : Tempête d'acier », h3_Titanor_*_0_a.png) et Colossium niv. 50 lancés chacun 2 fois, 0 erreur. Les trois Supergiga sont maintenant vérifiés.
 
 ## ERREURS
 

@@ -1,6 +1,6 @@
 # Évaluation n°1 de Zoomiko (Noteur 1) — 16/12, jeu joué en vrai (Playwright, rendu logiciel)
 
-Méthode : parties neuves au bureau (1000x640) et au téléphone (390x844 tactile, 844x390 paysage), 10 premières minutes (choix de départ, histoire, déplacement, rencontre, combat, capture), combats contre Granitaure / Titanor / Colossium, arène (écran de choix, relais, K.O., entrée du suivant, super, fin, bot qui joue un match entier), galerie + code 31415!, vue 3D, menu, carnet, sauvegarde, console. Tous les chemins « scratchpad/noteur1/… » sont des captures et scripts de cette évaluation. Console : 0 erreur, 0 avertissement du jeu (seulement « GPU stall due to ReadPixels » du pilote logiciel). Rendu logiciel lent : fluidité non notée ; on note le nombre de maillages.
+Méthode : parties neuves au bureau (1000x640) et au téléphone (390x844 tactile, 844x390 paysage), 10 premières minutes (choix de départ, histoire, déplacement, rencontre, combat, capture), combats contre Granitaure / Titanor / Colossium, arène (écran de choix, relais, K.O., entrée du suivant, super, fin, bot qui joue un match entier), galerie + code [code retiré], vue 3D, menu, carnet, sauvegarde, console. Tous les chemins « scratchpad/noteur1/… » sont des captures et scripts de cette évaluation. Console : 0 erreur, 0 avertissement du jeu (seulement « GPU stall due to ReadPixels » du pilote logiciel). Rendu logiciel lent : fluidité non notée ; on note le nombre de maillages.
 
 ## NOTE TOTALE : 72 / 100
 
@@ -24,7 +24,7 @@ Méthode : parties neuves au bureau (1000x640) et au téléphone (390x844 tactil
 
 **Profondeur / progression (12/15).** Énorme contenu : 577 formes, carnet, évolutions, 9 insignes, ligue, grottes, villages, activités, 6 cartes d'arène, trophées, 4 stades « Supergiga ». La boucle explorer -> attraper -> évoluer -> arène est là. Le risque est l'inverse : trop de menus et d'objectifs d'un coup (23 entrées de menu) pour un enfant ; la progression de l'arène (trophées par créature) est peu expliquée.
 
-**Stabilité, erreurs, fluidité (7/10).** 0 erreur console sur toutes les pages (accueil, monde, combats, arène, galerie, essai 31415!, vue 3D, tactile). Mais la scène compte 6 000 à 7 100 maillages en permanence (même sur l'accueil et en arène : tout le monde est construit), 250 à 1 070 appels de dessin et 100 000 à 260 000 triangles par image, et 81 fichiers JS (~7 Mo non minifiés ; 18 Mo de dossier) : lourd pour un PC modeste ou un téléphone et pour la règle de chargement de Poki. Chargement : 7 à 9 s au démarrage en rendu logiciel.
+**Stabilité, erreurs, fluidité (7/10).** 0 erreur console sur toutes les pages (accueil, monde, combats, arène, galerie, essai [code retiré], vue 3D, tactile). Mais la scène compte 6 000 à 7 100 maillages en permanence (même sur l'accueil et en arène : tout le monde est construit), 250 à 1 070 appels de dessin et 100 000 à 260 000 triangles par image, et 81 fichiers JS (~7 Mo non minifiés ; 18 Mo de dossier) : lourd pour un PC modeste ou un téléphone et pour la règle de chargement de Poki. Chargement : 7 à 9 s au démarrage en rendu logiciel.
 
 **Finition (6/10).** Textes en bon français, sons/rewarded Poki branchés, tactile complet (joystick, E, V, P, B, C, M, O, Attaque, Super, Esquive), galerie et code d'essai impeccables (mauvais code -> « Code incorrect, essaie encore. »). Mais plusieurs superpositions (conseil sur la créature, bandeaux d'arène sur téléphone, bouton Esquive sur les portraits de relais), l'écran de choix d'arène coupé en haut, invites qui ne correspondent pas à la situation.
 
@@ -96,7 +96,7 @@ Aucune. Le jeu démarre, se joue, se sauvegarde (clés nouveau-jeu-sauvegarde-1,
 - Menu / carnet / équipe / 3D / sauvegarde : t06_menu.png, m01_menu.png, m02_carnet.png, m03_equipe.png, m04_vue3d.png, m05_vue3d_tourne.png ; journal i1.log.
 - Arène bureau : a01_choix.png, a02_debut.png, a03_jeu_06.png, a05_fin_ou_cours.png (Victoire), a10_choix_haut.png, a14_ko.png, a15_entree.png, a16_adv_suivant.png, a17_victoire.png, a18_ecran_fin.png ; journal f1.log (match bot 115 s), g1.log.
 - Arène téléphone : at01_choix.png, at03_jeu.png, at04_ko.png (paysage) ; p01_choix.png, p03_jeu.png (portrait).
-- Galerie / code 31415! / essai : g01_galerie.png, g02_detail.png, g03_recherche.png, g05_mauvais_code.png, g06_essai_choix.png, g07_arene_essai.png, g08_arene_geants.png ; journal h1.log.
+- Galerie / code [code retiré] / essai : g01_galerie.png, g02_detail.png, g03_recherche.png, g05_mauvais_code.png, g06_essai_choix.png, g07_arene_essai.png, g08_arene_geants.png ; journal h1.log.
 - Mesures maillages : b1.log, c2.log, f1.log, j1.log.
 - Scripts : base.py, base2.py, b1.py, c1.py, c2.py, d1.py, f1.py, g1.py, h1.py, i1.py, j1.py, k1.py.
 

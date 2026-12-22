@@ -513,7 +513,7 @@ Total estimé : environ 30 h ; avec des Codeurs qui tournent 24 h/24, environ 1,
 - [ ] (Codeur 303 en cours) Famille des Colossaux plus forte : Titanor un peu plus fort que Solgriffe, Rivetin dans les 15 meilleurs totaux.
 - [x] (fait par le Codeur 304) Famille des Colossaux 2x plus imposante et intimidante (chaque membre).
 - [x] (fait par le Codeur 305, voir BUGS.md « # Codeur 305 : arène en relais ») Arène en relais : 3 combattants par équipe (toi + 2 alliés ordinateur contre 3), chacun avec un relais de créatures (2 par défaut, réglage REG.relais.taille ; 3 = match de 5,5 min), une seule sur le terrain à la fois ; ordre choisi avant le match, suivante choisie après un K.O. ; plus de touches 1/2/3, Tab, « Changer », LB.
-- [x] Codeur 306 : galerie, bouton « Essai arène » + code secret 31415! : choisir 3 créatures (même pas attrapées), niveau au choix, match d'arène sur une partie jetable (sauvegarde intacte). Voir BUGS.md « # Codeur 306 ».
+- [x] Codeur 306 : galerie, bouton « Essai arène » + code secret [code retiré] : choisir 3 créatures (même pas attrapées), niveau au choix, match d'arène sur une partie jetable (sauvegarde intacte). Voir BUGS.md « # Codeur 306 ».
 - [x] (fait par le Codeur 310, voir BUGS.md « # Codeur 310 : attaques près/loin et Colossal ») Arène : attaques de près et de loin selon la créature (règle + bestiaire) ; le Colossal a les deux (éclair en zigzag de loin, gros poing de métal de près).
 - [ ] (reste de la ligne précédente) Belles animations d'attaque pour les Majestueux (le Colossal est fait par le Codeur 310).
 - [x] (fait par le Codeur 314, voir BUGS.md « # Codeur 314 : équilibrage du relais ») (après tout ça) Rééquilibrage de l'arène en relais (Colossal et Majestueux seuls contre 3 en relais).

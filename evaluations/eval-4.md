@@ -32,7 +32,7 @@ Méthode : Playwright/Chromium headless (rendu logiciel), tout via le verrou un-
 | E4 Chartroi coupé en portrait | **Réglé** | Entier (n_portrait_combat_Chartroi.png), mais petit (~1/5 de la largeur). |
 | E5 trois bandeaux empilés | **Réglé (non rejoué en détail)** | 0 bulle visible en combat dans mes 9 combats ; code `arbitrer` (conseils.js) vu dans BUGS ; au démarrage 1 seule bulle à la fois. |
 | E6 arène « 4 100 maillages » | **Mesure fausse d'eval-3, corrigée** | Le Codeur 333 a raison : `scene` (monde) = 4 022 à 4 032, non dessinée en arène. `ARENE.etat().sc` = 462 à 469 (choix), 576 à 598 (match), 708 à 759 après 30 s (effets) ; appels de dessin 57 à 80 (jeu), 34 à 137 (choix), triangles 73 000 à 117 000. Sous 1 500 aux 3 tailles. |
-| E7 essai de la galerie avec 1 seul nom | **Réglé** | Titanor seul + `31415!` : bouton actif, « 2 créatures seront tirées au hasard pour compléter. », arène lancée en 24 s, match entré en phase jeu à 41 s, 0 erreur (g4_arene.png). |
+| E7 essai de la galerie avec 1 seul nom | **Réglé** | Titanor seul + `[code retiré]` : bouton actif, « 2 créatures seront tirées au hasard pour compléter. », arène lancée en 24 s, match entré en phase jeu à 41 s, 0 erreur (g4_arene.png). |
 | E8 3 Majestueux à 75 % / E9 Nimbulon, Taupegéant | Pas revérifié | Limite : pas de simulation cette fois. |
 | E10 dialogue d'histoire en combat | Pas reproduit | 9 combats lancés au vrai flux (fonction du jeu), aucun dialogue. |
 | Pas de fantômes | **Confirmé** | `FUSION_MONDE.orphelins()` = `{groupesHorsScene:0, doublesSansGroupe:0}` après chacun des 9 combats (3 par taille d'écran : Ondrel, Chartroi, Tisonnet). |
