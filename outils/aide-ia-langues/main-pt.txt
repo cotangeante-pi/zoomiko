@@ -3,7 +3,7 @@ T Zoomiko é um jogo em 3D em que você explora, pega criaturas inspiradas em an
 Q o que é zoomiko | zoomiko que tipo de jogo é | sobre o que é esse jogo | fala do jogo pra mim | o que se faz nesse jogo | é um jogo com animais | pra quem é esse jogo | me explica o jogo | q é zoomiko | qual é a história do jogo
 
 @nombre-creatures | Quantas criaturas
-T O mundo 1 tem 577 criaturas. Elas são organizadas em famílias: muitas evoluem em 2, 3 ou 4 formas. Os mundos 2 e 3 têm 22 cada um.
+T O mundo 1 tem 677 criaturas. Elas são organizadas em famílias: muitas evoluem em 2, 3 ou 4 formas. Os mundos 2 e 3 têm 22 cada um.
 Q quantas criaturas existem | quantos animais tem no jogo | quantos monstros posso ter | quantas criaturas diferentes existem | o número de criaturas é quanto | quantas famílias de criaturas tem | tem muitas criaturas | quantas criaturas tem no mundo 1 | quantas espécies tem | quantas dá pra pegar no total
 
 @galerie | A galeria de criaturas
@@ -315,7 +315,7 @@ T Não existe «chefão» com esse nome, mas existem grandes adversários: o gra
 Q quem são os chefões | quem é o chefão final | tem chefões | qual é o adversário mais difícil | quem é o inimigo mais forte | quantos chefões existem | onde fica o chefão | quem é o último chefão | lutas contra chefões | quais são as grandes lutas
 
 @acheter-creatures | Dá para comprar criaturas?
-T Não, não se compram criaturas: a loja vende cestas, curas, frutas e objetos para carregar. Para ter uma criatura, é preciso pegá-la com uma cesta, fazê-la nascer no curral (duas criaturas da mesma família) ou trocá-la com um morador ou um amigo. Você também pode deixar uma criatura com o criador de uma vila: ele cuida bem dela e dá moedas a você.
+T Sim, mas só com moedas do jogo (nunca dinheiro de verdade): o mercador de criaturas da vila das dunas vende 5 criaturas do dia, que são caras (de 2 400 a mais de 11 000 moedas). A loja das vilas vende cestas, curas, frutas e objetos para carregar. Para ter uma criatura você também pode pegá-la com uma cesta, fazê-la nascer no curral (duas criaturas da mesma família) ou trocá-la com um morador ou um amigo. Não dá para vender as criaturas, mas você pode deixar uma com o criador de uma vila: ele cuida bem dela e dá moedas a você.
 Q posso comprar criaturas | onde compro uma criatura | posso comprar animais | tem uma loja que vende criaturas | como consigo uma criatura sem pegar | posso comprar um monstro | como consigo mais criaturas | posso trocar criaturas | como conseguir criaturas sem lutar | posso comprar bichinhos
 
 @gratuit | O jogo é grátis? Tem dinheiro de verdade ou propaganda?
@@ -416,7 +416,7 @@ Q como começo um jogo novo | como reinicio | como reinicio meu jogo | como apag
 
 @aide-jeu | Encontrar ajuda no jogo
 T Para ter ajuda: aperte H (ou ?), ou abra o menu (Esc) e depois «Ajuda e jogo»: lá você encontra «Como jogar» e o Guia. Você também pode me perguntar «como se joga» ou «estou travado». Se quiser saber o que fazer, abra os objetivos (tecla O).
-Q onde fica a ajuda | como consigo ajuda | como abro o guia | onde encontro o tutorial | tem um tutorial | onde ficam as instruções | como vejo como se joga | onde fica o guia do jogo | preciso de ajuda no jogo | como abrir a ajuda
+Q onde fica a ajuda | como consigo ajuda | como abro o guia | onde ficam as instruções | como vejo como se joga | onde fica o guia do jogo | preciso de ajuda no jogo | como abrir a ajuda
 
 @coup-critique | O golpe crítico
 T Não conheço nenhum «golpe crítico» em Zoomiko. O que se parece é o golpe perfeito: clique ou aperte Espaço quando o anel se fecha sobre o adversário, e seu ataque causa mais dano (×1,25). Também existe o ataque definitivo na arena.
@@ -481,3 +481,23 @@ Q quais são os elementos | quantos elementos existem | lista dos elementos | qu
 @faim | As criaturas têm fome?
 T Não conheço nenhum medidor de fome em Zoomiko: suas criaturas não precisam comer para viver. Mas você pode dar uma fruta a elas: ela devolve pontos de vida e aumenta a amizade delas.
 Q as criaturas têm fome | preciso alimentar minhas criaturas | o que minhas criaturas comem | tem uma barra de fome | tenho que alimentá-las | como alimento minha criatura | as criaturas precisam de comida | minhas criaturas estão com fome | quando as criaturas precisam comer | as criaturas podem morrer de fome
+
+@marchand | O mercador de criaturas
+T O mercador de criaturas fica na vila das dunas (mundo 1): procure a carroça verde dele e o mercador de chapéu de palha, e aperte E para falar com ele. Todo dia ele vende 5 criaturas do dia (2 fracas, 2 normais e 1 forte), as mesmas o dia todo; a banca muda no dia seguinte. Elas são caras e pagas só com moedas do jogo: cerca de 2 400 a 2 800 moedas uma fraca, 5 000 a 6 250 uma normal e 9 500 a 11 250 uma forte. Você confirma a compra, e só pode comprar a mesma criatura uma vez por dia. Ela entra na sua equipe (ou no curral se a equipe estiver cheia).
+Q onde está o mercador | onde está o mercador de criaturas | onde encontro o mercador | como compro uma criatura do mercador | onde compro criaturas | quanto custam as criaturas do mercador | o que o mercador vende | o que é a carroça verde | onde está o homem do chapéu de palha | procuro o vendedor de criaturas | onde fica a banca do mercador | quem é o mercador
+
+@recompenses-jour | Recompensas do dia
+T Todo dia que você joga, pode pegar uma recompensa do calendário de recompensas do dia. É um ciclo de 7 casas: 50 moedas, 3 cestas, 1 cesta boa, 100 moedas, 2 curativos, 3 frutas, e no dia 7 um halo para o seu companheiro (um que você ainda não tem, senão 300 moedas) e 1 cesta muito boa. Depois recomeça. A janela abre sozinha uma vez por dia (não para um jogador novo); você também pode abri-la no menu, «Mais», «Recompensas do dia» (aparece um ponto ● quando uma recompensa espera). Se você perder um dia, não perde nada: continua na casa seguinte. Só uma recompensa por dia.
+Q o que são as recompensas do dia | como pego a recompensa do dia | onde fica o calendário de recompensas | quantas recompensas por dia | o que ganho no dia 7 | perdi um dia de recompensa | tem um presente todo dia | o que é a recompensa de login | como abro as recompensas do dia | o que é o calendário | presente diário
+
+@guide-noisette | Noisette, o pequeno guia
+T Avelã é o pequeno ouriço que te guia: um medalhão redondo à esquerda da tela, com um balão curto que fecha sozinho. Ele explica as primeiras vezes (primeira medalha, primeira vila, primeira evolução, um treinador, a torre de desafios, o mercador, o barco, o Torneio, um guardião colossal, os mundos 2 e 3) e dá uma ajuda: equipe cansada (vá se curar), quase sem cestas, derrotas repetidas (uma dica sobre os elementos) ou 10 minutos sem progresso (um lembrete do objetivo, com um botão «Me mostre» que coloca uma marca). Ele nunca fala durante uma luta, a intro, o tutorial ou uma janela, e no máximo uma vez a cada 2 minutos. Para desligar: menu, Configurações, «Guia» em «Desligado», ou o botão «Parar de me guiar» no balão (isso também desliga as dicas).
+Q quem é avelã | o que faz a avelã | avelã o pequeno guia | quem é noisette | o que é o ouriço | quem é o ouriço pequeno | como desligo o guia | como tiro o guia | por que o ouriço fala | como paro de ver os balões do guia | o que é o botão mostre-me | noisette o guia | o pequeno guia do jogo | o que faz a noisette
+
+@intro-revoir | Rever a introdução
+T Para rever a introdução (um pequeno filme de 30 segundos com os personagens de verdade do jogo), vá à tela de título, a que aparece antes de «Jogar» ou «Continuar», e aperte «Rever a introdução». Ela também toca sozinha na primeira vez que você começa um jogo novo no aparelho. Para pular: o botão «Pular», Esc, Espaço ou Enter, ou um toque longo na tela. Não dá para rever pelo menu durante o jogo.
+Q como reviso a introdução | onde vejo a intro de novo | quero ver o filme de novo | como vejo o vídeo do começo | como pulo a introdução | posso rever a intro | onde fica a introdução | quantos segundos tem a introdução | como vejo o filme do início | rever a introdução
+
+@tutoriel-refaire | Refazer o tutorial
+T Para refazer o tutorial: abra o menu (Esc), vá em «Ajuda e jogo» e aperte «Refazer o tutorial». O seu jogo não é tocado. O tutorial tem 9 etapas que você mesmo faz: andar até o sinalizador, girar a vista, falar com a Prune (E), abrir o mapa (M), uma primeira luta, jogar uma cesta, abrir «Minhas criaturas», descobrir «? Faça uma pergunta» e as recompensas do dia, e um parabéns final. O botão «Pular o tutorial» está sempre visível. Ele começa sozinho no início de um jogo novo.
+Q como refaço o tutorial | quero refazer o tutorial | onde fica o tutorial | como vejo o tutorial de novo | posso pular o tutorial | o que é o tutorial | como reinicio o tutorial | tem um tutorial | quantas etapas tem o tutorial | quero aprender a jogar de novo

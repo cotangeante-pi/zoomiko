@@ -1110,7 +1110,7 @@ function lgInit(l) {
   };
   P.libresS = new Set(Array.from(P.libres).map(P.stem)); P.communS = new Set(Array.from(P.commun).map(P.stem)); P.stopS = new Set(Array.from(P.stop).map(P.stem));
   ["hors", "nsp"].forEach(function (k) { P[k] = T[k].map(function (s) { return new RegExp(s); }); });
-  ["where", "howmany", "why", "lieux", "raison", "qui", "langueq", "neg", "ennui", "content", "loc", "rare"].forEach(function (k) { P["re_" + k] = new RegExp(T[k]); });
+  ["where", "howmany", "why", "lieux", "raison", "qui", "langueq", "neg", "ennui", "content", "loc", "rare", "quefaire"].forEach(function (k) { P["re_" + k] = new RegExp(T[k]); });
   P.dec = {}; for (var k in T.decouvrir) P.dec[k] = new RegExp(T.decouvrir[k]);
   P.salut = ens(T.salut); P.merci = ens(T.merci); P.bye = T.bye.map(lgMotsNorm);
   P.actions = T.actions;
@@ -1263,6 +1263,7 @@ function lgRepondre(question, l) {
   if (P.re_neg.test(n) && (f = P.fiche.get("encourager"))) return lgRes(P, f.x, "fait", [f.i]);
   if (P.re_ennui.test(n) && (f = P.fiche.get("ennui"))) return lgRes(P, f.x, "fait", [f.i]);
   if (P.re_content.test(n) && (f = P.fiche.get("content"))) return lgRes(P, f.x, "fait", [f.i]);
+  if (ws.length <= 9 && P.re_quefaire.test(n) && (f = P.fiche.get("que-faire"))) return lgRes(P, f.x, "fait", [f.i]);   // « je ne sais pas quoi faire (après) » : pas la fiche « Après le Tournoi »
   for (var i = 0; i < P.hors.length; i++) if (P.hors[i].test(n)) return lgRes(P, M.hors, "hors");
   for (i = 0; i < P.nsp.length; i++) if (P.nsp[i].test(n)) return lgRes(P, M.nsp, "ne-sait-pas");
   // les créatures
@@ -1279,6 +1280,17 @@ function lgRepondre(question, l) {
     if (fa === "gardien" && gard) t = gard.x;
     if (t) return lgRes(P, t, "fait", ["creature-" + norm(r[0]).replace(/ /g, "-")]);
     return lgRes(P, M.nsp, "ne-sait-pas");
+  }
+  // « que fait la touche COURIR » : une question qui nomme une touche et une action (et rien d'autre) va à la fiche de cette touche
+  var musT = P.mu(q0), motsTouche = new Set((P.T.toucheswords || []).map(function (w) { return P.stem(lgMotsNorm(w)); }));
+  if (musT.some(function (w) { return motsTouche.has(w); })) {
+    var restT = musT.filter(function (w) { return !motsTouche.has(w); }), viseT = null;
+    P.pk.fiches.forEach(function (fi2) {
+      if (viseT || fi2.y !== "touche" || fi2.i.indexOf("touche-") !== 0) return;
+      var act = P.mu(fi2.t.replace(/^[^:]+:\s*/, "").replace(/\s*\(.*$/, ""));
+      if (act.length && restT.length && restT.every(function (w) { return act.indexOf(w) >= 0; }) && act.every(function (w) { return restT.indexOf(w) >= 0; })) viseT = fi2;
+    });
+    if (viseT) return lgRes(P, viseT.x, "fait", [viseT.i]);
   }
   // la ressemblance avec les questions-exemples
   var cl = P.classer(q0), musq = P.mu(q0);

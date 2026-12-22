@@ -3,7 +3,7 @@ T Zoomiko is a 3D game where you explore, catch creatures inspired by real anima
 Q what is zoomiko | zoomiko what kind of game is it | what is this game about | tell me about the game | what do you do in this game | is it a game with animals | who is this game for | explain the game to me | wat is zoomiko | what's the story of the game
 
 @nombre-creatures | How many creatures
-T World 1 has 577 creatures. They are sorted into families: many evolve into 2, 3 or 4 forms. Worlds 2 and 3 have 22 each.
+T World 1 has 677 creatures. They are sorted into families: many evolve into 2, 3 or 4 forms. Worlds 2 and 3 have 22 each.
 Q how many creatures are there | how many animals in the game | how many monsters can i get | how many different creatures exist | the number of creatures is how many | how many families of creatures | are there a lot of creatures | how many creatures in world 1 | how many species | how many can you catch in total
 
 @galerie | The creature gallery
@@ -315,7 +315,7 @@ T There is no “boss” with that name, but there are big opponents: the big ch
 Q who are the bosses | who is the final boss | are there bosses | what is the hardest opponent | who is the strongest enemy | how many bosses are there | where is the boss | who is the last boss | boss fights | what are the big fights
 
 @acheter-creatures | Can you buy creatures?
-T No, you cannot buy creatures: the store sells baskets, heals, fruits and items to hold. To get a creature, you have to catch it with a basket, have it born at the pen (two creatures of the same family) or swap it with a villager or a friend. You can also leave a creature with the breeder of a village: they take good care of it and give you coins.
+T Yes, but only with game coins (never real money): the creature merchant of the dunes village sells 5 creatures of the day, which are expensive (from 2,400 to more than 11,000 coins). The village store sells baskets, heals, fruits and items to hold. To get a creature you can also catch it with a basket, have it born at the pen (two creatures of the same family) or swap it with a villager or a friend. You cannot sell your creatures, but you can leave one with the breeder of a village: they take good care of it and give you coins.
 Q can i buy creatures | where do i buy a creature | can i purchase animals | is there a store that sells creatures | how to get a creature without catching | can i buy a monster | how do i get more creatures | can i trade creatures | how to get creatures without fighting | can i buy pets
 
 @gratuit | Is the game free? Real money or ads?
@@ -416,7 +416,7 @@ Q how do i start a new game | how do i restart | how to reset my game | how do i
 
 @aide-jeu | Finding help in the game
 T To get help: press H (or ?), or open the menu (Esc) then “Help and game”: you find “How to play” and the Guide there. You can also ask me “how do you play” or “I am stuck”. If you want to know what to do, open the goals (O key).
-Q where is the help | how do i get help | how do i open the guide | where do i find the tutorial | is there a tutorial | where are the instructions | how do i see how to play | where is the game guide | i need help in the game | how to open help
+Q where is the help | how do i get help | how do i open the guide | where are the instructions | how do i see how to play | where is the game guide | i need help in the game | how to open help
 
 @coup-critique | The critical hit
 T I do not know any “critical hit” in Zoomiko. What comes close is the perfect hit: click or press Space when the ring closes on the opponent, and your attack does more damage (×1.25). There is also the ultimate attack in the arena.
@@ -481,3 +481,23 @@ Q what are the elements | how many elements are there | list the elements | what
 @faim | Are creatures hungry?
 T I do not know any hunger gauge in Zoomiko: your creatures do not need to eat to live. But you can give them a fruit: it gives hit points back and raises their friendship.
 Q do creatures get hungry | do i need to feed my creatures | what do my creatures eat | is there a hunger bar | do i have to feed them | how do i feed my creature | do creatures need food | are my creatures hungry | when do creatures need to eat | can creatures starve
+
+@marchand | The creature merchant
+T The creature merchant is in the dunes village (world 1): look for his green wagon and the merchant in the straw hat, then press E to talk to him. Every day he sells 5 creatures of the day (2 weak, 2 normal and 1 strong), the same all day long; his stall changes the next day. They are expensive and are paid only with game coins: about 2,400 to 2,800 coins for a weak one, 5,000 to 6,250 for a normal one and 9,500 to 11,250 for a strong one. You confirm the purchase, and you can buy the same creature only once a day. It joins your team (or the pen if your team is full).
+Q where is the merchant | where is the creature merchant | where can i find the merchant | how do i buy a creature from the merchant | where do i buy creatures | how much do the merchant's creatures cost | what does the merchant sell | the green wagon what is it | where is the man with the straw hat | i am looking for the creature seller | where is the merchant's stall | who is the merchant
+
+@recompenses-jour | Daily rewards
+T Every day you play, you can take a reward from the daily rewards calendar. It is a cycle of 7 boxes: 50 coins, 3 baskets, 1 good basket, 100 coins, 2 small heals, 3 fruits, then on day 7 a halo for your companion (one you do not have yet, otherwise 300 coins) and 1 very good basket. Then it starts over. The window opens by itself once a day (not for a brand new player); you can also open it in the menu, “More”, “Daily rewards” (a dot ● shows when a reward is waiting). If you miss a day, you lose nothing: you continue with the next box. Only one reward per day.
+Q what are the daily rewards | how do i get the daily reward | where is the rewards calendar | how many rewards per day | what do i get on day 7 | i missed a day of rewards | is there a gift every day | what is the login reward | how do i open the daily rewards | what is the calendar | daily gift
+
+@guide-noisette | Noisette, the little guide
+T Hazel is the little hedgehog who guides you: a round badge on the left of the screen, with a short bubble that closes by itself. It explains the first times (first medal, first village, first evolution, a trainer, the challenge tower, the merchant, the boat, the Tournament, a colossal guardian, worlds 2 and 3) and gives you a helping hand: tired team (go and heal), almost no baskets left, repeated defeats (a tip about elements) or 10 minutes without progress (a reminder of the goal, with a “Show me” button that places a marker). It never speaks during a battle, the intro, the tutorial or a window, and no more than once every 2 minutes. To turn it off: menu, Settings, set “Guide” to “Off”, or the “Stop guiding me” button in its bubble (this also turns off the tips).
+Q who is hazel | what does hazel do | hazel the little guide | who is noisette | what is the hedgehog | who is the little hedgehog | how do i turn off the guide | how do i stop the guide | why does the hedgehog talk | how do i stop seeing the guide bubbles | what is the show me button | noisette the guide | the little guide of the game | what does noisette do
+
+@intro-revoir | Watching the introduction again
+T To watch the introduction again (a short 30-second cutscene with the real characters of the game), go to the title screen, the one shown before “Play” or “Continue”, and press “Watch the introduction again”. It also plays by itself the first time you start a new game on the device. To skip it: the “Skip” button, Esc, Space or Enter, or a long press on the screen. You cannot watch it again from the menu during the game.
+Q how do i watch the introduction again | where can i see the intro again | i want to see the cutscene again | how do i see the opening video | how do i skip the introduction | can i watch the intro again | where is the introduction | how long is the intro | how do i see the start movie | watch the introduction again
+
+@tutoriel-refaire | Doing the tutorial again
+T To redo the tutorial: open the menu (Esc), go to “Help and game”, then press “Do the tutorial again”. Your game is not touched. The tutorial has 9 steps that you do yourself: walk to the beacon, turn the view, talk to Prune (E), open the map (M), a first battle, throw a basket, open “My creatures”, discover “? Ask a question” and the daily rewards, then a final well done. The “Skip the tutorial” button is always visible. It starts by itself at the beginning of a new game.
+Q how do i redo the tutorial | i want to redo the tutorial | where is the tutorial | how do i see the tutorial again | can i skip the tutorial | what is the tutorial | how do i restart the tutorial | is there a tutorial | how many steps in the tutorial | i want to learn to play again
