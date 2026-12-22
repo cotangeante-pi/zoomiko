@@ -121,6 +121,13 @@
           const r = Math.max(0.3, Math.sqrt(sz.x * sz.x + sz.y * sz.y + sz.z * sz.z) / 2);
           const dist = r / Math.sin(15 * Math.PI / 180) * 0.8;
           cam.position.set(ct.x, ct.y + r * 0.35, ct.z + dist); cam.lookAt(ct.x, ct.y, ct.z);
+          // Codeur 454 : une créature longue et plate (Sallamin, Stalactin) restait toute petite dans le cadre : on s'approche tant qu'elle remplit moins de 70 % de l'image (au plus 40 % plus près)
+          cam.updateMatrixWorld(true);
+          let ex = 0, ey = 0;
+          const pv = new THREE.Vector3();
+          pivot.traverse(m => { if (m.isMesh && m.geometry && m.geometry.attributes.position) { const ps = m.geometry.attributes.position; for (let i = 0; i < ps.count; i++) { pv.fromBufferAttribute(ps, i).applyMatrix4(m.matrixWorld).project(cam); ex = Math.max(ex, Math.abs(pv.x)); ey = Math.max(ey, Math.abs(pv.y)); } } });
+          const plein = Math.max(ex, ey);
+          if (plein > 0.02 && plein < 0.7) { const f = Math.max(0.6, plein / 0.8); cam.position.set(ct.x, ct.y + r * 0.35 * f, ct.z + dist * f); cam.lookAt(ct.x, ct.y, ct.z); }
           rendu.render(sc, cam);
           imgs[nom] = cv.toDataURL("image/png");
           sc.remove(pivot);
