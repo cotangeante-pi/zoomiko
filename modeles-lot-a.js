@@ -7,6 +7,22 @@
 (function () {
 const COTES = [-1, 1];
 function tg(m, nom) { m.userData.p = nom; return m; }
+// une mèche de poil douce (Codeur 461) : ellipsoïde allongé de la base (x, y, z) dans la direction (dx, dy, dz), longueur len, rayon r
+const _GM = new Map(), _MY = new THREE.Vector3(0, 1, 0), _MD = new THREE.Vector3();
+function meche(g, r, len, c, x, y, z, dx, dy, dz) {
+  const m = boule(g, r, c, 0, 0, 0); let ge = _GM.get(r);
+  if (!ge) { ge = new THREE.SphereGeometry(r, 8, 5); ge.userData.partage = true; _GM.set(r, ge); }
+  m.geometry = ge; _MD.set(dx, dy, dz).normalize();
+  m.scale.set(1, len / (2 * r), 1); m.quaternion.setFromUnitVectors(_MY, _MD);
+  m.position.set(x + _MD.x * len / 2, y + _MD.y * len / 2, z + _MD.z * len / 2); return m;
+}
+// boule légère (Codeur 461) : comme boule() mais avec une géométrie plus grossière (10 x 7), pour les poils, joues, taches : peu de triangles en plus
+const _GL = new Map();
+function bl(g, r, c, x, y, z, sx = 1, sy = 1, sz = 1, brillant) {
+  const m = boule(g, r, c, x, y, z, sx, sy, sz, brillant); let ge = _GL.get(r);
+  if (!ge) { ge = new THREE.SphereGeometry(r, 10, 7); ge.userData.partage = true; _GL.set(r, ge); }
+  m.geometry = ge; return m;
+}
 const _MATL = new Map();
 function lueur(g, r, c, x, y, z, sx = 1, sy = 1, sz = 1, k = 0.5) {
   const cle = c + "|" + k; let mt = _MATL.get(cle); if (!mt) { mt = new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: k }); _MATL.set(cle, mt); }
@@ -94,10 +110,13 @@ function poissonK(o, grand, stade) {
   // les taches de couleur (koï)
   if (o.patchs) for (const q of o.patchs) { const p = sec(q.t); for (const s of (q.s ? [q.s] : COTES)) { const b = surf(p, q.phi ?? 0.9, s, 1.0); tache(g, q.r, q.col, b[0], b[1], b[2], b[0] / (p.r * wx), (b[1] - p.y) / (p.r * hy), 0, 0.3).scale.set(q.ex ?? 1, q.ey ?? 1, 0.3); } }
   // les plaques de l'esturgeon : trois rangées de petits cônes (dos, flancs)
+  const pk = o.plaquesK ?? 1;                                                                                   // (Codeur 461) taille des plaques : petites chez le jeune, grandes chez l'adulte
   if (o.plaques) for (const [phi, k] of [[1.35, 0], [0.5, 1], [-0.05, 1]]) for (let i = 0; i < 9; i++) {
     const p = sec(0.16 + i * 0.07); for (const s of (phi > 1.2 ? [1] : COTES)) { const b = surf(p, phi, s, 1.0);
-      pic(g, 0.045 * (1 - i * 0.04), 0.09, o.plaques, b[0], b[1], b[2], (b[0] / (p.r * wx)) * 0.5, (b[1] - p.y) / (p.r * hy) + 0.2, -0.3, 4); }
+      pic(g, 0.045 * (1 - i * 0.04) * pk, 0.09 * pk, o.plaques, b[0], b[1], b[2], (b[0] / (p.r * wx)) * 0.5, (b[1] - p.y) / (p.r * hy) + 0.2, -0.3, 4); }
   }
+  if (o.casque) for (let i = 0; i < 4; i++) { const p = sec(0.02 + i * 0.05); pic(g, 0.05 * o.casque, 0.1 * o.casque, o.plaques ?? 0xd4dce4, 0, p.y + p.r * hy * 0.9, p.z, 0, 1, -0.4, 4); }     // les plaques osseuses du crâne
+  if (o.sillon) for (const s of COTES) for (let i = 0; i < 4; i++) { const p = sec(0.04 + i * 0.05); pic(g, 0.035 * o.sillon, 0.08 * o.sillon, o.cNb ?? cN, s * p.r * wx * 0.95, p.y + p.r * hy * 0.3, p.z, s, 0.5, -0.2, 4); }
   // nageoires : dorsale, anale, pectorales, ventrales
   { const p = sec(0.5), h = (o.dorsale ?? 0.34);
     tg(boule(g, 0.3, o.cNb ?? cN, 0, p.y + p.r * hy + h * 0.28, p.z - 0.1, 0.1, h, 1.0), "nageoires");
@@ -125,8 +144,8 @@ ANIM.poissonK = (o, grand, g) => ({ mode: "poisson", p: g.userData.piv, c: () =>
 // ---------- ornithorynque : corps trapu à poils bruns, bec de canard plat, queue plate de castor, pattes palmées ----------
 // options : c c2 (dos / ventre), cBec, cQueue, cPalmes, K, grand (stade 2 : plus long, éperon, queue plus large)
 function ornitho(o, grand, stade) {
-  const g = new THREE.Group(), K = o.K ?? 1, c = o.c, c2 = o.c2 ?? c, jb = 0.17 * K, y = jb + 0.3 * K;
-  boule(g, 0.5 * K, c, 0, y, 0, 0.78, 0.7, 1.4);
+  const g = new THREE.Group(), K = o.K ?? 1, c = o.c, c2 = o.c2 ?? c, jb = 0.22 * K, y = jb + 0.3 * K, hz = o.tete ?? 1;
+  boule(g, 0.5 * K, c, 0, y, 0, 0.82, 0.82, 1.35);
   boule(g, 0.44 * K, c2, 0, y - 0.1 * K, 0.05 * K, 0.7, 0.5, 1.3);
   boule(g, 0.36 * K, c, 0, y + 0.02 * K, -0.3 * K, 0.78, 0.74, 1.0);
   for (let i = 0; i < 5; i++) boule(g, 0.05 * K, o.cPoils ?? c, (i % 2 ? 1 : -1) * 0.1 * K, y + 0.34 * K, (0.3 - i * 0.18) * K, 1, 0.5, 1.2);          // quelques poils sur le dos
@@ -136,18 +155,20 @@ function ornitho(o, grand, stade) {
     const nom = "patte" + (pz > 0 ? "Av" : "Ar") + (px > 0 ? "G" : "D"), X = px * 0.33 * K, Z = pz * 0.44 * K;
     tg(tube(g, 0.09 * K, 0.075 * K, jb + 0.1 * K, c, X, (jb + 0.1 * K) / 2, Z), nom);
     tg(boule(g, 0.13 * K, o.cPalmes ?? c2, X + px * 0.03 * K, 0.025 * K, Z + 0.06 * K, 1.2, 0.2, 1.5), nom);
-    for (const d of [-1, 0, 1]) tg(boule(g, 0.03 * K, c, X + px * 0.03 * K + d * 0.07 * K, 0.025 * K, Z + 0.2 * K, 1, 0.5, 1.3), nom);
+    for (const d of [-1, 0, 1]) tg(pointe(g, 0.035 * K, 0.1 * K, 0x4a3426, X + px * 0.03 * K + d * 0.07 * K, 0.03 * K, Z + 0.22 * K, Math.PI / 2, 0, 0, 4), nom);       // les griffes des doigts palmés
   }
   // la queue plate, large et arrondie, un peu relevée
   { const nq = 7; for (let i = 0; i < nq; i++) { const u = i / (nq - 1), z = (-0.55 - u * 0.62 * (grand ? 1.1 : 1)) * K, w = (0.3 + 0.35 * Math.sin(u * 2.3 + 0.2)) * (grand ? 1.2 : 1);
       tg(boule(g, 0.2 * K, o.cQueue ?? c, 0, y - 0.1 * K + u * 0.05, z, w * 1.3, 0.2, 1.1), "queue"); } }
   // la tête ronde et le grand bec plat
   const yh = y + 0.1 * K, zh = 0.68 * K;
-  tg(boule(g, 0.3 * K, c, 0, yh, zh, 1.0, 0.92, 1.0), "tete");
-  tg(boule(g, 0.17 * K, o.cBec ?? 0x5a5258, 0, yh - 0.07 * K, zh + 0.42 * K, 1.6 * (grand ? 1.15 : 1), 0.3, 1.7), "tete");                  // le bec : grande lame plate
+  tg(boule(g, 0.33 * K * hz, c, 0, yh, zh, 1.0, 0.95, 1.0), "tete");
+  for (const s of COTES) tg(bl(g, 0.12 * K * hz, c2, s * 0.2 * K * hz, yh - 0.08 * K, zh + 0.12 * K, 0.8, 0.9, 1.0), "tete");                      // les joues rondes
+  for (let i = 0; i < 7; i++) pic(g, 0.045 * K, 0.14 * K, o.cPoils ?? c, ((i % 3) - 1) * 0.16 * K, y + 0.36 * K - (i >> 2) * 0.02, (0.34 - i * 0.14) * K, 0, 1, -0.7, 4);   // le poil du dos, en petits piquants doux
+  tg(boule(g, 0.17 * K, o.cBec ?? 0x5a5258, 0, yh - 0.07 * K, zh + (0.3 + 0.14 * hz) * K, 1.8 * (grand ? 1.15 : 1), 0.4, 1.7 * (0.5 + 0.5 * hz)), "tete");                  // le bec : grande lame plate
   tg(boule(g, 0.1 * K, o.cBec ?? 0x5a5258, 0, yh - 0.06 * K, zh + 0.27 * K, 1.4, 0.55, 1.2), "tete");
   for (const s of COTES) tg(boule(g, 0.022 * K, 0x1a1618, s * 0.045 * K, yh - 0.03 * K, zh + 0.72 * K, 1, 0.6, 1.2), "tete");                  // narines
-  for (const s of COTES) oeil(g, s, 0.15 * K, yh + 0.09 * K, zh + 0.2 * K, 0.055 * K, "tete");
+  for (const s of COTES) oeil(g, s, 0.15 * K * hz, yh + 0.09 * K, zh + 0.2 * K * hz, 0.055 * K * hz, "tete");
   if (grand) for (const s of COTES) tg(boule(g, 0.06 * K, c2, s * 0.14 * K, yh - 0.04 * K, zh - 0.05 * K, 0.6, 1.2, 0.6), "tete");          // petites bosses d'oreilles
   const pp = {}; pp.tete = [0, y + 0.05 * K, zh - 0.3 * K]; pp.queue = [0, y, -0.5 * K];
   _anPattesquad(pp, 0.33 * K, jb + 0.1 * K, 0.44 * K, -0.44 * K);
@@ -229,11 +250,11 @@ ajouterEspeces({
   // ----- 262 : sauterelle verte (Plante)
   Herbillon: ["insecteAncien", { type: "grillon", c: 0x6cc04a, c2: 0xb8e070, cBandes: 0x4a9a38, cPattes: 0x58a83c }],
   // ----- 263 : mouflon (Pierre) : agneau brun, cornes qui s'enroulent
-  Mouflinou: ["mouflon", { c: 0xa87a4c, c2: 0xf0e4cc, cMuseau: 0xf0e4cc, cOreilles: 0x8a5a34, cPattes: 0x9a6c40, L: 1.0, H: 0.7, W: 0.52, jambe: 0.58, jl: 0.085, museau: 1.7, tete: 0.85, cou: 0.14, oreilles: "courtes", queue: "courte", cQueue: 0x6a4a2c, sabots: true, ventre: true, cornes: 0.3, cCornes: 0xd8c8a0 }],
+  Mouflinou: ["mouflon", { c: 0xa87a4c, c2: 0xf0e4cc, cMuseau: 0xf0e4cc, cOreilles: 0x8a5a34, cPattes: 0x9a6c40, L: 1.0, H: 0.7, W: 0.52, jambe: 0.58, jl: 0.085, museau: 1.7, tete: 0.85, cou: 0.14, oreilles: "courtes", queue: "courte", cQueue: 0x6a4a2c, sabots: true, ventre: true, cornes: 0.3, cCornes: 0xd8c8a0, ruff: 0 }],
   // ----- 265 : dingo (Terre) : chiot sable, bout de queue blanc
-  Dingolin: ["quadrupede", { c: 0xd2a468, c2: 0xf6e8c8, cMuseau: 0xf0dcb4, cOreilles: 0xc08a48, cPattes: 0xf4e6c4, L: 0.95, H: 0.66, W: 0.58, jambe: 0.38, museau: 1.1, tete: 1.1, oreilles: "pointues", queue: "touffue", cQueue: 0xd2a468, boutQueue: 0xfaf4e4, ventre: true }],
+  Dingolin: ["dingo", { c: 0xd8aa6c, c2: 0xf6e8c8, cMuseau: 0xf0dcb4, cOreilles: 0xc89050, cPattes: 0xd8aa6c, cChaussettes: 0xfaf2de, L: 0.86, H: 0.64, W: 0.58, jambe: 0.3, jl: 0.12, museau: 0.85, tete: 1.3, oreilles: "aucune", queue: "touffue", queueK: 0.8, cQueue: 0xd8aa6c, boutQueue: 0xfaf4e4, ventre: true }],
   // ----- 273 : poney islandais (Glace)
-  Poniflocon: ["cheval", { c: 0xa8744a, c2: 0xe6c88a, cCrin: 0xf0dca0, cMuseau: 0xb89466, L: 0.8, H: 0.62, W: 0.5, jambe: 0.45, cou: 0.5, tete: 1.3, jl: 0.085, crinK: 0.8, queueK: 0.8, ventre: true }],
+  Poniflocon: ["poneyHiver", { c: 0xa8744a, c2: 0xe6c88a, cCrin: 0xf0dca0, cMuseau: 0xb89466, L: 0.8, H: 0.62, W: 0.5, jambe: 0.45, cou: 0.5, tete: 1.3, jl: 0.085, crinK: 0.9, queueK: 0.8, ventre: true, fourrure: 0.55 }],
   // ----- 270 : tamarin lion doré (Électrique)
   Tamarinou: ["tamarin", { c: 0xf0a232, c2: 0xf8c868, cVisage: 0x7a5236, cMuseau: 0x5a3a28, cBlanc: 0xffc850, cCrin: 0xffc850, cAnneau: 0xf0a232, cMousse: 0xf0a232, cMere: 0xb89a5a, cBranche: 0x7a5a38 }],
   // ----- 268 : albatros (Air)
@@ -262,16 +283,17 @@ ajouterEspeces({
   Cancanou: [{ c: 0x8a7a64, c2: 0xc8bca0, cAiles: 0x7e6e58, cTete: 0x8e7e68, bw: 0.52, bh: 0.45, bl: 0.74, tilt: 0.1, hr: 0.28, grosYeux: false, duvet: undefined, blush: undefined, cou: 0.3, bec: "spatule", cBec: 0xe8c040, cPattes: 0xf09a3a, wlK: 1.0, pointeL: 0.3, cPrim: 0x6a5a46, queue: { n: 3, spread: 0.1, tl: 0.26, up: 0.2 }, taches: { col: 0x5a4a38, n: 12, r: 0.05, forme: "trait" } },
     { cCap: undefined, c: 0x9a9488, c2: 0xe4dfd0, cAiles: 0x8a8478, cTete: 0x1f7a52, cCou: 0x1f7a52, collier: 0xf6f4ee, cPoitrine: 0x7a4a38, cLueur: 0x2f6fc8, cCouv: 0xa4a89c, bw: 0.55, bh: 0.48, bl: 0.8, cou: 0.42, bec: "spatule", cBec: 0xe8d038, cOnglet: 0x3a3a30, cPrim: 0x4a463e, cBordAile: 0xf6f4ee, queue: { n: 3, spread: 0.1, tl: 0.3, up: 0.45, c2: 0x2a2a30, cQueue: 0xe8e4da }, cQueue: 0xe8e4da, taches: undefined }],
   Herbillon: [["sauterelle", { type: "grillon", c: 0x54b83c, c2: 0xb0dc70, cBandes: 0xf0e070, cAiles: 0x8ad050, cPattes: 0x4ca838 }]],
-  Mouflinou: [{ c: 0x8a5a34, c2: 0xe8dcc0, L: 1.1, H: 0.8, W: 0.58, jambe: 0.62, museau: 1.8, tete: 0.85, cou: 0.2, cornes: 0.65, cCornes: 0xc8a878, anneaux: true, selle: 0x9a6c40 },
-    { c: 0x6a4428, c2: 0xe8dcc0, L: 1.2, H: 0.9, W: 0.7, jambe: 0.64, tete: 0.9, museau: 2.0, cou: 0.3, cornes: 1.05, cCornes: 0xb8905a, cAnneaux: 0x8a6a40, selle: 0xc8a878 }],
-  Dingolin: [{ c: 0xc8884a, L: 1.05, H: 0.72, jambe: 0.45, museau: 1.3 }, { c: 0xc07a38, c2: 0xfaf0d8, L: 1.2, H: 0.8, W: 0.62, jambe: 0.52, museau: 1.5, tete: 1.15, queueK: 1.2, details: ["joues"], cJoues: 0xf0d8b0 }],
-  Poniflocon: [["poneyHiver", { c: 0x7e5434, c2: 0xefe0bc, cCrin: 0xfbf6e6, cMuseau: 0xa8845a, L: 0.98, H: 0.86, W: 0.84, jambe: 0.3, jl: 0.13, cou: 0.5, tete: 1.12, crinK: 1.9, queueK: 1.6, fourrure: true }]],
+  Mouflinou: [{ c: 0x8a5a34, c2: 0xe8dcc0, L: 1.12, H: 0.8, W: 0.58, jambe: 0.62, museau: 1.8, tete: 0.85, cou: 0.2, cornes: 0.7, cCornes: 0xc8a878, anneaux: true, selle: 0x9a6c40, ruff: 0.7 },
+    { c: 0x6a4428, c2: 0xe8dcc0, L: 1.32, H: 0.98, W: 0.78, jambe: 0.68, tete: 0.92, museau: 2.0, cou: 0.34, cornes: 1.15, cCornes: 0xb8905a, cAnneaux: 0x8a6a40, selle: 0xd0b080, ruff: 1.5, cMane: 0x2a1a0e }],
+  Dingolin: [{ c: 0xc8843e, cPattes: 0xc8843e, cQueue: 0xc8843e, cOreilles: 0xb87430, cSelle: 0xa86a2c, L: 1.1, H: 0.72, W: 0.6, jambe: 0.5, jl: 0.12, museau: 1.4, tete: 1.12, queueK: 1.0 },
+    { c: 0xb8702c, cPattes: 0xb8702c, cQueue: 0xb8702c, cOreilles: 0xa86424, cSelle: 0x8a4e1c, c2: 0xfaf0d8, cRuff: 0xe2aa62, L: 1.34, H: 0.86, W: 0.66, jambe: 0.66, jl: 0.13, museau: 1.65, tete: 1.05, queueK: 1.35 }],
+  Poniflocon: [["poneyHiver", { c: 0x7e5434, c2: 0xefe0bc, cCrin: 0xfbf6e6, cMuseau: 0xa8845a, L: 0.98, H: 0.86, W: 0.84, jambe: 0.3, jl: 0.13, cou: 0.5, tete: 1.12, crinK: 1.9, queueK: 1.6, fourrure: 1.6, neige: true }]],
   Tamarinou: [{ c: 0xf2a030, c2: 0xf8cc6a, cAnneau: 0xf2a030, cMousse: 0xf2a030 }, { c: 0xf8a424, c2: 0xffd878, cAnneau: 0xf8a424, cMousse: 0xf8a424, cCrin: 0xffcc40, cBlanc: 0xffcc40 }],
   Albatrin: [["albatros", { K: 1.3, c: 0xb8a894, c2: 0xf0ece4, cAiles: 0x6e5a48, cTete: 0xf6f2ea, cBec: 0xf0b0a4, cPattes: 0xe8c0b8, bw: 0.55, bh: 0.5, bl: 0.8, tilt: 0.22, jambe: 0.3, cou: 0.25, hr: 0.3, grosYeux: false, duvet: undefined, blush: undefined, bec: "crochu",
       ailes: "ouvertes", wl: 0.01, wd: 0.01, nPrim: 0, nSec: 0, queue: { n: 3, spread: 0.1, tl: 0.35, c2: 0x6e5a48 },
-      aile: { lev: 0.3, sw: 0.0, chordDir: [0, 0.8, -0.6], span: 1.3, chord: 1.2, nSeg: 3, cA: 0x6e5a48, cA2: 0x84705c, cBout: 0x2e241c, cBord: 0xa89480 } }],
+      aile: { lev: 0.5, sw: 0.1, chordDir: [0, 0.3, -1], span: 1.7, chord: 1.1, nSeg: 4, nDoigts: 6, cA: 0x6e5a48, cA2: 0x84705c, cBout: 0x2e241c, cBord: 0xa89480 } }],
     ["albatros", { K: 1.5, c: 0xfaf8f4, c2: 0xfcfaf6, cAiles: 0xf4f2ee, cTete: 0xfaf8f4, cPoitrine: 0xfaf8f4, bw: 0.56, bh: 0.5, bl: 0.9, cBec: 0xf2b6a8, cOnglet: 0xe8c860, queue: { n: 3, spread: 0.08, tl: 0.4, c2: 0xe6e4e0 },
-      aile: { lev: 0.3, sw: 0.0, chordDir: [0, 0.8, -0.6], span: 1.7, chord: 1.5, nSeg: 3, nDoigts: 6, cA: 0x3c3c44, cA2: 0x54545c, cBout: 0x1c1c22, cBord: 0xeeeeF0 } }]],
+      aile: { lev: 0.42, sw: 0.12, chordDir: [0, 0.3, -1], span: 2.4, chord: 1.3, nSeg: 4, nDoigts: 8, cA: 0x3c3c44, cA2: 0xeeeef0, cBout: 0x1c1c22, cBord: 0xf6f6f8 } }]],
   Piverdin: [{ c: 0x8ca44a, c2: 0xd8e0a8, cAiles: 0x7a9640, cTete: 0x8ca44a, cCap: 0xe0382c, cMasque: 0x14161c, bw: 0.42, bh: 0.5, bl: 0.62, tilt: 0.9, hr: 0.3, grosYeux: false, duvet: undefined, blush: undefined, cBec: 0x4a4a42, becL: 1.4, jambe: 0.14, cPrim: 0x5a7430, wlK: 1.0, pointeL: 0.4, queue: { n: 3, spread: 0.08, tl: 0.5, up: -0.6, c2: 0x5a7430 } },
     { K: 1.08, c: 0x6a9a38, c2: 0xe8ecc0, cAiles: 0x5a8a30, cTete: 0x6a9a38, cCap: 0xe82a22, cNuque: 0xe82a22, cJoue: 0xe6e6c8, cBavoir: 0xe0e8b0, bavoirK: 0.7, bw: 0.45, bh: 0.55, bl: 0.7, becL: 1.8, cBec: 0x3e3e38, cOeil: 0xf8f8f0, cPrim: 0x3a6a24, barres: 0xe8e6c0, nBarres: 3, cCulotte: 0xd8d870, queue: { n: 3, spread: 0.08, tl: 0.6, up: -0.65, c2: 0x3a6a24, bout: 0xd8d870 } }],
   Huppelin: [{ c: 0xe0a070, c2: 0xf4dcc0, cTete: 0xe4a878, huppe: 0xe89a68, nHuppe: 7, huppeK: 1.4, tilt: 0.55, bec: "fin", becL: 1.4, hr: 0.3, grosYeux: false, duvet: undefined, blush: undefined, cPrim: 0x1c1a18, barres: 0xf8f4ec, nBarres: 4, cBarre: 0xf8f4ec, bw: 0.44, bl: 0.7, queue: { n: 3, spread: 0.1, tl: 0.5, c2: 0x1c1a18, bout: 0xf8f4ec } }],
@@ -285,9 +307,9 @@ ajouterEspeces({
   Carpinou: ["poissonK", { c: 0xf8f2e8, c2: 0xfaf6ee, cN: 0xf8e6c8, cNb: 0xf4d8b0, R: 0.44, Lh: 0.62, hy: 1.35, wx: 0.9, oeil: 0.09, barbillons: true, queueL: 0.34, dorsale: 0.34,
     patchs: [{ t: 0.28, phi: 1.05, r: 0.17, col: 0xf08a30 }, { t: 0.55, phi: 0.9, r: 0.15, col: 0xf08a30 }, { t: 0.1, phi: 1.3, s: 1, r: 0.1, col: 0xf08a30 }] }],
   // ----- 271 : esturgeon (Métal)
-  Esturinou: ["poissonK", { c: 0xa6b2be, c2: 0xeceef2, cN: 0x96a2b0, cNb: 0xb8c4d0, R: 0.46, Lh: 0.7, hy: 1.3, wx: 0.85, museau: 0.35, plaques: 0xd4dce4, heterocerque: true, oeil: 0.07, dorsale: 0.32, queueL: 0.42 }],
+  Esturinou: ["poissonK", { c: 0xa6b2be, c2: 0xeceef2, cN: 0x96a2b0, cNb: 0xb8c4d0, R: 0.5, Lh: 0.6, hy: 1.4, wx: 0.92, museau: 0.22, plaques: 0xd4dce4, plaquesK: 0.8, heterocerque: true, oeil: 0.095, dorsale: 0.3, queueL: 0.4 }],
   // ----- 260 : ornithorynque (Eau)
-  Platypinou: ["ornitho", { c: 0x86644a, c2: 0xcdb89e, cBec: 0x6a6870, cQueue: 0x5e4634, K: 1 }],
+  Platypinou: ["ornitho", { c: 0x8e6a4c, c2: 0xdac6a8, cBec: 0x6a6870, cQueue: 0x5e4634, K: 1.05, tete: 1.35 }],
   // ----- 264 : moule (Pierre)
   Mouletin: ["moule", { c: 0x2c3a66, c2: 0xf2cdbc, cStrie: 0x1c2446, cDessus: 0x4a64a0, fils: true, K: 1 }],
   // ----- 266 : ver de terre (Terre)
@@ -297,9 +319,9 @@ ajouterEspeces({
     patchs: [{ t: 0.2, phi: 1.2, r: 0.19, col: 0xee5a2a }, { t: 0.42, phi: 0.95, r: 0.18, col: 0x26262c, ex: 1.2 }, { t: 0.62, phi: 1.0, r: 0.17, col: 0xee5a2a }, { t: 0.3, phi: 0.3, s: -1, r: 0.11, col: 0xee5a2a }, { t: 0.5, phi: 0.3, s: 1, r: 0.11, col: 0x26262c }] },
    { c: 0xf6ecde, cN: 0xf4d8a8, cNb: 0xf8cc88, R: 0.52, Lh: 0.78, hy: 1.45, voiles: true, queueL: 0.75, dorsale: 0.62, pecto: 1.8, brillant: true,
     patchs: [{ t: 0.16, phi: 1.2, r: 0.22, col: 0xe83a24 }, { t: 0.38, phi: 0.9, r: 0.21, col: 0xf0b030 }, { t: 0.58, phi: 1.0, r: 0.2, col: 0xe83a24 }, { t: 0.74, phi: 1.1, r: 0.13, col: 0xf0b030 }, { t: 0.3, phi: 0.2, s: 1, r: 0.14, col: 0xf0b030 }, { t: 0.5, phi: 0.2, s: -1, r: 0.14, col: 0xe83a24 }] }],
-  Esturinou: [{ c: 0x8a98a8, c2: 0xdde2e8, cN: 0x7a8898, cNb: 0x9eaab8, R: 0.5, Lh: 0.78, hy: 1.35, museau: 0.5, plaques: 0xe0e8f0, dorsale: 0.45, queueL: 0.55, pecto: 1.3 },
-   { c: 0x6a7c92, c2: 0xe8eef4, cN: 0x5e6e84, cNb: 0xaebccc, R: 0.56, Lh: 0.86, hy: 1.4, museau: 0.7, plaques: 0xf6fbff, dorsale: 0.6, queueL: 0.7, pecto: 1.6, brillant: true }],
-  Platypinou: [["ornithoPlus", { c: 0x6a4630, c2: 0xe0c8a8, cBec: 0x3e3c46, cQueue: 0x3a281c, K: 1.3 }]],
+  Esturinou: [{ c: 0x8a98a8, c2: 0xdde2e8, cN: 0x7a8898, cNb: 0x9eaab8, R: 0.5, Lh: 0.98, hy: 1.12, wx: 0.84, museau: 0.8, plaques: 0xe0e8f0, plaquesK: 1.4, casque: 1, dorsale: 0.5, queueL: 0.62, pecto: 1.45, oeil: 0.06 },
+   { c: 0x56687e, c2: 0xeef3f8, cN: 0x485a70, cNb: 0xaebccc, R: 0.54, Lh: 1.3, hy: 0.98, wx: 0.9, museau: 1.25, plaques: 0xf6fbff, plaquesK: 2.1, casque: 1.7, sillon: 1.2, dorsale: 0.78, queueL: 0.95, pecto: 1.95, oeil: 0.055, brillant: true }],
+  Platypinou: [["ornithoPlus", { c: 0x6a4630, c2: 0xe8cfa6, cBec: 0x3e3c46, cQueue: 0x3a281c, K: 1.4, tete: 1.0 }]],
   Mouletin: [{ c: 0x1e2c58, cDessus: 0x6a88c8, cInt: 0xe8def6, cStrie: 0x141c3c, perle: true, roche: 0x7c7a84, K: 1.15 }],
   Lombrinou: [{ c: 0xe88a96, c2: 0xd8707e, cBande: 0xf0a8a4, n: 14, K: 1.15, feuille: 0x68ae48 }],
 });
@@ -349,7 +371,7 @@ etendre("albatros", "oiseauA", (g, m, o) => grandesAiles(g, o.aile || {}));
 
 // ---------- ornithorynque adulte : plus grand, taches claires près des yeux, éperon aux pattes arrière, grandes palmes avant, raie sombre sur le dos ----------
 etendre("ornithoPlus", "ornitho", (g, m, o) => {
-  const K = o.K ?? 1, y = 0.47 * K, yh = y + 0.1 * K, zh = 0.68 * K;
+  const K = o.K ?? 1, y = 0.52 * K, yh = y + 0.1 * K, zh = 0.68 * K;
   for (const s of COTES) {
     tg(boule(g, 0.07 * K, o.cTache ?? 0xe6d4b8, s * 0.2 * K, yh + 0.1 * K, zh + 0.16 * K, 1, 0.8, 0.5), "tete");                      // la tache claire près de l'œil
     tg(pic(g, 0.025 * K, 0.14 * K, 0xf0e8d0, s * 0.37 * K, 0.18 * K, -0.4 * K, s * 0.3, -0.2, -1, 5), "patteAr" + (s > 0 ? "G" : "D"));    // l'éperon
@@ -362,21 +384,51 @@ etendre("ornithoPlus", "ornitho", (g, m, o) => {
   tg(boule(g, 0.2 * K, o.cBec ?? 0x3e3c46, 0, yh - 0.06 * K, zh + 0.5 * K, 2.2, 0.28, 1.4), "tete");                                    // un bec encore plus large et plat
 });
 
-// ---------- poney d'hiver : cheval trapu à la fourrure épaisse, houppes au poitrail, jambes à fanons, grand toupet ----------
+// ---------- poney d'hiver (Codeur 461 : fourrure = niveau de poil, de 0,5 le poulain à 1,6 le poney des neiges ; neige = flocons posés sur le dos et la crinière) ----------
 etendre("poneyHiver", "cheval", (g, m, o) => {
   if (!o.fourrure) return;
-  const c2 = o.c2, yC = m.yCorps, H = m.H, L = m.L, W = m.W;
-  for (let i = 0; i < 9; i++) {                                                                                                         // les houppes sous le ventre et au poitrail
-    const z = L * (0.52 - i * 0.12), x = ((i % 3) - 1) * W * 0.22;
-    pic(g, 0.09, 0.2, c2, x, yC - H * 0.36, z, 0, -1, 0.2, 5);
+  const F = o.fourrure === true ? 1 : o.fourrure, c2 = o.c2, yC = m.yCorps, H = m.H, L = m.L, W = m.W, nk = m.cou, cC = o.cCrin;
+  const bx = L * 0.5, by = yC + H * 0.1, tx = bx + nk * 0.5, ty = by + nk * 0.95;
+  for (let i = 0; i < 4 + Math.round(4 * F); i++) {                                                                                      // les houppes sous le ventre et au poitrail
+    const z = L * (0.52 - (i % 8) * 0.13), x = ((i % 3) - 1) * W * 0.22;
+    meche(g, 0.07 + 0.03 * F, 0.14 + 0.12 * F, c2, x, yC - H * 0.34, z, 0, -1, 0.2);
   }
-  for (const s of COTES) for (const zs of [1, -1]) for (let k = 0; k < 4; k++) {                                                        // les fanons, autour des pattes
-    const a = k * 1.6;
-    pic(g, 0.05, 0.2, c2, s * W * 0.32 + Math.sin(a) * 0.1, m.jambe * 0.5 + 0.05, zs * L * 0.4 + Math.cos(a) * 0.1, 0, -1, 0.1, 5);
+  for (const s of COTES) for (const zs of [1, -1]) for (let k = 0; k < 3; k++) {                                                         // les fanons, autour des pattes
+    const a = k * 2.1 + 0.4;
+    meche(g, 0.05 + 0.015 * F, 0.12 + 0.12 * F, c2, s * W * 0.32 + Math.sin(a) * 0.08, m.jambe * 0.45 + 0.06, zs * L * 0.4 + Math.cos(a) * 0.08, Math.sin(a) * 0.4, -1, Math.cos(a) * 0.4);
   }
-  for (let i = 0; i < 7; i++) pic(g, 0.08, 0.18, o.cCrin, ((i % 2) - 0.5) * W * 0.5, yC + H * 0.42, L * (0.35 - i * 0.12), 0, 1, -0.4, 5);   // le poil du dos, dressé
+  for (let i = 0; i < 6; i++) meche(g, 0.07, 0.1 + 0.1 * F, o.cCrin, ((i % 2) - 0.5) * W * 0.4, yC + H * 0.4, L * (0.35 - i * 0.14), 0, 1, -0.5);   // le poil du dos, dressé
+  for (const s of COTES) for (let i = 0; i < 4 + Math.round(3 * F); i++) { const u = i / (3 + Math.round(3 * F));                         // la grande crinière qui retombe des deux côtés du cou
+    tg(meche(g, 0.075, 0.14 + 0.2 * F * (1 - 0.4 * u), cC, s * 0.05, by + (ty - by) * (1 - u) + 0.14, bx - 0.1 + (tx - bx + 0.05) * (1 - u), s * 0.4, -0.5, -0.9), "tete"); }
+  for (let i = 0; i < 3 + Math.round(3 * F); i++) meche(g, 0.07, 0.25 + 0.35 * F, cC, ((i % 3) - 1) * 0.05, m.yq - 0.05, m.zq - 0.1 - (i % 3) * 0.04, ((i % 3) - 1) * 0.3, -1, -0.3).userData.p = "queue";   // la queue fournie
   tg(boule(g, 0.12 * m.hs, o.cCrin, 0, m.yTete + 0.05, m.zTete + 0.14, 1.5, 0.85, 1.0), "tete");                                       // le toupet sur le front
-  for (const s of COTES) tg(boule(g, 0.1, c2, s * 0.13, m.yTete - 0.1, m.zTete + 0.02, 0.8, 1.1, 0.9), "tete");                         // les joues poilues
+  tg(meche(g, 0.1, 0.22 + 0.1 * F, o.cCrin, 0, m.yTete + 0.1, m.zTete + 0.12, 0, -0.6, 1), "tete");                                   // la frange qui tombe devant les yeux
+  for (const s of COTES) tg(bl(g, 0.08 + 0.03 * F, c2, s * 0.13, m.yTete - 0.1, m.zTete + 0.02, 0.8, 1.1, 0.9), "tete");               // les joues poilues
+  if (o.neige) {
+    for (let i = 0; i < 4; i++) bl(g, 0.3, 0xf6faff, ((i % 2) - 0.5) * W * 0.25, yC + H * 0.4, L * (0.3 - i * 0.2), W * 1.1, 0.35, 0.8);   // la neige posée sur le dos
+    for (let i = 0; i < 6; i++) tg(bl(g, 0.045, 0xffffff, ((i % 3) - 1) * 0.07, by + (ty - by) * (1 - i / 6) + 0.2, bx - 0.04 + (tx - bx) * (1 - i / 6)), "tete");   // des flocons sur la crinière
+    for (let i = 0; i < 4; i++) tg(bl(g, 0.04, 0xffffff, (i % 2 ? 1 : -1) * 0.12, m.yTete + 0.28, m.zTete + 0.04 + (i >> 1) * 0.05), "tete");
+  }
+});
+
+// ---------- dingo (Codeur 461) : chien roux aux grandes oreilles dressées, chaussettes blanches, poitrail clair, selle sombre, collerette du chef de meute ----------
+etendre("dingo", "quadrupede", (g, m, o, grand, stade) => {
+  const hs = m.hs, yT = m.yTete, zT = m.zTete, W = m.W, L = m.L, H = m.H, yC = m.yCorps, k = stade >= 3 ? 1 : stade === 2 ? 0.65 : 0.25, jl = o.jl || 0.13, ek = 1 + 0.35 * k;
+  for (const px of COTES) for (const pz of COTES) bl(g, jl * 1.25, o.cChaussettes ?? 0xfaf2de, px * W * 0.28, 0.07, pz * L * 0.42 + 0.03, 1, 0.65, 1.35);   // les chaussettes blanches
+  for (const s of COTES) {
+    tg(pointe(g, 0.1 * hs * ek, 0.3 * hs * ek, o.cOreilles ?? o.c, s * 0.17 * hs, yT + 0.31 * hs, zT - 0.02, 0, -s * 0.2), "tete");              // les grandes oreilles dressées
+    tg(pointe(g, 0.055 * hs * ek, 0.22 * hs * ek, 0xf6e2cc, s * 0.17 * hs, yT + 0.3 * hs, zT + 0.03, 0, -s * 0.2), "tete");
+    tg(bl(g, 0.05 * hs, 0x4a2c14, s * 0.13 * hs, yT + 0.145 * hs, zT + 0.2 * hs, 1.5, 0.55, 0.7), "tete");                                         // le sourcil sombre
+    tg(bl(g, 0.1 * hs, o.cMuseau ?? o.c2, s * 0.15 * hs, yT - 0.11 * hs, zT + 0.2 * hs, 0.7, 0.9, 1.1), "tete");                                   // les joues claires
+  }
+  bl(g, 0.21, o.c2, 0, yC - H * 0.02, L * 0.56, 0.9, 1.15, 0.8);                                                                                  // le poitrail clair
+  if (stade >= 2) for (let i = 0; i < (stade >= 3 ? 4 : 2); i++) bl(g, 0.15, o.cSelle ?? o.c, 0, yC + H * 0.4, L * (0.34 - i * 0.2), 0.6, 0.45, 1.3);                   // la selle plus sombre
+  if (stade >= 3) bl(g, 0.17 * (o.queueK ?? 1), o.cQueue ?? o.c, 0, m.yq + 0.12, m.zq - 0.5 * (o.queueK ?? 1), 0.9, 0.9, 1.8);                    // la queue plus fournie
+  if (stade >= 3) {
+    tg(bl(g, 0.3 * hs, o.cRuff ?? o.c2, 0, yT - 0.13 * hs, zT - 0.18 * hs, 1.25, 1.0, 0.85), "tete");                                             // la collerette du chef de meute
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; tg(pic(g, 0.08 * hs, 0.2 * hs, o.cRuff ?? o.c2, Math.sin(a) * 0.28 * hs, yT - 0.1 * hs + Math.cos(a) * 0.26 * hs, zT - 0.2 * hs, Math.sin(a) * 0.5, Math.cos(a) * 0.5 - 0.1, -0.8, 5), "tete"); }
+    for (const s of COTES) bl(g, 0.26, o.c, s * W * 0.36, yC - H * 0.02, -L * 0.34, 0.6, 1.0, 1.1);                                                // les cuisses musclées
+  }
 });
 
 // ---------- sauterelle adulte : longues ailes en feuilles sur le dos, énormes cuisses de saut, longues antennes, grosse tête ----------
@@ -423,6 +475,13 @@ etendre("mouflon", "quadrupede", (g, m, o) => {
     tg(boule(g, 0.075 * hs, cC, pts[0][0], pts[0][1], pts[0][2]), "tete");
     if (o.anneaux) for (let i = 2; i < n; i += 2) tg(boule(g, 0.06 * hs * (1 - 0.6 * i / n), o.cAnneaux ?? 0xa89468, pts[i][0], pts[i][1], pts[i][2], 1.1, 1.1, 0.6), "tete");
   }
+  if (o.ruff) {                                                                                                               // (Codeur 461) la crinière sombre du cou et du poitrail, le front bouclé, les chaussettes claires
+    const R = o.ruff, cM = o.cMane ?? 0x3a2616;
+    tg(bl(g, 0.3 * hs * (0.6 + 0.4 * R), cM, 0, yT - 0.16 * hs, zT - 0.2 * hs, 1.1, 1.1, 0.9), "tete");
+    for (let i = 0; i < 4 + Math.round(5 * R); i++) tg(pic(g, 0.07, 0.14 + 0.16 * R, cM, ((i % 3) - 1) * 0.1 * hs, yT - 0.28 * hs - (i >> 1) * 0.03, zT - 0.02 + (i % 3) * 0.04, 0, -1, 0.5, 5), "tete");
+  }
+  tg(bl(g, 0.1 * hs, o.cOreilles ?? o.c, 0, yT + 0.16 * hs, zT + 0.12 * hs, 1.4, 0.8, 0.9), "tete");                                  // la houppe du front
+  for (const px of COTES) for (const pz of COTES) bl(g, (o.jl || 0.085) * 1.2, o.cSocks ?? 0xf0e6d0, px * m.W * 0.28, m.jambe * 0.2, pz * m.L * 0.42, 1, 1.5, 1);    // les chaussettes claires
   if (o.selle) tg(boule(g, 0.5, o.selle, 0, m.yCorps + m.H * 0.3, -m.L * 0.05, m.W * 0.88, m.H * 0.55, m.L * 0.5), "corps");
   tg(boule(g, 0.16, 0xf6f0e2, 0, m.yq - 0.02, m.zq + 0.12, 1.2, 1.1, 0.8), "corps");
   tg(boule(g, 0.06 * hs, 0x1c1814, 0, yT - 0.05 * hs, zT + 0.26 * hs + 0.08 * (o.museau ?? 1) + 0.05 + 0.15 * hs, 1.2, 0.9, 1), "tete");
