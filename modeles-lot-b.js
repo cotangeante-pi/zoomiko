@@ -37,43 +37,61 @@ function oeil(g, s, x, y, z, r, n, iris) {
 }
 
 
-// ---------- grandes ailes LARGES (albatros, cormoran, pétrel) : quelques lames aplaties qui se chevauchent, de l'épaule vers le bout, en V ----------
-// à poser sur un oiseauA dont les ailes de base sont presque invisibles (ailes "ouvertes" minuscules). o : lev (angle vers le haut), sw (balayage vers l'arrière), span, chord,
-// cA (couleur du dessus), cBout (bout noir), cBord (bord de fuite), nSeg. Les pièces s'appellent aileG / aileD (elles battent avec l'animation).
-const _MBA = new THREE.Matrix4(), _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _vC = new THREE.Vector3();
-function lame(g, col, c, span, chord, a, b, th, nom) {
-  _vC.set(span[0], span[1], span[2]).normalize();
-  _vA.set(chord[0], chord[1], chord[2]); _vA.addScaledVector(_vC, -_vA.dot(_vC)).normalize();
-  _vB.crossVectors(_vC, _vA);
-  _MBA.makeBasis(_vA, _vB, _vC);
-  const m = boule(g, 1, col, c[0], c[1], c[2], 1, 1, 1);
-  m.quaternion.setFromRotationMatrix(_MBA); m.scale.set(b, th, a);
-  if (nom) m.userData.p = nom;
-  return m;
+// ---------- grandes ailes à PROFIL (Codeur 464) : de vraies ailes épaisses, pas des lames ----------
+// Des coupes en forme de profil d'aile (bord d'attaque rond et épais, bord de fuite fin, léger bombé) posées le long d'une ligne qui se courbe vers l'arrière (coude) et retombe
+// un peu ; la corde rétrécit jusqu'au bout. Dessus, dessous et bout d'aile sont trois couleurs. Peu de triangles, bien lisible sous tous les angles.
+// o : lev (angle vers le haut), sw (balayage), span (portée), chord (corde à l'épaule), chordDir (sens du bord de fuite), cA (dessus), cBord (dessous, sinon cA2), cBout (bout d'aile),
+//     epaisseur (0,17 = rapport épaisseur / corde), coude (courbure vers l'arrière), retombe, bout (où commence la couleur du bout, 0..1). Pièces : aileG / aileD.
+const _PX = [0, 0.04, 0.14, 0.32, 0.55, 0.78, 1], _PY = _PX.map(x => 5 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x));
+const _MATD = new Map();
+function _matD(c) { let m = _MATD.get(c); if (!m) { m = new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }); _MATD.set(c, m); } return m; }
+// une bande de la surface entre les coupes i0 et i1 ; P[i] = anneau de 12 points (0 = bord d'attaque, 1 à 5 dessus, 6 bord de fuite, 7 à 11 dessous)
+function _bande(g, col, P, i0, i1, face, nom) {
+  const pts = face === "dessous" ? [6, 7, 8, 9, 10, 11, 0] : face === "dessus" ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const m = pts.length, ferme = face === "tout", w = ferme ? m : m - 1, pos = [], idx = [];
+  for (let i = i0; i <= i1; i++) for (const j of pts) pos.push(P[i][j][0], P[i][j][1], P[i][j][2]);
+  for (let i = 0; i < i1 - i0; i++) for (let j = 0; j < w; j++) {
+    const a = i * m + j, b = i * m + (j + 1) % m, c = (i + 1) * m + j, d = (i + 1) * m + (j + 1) % m;
+    idx.push(a, c, b, b, c, d);
+  }
+  const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setIndex(idx); ge.computeVertexNormals();
+  const me = new THREE.Mesh(ge, _matD(col)); me.castShadow = true; me.receiveShadow = true;
+  if (nom) me.userData.p = nom; g.add(me); return me;
 }
 function grandesAiles(g, o) {
   const piv = g.userData.piv; if (!piv) return;
-  const lev = o.lev ?? 0.8, sw = o.sw ?? 0.3, L = o.span ?? 1.4, W = o.chord ?? 0.8, th = o.epaisseur ?? 0.05, nI = o.nSeg ?? 3, nP = o.nDoigts ?? 5;
-  const bk = o.chordDir ?? [0, 0, -1], bn = Math.hypot(bk[0], bk[1], bk[2]), back = [bk[0] / bn, bk[1] / bn, bk[2] / bn];     // le sens du bord de fuite (derrière, ou en haut, ou vers le bas)
+  const lev = o.lev ?? 0.8, sw = o.sw ?? 0.3, R = o.span ?? 1.4, W = o.chord ?? 0.8, ep = o.epaisseur ?? 0.2, N = 10, iB = Math.round((o.bout ?? 0.72) * N);
+  const bk = o.chordDir ?? [0, 0, -1], back = new THREE.Vector3(bk[0], bk[1], bk[2]).normalize();
+  const cDes = o.cA, cDss = o.cBord ?? o.cA2 ?? o.cA, cBo = o.cBout ?? o.cA;
   for (const s of COTES) {
     const nom = "aile" + (s > 0 ? "G" : "D"), sh = piv[nom];
-    const d = [s * Math.cos(lev) * Math.cos(sw), Math.sin(lev), -Math.cos(lev) * Math.sin(sw)];
-    const wr = 0.56;                                                                   // la part de l'aile qui est le « bras » large ; après : la « main » en éventail
-    for (let i = 0; i < nI; i++) {                                                     // le bras : de larges lames de plumes qui se chevauchent
-      const sp = wr / nI, u = (i + 0.5) * sp, ch = W * (1 - 0.3 * u / wr);
-      const c = [sh[0] + d[0] * L * u + back[0] * ch * 0.38, sh[1] + d[1] * L * u + back[1] * ch * 0.38, sh[2] + d[2] * L * u + back[2] * ch * 0.38];
-      lame(g, i % 2 && o.cA2 ? o.cA2 : o.cA, c, d, back, L * sp * 1.3, ch * 0.5, th, nom);
-      if (o.cBord) lame(g, o.cBord, [c[0] + back[0] * ch * 0.04, c[1] + back[1] * ch * 0.04, c[2] + back[2] * ch * 0.04], d, back, L * sp * 1.2, ch * 0.12, th * 0.9, nom);
+    const d0 = new THREE.Vector3(s * Math.cos(lev) * Math.cos(sw), Math.sin(lev), -Math.cos(lev) * Math.sin(sw)).normalize();
+    const P = [], p = new THREE.Vector3(sh[0], sh[1], sh[2]);
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, dl = new THREE.Vector3().copy(d0).addScaledVector(back, (o.coude ?? 0.5) * u * u).add(new THREE.Vector3(0, -(o.retombe ?? 0.22) * u * u, 0)).normalize();
+      if (i > 0) p.addScaledVector(dl, R / N);
+      const A = new THREE.Vector3().copy(back).addScaledVector(dl, -back.dot(dl)).normalize();
+      const nrm = new THREE.Vector3().crossVectors(dl, A).normalize(); if (nrm.y < 0 || (Math.abs(nrm.y) < 0.2 && nrm.z < 0)) nrm.negate();
+      const ch = Math.max(0.07 * W, W * (0.55 + 0.45 * (1 - u)) * Math.sqrt(Math.max(0, 1 - Math.pow(u, 4)))), th = ch * ep * (i === N ? 0.4 : 1) * (1 - 0.25 * u), cam = ch * 0.05, anneau = [];
+      const sec = (x, y) => [p.x + A.x * (x - 0.1) * ch + nrm.x * y, p.y + A.y * (x - 0.1) * ch + nrm.y * y, p.z + A.z * (x - 0.1) * ch + nrm.z * y];
+      for (let k = 0; k < 7; k++) anneau.push(sec(_PX[k], cam * 4 * _PX[k] * (1 - _PX[k]) + _PY[k] * th * 2.2));
+      for (let k = 5; k >= 1; k--) anneau.push(sec(_PX[k], cam * 4 * _PX[k] * (1 - _PX[k]) - _PY[k] * th * 1.6));
+      P.push(anneau);
     }
-    const wp = [sh[0] + d[0] * L * wr, sh[1] + d[1] * L * wr, sh[2] + d[2] * L * wr];
-    for (let k = 0; k < nP; k++) {                                                       // la main : des plumes longues en éventail, du bord avant vers l'arrière
-      const f = k / Math.max(1, nP - 1), ph = 0.02 + f * 0.95, lk = L * (0.5 - 0.15 * f) + 0.05;
-      const e = [d[0] * Math.cos(ph) + back[0] * Math.sin(ph), d[1] * Math.cos(ph) + back[1] * Math.sin(ph), d[2] * Math.cos(ph) + back[2] * Math.sin(ph)];
-      const c = [wp[0] + e[0] * lk * 0.5, wp[1] + e[1] * lk * 0.5, wp[2] + e[2] * lk * 0.5];
-      lame(g, k % 2 && o.cA2 ? o.cBout ?? o.cA : (o.cBout ?? o.cA), c, e, back, lk * 0.5, W * 0.17, th * 0.9, nom);
-    }
-    lame(g, o.cA, [sh[0] + d[0] * 0.04, sh[1] + d[1] * 0.04, sh[2] - 0.06], d, back, 0.1 * L, W * 0.5, th * 1.4, nom);    // l'épaule bien ronde
+    _bande(g, cDes, P, 0, iB, "dessus", nom); _bande(g, cDss, P, 0, iB, "dessous", nom); _bande(g, cBo, P, iB, N, "tout", nom);
+    boule(g, 0.4 * W * ep * 1.5 + 0.03, cDes, sh[0] + s * 0.02, sh[1] + 0.01, sh[2] - 0.12 * W, 0.9, 0.9, 1.5).userData.p = nom;      // l'épaule, qui cache le raccord
   }
+}
+// disque plat posé sur une surface : normale (nx, ny, nz) (Codeur 464)
+const _eZ = new THREE.Vector3(0, 0, 1), _eN = new THREE.Vector3();
+function tache(g, r, coul, x, y, z, nx, ny, nz, e) {
+  const m = boule(g, r, coul, x, y, z, 1, 1, e ?? 0.3); _eN.set(nx, ny, nz).normalize(); m.quaternion.setFromUnitVectors(_eZ, _eN); return m;
+}
+// des « chaussettes » : le bas des quatre pattes d'une autre couleur (Codeur 464)
+function chaussettes(g, m, o, col, h, grosK = 1.12) {
+  const jl = o.jl || 0.13;
+  for (const [px, pz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]])
+    tg(tube(g, jl * grosK, jl * grosK * 1.05, m.jambe * h, col, px * m.W * 0.28, m.jambe * h / 2 + 0.06, pz * m.L * 0.42), "patte" + (pz > 0 ? "Av" : "Ar") + (px > 0 ? "G" : "D"));
 }
 // ---------- caracal : quadrupède souple aux longues oreilles dressées, noires derrière, à pinceaux noirs ----------
 // options en plus : earK (longueur des oreilles), pinceau (longueur des pinceaux), cNoir
@@ -92,6 +110,16 @@ etendre("caracal", "quadrupede", (g, m, o) => {
     tg(boule(g, 0.03 * hs, cNoir, s * 0.1 * hs, yT - 0.0 * hs, zT + 0.3 * hs, 0.6, 1.4, 0.6), "tete");                       // le trait noir du museau
   }
   if (o.barbe) tg(boule(g, 0.1 * hs, o.cBarbe ?? o.c2, 0, yT - 0.22 * hs, zT + 0.22 * hs, 1.2, 0.7, 1.1), "tete");
+  // (Codeur 464) bavoir crème, favoris touffus, collerette de poil, traits noirs des yeux au museau, bas des pattes sombres, bout de queue noir
+  tg(bl(g, 0.17, o.c2, 0, m.yCorps + m.H * 0.1, m.L * 0.42, m.W * 1.0, 1.15, 0.7), "corps");
+  const jo = o.joues ?? 0, ru = o.ruff ?? 0;
+  for (const s of COTES) {
+    tg(lien(g, [s * 0.13 * hs, yT + 0.02 * hs, zT + 0.29 * hs], [s * 0.085 * hs, yT - 0.13 * hs, zT + 0.34 * hs], 0.014 * hs, 0.01 * hs, cNoir, 4), "tete");
+    for (let i = 0; i < Math.ceil(jo * 2); i++) tg(meche(g, 0.045 * hs, 0.2 * hs * (0.6 + 0.4 * jo), o.c2, s * 0.22 * hs, yT - 0.06 * hs - i * 0.07 * hs, zT + 0.02, s * 1, -0.25 - i * 0.2, -0.45), "tete");
+  }
+  for (let i = 0; i < ru; i++) { const a = (i / ru) * Math.PI * 2; tg(meche(g, 0.055 * hs, 0.2 * hs, o.cFourrure ?? o.c, Math.cos(a) * 0.2 * hs, yT - 0.15 * hs + Math.sin(a) * 0.14 * hs, zT - 0.12, Math.cos(a), Math.sin(a) * 0.6 - 0.25, -0.4), "tete"); }
+  chaussettes(g, m, o, o.cBas ?? 0x7a4a2c, 0.32);
+  tg(boule(g, 0.075, cNoir, 0, m.yq - 0.02, m.zq - 0.12, 1, 1, 1.5), "queue");
 });
 // ---------- chevreuil : quadrupède fin, grandes oreilles, miroir blanc, bois qui se ramifient ----------
 // options en plus : bois (0 = rien, 0.5 = dagues, 1 = bois à trois pointes), cBois, miroir
@@ -116,7 +144,18 @@ etendre("chevreuil", "quadrupede", (g, m, o, grand, stade) => {
       const p2 = [b[0] + (tip[0] - b[0]) * 0.8, b[1] + (tip[1] - b[1]) * 0.8, b[2] + (tip[2] - b[2]) * 0.8];
       tg(lien(g, p2, [p2[0] + s * 0.05, p2[1] + 0.1 * hs, p2[2] - 0.16 * hs], 0.024 * hs, 0.012 * hs, cB, 5), "tete");        // la pointe arrière
     }
+    if (k > 1.1) {                                                                                                               // (Codeur 464) l'andouiller de massacre et la fourche du bout : bois de 6 pointes
+      const p3 = [b[0] + (tip[0] - b[0]) * 0.3, b[1] + (tip[1] - b[1]) * 0.3, b[2] + (tip[2] - b[2]) * 0.3];
+      tg(lien(g, p3, [p3[0] + s * 0.03, p3[1] + 0.13 * hs, p3[2] + 0.2 * hs], 0.03 * hs, 0.014 * hs, cB, 5), "tete");
+      tg(lien(g, tip, [tip[0] + s * 0.05, tip[1] + 0.12 * hs, tip[2] + 0.1 * hs], 0.02 * hs, 0.01 * hs, cB, 5), "tete");
+    }
+    if (k > 0 && k < 0.8) tg(bl(g, 0.04 * hs, 0xcdb89a, tip[0], tip[1] + 0.01, tip[2], 1, 1.3, 1), "tete");                   // les dagues encore couvertes de velours
   }
+  // (Codeur 464) gorge blanche, chaussettes sombres devant, collerette du cerf adulte
+  tg(bl(g, 0.12 * hs, 0xf6eee0, 0, yT - 0.2 * hs, zT + 0.1 * hs, 1.1, 1.0, 0.8), "tete");
+  chaussettes(g, m, o, o.cBas ?? 0x4a3424, 0.3, 1.05);
+  if (stade >= 3) for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; tg(meche(g, 0.05 * hs, 0.2 * hs, o.cCol ?? 0x6a4428, Math.cos(a) * 0.2 * hs, yT - 0.2 * hs + Math.sin(a) * 0.13 * hs, zT - 0.12, Math.cos(a), Math.sin(a) * 0.6 - 0.3, -0.3), "tete"); }
+  if (stade <= 1) for (const s of COTES) tg(bl(g, 0.045 * hs, 0x1c1814, s * 0.1 * hs, yT + 0.07 * hs, zT + 0.26 * hs, 1.0, 0.5, 0.4), "tete");   // des cils de faon : paupières sombres
 });
 // ---------- bouquetin : chèvre de montagne trapue, grandes cornes qui se recourbent vers l'arrière (à bourrelets), barbiche ----------
 // options en plus : cornes (0..1,3), cCornes, barbe
@@ -131,6 +170,12 @@ etendre("bouquetin", "quadrupede", (g, m, o) => {
   if (o.barbe) tg(pic(g, 0.06 * hs, 0.26 * hs * o.barbe, o.cBarbe ?? 0x4a3a2a, 0, yT - 0.2 * hs, zT + 0.22 * hs, 0, -1, 0.1, 6), "tete");
   if (o.cape) tg(boule(g, 0.5, o.cape, 0, m.yCorps + m.H * 0.28, m.L * 0.16, m.W * 0.92, m.H * 0.5, m.L * 0.55), "corps");     // le dos plus sombre
   if (o.queueNoire) tg(boule(g, 0.07, 0x2a2018, 0, m.yq + 0.03, m.zq - 0.07, 1, 1, 1.1), "queue");
+  // (Codeur 464) crinière du cou, raie sombre du museau, bas des pattes pâles et genoux sombres, bavoir sombre sur la poitrine, croupe claire
+  const cr = o.crinK ?? 1;
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; tg(meche(g, 0.065 * hs, 0.24 * hs * cr, o.cCrin ?? o.cape ?? 0x5a4430, Math.cos(a) * 0.22 * hs, yT - 0.17 * hs + Math.sin(a) * 0.16 * hs, zT - 0.16, Math.cos(a) * 0.5, Math.sin(a) * 0.5 - 0.35, -0.7), "tete"); }
+  tg(lien(g, [0, yT + 0.2 * hs, zT + 0.17 * hs], [0, yT - 0.06 * hs, zT + 0.3 * hs], 0.03 * hs, 0.026 * hs, 0x3a2c20, 5), "tete");
+  chaussettes(g, m, o, o.cBas ?? 0xe6dcc6, 0.34, 1.1);
+  tg(bl(g, 0.17, 0xe8dcc4, 0, m.yCorps + m.H * 0.16, -m.L * 0.56, 1.6, 1.0, 0.8), "corps");
 });
 // ---------- girafe : quadrupède à très long cou, deux ossicônes à touffes, crinière sombre le long du cou ----------
 // options en plus : ossi (taille des cornes), cOssi, mane
@@ -144,11 +189,26 @@ etendre("girafe", "quadrupede", (g, m, o) => {
     const n = o.mane, y0 = m.yCorps + m.H * 0.5, z0 = m.L * 0.5, rot = 0.35;
     for (let i = 0; i < n; i++) {
       const u = i / (n - 1), len = (m.cou * 0.9 + 0.2);
-      const y = m.yCorps + m.H * 0.15 + m.cou * 0.35 + (u - 0.5) * len * Math.cos(rot) + 0.1, z = m.L * 0.55 - (u - 0.5) * len * Math.sin(rot) - 0.12;
+      const y = m.yCorps + m.H * 0.15 + m.cou * 0.35 + (u - 0.5) * len * Math.cos(rot) + 0.12 * Math.sin(rot), z = m.L * 0.55 + (u - 0.5) * len * Math.sin(rot) - 0.12 * Math.cos(rot);   // (Codeur 464) suit le cou, qui penche vers l'avant
       tg(boule(g, 0.07 * hs, o.cMane ?? 0x7a4a24, 0, y, z, 0.55, 1, 0.9), "tete");
     }
   }
   if (o.queueTouffe) tg(boule(g, 0.07, o.cMane ?? 0x3a2a1c, 0, m.yq - 0.12, m.zq - 0.15, 1, 1.5, 1), "queue");
+  // (Codeur 464) taches sur le cou (il en manquait), bosse des épaules, long cils, bout du museau sombre, genoux sombres, oreilles
+  const cT = o.cTaches ?? 0xb0682c, nk = Math.ceil(m.cou * 5), len = m.cou * 0.9 + 0.2;
+  for (let i = 0; i < nk; i++) for (const s of COTES) {
+    const u = (i + 0.5) / nk, r = (0.22 - (0.22 - 0.16 * hs) * u) * m.W * 1.2;
+    const cy = m.yCorps + m.H * 0.15 + m.cou * 0.35 + (u - 0.5) * len * Math.cos(0.35), cz = m.L * 0.55 + (u - 0.5) * len * Math.sin(0.35) + (i % 2) * 0.03;
+    tg(tache(g, r * (0.55 + 0.2 * ((i * 7) % 3) / 2), cT, s * (r * 0.97), cy - (i % 2) * 0.05, cz, s, 0.1, 0, 0.5), "corps");
+  }
+  tg(bl(g, 0.3, o.c, 0, m.yCorps + m.H * 0.32, m.L * 0.3, m.W * 0.9, 0.8, 0.9), "corps");
+  for (const s of COTES) {
+    tg(lien(g, [s * 0.09 * hs, yT + 0.09 * hs, zT + 0.27 * hs], [s * 0.1 * hs, yT + 0.15 * hs, zT + 0.28 * hs], 0.008 * hs, 0.005 * hs, 0x2a1c14, 3), "tete");
+    tg(boule(g, 0.1 * hs, o.cOreilles ?? o.c, s * 0.28 * hs, yT + 0.08 * hs, zT - 0.06, 1.5, 0.55, 0.7), "tete");                      // les oreilles à plat
+    tg(boule(g, 0.065 * hs, 0xd8a0a0, s * 0.31 * hs, yT + 0.08 * hs, zT - 0.05, 1.2, 0.4, 0.5), "tete");
+  }
+  tg(bl(g, 0.06 * hs, 0x4a3a30, 0, yT - 0.12 * hs, zT + 0.34 * hs + 0.08, 1.3, 0.8, 0.9), "tete");
+  chaussettes(g, m, o, o.cBas ?? 0xf0d8a0, 0.2, 1.06);
 });
 
 // ---------- oiseau aux grandes ailes déployées et LARGES (cormoran, pétrel) : oiseauA sans ses ailes déployées en plumes, remplacées par grandesAiles ----------
@@ -236,55 +296,56 @@ etendre("rainette", "grenouilleAncien", (g, m, o, grand, stade) => {
 
 // ---------- quokka : petit marsupial rond, assis, au grand sourire, joues pleines, petites oreilles rondes, mains jointes (Codeur 461 : joues, sourire large, stades très différents) ----------
 // options : c c2 cMuseau cMains, K, tete, pan (rondeur du ventre), feuille (une feuille tenue), fleur (couleur d'une fleur tenue), couronne (petite couronne de fleurs)
-function quokka(o, grand, stade) {
-  const g = new THREE.Group(), c = o.c, c2 = o.c2 ?? c, K = o.K ?? 1, hs = o.tete ?? 1, st = stade ?? 1, P = o.pan ?? 1, cMu = o.cMuseau ?? c2;
+function quokka(o, grand, stade) {                                                                           // (Codeur 464) refait : petit marsupial, plus du tout « nounours »
+  const g = new THREE.Group(), c = o.c, c2 = o.c2 ?? c, K = o.K ?? 1, hs = o.tete ?? 1, st = stade ?? 1, P = o.pan ?? 1, cMu = o.cMuseau ?? c2, cN = o.cNuque ?? 0xa4623a, cQ = o.cQueue ?? 0x9a7a6a;
   for (const s of COTES) {
     const nom = "patteAr" + (s > 0 ? "G" : "D");
-    tg(boule(g, 0.26 * K, c, s * 0.34 * K, 0.3 * K, -0.1 * K, 0.95, 1.0, 1.35), nom);                          // la grosse cuisse
-    tg(boule(g, 0.13 * K, o.cPieds ?? 0x6a4a34, s * 0.32 * K, 0.07 * K, 0.34 * K, 0.95, 0.5, 2.4), nom);       // le pied posé à plat
-    for (const d of [-1, 0, 1]) tg(pointe(g, 0.02 * K, 0.07 * K, 0x3a2a22, s * 0.32 * K + d * 0.05 * K, 0.05 * K, 0.6 * K, Math.PI / 2, 0, 0, 4), nom);   // les griffes
+    tg(boule(g, 0.27 * K, c, s * 0.3 * K, 0.36 * K, -0.16 * K, 0.85, 1.1, 1.35), nom);                          // la grosse cuisse de saut
+    tg(lien(g, [s * 0.3 * K, 0.22 * K, -0.3 * K], [s * 0.28 * K, 0.09 * K, 0.0], 0.1 * K, 0.075 * K, c, 7), nom);   // le tarse
+    tg(boule(g, 0.09 * K, o.cPieds ?? 0x7a5a48, s * 0.28 * K, 0.065 * K, 0.22 * K, 1.0, 0.55, 3.1), nom);       // le long pied plat, typique des marsupiaux
+    for (const d of [-1, 0, 1]) tg(pointe(g, 0.017 * K, 0.06 * K, 0x3a2a22, s * 0.28 * K + d * 0.04 * K, 0.05 * K, 0.52 * K, Math.PI / 2, 0, 0, 4), nom);
   }
-  boule(g, 0.5 * K, c, 0, 0.72 * K, -0.1 * K, 0.95 * P, 1.0, 0.9);                                           // le gros ventre rond
-  boule(g, 0.42 * K, c2, 0, 0.66 * K, 0.1 * K, 0.78 * P, 0.95, 0.55);                                        // le ventre clair
-  boule(g, 0.36 * K, c, 0, 1.05 * K, -0.12 * K, 1.05, 0.9, 0.9);                                             // les épaules
-  const yT = 1.42 * K + (st >= 3 ? 0.05 * K : 0), zT = 0.12 * K;
-  tg(boule(g, 0.33 * K * hs, c, 0, yT, zT, 1.14, 0.95, 1.0), "tete");                                        // la tête large
-  tg(boule(g, 0.17 * K * hs, cMu, 0, yT - 0.1 * K * hs, zT + 0.25 * K * hs, 1.1, 0.8, 1.05), "tete");         // le museau clair, court et large
-  tg(boule(g, 0.052 * K * hs, 0x1c1618, 0, yT - 0.04 * K * hs, zT + 0.44 * K * hs, 1.45, 0.9, 1), "tete");   // le petit nez noir
-  tg(lien(g, [0, yT - 0.06 * K * hs, zT + 0.45 * K * hs], [0, yT - 0.165 * K * hs, zT + 0.43 * K * hs], 0.011 * K * hs, 0.011 * K * hs, 0x5a3a2a, 4), "tete");   // le trait sous le nez
+  boule(g, 0.44 * K, c, 0, 0.66 * K, -0.2 * K, 0.88 * P, 1.05, 1.0);                                          // le dos rond, penché en avant
+  boule(g, 0.36 * K, c2, 0, 0.62 * K, -0.02 * K, 0.7 * P, 0.98, 0.55);                                        // le ventre clair
+  boule(g, 0.3 * K, c, 0, 1.0 * K, -0.1 * K, 0.95, 0.95, 0.9);                                                // les épaules
+  const yT = 1.36 * K + (st >= 3 ? 0.04 * K : 0), zT = 0.12 * K, R = 0.29 * K * hs;
+  tg(boule(g, R, c, 0, yT, zT, 1.05, 0.98, 1.02), "tete");                                                    // le crâne
+  tg(lien(g, [0, yT - 0.02 * K * hs, zT + 0.15 * K * hs], [0, yT - 0.09 * K * hs, zT + 0.3 * K * hs], 0.2 * K * hs, 0.12 * K * hs, cMu, 9), "tete");   // le museau court, qui s'affine
+  tg(bl(g, 0.048 * K * hs, 0x1c1618, 0, yT - 0.05 * K * hs, zT + 0.385 * K * hs, 1.35, 0.95, 1.0, true), "tete");    // le gros nez noir
+  tg(lien(g, [0, yT - 0.09 * K * hs, zT + 0.385 * K * hs], [0, yT - 0.15 * K * hs, zT + 0.37 * K * hs], 0.011 * K * hs, 0.011 * K * hs, 0x5a3a2a, 4), "tete");
   for (const s of COTES) {
-    tg(boule(g, 0.09 * K * hs, c, s * 0.27 * K * hs, yT + 0.22 * K * hs, zT - 0.08 * K * hs, 1, 1, 0.5), "tete");   // petite oreille ronde
-    tg(bl(g, 0.05 * K * hs, 0xd09a84, s * 0.27 * K * hs, yT + 0.22 * K * hs, zT - 0.05 * K * hs, 1, 1, 0.4), "tete");   // son creux rose
-    tg(bl(g, 0.07 * K * hs, o.cJoues ?? 0xf0a894, s * 0.27 * K * hs, yT - 0.08 * K * hs, zT + 0.27 * K * hs, 1, 0.7, 0.4), "tete");   // joues roses
-    oeil(g, s, 0.13 * K * hs, yT + 0.06 * K * hs, zT + 0.27 * K * hs, 0.06 * K * hs, "tete");
-    tg(bl(g, 0.16 * K * hs * (0.9 + 0.12 * st), cMu, s * 0.2 * K * hs, yT - 0.1 * K * hs, zT + 0.2 * K * hs, 0.95, 0.9, 1.0), "tete");   // les joues bien rondes, pleines
+    tg(bl(g, 0.085 * K * hs, c, s * 0.23 * K * hs, yT + 0.15 * K * hs, zT - 0.08 * K * hs, 1, 1, 0.5), "tete");     // petite oreille ronde
+    tg(bl(g, 0.05 * K * hs, 0xc88a78, s * 0.23 * K * hs, yT + 0.15 * K * hs, zT - 0.05 * K * hs, 1, 1, 0.4), "tete");
+    oeil(g, s, 0.115 * K * hs, yT + 0.07 * K * hs, zT + 0.24 * K * hs, 0.052 * K * hs, "tete");
+    tg(bl(g, 0.11 * K * hs * (0.92 + 0.06 * st), cMu, s * 0.16 * K * hs, yT - 0.1 * K * hs, zT + 0.24 * K * hs, 1, 0.9, 1.0), "tete");   // les joues rondes quand il sourit
+    tg(bl(g, 0.045 * K * hs, o.cJoues ?? 0xf0a894, s * 0.21 * K * hs, yT - 0.05 * K * hs, zT + 0.31 * K * hs, 1, 0.7, 0.4), "tete");
   }
-  for (let i = 0; i < 3; i++) tg(pic(g, 0.04 * K * hs, 0.12 * K * hs, c, (i - 1) * 0.07 * K * hs, yT + 0.3 * K * hs, zT + 0.02, (i - 1) * 0.4, 1, 0.4, 4), "tete");   // la mèche du front
-  { const r = 0.09 * K * hs;                                                                                // le grand sourire, qui remonte jusqu'aux joues
-    const sm = []; for (let i = -4; i <= 4; i++) { const u = i / 4; sm.push([u * 0.2 * K * hs, yT - 0.17 * K * hs + 0.1 * K * hs * u * u, zT + 0.43 * K * hs - 0.06 * K * hs * u * u]); }
-    for (let i = 0; i < sm.length - 1; i++) tg(lien(g, sm[i], sm[i + 1], 0.015 * K * hs, 0.015 * K * hs, 0x5a3a2a, 4), "tete");
-    for (const s of COTES) tg(bl(g, 0.018 * K * hs, 0x5a3a2a, s * 0.21 * K * hs, yT - 0.065 * K * hs, zT + 0.375 * K * hs), "tete"); }
-  for (const s of COTES) {                                                                                   // les bras, mains jointes sur le ventre
+  { const sm = []; for (let i = -4; i <= 4; i++) { const u = i / 4; sm.push([u * 0.17 * K * hs, yT - 0.15 * K * hs + 0.085 * K * hs * u * u, zT + 0.37 * K * hs - 0.1 * K * hs * u * u]); }   // le grand sourire de quokka
+    for (let i = 0; i < sm.length - 1; i++) tg(lien(g, sm[i], sm[i + 1], 0.013 * K * hs, 0.013 * K * hs, 0x5a3a2a, 4), "tete"); }
+  for (const s of COTES) {                                                                                   // les petits bras, mains devant la poitrine
     const nom = "patteAv" + (s > 0 ? "G" : "D");
-    tg(lien(g, [s * 0.36 * K, 1.1 * K, 0.05], [s * 0.3 * K, 0.78 * K, 0.38 * K], 0.1 * K, 0.075 * K, c, 7), nom);
-    tg(boule(g, 0.08 * K, o.cMains ?? c2, s * 0.2 * K, 0.76 * K, 0.5 * K), nom);
+    tg(lien(g, [s * 0.3 * K, 1.02 * K, 0.0], [s * 0.2 * K, 0.78 * K, 0.3 * K], 0.07 * K, 0.055 * K, c, 7), nom);
+    tg(bl(g, 0.065 * K, o.cMains ?? c2, s * 0.15 * K, 0.76 * K, 0.36 * K), nom);
+    for (const d of [-1, 0, 1]) tg(bl(g, 0.02 * K, 0x4a3a30, s * 0.15 * K + d * 0.03 * K, 0.73 * K, 0.42 * K), nom);
   }
-  if (st >= 2) for (let i = 0; i < 6; i++) pic(g, 0.05 * K, 0.14 * K, c2, ((i % 3) - 1) * 0.12 * K, 0.95 * K - (i >> 1) * 0.05 * K, 0.38 * K, 0, -0.3, 1, 4);   // le poil du poitrail
-  if (o.feuille) { const f = tg(boule(g, 0.16 * K, o.feuille, 0, 0.78 * K, 0.58 * K, 1.5, 0.1, 1.1), "patteAvG"); f.rotation.set(0.3, 0.4, 0.3); }
+  if (st >= 2) bl(g, 0.17 * K, c2, 0, 0.92 * K, 0.12 * K, 1.0, 1.1, 0.6);                                        // le bavoir clair de la poitrine
+  if (o.feuille) { const f = tg(boule(g, 0.16 * K, o.feuille, 0, 0.76 * K, 0.52 * K, 1.5, 0.1, 1.1), "patteAvG"); f.rotation.set(0.3, 0.4, 0.3); }
   if (o.fleur) {                                                                                             // une grande fleur tenue à deux mains
-    const fx = 0.12 * K, fy = 1.02 * K, fz = 0.62 * K;
-    tg(lien(g, [0.1 * K, 0.78 * K, 0.5 * K], [fx, fy - 0.06 * K, fz], 0.022 * K, 0.018 * K, 0x4a9a3a, 5), "patteAvG");
+    const fx = 0.1 * K, fy = 1.0 * K, fz = 0.58 * K;
+    tg(lien(g, [0.1 * K, 0.78 * K, 0.4 * K], [fx, fy - 0.06 * K, fz], 0.022 * K, 0.018 * K, 0x4a9a3a, 5), "patteAvG");
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; tg(bl(g, 0.07 * K, o.fleur, fx + Math.cos(a) * 0.09 * K, fy + Math.sin(a) * 0.09 * K, fz, 1, 1, 0.5), "patteAvG"); }
     tg(bl(g, 0.055 * K, 0xf8d848, fx, fy, fz + 0.02 * K), "patteAvG");
   }
   if (o.couronne) for (let i = 0; i < 7; i++) {                                                              // la petite couronne de fleurs, d'une oreille à l'autre
     const a = -1.2 + i * 0.4, cols = [0xf08ab0, 0xf8d848, 0xfaf4ea];
-    tg(bl(g, 0.048 * K * hs, cols[i % 3], Math.sin(a) * 0.3 * K * hs, yT + 0.17 * K * hs + Math.cos(a) * 0.08 * K * hs, zT + 0.14 * K * hs), "tete");
-    if (i % 2) tg(bl(g, 0.03 * K * hs, 0x58a848, Math.sin(a + 0.2) * 0.31 * K * hs, yT + 0.16 * K * hs, zT + 0.15 * K * hs, 1, 0.6, 1.2), "tete");
+    tg(bl(g, 0.045 * K * hs, cols[i % 3], Math.sin(a) * 0.27 * K * hs, yT + 0.16 * K * hs + Math.cos(a) * 0.07 * K * hs, zT + 0.1 * K * hs), "tete");
+    if (i % 2) tg(bl(g, 0.028 * K * hs, 0x58a848, Math.sin(a + 0.2) * 0.28 * K * hs, yT + 0.15 * K * hs, zT + 0.11 * K * hs, 1, 0.6, 1.2), "tete");
   }
-  for (let i = 0; i < 5; i++) tg(boule(g, (0.075 + 0.012 * st - i * 0.008) * K, i < 2 ? c : (o.cQueue ?? 0xb08468), 0, (0.26 - i * 0.045) * K, (-0.6 - i * 0.14) * K, 1, 1, 1.3), "queue");   // la queue courte
-  g.userData.piv = { tete: [0, 1.15 * K, 0.1], queue: [0, 0.3 * K, -0.5 * K], patteArG: [0.34 * K, 0.5 * K, -0.1], patteArD: [-0.34 * K, 0.5 * K, -0.1], patteAvG: [0.3 * K, 1.0 * K, 0.1], patteAvD: [-0.3 * K, 1.0 * K, 0.1] };
-  marquerTete(g, yT, zT, 0.33 * K * hs, yT - 0.25 * K, zT - 0.1, -1.0);
+  { const n = 9, pts = [];                                                                                   // la queue : fine, presque nue, posée derrière lui (pas touffue comme un ours)
+    for (let i = 0; i <= n; i++) pts.push([Math.sin(i * 0.5) * 0.05 * K, (0.24 - i * 0.012) * K, (-0.5 - i * 0.075 * (0.8 + 0.12 * st)) * K]);
+    for (let i = 0; i < n; i++) tg(lien(g, pts[i], pts[i + 1], (0.085 - 0.05 * i / n) * K, (0.085 - 0.05 * (i + 1) / n) * K, cQ, 6), "queue"); }
+  g.userData.piv = { tete: [0, 1.15 * K, 0.05], queue: [0, 0.3 * K, -0.5 * K], patteArG: [0.3 * K, 0.5 * K, -0.16 * K], patteArD: [-0.3 * K, 0.5 * K, -0.16 * K], patteAvG: [0.28 * K, 1.0 * K, 0.0], patteAvD: [-0.28 * K, 1.0 * K, 0.0] };
+  marquerTete(g, yT, zT, 0.3 * K * hs, yT - 0.25 * K, zT - 0.1, -1.0);
   return g;
 }
 FORMES.quokka = quokka;
@@ -383,7 +444,7 @@ ANIM.bigorneau = (o, grand, g) => ({ mode: "ramper", p: g.userData.piv, c: () =>
 // =============================================================================================
 ajouterEspeces({
   // ----- 275 : caracal (Feu) : chaton sable aux oreilles rondes -> caracal à pinceaux noirs
-  Caraflou: ["caracal", { c: 0xd4a46c, c2: 0xf6e8d2, cMuseau: 0xf2e2c8, cOreilles: 0xd4a46c, L: 0.92, H: 0.6, W: 0.52, jambe: 0.3, jl: 0.12, tete: 1.2, museau: 0.45, oreilles: "aucune", queue: "courte", cQueue: 0xc4905a, ventre: true, earK: 0.55, cNoir: 0x3a2a22 }],
+  Caraflou: ["caracal", { c: 0xd4a46c, c2: 0xf6e8d2, cMuseau: 0xf2e2c8, cOreilles: 0xd4a46c, L: 0.92, H: 0.6, W: 0.52, jambe: 0.3, jl: 0.12, tete: 1.2, museau: 0.45, oreilles: "aucune", queue: "courte", cQueue: 0xc4905a, ventre: true, earK: 0.55, cNoir: 0x3a2a22, joues: 0.2 }],
   // ----- 276 : bouvreuil (Feu) : poussin gris au poitrail rose -> bouvreuil à poitrail rouge
   Bouvrinou: ["oiseauA", { K: 0.88, c: 0xb4b4ba, c2: 0xeec8c8, cAiles: 0x96969e, cTete: 0xbcbcc2, bw: 0.5, bh: 0.5, bl: 0.5, tilt: 0.3, jambe: 0.14, hr: 0.34, grosYeux: true, blush: 0xf0a0a8, poitrine: 1.0, cPoitrine: 0xf0b4b8,
     duvet: 0xc8c8ce, duvet2: 0x9a9aa4, nDuvet: 26, duvetL: 0.09, bec: "conique", cBec: 0x6e6e76, cPattes: 0x8a7a78, queue: { n: 3, spread: 0.12, tl: 0.22 }, wlK: 0.8, pointeL: 0.1, cPrim: 0x84848c }],
@@ -401,7 +462,7 @@ ajouterEspeces({
   // ----- 282 : bigorneau (Pierre)
   Bigornou: ["bigorneau", { c: 0x6a6a68, c2: 0x8a8a84, cPied: 0xdad4c4, n: 5, H: 0.8, K: 0.9 }],
   // ----- 283 : quokka (Terre)
-  Quokinou: ["quokka", { c: 0xa87850, c2: 0xe8d4b0, cMuseau: 0xe2cca4, cMains: 0xc8a078, K: 0.85, tete: 1.35, pan: 0.92 }],
+  Quokinou: ["quokka", { c: 0xb08c68, c2: 0xeedcbc, cMuseau: 0xc4a07c, cMains: 0xd0aa84, cQueue: 0xc09a88, K: 0.85, tete: 1.4, pan: 0.92 }],
   // ----- 284 : faisan (Terre) : poussin rayé -> faisan au collier blanc et à la longue queue
   Faisanou: ["oiseauA", { K: 0.88, c: 0xd8b86a, c2: 0xf0e0b0, cAiles: 0xb89048, cTete: 0xe2c476, bw: 0.48, bh: 0.48, bl: 0.52, tilt: 0.3, jambe: 0.2, hr: 0.32, grosYeux: true, blush: 0xf0a888,
     duvet: 0xe6c880, duvet2: 0x7a5a30, nDuvet: 30, duvetL: 0.09, bec: "court", cBec: 0xd8b090, cPattes: 0xd8b090, taches: { col: 0x6a4a2a, n: 8, r: 0.05, forme: "trait" }, queue: { n: 3, spread: 0.1, tl: 0.2, up: 0.1 }, wlK: 0.8, pointeL: 0.1, cPrim: 0xa07a40 }],
@@ -426,22 +487,22 @@ ajouterEspeces({
   Pétrelin: ["oiseauA", { K: 0.84, c: 0xfafafa, c2: 0xffffff, cAiles: 0xf0f2f6, cTete: 0xfcfcfc, bw: 0.5, bh: 0.5, bl: 0.5, tilt: 0.3, jambe: 0.12, hr: 0.34, grosYeux: true, blush: 0xf0c0c8,
     duvet: 0xffffff, duvet2: 0xe4e8ee, nDuvet: 28, duvetL: 0.1, bec: "court", cBec: 0x2a2a30, cPattes: 0x8a8e98, queue: { n: 3, spread: 0.1, tl: 0.2 }, wlK: 0.8, pointeL: 0.1, cPrim: 0xe6eaf0 }],
 }, {
-  Caraflou: [{ c: 0xc8743a, c2: 0xf6e8d0, cOreilles: 0xc8743a, L: 1.06, H: 0.68, jambe: 0.42, tete: 1.05, museau: 0.5, queue: "longue", cQueue: 0xc07034, earK: 1.1, pinceau: 0.18, cNoir: 0x201a18, details: ["joueBlanche", "masque"], cJoues: 0xf8f0e2 },
-    { c: 0xb4592a, c2: 0xf4e2c8, cOreilles: 0xb4592a, L: 1.2, H: 0.78, W: 0.55, jambe: 0.55, jl: 0.11, tete: 1.0, queue: "longue", cQueue: 0xa44e22, earK: 1.7, pinceau: 0.34, details: ["joueBlanche", "masque", "larmes"], cJoues: 0xf8f0e2, barbe: true }],
+  Caraflou: [{ c: 0xc8743a, c2: 0xf6e8d0, cOreilles: 0xc8743a, L: 1.06, H: 0.68, jambe: 0.42, tete: 1.05, museau: 0.5, queue: "longue", cQueue: 0xc07034, earK: 1.1, pinceau: 0.18, cNoir: 0x201a18, details: ["joueBlanche", "masque"], cJoues: 0xf8f0e2, joues: 0.8 },
+    { c: 0xb4592a, c2: 0xf4e2c8, cOreilles: 0xb4592a, L: 1.2, H: 0.78, W: 0.55, jambe: 0.55, jl: 0.11, tete: 1.0, queue: "longue", cQueue: 0xa44e22, earK: 1.7, pinceau: 0.34, details: ["joueBlanche", "masque", "larmes"], cJoues: 0xf8f0e2, barbe: true, joues: 1.6, ruff: 10 }],
   Bouvrinou: [{ c: 0x8c909a, c2: 0xee9f88, cAiles: 0x2a2a32, cTete: 0x8c909a, cCap: 0x20202a, cPoitrine: 0xee9f88, poitrine: 1.15, hr: 0.3, grosYeux: false, duvet: undefined, blush: undefined, bw: 0.46, bl: 0.56, bec: "conique", cBec: 0x2a2a30, barres: 0xf4f4f4, nBarres: 1, cPrim: 0x24242c, queue: { n: 3, spread: 0.1, tl: 0.34, c2: 0x24242c }, cQueue: 0x24242c },
     { K: 1.12, c: 0x7a8088, c2: 0xe44a3c, cAiles: 0x1e1e26, cTete: 0x7a8088, cCap: 0x14141a, cPoitrine: 0xe03a30, poitrine: 1.4, cBavoir: 0x14141a, bavoirK: 0.5, bw: 0.5, bh: 0.54, bl: 0.6, hr: 0.3, barres: 0xfafafa, nBarres: 2, cPrim: 0x1a1a22, cCulotte: 0xf6f6f6, queue: { n: 3, spread: 0.1, tl: 0.4, c2: 0x1a1a22, bout: 0xf4f4f4 } }],
   Clownillon: [{ c: 0xf06a14, c2: 0xf88a30, cNag: 0xf07a20, cQueue: 0xf07a20, nRayures: 3, H: 0.62, Z: 0.66, W: 0.56, cBordRayures: 0x1c1c22, cBordNag: 0x1c1c22 }],
   Gallinou: [{ K: 1.06, c: 0x3c4048, c2: 0x50545c, cAiles: 0x5a5a48, cTete: 0x2a2e36, cCap: undefined, bw: 0.46, bh: 0.5, bl: 0.68, tilt: 0.14, jambe: 0.42, hr: 0.28, grosYeux: false, duvet: undefined, blush: undefined, bec: "court", cBec: 0xe83a2a, cPattes: 0x9cc24c, orteil: 0.3, barres: 0xf4f4f4, nBarres: 3, cBarre: 0xf4f4f4, bouclier: 0xe83a2a, queue: { n: 3, spread: 0.12, tl: 0.2, up: 0.45, bout: 0xf6f6f6 }, cPrim: 0x3a3a34 }],
   Brocarou: [{ c: 0x9c6a3a, c2: 0xe8d6b4, cOreilles: 0x9c6a3a, cPattes: 0x8a5a30, L: 1.05, H: 0.62, W: 0.46, jambe: 0.6, jl: 0.075, tete: 1.0, cou: 0.18, details: [], bois: 0.5, miroir: true, cBois: 0x7a6248, queue: "courte", cQueue: 0x9c6a3a },
-    { c: 0x8a5a34, c2: 0xe4d2b0, cOreilles: 0x8a5a34, cPattes: 0x7a5030, L: 1.2, H: 0.7, W: 0.5, jambe: 0.72, jl: 0.08, tete: 1.0, cou: 0.34, details: [], bois: 1, miroir: true, masque: true, cBois: 0x5a4430 }],
+    { c: 0x8a5a34, c2: 0xe4d2b0, cOreilles: 0x8a5a34, cPattes: 0x7a5030, L: 1.2, H: 0.7, W: 0.5, jambe: 0.72, jl: 0.08, tete: 1.0, cou: 0.34, details: [], bois: 1.3, miroir: true, masque: true, cBois: 0x5a4430 }],
   Rubinou: [{ c: 0x5cc03a, cPattes: 0x4ea830, yeuxK: 1.15, flancs: true, nBarres: 3, cBleu: 0x3a74e0, ligne: 0xb6ec86, K: 1 },
     { c: 0x4cb82e, c2: 0xf6f8c0, cPattes: 0x3ea028, yeuxK: 1.45, flancs: true, nBarres: 4, cBleu: 0x2a64e0, cJaune: 0xfbe848, cuisses: 0xf08a2c, ligne: 0xd8f6a0, cPads: 0xf0801c, cBouts: 0xf0801c, fx: ["sourcils"], cSourcils: 0x3a9a28 }],
   Bouquetou: [{ c: 0x8c6c48, c2: 0xe8dcc4, cOreilles: 0x7a5a3a, cPattes: 0x7a5a3a, cape: 0x6a4e34, L: 1.05, H: 0.7, W: 0.56, jambe: 0.5, tete: 1.05, cornes: 0.65, barbe: 0.9, anneaux: true, cAnneaux: 0x9a8660, queueNoire: true },
     { c: 0x7a5e42, c2: 0xd8ccb2, cOreilles: 0x6a4e34, cPattes: 0x6a4e34, cape: 0x5a4430, L: 1.2, H: 0.84, W: 0.68, jambe: 0.56, jl: 0.1, tete: 1.1, museau: 1.0, cornes: 1.25, barbe: 1.3, anneaux: true, cAnneaux: 0x8a7650, cCornes: 0xd6c6a0 }],
   Bigornou: [{ c: 0x4a4a4c, c2: 0x6e6e6c, cPied: 0xd2ccba, n: 7, H: 1.0, K: 1.0, cotes: true, cCotes: 0x8a8a86 },
     { c: 0x3a3a3e, c2: 0x5e5e5e, cPied: 0xcac4b0, n: 8, H: 1.25, K: 1.05, cotes: true, cCotes: 0x7a7a76, balanes: 11, algues: 0x4a8a3a, cPointe: 0x6a6a68 }],
-  Quokinou: [{ c: 0x9c6c44, c2: 0xe0c89c, cMuseau: 0xdcc096, K: 1.0, tete: 1.15, pan: 1.12, feuille: 0x5ab04a },
-    { c: 0x8c5a36, c2: 0xdcc296, cMuseau: 0xd8bc90, cMains: 0xb88860, cJoues: 0xf4a090, K: 1.2, tete: 1.02, pan: 1.3, feuille: undefined, fleur: 0xf0709c, couronne: true }],
+  Quokinou: [{ c: 0x987858, c2: 0xe6d2ac, cMuseau: 0xb08c68, cQueue: 0xa88676, K: 1.0, tete: 1.12, pan: 1.1, feuille: 0x5ab04a },
+    { c: 0x84664c, c2: 0xdccaa4, cMuseau: 0xa08060, cMains: 0xb89270, cQueue: 0x9a7a68, cJoues: 0xf4a090, K: 1.2, tete: 1.0, pan: 1.25, feuille: undefined, fleur: 0xf0709c, couronne: true }],
   Faisanou: [{ K: 0.98, c: 0xa87a44, c2: 0xcfa466, cAiles: 0x96683a, cTete: 0x967452, cJoue: 0xd8402e, hr: 0.27, grosYeux: false, duvet: undefined, blush: undefined, bl: 0.68, bw: 0.46, tilt: 0.2, jambe: 0.3, bec: "court", cBec: 0xd8c8a0, taches: { col: 0x4a3018, n: 16, r: 0.05 }, queue: { n: 3, spread: 0.05, tl: 0.9, up: -0.1, c2: 0x6a4828, pointu: true }, cPrim: 0x7a5230, pointeL: 0.3, wlK: 1.0 },
     { K: 1.12, c: 0xb8622c, c2: 0xc87c3c, cAiles: 0x9a4a1e, cTete: 0x1f8a5a, cCou: 0x1f8a5a, collier: 0xf8f4ea, cJoue: 0xe02a22, cBavoir: 0xb8501e, bavoirK: 1.1, cPoitrine: 0xb0481c, poitrine: 1.2, hr: 0.27, bl: 0.74, jambe: 0.36, cBec: 0xeadcaa, taches: { col: 0x1c1410, n: 22, r: 0.055 }, queue: { n: 5, spread: 0.035, tl: 1.4, up: -0.12, c2: 0x5a3a1a, pointu: true }, cPrim: 0x6a3a18, pointeL: 0.5, cou: 0.1 }],
   Ondulou: [{ K: 0.98, c: 0x9ed25c, c2: 0xdcee90, cAiles: 0x86bc48, cTete: 0xf6e660, cJoue: 0x4a8ae4, cMasque: 0x4a8ae4, hr: 0.3, grosYeux: false, duvet: undefined, blush: undefined, bw: 0.42, bh: 0.46, bl: 0.62, tilt: 0.5, jambe: 0.1, barres: 0x24242a, nBarres: 4, cBarre: 0x24242a, cPrim: 0x3a3a3e, queue: { n: 3, spread: 0.06, tl: 0.5, c2: 0x3a82d8 }, cQueue: 0x3a82d8, pointeL: 0.3, wlK: 1.0 },
@@ -452,14 +513,14 @@ ajouterEspeces({
   Guépinou: [{ K: 1.04, c: 0x5cb8a8, c2: 0x7cd0c0, cAiles: 0x4aa898, cTete: 0xd8884a, cCap: 0x9a5a30, cMasque: 0x1c1a1a, cBavoir: 0xf8d438, bavoirK: 0.95, hr: 0.28, grosYeux: false, duvet: undefined, blush: undefined, bw: 0.42, bh: 0.44, bl: 0.7, tilt: 0.42, jambe: 0.12, bec: "fin", becL: 1.4, cBec: 0x1e1c1a, cPrim: 0x3a9a88, cPattes: 0xb86a4a, queue: { n: 3, spread: 0.06, tl: 0.7, c2: 0x3a9a88 }, cQueue: 0x3a9a88, pointeL: 0.4, wlK: 1.0, cCouv: 0xd8824a, barres: 0x2c6a5a, nBarres: 2 }],
   Percherou: [{ L: 1.04, H: 0.82, W: 0.74, jambe: 0.5, jl: 0.12, cou: 0.58, tete: 1.1, crinK: 1.1, queueK: 1.1, c: 0x9a9ca4, c2: 0xc4c6cc, cCrin: 0xaeb0b8, cPattes: 0x8a8c94, chaussettes: 0xdcdee2, nTaches: 14, cTaches: 0x7c7e88, fanonK: 1.0, toupet: true },
     { L: 1.24, H: 1.0, W: 0.9, jambe: 0.62, jl: 0.15, cou: 0.7, tete: 1.0, crinK: 1.35, queueK: 1.5, c: 0xb6bec9, c2: 0xe2e7ee, cCrin: 0xf4f7fa, cPattes: 0x9aa2ae, chaussettes: 0xf2f5f8, cSabots: 0x3a3e48, nTaches: 10, cTaches: 0x8a929e, fanonK: 1.7, toupet: true, poitrail: true }],
-  Cormorin: [{ K: 1.02, c: 0x5a4a42, c2: 0xd8d0c0, cAiles: 0x4a3c36, cTete: 0x5e4e46, duvet: undefined, hr: 0.3, grosYeux: false, tilt: 0.75, bw: 0.44, bh: 0.52, bl: 0.62, cou: 0.35, couAv: 0.1, gorge: 0xe8c850, bec: "crochu", cBec: 0x9a9690, cPrim: 0x3a2e2a, queue: { n: 3, spread: 0.08, tl: 0.36, up: -0.5 }, cQueue: 0x3a2e2a },
-    { K: 1.12, c: 0x1e2430, c2: 0x2a3240, cAiles: 0x2e3a4a, cTete: 0x1a2028, cCouv: 0x3a4a60, cPrim: 0x161c26, cPrim2: 0x1e2634, gorge: 0xf0c030, joueBlanche: true, ailes: "ouvertes", wl: 0.01, wd: 0.01, nPrim: 0, nSec: 0, tilt: 0.85, cou: 0.5, bec: "crochu", cBec: 0x8a8e96, queue: { n: 3, spread: 0.06, tl: 0.5, up: -0.6 }, cQueue: 0x161c26,
+  Cormorin: [{ K: 1.02, c: 0x5a4a42, c2: 0xd8d0c0, cAiles: 0x4a3c36, cTete: 0x5e4e46, duvet: undefined, hr: 0.3, grosYeux: false, tilt: 0.8, bw: 0.44, bh: 0.52, bl: 0.62, cou: 0.5, couAv: 0.1, gorge: 0xe8c850, joueBlanche: true, bec: "crochu", cBec: 0x9a9690, cPrim: 0x3a2e2a, queue: { n: 3, spread: 0.08, tl: 0.36, up: -0.5 }, cQueue: 0x3a2e2a },
+    { K: 1.12, c: 0x1e2430, c2: 0x2a3240, cAiles: 0x2e3a4a, cTete: 0x1a2028, cCouv: 0x3a4a60, cPrim: 0x161c26, cPrim2: 0x1e2634, gorge: 0xf0c030, joueBlanche: true, ailes: "ouvertes", wl: 0.01, wd: 0.01, nPrim: 0, nSec: 0, tilt: 0.85, cou: 0.5, huppe: 0x1a2028, nHuppe: 3, huppeK: 0.8, bec: "crochu", cBec: 0x8a8e96, queue: { n: 3, spread: 0.06, tl: 0.5, up: -0.6 }, cQueue: 0x161c26,
       aile: { lev: 0.25, sw: 0.0, chordDir: [0, -0.9, -0.3], span: 1.0, chord: 1.2, nSeg: 3, cA: 0x232c3a, cA2: 0x2e3a4c, cBout: 0x151a24, cBord: 0x3a4658 } }],
   Louvarin: [{ c: 0xeae6dc, L: 1.08, H: 0.78, W: 0.64, jambe: 0.46, jl: 0.13, tete: 1.12, museau: 1.45, oreilles: "pointues", queueK: 1.1, cQueue: 0xf2eee6 },
     { c: 0xf0eee8, c2: 0xf6f8fa, cFourrure: 0xdcebf7, cMuseau: 0xdcd8cc, L: 1.3, H: 0.92, W: 0.76, jambe: 0.66, jl: 0.13, tete: 1.06, museau: 1.7, oreilles: "pointues", queueK: 1.55, cQueue: 0xf2f6fa, cDos: 0xaeb8c6 }],
-  Pétrelin: [{ K: 1.02, c: 0xfafcfe, cAiles: 0xeef2f8, cTete: 0xfcfeff, duvet: undefined, blush: undefined, hr: 0.3, grosYeux: false, cOeil: 0x1a1a22, bw: 0.44, bl: 0.64, tilt: 0.28, jambe: 0.1, bec: "court", cBec: 0x22222a, cPrim: 0xe2e8f0, wlK: 1.1, pointeL: 0.4, queue: { n: 3, spread: 0.08, tl: 0.34 } },
+  Pétrelin: [{ K: 1.02, c: 0xfafcfe, cAiles: 0xeef2f8, cTete: 0xfcfeff, duvet: undefined, blush: undefined, hr: 0.3, grosYeux: false, cOeil: 0x1a1a22, bw: 0.44, bl: 0.64, tilt: 0.28, jambe: 0.1, bec: "court", cBec: 0x22222a, cPrim: 0xd4dce8, wlK: 1.5, pointeL: 0.85, taches: { col: 0xc2ccda, n: 20, r: 0.11, long: 0.7 }, queue: { n: 3, spread: 0.08, tl: 0.34 } },
     ["oiseauAiles", { K: 1.14, c: 0xffffff, c2: 0xfafcff, cAiles: 0xf4f8fc, cOeil: 0x1a1a22, ailes: "ouvertes", wl: 0.01, wd: 0.01, nPrim: 0, nSec: 0, tilt: 0.32, bw: 0.46, bl: 0.68, bec: "court", cBec: 0x22222a, queue: { n: 3, spread: 0.06, tl: 0.42 },
-      aile: { lev: 0.3, sw: 0.0, chordDir: [0, 0.8, -0.6], span: 1.15, chord: 1.2, nSeg: 3, cA: 0xffffff, cA2: 0xf0f4fa, cBout: 0xdde5f0, cBord: 0xe6ecf6 } }]],
+      aile: { lev: 0.55, sw: 0.05, chordDir: [0, 0.3, -1], span: 1.5, chord: 1.1, coude: 0.25, retombe: 0.1, epaisseur: 0.2, cA: 0xffffff, cA2: 0xf0f4fa, cBout: 0xdde5f0, cBord: 0xe6ecf6 } }]],
 });
 //@@SUITE@@
 })();
