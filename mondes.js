@@ -45,9 +45,9 @@
     profilActif: function () { return bati !== 1 && M.profils[bati] ? M.profils[bati] : null; },
     essai: essai,
     // DRAPEAU UNIQUE (Codeur 390) : le monde 2 est-il fini (décor, villages, créatures) ? false = le bateau (bateau.js) ne propose le voyage QU'EN MODE D'ESSAI et dit « bientôt prêt » ; true = ouvert à qui a gagné le Tournoi du monde 1.
-    MONDE2_PRET: false,
+    MONDE2_PRET: true,
     // Codeur 400 : idem pour le monde 3 (Les Cimes Boréales) : false = voyage seulement en essai ; true = ouvert à qui a gagné le Tournoi du monde 2 (HISTOIRE_MONDES.tournoiGagne(2)).
-    MONDE3_PRET: false,
+    MONDE3_PRET: true,
     estOuvert: function (n) { return valide(n) && (n === 1 || !!M.profils[n] || essai()); },
 
     // Fonction pure : range les champs du monde actuel de p, charge ceux du monde « vers ». Déplace (pas de copie) : rien n'est en double.

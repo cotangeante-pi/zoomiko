@@ -539,7 +539,7 @@ RP._intention_ok = function (f, ms, brut) {
   for (var i = 0; i < K.ACTIONS.length; i++) {
     var decl = K.ACTIONS[i][0], attendus = K.ACTIONS[i][1];
     if (qn.indexOf(" suis perdu") >= 0 || qn.indexOf(" suis perdue") >= 0) break;
-    var vise = ms.some(function (w) { return decl.some(function (d) { return w === d || (d.length >= 4 && w.startsWith(d) && w.length <= d.length + 4); }); });
+    var vise = ms.some(function (w) { return w !== "mangrove" && decl.some(function (d) { return w === d || (d.length >= 4 && w.startsWith(d) && w.length <= d.length + 4); }); });
     if (vise && !attendus.some(function (a) { return t.indexOf(a) >= 0; })) return false;
   }
   return true;
@@ -1330,7 +1330,7 @@ function demander() {
 
 window.ouvrirAideIa = ouvrir;
 window.fermerAideIa = fermer;
-API.ouvrir = ouvrir; API.fermer = fermer; API.enleverRepere = enleverRepere;
+API.ouvrir = ouvrir; API.fermer = fermer; API.enleverRepere = enleverRepere; API.poserRepere = poserRepere;   // Codeur 451 : le guide (guide-compagnon.js) pose le repère de « Montre-moi »
 API.etatRepere = function () { return repere ? { x: repere.x, z: repere.z, nom: repere.nom } : null; };
 
 // la touche T (libre par défaut) ouvre la fenêtre, tant qu'elle n'est pas choisie pour autre chose dans les réglages

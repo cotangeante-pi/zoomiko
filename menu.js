@@ -33,7 +33,7 @@
 // Nouvelle partie : efface la sauvegarde (CLE) puis recharge la page.
 // Remarque : le CSS décale #info (en haut à droite) sous la mini-carte, elle-même sous ☰ et ?.
 
-var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverserY: false, inverserManette: false, qualite: "auto", fps: false, tactile: "auto", conseils: true, momentsAction: true, momentsFaciles: false, guideSonore: true, cris: true, texte: "normale", vitesseTexte: "normal", mouvementsReduits: false, daltonien: false, contraste: false, texteAere: false, approche: true, distanceCamera: "normale", densite: 0.7, voix: false, voixVitesse: "normale", voixNom: "" };
+var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverserY: false, inverserManette: false, qualite: "auto", fps: false, tactile: "auto", conseils: true, guide: true, momentsAction: true, momentsFaciles: false, guideSonore: true, cris: true, texte: "normale", vitesseTexte: "normal", mouvementsReduits: false, daltonien: false, contraste: false, texteAere: false, approche: true, distanceCamera: "normale", densite: 0.7, voix: false, voixVitesse: "normale", voixNom: "" };
 
 (function () {
   var CLE_REG = "nouveau-jeu-reglages-1";
@@ -68,6 +68,7 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
         if (["auto", "basse", "moyenne", "haute"].indexOf(o.qualite) >= 0) reglages.qualite = o.qualite;
         if (["auto", "oui", "non"].indexOf(o.tactile) >= 0) reglages.tactile = o.tactile;
         if (typeof o.conseils === "boolean") reglages.conseils = o.conseils;
+        if (typeof o.guide === "boolean") reglages.guide = o.guide;   // Codeur 451 : le guide Noisette (guide-compagnon.js)
         if (typeof o.momentsAction === "boolean") reglages.momentsAction = o.momentsAction;   // Codeur 334
         if (typeof o.momentsFaciles === "boolean") reglages.momentsFaciles = o.momentsFaciles;   // Codeur 337
         if (typeof o.guideSonore === "boolean") reglages.guideSonore = o.guideSonore;
@@ -613,8 +614,13 @@ var reglages = { volumeMusique: 0.6, volumeEffets: 0.8, sensibilite: 1, inverser
     l = u_el("div", { "class": "u_ligne" }, "<label>Montrer les conseils</label>");
     var sc = u_el("select", { "data-r": "conseils" }, '<option value="oui">Oui</option><option value="non">Non</option>');
     sc.value = reglages.conseils ? "oui" : "non";
-    sc.addEventListener("change", function () { reglages.conseils = sc.value === "oui"; u_ecrire(); });
+    sc.addEventListener("change", function () { reglages.conseils = sc.value === "oui"; reglages.guide = reglages.conseils; sgd.value = sc.value === "oui" ? "oui" : "non"; u_ecrire(); });   // Codeur 451 : conseils et guide = un seul réglage
     l.appendChild(sc); b.appendChild(l);
+    l = u_el("div", { "class": "u_ligne" }, "<label>Guide (Noisette, le petit hérisson qui explique et qui aide)</label>");   // Codeur 451
+    var sgd = u_el("select", { "data-r": "guide" }, '<option value="oui">Activé</option><option value="non">Désactivé</option>');
+    sgd.value = reglages.guide !== false ? "oui" : "non";
+    sgd.addEventListener("change", function () { reglages.guide = sgd.value === "oui"; reglages.conseils = reglages.guide; sc.value = sgd.value; u_ecrire(); });
+    l.appendChild(sgd); b.appendChild(l);
     l = u_el("div", { "class": "u_ligne" }, "<label>Moments d'action en combat (toucher au bon moment pour un Coup parfait ou pour parer)</label>");   // Codeur 334
     var sma = u_el("select", { "data-r": "momentsAction" }, '<option value="oui">Oui</option><option value="non">Non</option>');
     sma.value = reglages.momentsAction !== false ? "oui" : "non";

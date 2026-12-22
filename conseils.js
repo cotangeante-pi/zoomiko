@@ -31,7 +31,7 @@
       return (tactile() ? "Touche l'écran" : "Clique ou appuie sur Espace") + " quand l'anneau se referme sur l'adversaire : Coup parfait, plus de dégâts ! Quand un « ! » apparaît sur ta créature, fais pareil pour parer. Si tu rates, rien de grave."; } },
     { id: "panier", ou: "combat", quand: function (c) { return c.choix && c.sauvage && c.advFatigue; }, texte: function () {
       return "La créature est bien fatiguée. C'est le bon moment pour « Lancer un panier » et essayer de l'attraper. Plus elle est fatiguée, plus c'est facile !"; } },
-    { id: "soin", ou: "pre", quand: function (c) { return c.equipeFatiguee && c.tPre > 2 && !c.balade; }, texte: function () {
+    { id: "soin", ou: "pre", quand: function (c) { return c.equipeFatiguee && c.tPre > 2 && !c.balade && !(window.GUIDE && GUIDE.actif()); }, texte: function () {
       return "Ton équipe est fatiguée. Va à ta maison (ou dans un village) et " + (tactile() ? "touche le bouton E" : "appuie sur E") + " pour la soigner."; } },
     { id: "carnet", ou: "pre", quand: function (c) { return c.nbVues >= 2 && c.tPre > 2; }, texte: function () {
       return tactile() ? "Les créatures que tu rencontres sont notées dans ton carnet. Touche le bouton C pour l'ouvrir."
@@ -124,7 +124,7 @@
     var non = document.createElement("button"); non.type = "button"; non.className = "cs-non"; non.textContent = "Ne plus afficher les conseils";
     ok.addEventListener("click", function () { fermer(true); });
     non.addEventListener("click", function () {
-      try { reglages.conseils = false; localStorage.setItem("nouveau-jeu-reglages-1", JSON.stringify(Object.assign({}, JSON.parse(localStorage.getItem("nouveau-jeu-reglages-1") || "{}"), { conseils: false }))); } catch (e) { /* rien */ }
+      try { reglages.conseils = false; reglages.guide = false; localStorage.setItem("nouveau-jeu-reglages-1", JSON.stringify(Object.assign({}, JSON.parse(localStorage.getItem("nouveau-jeu-reglages-1") || "{}"), { conseils: false, guide: false }))); } catch (e) { /* rien */ }   // Codeur 451 : un seul réglage : le guide (guide-compagnon.js) se tait aussi
       fermer(false);
     });
     bt.appendChild(ok); bt.appendChild(non); bulle.appendChild(bt);
@@ -190,6 +190,7 @@
     }
     if (temps - derniere < 6) return;
     if (e !== "pre" && e !== "combat") return;
+    if (window.GUIDE && GUIDE.bulleOuverte()) return;   // Codeur 451 : une seule bulle d'aide à la fois (le guide parle)
     var ctx = contexte();
     for (var i = 0; i < CONSEILS.length; i++) {
       var c = CONSEILS[i];
