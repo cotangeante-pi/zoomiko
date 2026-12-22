@@ -16,7 +16,7 @@
     { ico: "🧺", texte: "3 paniers", paniers: 3 },
     { ico: "🧺", texte: "1 bon panier", objets: { panierBon: 1 } },
     { ico: "🪙", texte: "100 pièces", pieces: 100 },
-    { ico: "💊", texte: "2 petits soins", objets: { soinPetit: 2 } },
+    { ico: "❤️", texte: "2 petits soins", objets: { soinPetit: 2 } },
     { ico: "🍎", texte: "3 fruits", objets: { fruit: 3 } },
     { ico: "✨", texte: "Un halo pour ton compagnon", halo: true, objets: { panierTresBon: 1 }, plus: "+ 1 très bon panier" },
   ];

@@ -18,6 +18,8 @@ os.chdir(RACINE)
 SDK = '--sdk' in sys.argv
 MINIF = '--sans-minif' not in sys.argv
 DEST = 'paquet-poki'
+for _a in sys.argv:
+    if _a.startswith('--sortie='): DEST = _a[9:]   # Codeur 458 : dossier de sortie au choix (tests hors du dossier du jeu)
 TOUT = '--tout' in sys.argv
 # fichier -> raison de l'exclusion (seulement ce qui est PROUVÉ inutile dans le paquet)
 EXCLUS = {
@@ -169,7 +171,9 @@ if SDK and sdk:
     for idx, b in enumerate(final):
         pass
     final.insert(0, sdk[0])
-html2 = tete + '\n'.join(final) + '\n</body>\n</html>\n'
+# Codeur 458 : sans --galerie, galerie.html n'est pas dans le paquet : le jeu doit cacher son bouton « Galerie »
+marque = '<script>window.AVEC_GALERIE=%s;</script>\n' % ('true' if '--galerie' in sys.argv else 'false')
+html2 = tete + marque + '\n'.join(final) + '\n</body>\n</html>\n'
 with open(DEST + '/index.html', 'w', encoding='utf-8') as h: h.write(html2)
 # pages annexes
 for page in (('galerie.html', 'GUIDE.html') if '--galerie' in sys.argv else ()):

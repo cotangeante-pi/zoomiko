@@ -272,7 +272,8 @@
     if (window.INTRO && typeof INTRO.jouer === "function" && !/[?&](direct|arene)=1/.test(location.search)) bouton(boite, "Revoir l'introduction", function () { $("accueil").classList.add("cache"); if (!INTRO.jouer(function () { $("accueil").classList.remove("cache"); dessiner(); })) $("accueil").classList.remove("cache"); });
     bouton(boite, "Comment jouer", function () { if (typeof ouvrirAideIllustree === "function") ouvrirAideIllustree(); });
     bouton(boite, "Réglages", function () { if (typeof ouvrirReglages === "function") ouvrirReglages(); });
-    bouton(boite, "Galerie des créatures", function () { try { window.open("galerie.html", "_blank", "noopener"); } catch (e) { /* rien */ } });
+    // Codeur 458 : le paquet Poki sans --galerie pose window.AVEC_GALERIE = false (pas de page galerie.html : pas de lien mort) ; même onglet (la galerie a son « Retour au jeu »)
+    if (window.AVEC_GALERIE !== false) bouton(boite, "Galerie des créatures", function () { try { location.href = "galerie.html"; } catch (e) { /* rien */ } });
     var pied = document.createElement("div"); pied.id = "acc_pied"; pied.textContent = "Entrée : " + (A.ancienne ? "continuer" : "nouvelle partie") + " · tout reste sur cet appareil"; boite.appendChild(pied);
     A.aFocus = premier;
     premier.focus();
