@@ -177,6 +177,12 @@
     });
     if (change) { try { sauver(); } catch (e) { /* rien */ } if (fenetre) fenetre.rafraichir(); }
   }
+  // Codeur 463 : pas d'annonce pendant l'intro ni le tutoriel (p.neuf reste vrai, l'annonce viendra après)
+  function debutEnCours() {
+    try { if (window.INTRO && typeof INTRO.actif === "function" && INTRO.actif()) return true; } catch (e) { /* rien */ }
+    try { if (window.TUTO && typeof TUTO.actif === "function" && TUTO.actif()) return true; } catch (e) { /* rien */ }
+    return false;
+  }
   function releve() {
     if (typeof partie === "undefined" || !partie || (typeof etat !== "undefined" && (etat === "depart" || etat === "chargement"))) return;
     const p = lire(); if (!p) return;
@@ -195,7 +201,7 @@
       });
     } catch (e) { /* rien */ }
     avancer("grandir", grandi);
-    if (p.neuf) { p.neuf = false; annoncer("Défis du jour", "3 nouveaux défis t'attendent (menu, Plus, Défis du jour).", true); }
+    if (p.neuf && !debutEnCours()) { p.neuf = false; annoncer("Défis du jour", "3 nouveaux défis t'attendent (menu, Plus, Défis du jour).", true); }
     poserHalo();
   }
 
