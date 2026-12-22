@@ -240,5 +240,18 @@ def main():
           (utf8(txt), len(creatures), len(sujets), len(ex), len(mots)))
 
 
+def langues():
+    """Anglais, espagnol, portugais (Codeur 453) : aide-ia-donnees-creatures.js + aide-ia-donnees-en|es|pt.js, fabriqués par outils/aide-ia-langues/fabriquer.py
+    (fiches traduites à la main + phrases du jeu déjà traduites dans langue-*.js ; aucun téléchargement)."""
+    sys.path.insert(0, os.path.join(ICI, "aide-ia-langues"))
+    import fabriquer
+    crea, packs, _ = fabriquer.fabriquer()
+    for k, p in fabriquer.ecrire(crea, packs).items():
+        txt = open(p, encoding="utf-8").read()
+        assert not re.search(r"/Users/|/home/|\\Users\\", txt)
+        print("%s : %d octets" % (os.path.basename(p), utf8(txt)))
+
+
 if __name__ == "__main__":
     main()
+    langues()

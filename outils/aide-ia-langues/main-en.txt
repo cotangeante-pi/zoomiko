@@ -1,0 +1,483 @@
+@zoomiko | The game Zoomiko
+T Zoomiko is a 3D game where you explore, catch creatures inspired by real animals, make them grow and battle in an arena. There is nothing scary: it is a game for kids.
+Q what is zoomiko | zoomiko what kind of game is it | what is this game about | tell me about the game | what do you do in this game | is it a game with animals | who is this game for | explain the game to me | wat is zoomiko | what's the story of the game
+
+@nombre-creatures | How many creatures
+T World 1 has 577 creatures. They are sorted into families: many evolve into 2, 3 or 4 forms. Worlds 2 and 3 have 22 each.
+Q how many creatures are there | how many animals in the game | how many monsters can i get | how many different creatures exist | the number of creatures is how many | how many families of creatures | are there a lot of creatures | how many creatures in world 1 | how many species | how many can you catch in total
+
+@galerie | The creature gallery
+T The gallery (galerie.html) shows the creatures in 3D with their statistics, their attacks, their evolution and their rare color. You can filter by element and search for a name.
+Q what is the gallery | how can i see the creatures in 3d | can i see all the creatures somewhere | is there a page to look at the creatures | where can i see the stats of all the creatures | how do i look at creatures up close | where is the creature gallery | i want to see the creatures in 3d | can i search a creature by name | how do i filter creatures by element
+
+@capture | Catching a creature
+T To catch a wild creature, weaken it first in battle, then choose “Throw a basket”. The more tired it is, the easier it is! If it comes out of the basket, it can still attack. You cannot catch the creatures of tamers.
+Q how do you catch a creature | how do i catch an animal | i can't catch the creatures | how to capture | what is throw a basket | how do i take a wild beast | i want to catch a creature what do i do | how to catch pokemon | how can i get new creatures | why cant i catch it | wat do i do to catch it
+
+@paniers | The baskets
+T You start with 10 baskets. The good basket catches better (×1.6) and the great basket even better (×2.5): it is the best basket. You buy them at a village store, or at the shop (5 baskets for 90 coins, 12 for 200). If you have none left at the end of a battle, the game gives you 3 so you are never stuck.
+Q what are baskets | how many baskets do i have at the start | where do i buy baskets | how much is a basket | what is the best basket | i have no more baskets | what does the great basket do | where to get more baskets | how many baskets does the shop sell | basket price
+
+@capture-difficile | Majestics and Colossals are hard to catch
+T Majestics are harder to catch (half the chance) and Colossals even more (about three times less). There are 14 families of Majestics. The Colossal guardians, however, always end up letting themselves be caught: for example Rivetin, who appears at the meadow village once you have won the Tournament.
+Q why is it so hard to catch some creatures | how do i catch a majestic | how to catch a colossal | is it harder to catch big creatures | how many majestic families are there | can i catch the guardians | how to catch rivetin | the strong creature never gets caught | what is the chance to catch a colossal | i cant catch the big ones
+
+@equipe | The team and the pen
+T Your team can have 6 creatures. If it is full, the creature you catch goes to the pen, where you can drop off and take back your creatures.
+Q how many creatures in my team | what is the pen | where do my creatures go when the team is full | how many creatures can i have with me | what is the enclos | where are my other creatures | can i have more than 6 creatures | how do i get a creature from the pen | the team is full what now | team size
+
+@soigner | Healing your team
+T To heal your team, go to your house or to a village and press E: the village care shelter is free. You can also give a fruit to a creature, or buy heals at the shop.
+Q how do i heal my team | how to heal my creatures | my creatures are tired what do i do | where can i heal | how do i cure my creatures | is healing free | how to restore hit points | where is the care shelter | how do i get my creatures back to full health | wher to heal
+
+@fruits | The fruits
+T A fruit gives hit points back to your creature and raises its friendship. Apple and pear: 20 HP. Peach: 30 HP. Blueberry and strawberry: 15 HP. Cherry, blackberry and hazelnut: 10 HP.
+Q what do fruits do | how much does an apple heal | how many hp does a peach give | which fruit heals the most | what is the best fruit | what does a cherry do | do fruits raise friendship | how much hp does a blueberry restore | can i feed my creature fruit | fruit healing amounts
+
+@amitie | Friendship
+T The more you take care of your creature, the more it likes you: walking with it, winning battles, feeding it, healing it and giving it a hug raise friendship (the hug gives the most, but at most once a minute). A creature that adores you fights a little better and can even stay at 1 HP instead of being K.O.
+Q what is friendship | how do i raise friendship | how to make my creature like me | what does the hug do | how do i give a hug | what does friendship do | how to get max friendship | does friendship help in battle | how often can i hug my creature | why does my creature stay at 1 hp
+
+@surnom | Giving a nickname
+T You can give your creature a nickname (12 letters at most). It even gives a trophy.
+Q how do i give a nickname | can i rename my creature | how to change my creature's name | how many letters in a nickname | how do i name my creature | can i call my creature something else | is there a trophy for nicknames | rename creature | wat is a nickname | how long can a nickname be
+
+@accessoires | The accessories
+T You can dress your creature with an accessory: a bow, a scarf, a little hat, a flower necklace, a headband, a little bell, round glasses or a leaf crown.
+Q what accessories are there | how do i dress my creature | can i put a hat on my creature | what can my creature wear | how to put glasses on my creature | are there accessories for creatures | where do i get a bow for my creature | can creatures wear scarves | how to equip an accessory | what is a leaf crown
+
+@objets-tenus | Held items
+T A creature can hold an item: the healing berry (heals when few HP are left, only once), the headband (Attack +10%), the hard cushion (Defense +10%), the light feather (Speed +10%), the lucky yarn ball (stays at 1 HP instead of being K.O., only once) and the honey pot (heals a little each turn).
+Q what are held items | what does the honey pot do | what does the lucky yarn ball do | what does the light feather do | how do i make my creature hold an item | what is the hard cushion | what does the headband do | what items can a creature hold | does the healing berry work many times | which item raises speed
+
+@couleur-rare | Rare colors
+T Some creatures have another, very rare color: about one in 200. It is pretty, but the creature is not stronger because of it. And there is a “Rare color” trophy for the first one.
+Q what is a rare color | how do i find a rare color creature | are rare colored creatures stronger | what are shiny creatures | how often do rare colors appear | is there a trophy for rare colors | what chance is there for a different color | creature with a different color | shiny pokemon | how rare is a different colour
+
+@bebes | The babies
+T Two creatures of the same family in the pen can have a baby: it is born at level 1. It can have a rare color a little more often if a parent has one.
+Q how do i get a baby creature | how to make a baby | how do creatures have babies | can creatures breed | how do i get an egg | what level is a baby | how to breed creatures | two creatures in the pen what happens | do babies have rare colors | where do babies come from
+
+@evolution | Evolution
+T A creature evolves by itself when it gains enough levels: just make it fight and win (you see it change shape, and it becomes stronger). Each family has 2, 3 or 4 forms (except the 8 rare creatures, which do not evolve), and the evolution level is different for each creature. Ask me the name of a creature to know when it evolves!
+Q how does evolution work | how do creatures evolve | how do i evolve my creature | when does my creature evolve | what level do creatures evolve at | how do i make a creature evolve | how many forms does a creature have | what is evolving | wat is evolution | how to evolve
+
+@rares2 | Rare two-element creatures
+T There are 8 rare two-element creatures: Narvalgel (Water and Ice), Dromafeu (Fire and Earth), Perrovert (Plant and Air), Cocrabe (Stone and Metal), Torpillard (Electric and Water), Harfangel (Air and Ice), Fourmilin (Earth and Plant) and Milabrase (Fire and Air). They do not evolve and you rarely meet them. There is a trophy for all 8.
+Q what are the rare creatures | which creatures have two elements | how many rare creatures are there | list of rare two element creatures | what is the rarest creature | name the rare creatures | are there creatures with 2 types | which ones do not evolve | is there a trophy for rare creatures | what are the eight rare creatures
+
+@combat | How a battle works
+T In a battle, you choose an attack for your creature. An attack of the right element does more damage: look at the colors. When the ring closes on the opponent, press to make a perfect hit, and press also when a “!” appears to block. If you miss, nothing bad happens.
+Q how does a battle work | how do you fight | how do i attack | what is the ring in battle | how do i battle | how do i do a perfect hit | how to fight a creature | what do i do in a fight | how does fighting work | wat is the circle in combat
+
+@fuir | Running from a battle
+T Against a wild creature, you can run away from a battle with the run button.
+Q how do i run away | can i flee from a battle | how to escape a fight | how do i leave a fight | can i run from a wild creature | what is the run button | i want to quit the battle | how to flee | escape from combat | can you run away
+
+@meteo-combat | Weather in battle
+T Weather changes damage: rain makes Water stronger (×1.5) and Fire weaker, the sun does the opposite, snow strengthens Ice, thunderstorms Electric and wind Air (×1.5).
+Q does the weather change damage | what does rain do in battle | does rain make water stronger | what does the sun do in a fight | does snow help ice | what does wind do to damage | weather and fire | does a storm make electric stronger | how does weather change the fight | is fire weaker in the rain
+
+@attaques-zone | Area attacks
+T In a two-against-two battle, three attacks hit all the opponents: Earthquake, Big gust and Snowstorm (a little weaker, ×0.75).
+Q what are area attacks | which attacks hit everybody | what attacks hit all opponents | what does earthquake do | which attacks hit two enemies | what is snowstorm | what does big gust do | two on two battle attacks | attack that hits all | are there attacks that hit both opponents
+
+@pieces | The coins
+T You earn coins by fighting people, by taking the big challenges, by doing missions, by leaving a creature with the breeder and by picking up coins while walking around. You spend them in the village stores and at the shop.
+Q what are coins | what do i do with coins | what are the coins for | where do i spend coins | how do i get money | is there money in the game | how to get coins | what is the currency | how do i buy things | wher to use coins
+
+@boutique | The village store
+T In a village store, you buy baskets (normal, good, great), heals (small, big) and fruits. You can also leave a creature with the breeder: they take good care of it on their farm and give you coins.
+Q what does the village store sell | what can i buy in a village | what is the breeder | what can i buy at the store | how do i leave a creature with the breeder | what is the farm | does the store sell heals | what do shops sell | how do i get coins from the breeder | is there a shop in the villages
+
+@village-actions | What to do in a village
+T In a village, you can heal your team, go to the store, use the pen, face people, take the big challenge (which gives a medal), swap a creature, do small missions and show your journal.
+Q what can i do in a village | what is there in the villages | what do you do in a village | why go to a village | what is in a village | what activities are in a village | can i swap creatures in a village | what happens in villages | what to do in town | village things
+
+@rival | The rival
+T Your rival is called Noa. They offer you friendly battles during your adventure, and the last battle of the big Tournament is against them, between friends. To beat them: element strong against theirs, levels and perfect hits: ask me “how to win a battle”.
+Q who is the rival | who is noa | how do i beat my rival | how to defeat noa | what is the rival for | when do i fight the rival | the rival is too strong | tips against noa | who do i fight at the end of the tournament | where is my rival
+
+@arene | The arena
+T The arena is a real-time match, seen from above. It is 3 against 3: you and two computer allies against three opponents. Each side has a relay of 3 creatures: only one is on the field at a time, and when it is K.O. the next one enters. You choose the order before the match. A team wins when the opponents have no creatures left. You get there with the “Arena” button on the home screen.
+Q what is the arena | how does the arena work | how do i play the arena | what is a 3 vs 3 match | where is the arena | how do i get to the arena | what happens in the arena | how do you win in the arena | how do i choose the order in the arena | arena rules
+
+@ligue-arene | The arena league
+T Every village has an arena league with 3 ranks: Sprout (bronze), Branch (silver) and Crown (gold). Each rank needs 2 wins, so 6 per village. The Crown rank of a village opens the league of the next village, and the first village is open from the start. The arena also gives coins and trophies for your creatures.
+Q what is the arena league | what are the ranks of the league | how many wins for a rank | what is the crown rank | how do i open the next league | what is sprout rank | how many victories per village | how do i unlock the next arena | league ranks bronze silver gold | what does the arena give
+
+@tour | The challenge tower
+T The challenge tower has 50 floors. It is at the highlands village. On each floor you face a team, always the same. There is also a training mode with copies of your creatures. Reaching floor 10 and floor 50 gives trophies.
+Q what is the challenge tower | how many floors does the tower have | where is the tower | how do i get to the tower | what is in the tower | is there a training mode in the tower | what do i win at floor 50 | how does the tower work | the tower of challenges | where is the tower of challenges
+
+@defi-ami | A friend's challenge
+T With “Friend's challenge”, you get a short code (4 groups of 4 signs, like XXXX-XXXX-XXXX-XXXX) that describes your arena team. Your friend types it in their game and faces your team, played by the computer. Nothing is sent over the internet: the code is read aloud or copied into a message. You find it in the menu, “Photos and friends”. To challenge a friend: open the menu, “Photos and friends”, “Friend's challenge”; give your code to your friend, or type theirs to face their team.
+Q what is a friend's challenge | how do i challenge a friend | how do i fight my friend | what is the code for | how do i get a team code | how do i play with a friend | can i battle my friend | where do i type my friends code | does it use the internet | how to share my team
+
+@amis-menu | Swap and battle with a friend
+T In the menu, “Photos and friends” offers the photo viewfinder, the photo album, swapping with a friend, a two-player battle and the friend's challenge.
+Q what is in photos and friends | how do i swap with a friend | how to trade creatures | where do i trade | what can i do with friends | where is the two player battle | how to swap creatures with a friend | can i trade with my friend | where is the friends menu | how to battle a friend
+
+@objectifs | The goals
+T The Goals panel (O key) tells you what to do: the current quest, the medals you have won, the rival and the Tournament.
+Q what are the goals | where are the goals | how do i see my goals | what is the o key | what do i have to do next | where do i see my quest | what is the objectives panel | how to see what to do | what is my current quest | wat do i do now
+
+@balade | The relaxed walk mode
+T The game has two modes: Adventure and Relaxed walk. In the walk, there are no battles at all: you watch the creatures, take pictures of them, pick fruits and help the villagers. You can change mode in the menu, Settings.
+Q what is relaxed walk | is there a mode without fighting | how do i play without battles | can i play without combat | what are the game modes | how do i change the mode | what is adventure mode | i dont want to fight | how to turn off battles | is there a peaceful mode
+
+@missions | Quick missions and the big daily challenge
+T “Quick mission” (in the menu, “What to do?”) gives you a small mission of 3 to 5 minutes, with no failure and no time limit: you can quit whenever you like. It gives coins, sometimes an item. The “Big daily challenge” is a longer mission, once a day. It is not the same as the 3 “Daily challenges”: ask me “what are the daily challenges”.
+Q what is a quick mission | how do i start a quick mission | what is the big daily challenge | how long is a quick mission | what do missions give | what are missions | can i quit a mission | are there missions with no time limit | where are the missions | how do missions work
+
+@photo | The photos
+T You can take pictures of the creatures with the photo viewfinder (P key). They go into your photo album (L key). For a selfie with your companion creature: open the viewfinder and touch “3 s” (3 second timer, T key): the camera moves in front of you and takes a souvenir photo of you with your creature.
+Q how do i take a photo | how do i take a picture of a creature | where are my photos | how to make a selfie | what is the p key | what is the photo album | how to use the camera | how do i take a selfie with my creature | what is the timer | can i photograph creatures
+
+@carnet | The journal
+T The creatures you meet are written in your journal. Press the C key to open it: you see the ones you have seen and caught.
+Q what is the journal | how do i open the journal | where are the creatures i have seen | what is the c key | how do i see the creatures i caught | where is my carnet | how to see my creature list | what does the notebook do | how to fill the journal | creature journal
+
+@carte | The map
+T Press the M key to open the world map.
+Q how do i open the map | where is the map | what is the m key | how to see the map | is there a map | how do i see where i am | world map | how to open the world map | wher is the map | map key
+
+@sauvegarde | Saving your game
+T The game saves by itself in your browser. To keep a safe copy, open the menu (Esc) then “My game in a file” and save it. To get it back: “Load from a file” on the start screen. Nothing is sent over the internet.
+Q how do i save my game | does the game save automatically | how to save my progress | how do i load my game | how to back up my game | is my game saved | how to keep a copy of my game | where is the save | will i lose my game | how to restore my game from a file
+
+@langues | The languages
+T Zoomiko exists in French, English, Spanish and Portuguese. You change the language on the start screen or in the menu, Settings (“Language / Language”). If you do not choose, the game takes your browser's language.
+Q how do i change the language | what languages does the game have | can i play in english | is the game in spanish | is there a portuguese version | how to switch language | how do i play in french | which languages are available | change language | how do i set the language
+
+@reglages | The settings
+T In the menu (Esc), “Settings” lets you choose the graphics quality (Auto, Low, Medium, High: pick Low if the game is slow), the text size, the volume of the music and effects, the mouse sensitivity, reading texts aloud, the tips and the language.
+Q what are the settings | how do i change the graphics quality | how do i change the volume | how to make the text bigger | where are the settings | how do i change mouse sensitivity | can the game read texts aloud | how to turn off tips | how do i make the game faster | how to lower the graphics
+
+@son | Muting the sound
+T Press the N key to mute or unmute the sound. You can also set the volume in the settings.
+Q how do i turn off the sound | how to mute the game | how do i turn the music off | what is the n key | how do i turn the sound back on | how to lower the volume | there is no sound | can i mute the music | how to turn sound on | sound key
+
+@tactile | Playing on a phone or tablet
+T On a phone or tablet, the touch controls appear by themselves: put your finger on the big circle at the bottom left to move and slide on the right part of the screen to turn the view. The round buttons on the screen (E to act, C for the journal...) do the same as the keyboard keys. The menu opens with the ☰ button. The game also works with a controller.
+Q can i play on a phone | how do i play on a tablet | how do i move on a phone | how do touch controls work | how do i turn the camera on a phone | can i use a controller | how do i open the menu on a phone | are there buttons on the screen | how to play on ipad | how to play on mobile
+
+@lancer-jeu | Starting the game
+T To play, double-click the file “index.html”: the game opens in your browser. There is nothing to install and you do not need the internet. Keep all the files together in the same folder. Google Chrome is the safest.
+Q how do i start the game | how do i open the game | how do i install the game | do i need internet | which browser should i use | how do i launch the game | what is index.html | does it work without internet | how to run the game | do i have to download something
+
+@touches-deplacement | Moving around
+T To move forward, use W A S D (or the arrow keys) and move the mouse to turn the view. Hold Shift to run. You can change the keys in the settings.
+Q how do i move | how do i walk | what keys do i use to move | how do i run | how do i turn the camera | what are the movement keys | how to go forward | wasd keys | how do i look around | how do i move my character
+
+@aide-creatures-nuit | Night creatures
+T Thirteen creatures only come out at night: Kiwinet and Kiwivert in the forest; Hibouton, Ducalin, Grandulor, Roussetin and Roussevol at the windy cliffs; Tarsinou and Tarsidor on the stormy highlands; Givrinou, Givrelune, Argentlune and Givralune in the snow. Others, like Chouettin, Hermelin or Phalénor, mostly show up at night: walk around at night in these zones.
+Q which creatures only come out at night | night creatures | where do i find creatures at night | are there nocturnal creatures | which creatures appear only in the dark | how do i find night creatures | owl creatures at night | what comes out at night | creatures that sleep during the day | nighttime creatures list
+
+@rangs-creatures | Weak, normal, strong, Majestic, Colossal
+T Creatures have different starting strengths: weak (200 in total), normal (300), strong (360), Majestic (650) and Colossal (750). Majestics and Colossals are the strongest, and the hardest to catch.
+Q what are the creature ranks | which creatures are the strongest | what is majestic | what is colossal | what is the difference between majestic and colossal | how strong is a colossal | what are the strength levels of creatures | how strong are majestic creatures | what does weak creature mean | strongest creature type
+
+@comment-jouer | How to play
+T The goal of Zoomiko: explore the world, catch creatures, make them grow by winning battles, and win the 9 village medals to enter the big Tournament. To play: move with W A S D (or the arrow keys) and turn the view with the mouse; Shift to run; E to talk, enter or face someone; Esc opens the menu. On a phone, put your finger on the big circle at the bottom left to move and slide right to turn. If you do not know what to do, look at the Goals panel (O key). Press H for the in-game help.
+Q how do you play | how do i play zoomiko | what are the controls | how does the game work | how do i start playing | how to play | wat do i do in this game | i dont know how to play | what is the goal of the game | explain how to play
+
+@que-faire | I'm stuck: what to do?
+T No worries, here is what to do: 1) Open the Goals panel (O key) or “What to do?” in the menu: they tell you the next goal. 2) Talk to the villagers (E key): they give you ideas and quests. 3) Catch new creatures and fill your journal. 4) Train by winning battles to level up and evolve your creatures; heal your team in a village. 5) Take the big challenge of each village to win the 9 medals. 6) With the 9 medals, enter the big Tournament! You can also do the daily challenges, the challenge tower or the arena. If it is too hard, switch to Relaxed walk (menu, Settings): there are no more battles.
+Q i am stuck | what do i do now | i dont know what to do | help i'm lost | i'm blocked in the game | what should i do next | how to progress | im stuck what do i do | where do i go now | i need help
+
+@apres-tournoi | After the Tournament
+T After the Tournament, the guardian Rivetin appears at the meadow village: you can try to catch it. There is still plenty to do: fill the whole journal, climb the 50 floors of the challenge tower, rise in the arena league (Sprout, Branch, Crown), do the daily challenges, win all the trophies and challenge a friend. Worlds 2 and 3 are open: you go there by ship from the port.
+Q what do i do after the tournament | what happens after winning the tournament | what is left to do after the tournament | i won the tournament now what | is there more after the tournament | what comes after the tournament | after the big tournament | the game is finished what now | what happens after the final | i beat the tournament what next
+
+@niveaux | Levels and experience
+T Each battle won gives experience points to your creature: the stronger the opponent, the more you get (and a tamer gives one and a half times more). When it has enough points, it goes up a level and becomes stronger, and at its evolution level it changes shape. It takes more and more points for each level. The maximum level is 100. To level up faster, beat strong opponents and make your creatures fight in turn.
+Q how do i level up | how does experience work | how do i get xp | how do creatures level up | how to gain levels faster | what gives experience | how do i make my creature stronger | what is xp | how to train my creatures | how fast can i level
+
+@colossaux | The Colossals
+T The Colossals are the biggest and strongest creatures in the game (750 points at the start, more than the Majestics). They are very hard to catch: about three times less chance. The guardians Rivetin, Engrenot and Titanor are Colossals, and Colossium is the last one. Rivetin is at the meadow village (world 1), Engrenot at the Crater village (world 2), Titanor at the Summit Refuge and Colossium at the summit of the auroras (world 3): each appears when you have won the Tournament of its world.
+Q what are the colossals | which are the strongest creatures | who are the colossals | how many colossals are there | where are the colossals | what is the strongest creature in the game | are colossals the guardians | list of colossals | how strong is a colossal | how do i find the colossals
+
+@defis-du-jour | The daily challenges
+T Every day, you get 3 small challenges picked for you (for example catching a creature, winning battles, an arena match, making a creature grow, discovering creatures in the journal, taking photos, picking fruits). They are the same all day, and different ones the next day. Each finished challenge gives coins (about 20 to 70); if you finish all 3, you get 50 more coins and a new halo for your companion creature. A streak of days in a row is counted, but missing a day never takes anything away. You find them in the menu, “What to do?”, “Today” tab.
+Q what are the daily challenges | where are the daily challenges | how do i do the daily challenges | what do daily challenges give | how many daily challenges are there | do i lose something if i miss a day | what is a daily streak | where do i see todays challenges | what is the day challenge | how many coins for the daily challenges
+
+@musee | The museum
+T The nature museum is a small building in the meadow village: you display your photos, your plants, the footprints and the creatures of the journal in it, in 4 rooms (the forest and meadows, water and sea, mountain and dry lands, the sky). But for now, this museum is put away: it is part of the nature activities set aside, and you cannot go in in this version of the game.
+Q what is the museum | where is the museum | can i go in the museum | how do i enter the museum | what is in the museum | how many rooms does the museum have | museum of nature | is the museum open | how to visit the museum | the museum is closed
+
+@refuge | The refuge garden
+T The refuge garden is a corner of garden near your house, to fit out with coins (nest box, insect hotel, small pond, hedge, woodpile, wild flowers, bird feeder) to attract real garden animals. But for now, it is put away with the nature activities: you cannot use it in this version of the game. (The village care shelter, on the other hand, heals your team.)
+Q what is the refuge garden | how do i use the garden | where is the garden refuge | how to attract animals to the garden | can i make a garden | what is the insect hotel | how do i build a pond | is the garden open | what can i put in the garden | refuge garden
+
+@ferme | The farm
+T The farm is a small pen near the meadow village with real animals (2 hens, 2 rabbits, 1 goat) to feed and care for once a day. But for now, it is put away with the nature activities: you cannot go there in this version of the game. In the villages, the breeder, on the other hand, keeps one of your creatures and gives you coins.
+Q what is the farm | where is the farm | how do i feed the farm animals | can i go to the farm | are there chickens in the game | how many animals on the farm | is the farm open | how do i take care of the rabbits | the farm with goats | what do i do on the farm
+
+@collection | The collection goals
+T In the journal, a “Next goal” offers you to see or catch more creatures: by zone (25%, 50%, the whole zone), by element (5, 15, 30 creatures) and by complete family. Each step gives a reward (coins, baskets), and the big steps give the Explorer or Master medal and a halo for your companion.
+Q what is the next goal in the journal | what are collection goals | what do i get for filling the journal | what is the explorer medal | what is the master medal | how do i get a halo | rewards for catching creatures | how does the collection work | what is a family complete reward | what do collection steps give
+
+@menu | The menu
+T The menu opens with the Esc key (or the ☰ button on a phone). In it you find the journal, the map, “What to do?” (goals, missions, daily challenges), your creatures, your character, the trophies, and under “More”: the shop, “Photos and friends” (swap, two-player battle, friend's challenge), the settings and your game.
+Q how do i open the menu | what is in the menu | where is the menu | what is the esc key for | how do i get to the shop | where are my trophies | menu button on phone | what does the menu have | how to open options | where do i find my creatures list
+
+@touches-changer | Changing the keys
+T You can change the keys in the menu, “Settings”: for each action you choose your key, or take a ready-made layout (Default, Arrows or Left-handed). Esc, H, ?, Tab, Enter and Space cannot be changed, so you are never stuck. By default: W A S D move, Shift run, E act (talk, enter, face, observe), P photo, C journal, M map, O goals, J village news, L album, B bike or boat, N sound, V change view.
+Q how do i change the keys | can i change the controls | how do i remap keys | is there a left handed layout | what are the default keys | which keys cant be changed | how do i use arrow keys instead | how to rebind buttons | what are the key presets | change keyboard controls
+
+@gagner-argent | Earning coins
+T You earn coins by fighting people (tamers), by taking the big village challenges, by doing missions and the daily challenges, by leaving a creature with the breeder, with the journal steps, and by picking up coins while walking around. You spend them in the village stores and at the shop. In the game there are only coins: never real money.
+Q how do i get coins | how do i earn money | how to get rich | where do i find coins | how to make coins fast | what gives coins | is there real money in the game | how do i get more coins | what is the fastest way to earn coins | wat gives money
+
+@mondes-acces | Going to another world
+T Worlds 2 (“The Sun Islands”) and 3 (“The Northern Peaks”) are open. To go to world 2, you must have won the Tournament of world 1, then take the ship at the harbor village (E key in front of it) and choose “The Sun Islands”; for world 3, you must have won the Tournament of the Sun Islands, then take the ship and choose “The Northern Peaks”. On site, the ship is at Port-Palmier (world 2) and at Port-Brume (world 3) to come back. World 1 has 12 zones and 7 villages to explore.
+Q how do i go to another world | how do i get to world 2 | how to travel to the sun islands | how do i use the ship | how to get to the northern peaks | where is the boat to other worlds | how do i unlock world 2 | how many zones does world 1 have | can i go back to world 1 | what do i need to go to world 3
+
+@mes-creatures | My creatures
+T In the menu, “My creatures” shows your team and your pen as a list. You can sort them, put a star on your favorites, search for a creature by its name and open its page. At the pen, you can also swap a creature from your team with one from the pen.
+Q where is my creature list | how do i see all my creatures | how do i sort my creatures | how to search for a creature by name | how do i favorite a creature | what is the star next to a creature | how do i swap with the pen | how to see my pen | where do i find my creatures | list of my creatures
+
+@personnage | Your character
+T In the menu, “My character” lets you choose your skin tone, your hairstyle, your hair color, a cap or a hat (or nothing), and the colors of your headwear and outfit. There is no boy or girl choice: everyone makes the character they want. At the shop, you can also buy scarves.
+Q how do i change my character | can i change how my character looks | how to change my hair | can i be a girl | how do i change my clothes | how to customize my character | how do i change skin color | can i wear a hat | where do i change my look | is there a boy or girl option
+
+@compagnon | The companion and halos
+T The first creature in your team follows you everywhere: it is your companion. You can put a colored halo around it: you win them by finishing the 3 daily challenges and with the big journal medals (Explorer, Master), and you can buy them at the shop (the Milky Way halo costs 1,500 coins).
+Q what is a companion | what is a halo | how do i get a halo | how to change my companion | how much is the milky way halo | which creature follows me | how do i put a halo on my creature | what is the creature behind me | where to buy halos | how do i get the milky way halo
+
+@triche | Cheat codes
+T I do not know any cheat code in Zoomiko: you move forward by playing. To go faster, win battles, do the daily challenges and follow the goals. (The friend's challenge “code” is only used to share your team.)
+Q are there cheat codes | how to cheat | any cheats for the game | is there a secret code for coins | can i get free coins with a code | how to hack the game | i want to cheat | codes for infinite coins | cheats for zoomiko | tricks to win faster
+
+@ultime | Special moves: the ultimate attack
+T In the arena, each creature family has its own ultimate attack. An “ULTIMATE” gauge fills up when your hits land (and a little when you are hit). When it is full, “Ultimate ready!” appears: press E (keyboard), the Ultimate button (phone) or X or L2 (controller). Throw it when the ring turns green: it is a perfect Ultimate! In turn-based battles, the special moves are the attack of each family (level 12) and the big attack of the element (level 24).
+Q what is the ultimate attack | how do i use the ultimate | what is the ultimate gauge | how do i fill the ultimate bar | what is a perfect ultimate | what button is the ultimate | how do i do a special move | what are special attacks | when can i use my ultimate | how do i do a super attack
+
+@coup-parfait | The perfect hit and the block
+T In a battle, when the ring closes on the opponent, click or press Space (touch the screen on a phone): it is a perfect hit, it does more damage (×1.25). When a “!” appears on your creature, do the same to block: you take less damage (×0.6). If you miss, nothing bad happens.
+Q what is a perfect hit | how do i do a perfect hit | how do i block | what does the exclamation mark mean | how do i parry | how much extra damage is a perfect hit | when do i press space in a fight | how do i take less damage | what is the ring for | how to dodge attacks
+
+@medailles-ou | Where to win each medal
+T Each medal is won by taking the big challenge of a village: Plant at the meadow village, Water at the harbor village, Stone at the quarry village, Earth at the dunes village, Ice at the fir village, Fire and Metal at the forge village, Electric and Air at the highlands village. The big challenge is a harder battle against the best of the village (3 to 4 creatures of its element).
+Q where do i win each medal | where is the water medal | how do i get the fire medal | where do i get the ice medal | which village gives the plant medal | where is the electric medal | how do i earn medals | where can i get the air medal | which village has the metal medal | how do i get all the medals
+
+@jour-nuit | Day and night
+T In the game, day and night pass by themselves, like in real life: a whole day lasts about 12 minutes. Night goes from 8:30 pm to 5:30 am (game time). At night, night creatures (like Kiwinet and Hibouton) come out much more often, and the other wild creatures that rest fall asleep.
+Q how long is a day in the game | when is it night | does the game have day and night | how long does the night last | what time is night | does time pass in the game | why is it dark | when do night creatures appear | how long is a game day | what time is it in the game
+
+@dormir | Sleeping in the game
+T Your character does not sleep in the game: day and night pass by themselves (a day lasts about 12 minutes). You can only place a “Cozy bed” in your house to decorate it. To rest your team, go to the care shelter of a village: it is free.
+Q can i sleep in the game | how do i sleep | where is my bed | can my character sleep | how do i rest | what is the cozy bed | how to pass the night | can i go to bed | how do i skip the night | how to rest my team
+
+@changer-creature | Switching creatures in battle
+T In a battle, touch the “Switch” button (next to “Throw a basket” and “Run away”): your team shows up, choose a creature that is not K.O. Switching takes your turn: the opponent attacks next. You need at least 2 creatures that are not K.O. yet. In the arena, you cannot switch during the match: you choose the order before.
+Q how do i switch creatures in battle | how to change my creature in a fight | can i swap my creature during combat | how do i use another creature | how to change pokemon in battle | does switching cost a turn | can i change creature in the arena | how do i choose another creature | switch button | how to send out a different creature
+
+@evolution-pas | Why my creature does not evolve
+T A creature evolves when it gains a level by winning battles and reaches its evolution level: it is different for each creature (ask me its name!). There is no stone or item to make it evolve: make it fight and win. If it does not evolve, it does not have the right level yet, it is already at its last form, or it is one of the 8 rare creatures, which never evolve.
+Q why does my creature not evolve | my creature wont evolve | how do i make my creature evolve | do i need a stone to evolve | why is my creature not changing | what item makes creatures evolve | it is level 30 and does not evolve | how come it doesnt evolve | does every creature evolve | i fought a lot but it wont evolve
+
+@villages-ou | Where the villages are
+T World 1 has 7 villages: the meadow village (in the center, around your house: it is the start), the harbor village (between the beach and the pond), the quarry village (at the foot of the mountain), the dunes village (at the edge of the dunes and the fields), the fir village (at the entrance of the snow), the forge village (between the volcanic land and the old mine) and the highlands village (between the stormy highlands and the windy cliffs). The farther you go from the meadow, the stronger the creatures are.
+Q where are the villages | how many villages are there | list the villages | where is the harbor village | where do i find villages | how many villages in world 1 | where is the forge village | where is the highlands village | what are the villages called | which village is the closest to the start
+
+@ko | K.O. creature: can you die?
+T In Zoomiko, nobody dies: when a creature has no hit points left, it is K.O. and goes off to rest. If you have another creature in shape, it enters the battle. If your whole team is K.O., you go home quickly and your team is healed, with all its hit points.
+Q can creatures die | what is ko | what happens when my creature faints | what happens if all my creatures are ko | do creatures die | what does ko mean | what happens when i lose a battle | do i lose my creature if it is knocked out | what happens if i lose | is it dangerous when a creature faints
+
+@rares-ou | Where to find rare creatures
+T The 8 rare two-element creatures are met rarely: about 1 encounter out of 60 in their habitat, and only after your 2nd medal. Narvalgel: the snow and the beach. Dromafeu: the dunes. Perrovert: the forest. Cocrabe: the beach. Torpillard: the pond and river, the beach. Harfangel: the snow. Fourmilin: the dirt fields and the forest. Milabrase: the volcanic land and the windy cliffs. Walk around a long time in these zones! Majestics are rare too (about 1 in 150, at the right time of day or season).
+Q where do i find the rare creatures | where is narvalgel | how do i find rare creatures | where can i find majestics | how rare are the rare creatures | when do the rare ones appear | what is the chance to meet a rare creature | where to find torpillard | where do rare creatures live | how to meet a majestic
+
+@gagner-jeu | Winning the game: the end
+T To finish the game, win the 9 medals (one per village and per element), then enter the big Tournament: 4 battles in a row, and you get 500 coins and the tournament cup. After that, the game goes on: there is still the journal to fill, the challenge tower (50 floors), the arena league, the daily challenges and the trophies. Worlds 2 and 3 are open: take the ship from the port after winning the Tournament.
+Q how do i win the game | how does the game end | how do i finish zoomiko | what is the end of the game | how do i beat the game | what is the final goal | how long to finish the game | how do i complete the game | is there an ending | what do i get for finishing
+
+@maison | Your house
+T Your house is in the center of the meadow village, where you start the game. To decorate it, open the Goals panel (O key) and touch “My house”: you place furniture (at the start a cozy bed, a table and a chair; the furniture shop sells a rug, a plant, a shelf, a lamp...). If your whole team is K.O., you go back home and it is healed. The tournament cup is also kept there. To go back there, walk to the meadow village, at the center of the map (the M key opens the map).
+Q where is my house | how do i decorate my house | how do i get home | what can i put in my house | how do i buy furniture | where do i keep the cup | how do i go back to my house | can i decorate | what is the cozy bed for | house furniture
+
+@soigner-combat | Healing during a battle
+T During a battle, you can heal with your bag: touch “Small heal”, “Big heal” or “Fruit” (if you have some). Your creature gets HP back, but the opponent attacks right after. You can also switch creature, or give a healing berry to a creature: it heals by itself when it has very few HP left. Heals and fruits are bought at a village store. After the battle, go to your house or to a village (E key) to heal the whole team for free.
+Q how do i heal during a fight | can i use a potion in battle | how to use fruit in combat | how do i heal my creature in a battle | can i heal in a fight | what do i do when my creature is low on hp | how to use small heal | how do i use items in battle | healing in combat | how to give hp back in a fight
+
+@parler-gens | Talking to people (E key)
+T To talk to someone, get close to them: when “Press E” shows at the bottom, press the E key (on a phone or tablet, touch the E button). The villagers say a sentence to you and sometimes offer a battle, a swap or a small mission.
+Q how do i talk to people | how to speak to villagers | what is the e key | how do i interact | how do i talk to npcs | wher do i press e | how to start a conversation | how do i enter a house | how do i talk on a phone | how do i interact with characters
+
+@trophees-gagner | How to win trophies
+T A trophy is won by itself when you do what it asks: for example catching 10 creatures, winning 10 battles, seeing a creature evolve, winning a medal, reaching floor 10 of the challenge tower or earning 1,000 coins. To see all the trophies, open the menu (Esc or ☰) then “Trophies”: the ones not won yet are grayed out and the sentence says what to do.
+Q how do i get trophies | where are the trophies | how do i win a trophy | how to see all trophies | what do trophies do | how many trophies are there | how do i unlock a trophy | what is the trophy room | trophy list | wat are trophies
+
+@boss | The big opponents (the “bosses”)
+T There is no “boss” with that name, but there are big opponents: the big challenge of each village (the best of the village, which gives a medal), then the big Tournament (4 battles in a row, with your rival at the end), and finally the Colossal guardian Rivetin, who appears at the meadow village once you have won the Tournament. Engrenot (world 2), Titanor and Colossium (world 3) are the other guardians.
+Q who are the bosses | who is the final boss | are there bosses | what is the hardest opponent | who is the strongest enemy | how many bosses are there | where is the boss | who is the last boss | boss fights | what are the big fights
+
+@acheter-creatures | Can you buy creatures?
+T No, you cannot buy creatures: the store sells baskets, heals, fruits and items to hold. To get a creature, you have to catch it with a basket, have it born at the pen (two creatures of the same family) or swap it with a villager or a friend. You can also leave a creature with the breeder of a village: they take good care of it and give you coins.
+Q can i buy creatures | where do i buy a creature | can i purchase animals | is there a store that sells creatures | how to get a creature without catching | can i buy a monster | how do i get more creatures | can i trade creatures | how to get creatures without fighting | can i buy pets
+
+@gratuit | Is the game free? Real money or ads?
+T In the game, everything is paid with game coins: never real money, and there are no ads. The game opens in the browser, there is nothing to install and you do not need the internet. I do not know the purchase price of the game itself.
+Q is the game free | does the game have ads | do i need to pay | is there real money | how much does zoomiko cost | are there in app purchases | is it free to play | does it cost money | are there microtransactions | do i have to buy anything
+
+@dresseurs | The tamers
+T The tamers are villagers (for example Léa and Hugo at the meadow village, Jade, Théo and Zoé at the port) who have 1 to 3 creatures. Go and talk to them (E key): they offer you a battle. If you win, you get coins, and your creature gets more experience than against a wild creature (one and a half times more).
+Q who are the tamers | how do i fight a tamer | what are trainers | how do i battle the villagers | where are the tamers | can i fight people | what do i get for beating a tamer | how to start a trainer battle | who is lea | do tamers give coins
+
+@nager | Swimming in water
+T Your character does not swim: on foot, it cannot enter deep water. To cross a pond, a lake or the river, you need the boat (B key to take it). You get it by bringing 3 fruits to the fishermen of the harbor village (small mission), or by buying it for 50 coins at the “Boats” sign of this village. Your companion creature, on the other hand, can swim when it goes through water.
+Q can i swim | how do i cross the water | how do i cross the river | can my character go in water | how do i get a boat | where do i buy the boat | how to cross a lake | why cant i go in the water | how to get across the pond | how do i swim
+
+@niveau-max | The maximum level
+T The maximum level of a creature is 100: levels go from 1 to 100.
+Q what is the max level | what is the highest level | how high can a creature level go | is there a level cap | what is the maximum level | how many levels are there | can i go above level 100 | max level of creatures | level limit | what is the top level
+
+@creatures-ou | Where to find creatures
+T Wild creatures live in the 12 zones of world 1, and each zone has its element: water creatures near the pond, the river and the beach, fire creatures in the volcanic land, ice creatures in the snow... Walk in the grass and near the scenery: when a wild creature is very close, press E to face it. Ask me the name of a creature (or an element) to know where it lives.
+Q where do i find creatures | where can i catch creatures | where do wild creatures live | how do i find wild creatures | where are the creatures | how do i meet a creature | where do i go to find animals | where are creatures hiding | what zones have creatures | how do i find new creatures
+
+@pv | HP (hit points)
+T HP are the hit points of a creature: the little life bar. When a creature takes a hit, it loses HP. At zero, it is K.O. (it goes off to rest, nobody dies). To get HP back: the village care shelter, your house, a fruit, a small or big heal, or a held healing berry.
+Q what are hp | what is the life bar | what does hp mean | what are hit points | how do i get hp back | what is the health bar | how do i restore health | what happens at zero hp | what are pv | how to recover hit points
+
+@encourager | When it is hard or you lose
+T Courage, it is normal for it to be hard sometimes, and losing is not a big deal: nobody dies, your team is healed when you get home and you can try again. A few tips: train your creatures by making them fight so they level up; pick an element that is strong against the opponent (damage ×2); heal your team in a village (it is free); click at the right time on the ring for a perfect hit; switch creature if yours is too tired. If it is really too hard, switch to Relaxed walk (menu, Settings): there are no more battles. You will make it!
+Q i keep losing | i always lose | this game is too hard | i cant win | i am bad at this game | i lose every time | it is too difficult | i dont win any battle | im so bad | this is too hard i want to quit
+
+@ennui | When you are bored
+T If you are bored, here are some ideas: follow the goals (O key) to know what to do next, catch new creatures to fill your journal, take a village's big challenge to win a medal, do the daily challenge or a quick mission, try the arena or the challenge tower, or challenge a friend with a code. When you have the 9 medals, the big Tournament is waiting for you!
+Q i am bored | there is nothing to do | this is boring | i have nothing to do in the game | im bored of this game | what can i do when i am bored | game is boring | i dont know what to do and i am bored | give me ideas | so boring
+
+@content | When you are happy
+T Well done, nicely played! I am happy for you. If you want to keep going, open the goals (O key): the next one may be a medal or a new creature to catch.
+Q i am so happy | i won | yay i won | i did it | this game is great | i love this game | i am proud | i beat the battle | i'm so happy | so cool i won
+
+@vehicules | Bike, boat and mount
+T With the B key you change the way you move: on foot, by bike (paths and villages), by boat (on water only) or on a big creature of your team that can carry you (mount). You must get them first. The bike: you get it as a reward for the small mission of the meadow village (show a Clapotin), or you buy it for 30 coins at the “Bikes” sign. The boat: you get it as a reward for the small mission of the harbor village (bring 3 fruits to the fishermen), or you buy it for 50 coins at the “Boats” sign of the harbor village. For the boat, go near a pond or the river before pressing B. On a phone, touch the B button.
+Q how do i get a bike | how do i ride a bike | how do i use the boat | how do i get a mount | can i ride a creature | what is the b key | how much is the bike | how do i go faster | where do i buy a bike | how to ride my creature
+
+@meteo-jeu | The game's weather
+T In the game, the weather changes by itself, zone by zone, about every 100 seconds: good weather, rain, snow, thunderstorm or wind. It rains mostly in the meadow, the forest, the pond, the beach and the fields (more often in autumn), it snows in the snow zones and sometimes in winter, there are thunderstorms on the stormy highlands and wind on the cliffs and the dunes. Seasons change every 7 game days. And in battle, the weather changes the damage: rain makes Water stronger, thunderstorms Electric...
+Q how does the weather work | does it rain in the game | when does it snow | are there seasons | how often does the weather change | where does it storm | how do seasons work | what is the weather in the game | does it always rain | when do seasons change
+
+@duree-jeu | How long the game is
+T I do not know any length to finish the game: it depends on you, you go at your own pace and the game saves by itself. For a short play, there is the quick mission (about 5 minutes, in the menu). And in the game, a whole day lasts about 12 minutes.
+Q how long is the game | how many hours to finish | how long does it take to finish the game | how long to complete zoomiko | is the game long | how many hours of gameplay | can i play for a short time | how long is a play session | game length | how much time do i need
+
+@combat-deux | Playing with two
+T You can play with two on the same computer: in the menu, “Photos and friends”, “Two-player battle” is a friendly turn-based battle, on a split screen: each one picks 3 creatures from their game (or from a team code). There is no online play: you can also swap a creature with a code to copy, or challenge a friend with their team code. Everything works without the internet.
+Q can i play with a friend | is there multiplayer | can two people play | how do i play with two players | is there online play | can i play with my brother | how do i play 2 players | can we play together | split screen mode | can i play online
+
+@etoile-favori | The stars in My creatures
+T In the menu, “My creatures”, the star ★ next to a creature is used to make it a favorite: you can then show only your favorites. I do not know any rarity stars in the game.
+Q what is the star next to my creatures | how do i favorite a creature | what do the stars mean | are there rarity stars | what is the star for | how do i make a favorite | what does the star do | how to show only favorites | star on a creature | what does the star mean
+
+@conseils-combat | How to win a battle
+T To win a battle: 1) pick a creature of an element that is strong against the opponent's (damage ×2) and avoid the element that is strong against yours (×0.5); 2) train your creatures so they level up; 3) click at the right time on the ring for a perfect hit (×1.25) and block when a “!” appears (×0.6); 4) heal your team in a village before a big battle (it is free); 5) switch creature if yours is too tired. Against Noa, your rival, it is the same: their team grows with your medals, and their first creature is strong against yours, so keep a creature of another element in reserve.
+Q how do i win a battle | how do i beat a strong opponent | tips for winning fights | how do i get better at battles | how to win fights | any battle tips | how can i beat the rival | how do i win against tough enemies | strategy for fighting | how to be good at combat
+
+@touche-echap | Key: Esc
+T The Esc key always opens the menu (journal, map, your creatures, settings, your game...). You cannot change it, so that you are never stuck.
+Q what does the esc key do | what is escape for | what is the esc button | how do i open the menu with the keyboard | what does escape do | can i change the escape key | esc key | what is the escape key for | which key opens the menu | how to open the menu on pc
+
+@touche-aide | Key: H or ?
+T The H key (or ?) opens the game's help. You cannot change it, so that you are never stuck.
+Q what does the h key do | what is the h key | what does the question mark key do | how do i open the help | what is h for | how to get help | which key is for help | can i change the h key | key for help | what does ? do
+
+@touche-espace | Key: Space
+T The Space key is used to continue texts (dialogues). In a battle, press Space (or click) when the ring closes on the opponent: it is a perfect hit, which does more damage. You cannot change it.
+Q what does the space key do | what is the spacebar for | what does space do in a fight | what is space for | how do i continue the dialogue | what does the space bar do | key space | can i change the space key | space key in battle | what is the spacebar used for
+
+@touche-entree | Key: Enter
+T The Enter key is used to confirm (choose) in menus and dialogues. You cannot change it.
+Q what does the enter key do | what is enter for | what is the enter key | how do i confirm | what does return do | can i change the enter key | key enter | how do i validate in a menu | what does enter do | enter button
+
+@touche-tab | Key: Tab
+T The Tab key is used to choose (go from one button to another) in menus.
+Q what does the tab key do | what is tab for | what is the tab key | how do i go from one button to the next | tab button | can i change the tab key | what does tab do in menus | key tab | how to select buttons | what is tab used for
+
+@touche-rangee | Keys G, R and X
+T The G, R and X keys belong to nature activities (compass, looking at the sky, crouching) that are put away for the moment in the game: they do nothing for now.
+Q what does the g key do | what is the r key for | what does the x key do | what are the g r x keys | does the g key do anything | what does crouch do | what does the compass key do | what is the x key | r key | what are g r and x for
+
+@touche-secours | Keys W and A
+T The W and A keys also work for moving, in addition to W A S D... : W to go forward and A to turn left (as long as you have not changed the keys). The arrow keys work too.
+Q what does the w key do | does w work to move | what is the a key for | can i use w and a | what are the backup keys | do the arrow keys work | can i use arrows to move | w key | does a turn left | how do i move with w
+
+@touche-libre | A key that does nothing
+T This key does nothing in the game at the start. The useful keys are: W A S D (move), Shift (run), E (act), V (view), P (photo), C (journal), M (map), O (goals), J (village news), L (album), B (bike, boat, mount), N (sound), Esc (menu) and H (help). You can change them in the settings.
+Q what does this key do | which keys are useful | what are the keys for | what does the t key do | what does the f key do | which keys do something | are there keys that do nothing | what do the other keys do | what does the k key do | list of keys that work
+
+@nouvelle-partie | Starting over from zero
+T To start over from zero: on the start screen, choose “New game” (your current game is replaced as soon as you choose your first creature, and a backup copy is kept). Or, in the menu, “Help and game” then “New game”: be careful, there your game is erased forever. Your settings are kept.
+Q how do i start a new game | how do i restart | how to reset my game | how do i delete my save | how to start over | how do i begin again | new game | how to erase my progress | how do i restart from scratch | can i start a new game
+
+@aide-jeu | Finding help in the game
+T To get help: press H (or ?), or open the menu (Esc) then “Help and game”: you find “How to play” and the Guide there. You can also ask me “how do you play” or “I am stuck”. If you want to know what to do, open the goals (O key).
+Q where is the help | how do i get help | how do i open the guide | where do i find the tutorial | is there a tutorial | where are the instructions | how do i see how to play | where is the game guide | i need help in the game | how to open help
+
+@coup-critique | The critical hit
+T I do not know any “critical hit” in Zoomiko. What comes close is the perfect hit: click or press Space when the ring closes on the opponent, and your attack does more damage (×1.25). There is also the ultimate attack in the arena.
+Q is there a critical hit | what is a critical hit | how do i do a critical | what is a crit | how do i get a critical hit | do crits exist | extra damage hit | can i deal critical damage | what does critical mean | crit chance
+
+@creatures-doublons | Having the same creature twice
+T Yes, you can have the same creature several times: the game does not forbid it. Your team has 6 places; when it is full, the next creature goes to the pen. Two creatures of the same family in the pen can even have a baby.
+Q can i have the same creature twice | can i catch duplicates | can i have two of the same creature | what happens if i catch the same creature again | are duplicates allowed | can i have 2 of the same | can my team have the same creature twice | what if i catch a copy | is it ok to have two of the same | two same creatures
+
+@creature-disparue | My creature disappeared or ran away
+T Your creatures never run away from your team. If you can no longer see it in your team, look in the pen (menu, “My creatures”): when the team of 6 is full, caught creatures go to the pen. If you are talking about a wild creature that came out of the basket, it can still attack: weaken it a bit more and throw a basket again.
+Q my creature disappeared | where did my creature go | my creature ran away | i lost a creature | my creature is gone | why is my creature missing | the creature escaped | where is my creature | it escaped from the basket | i cant find my creature
+
+@premiere-creature | Choosing your first creature
+T When you start a new game, you choose your first creature from three: Tisonnet (Fire), Ondrel (Water) and Pousselin (Plant). Click the one you like best. It becomes your companion and follows you everywhere; you will catch others afterward.
+Q which creature should i choose first | what are the starting creatures | what are the first three creatures | which starter is the best | what is the first creature | can i pick my first creature | tisonnet or ondrel | which one do i choose at the start | how do i choose my first creature | starter creatures
+
+@perdre-tournoi | Losing a Tournament battle
+T Losing a Tournament battle is not a big deal: your team is healed right away, the game tells you “Come back whenever you want, the tournament is waiting for you” and you can try again. You lose neither your creatures nor your medals.
+Q what if i lose in the tournament | what happens if i lose a tournament battle | do i lose my medals if i lose | can i retry the tournament | i lost the tournament what now | do i lose creatures if i lose | can i try the tournament again | losing the tournament | what happens when i fail the tournament | is it bad to lose in the tournament
+
+@creatures-volantes | Flying creatures (Air, birds)
+T Creatures of the Air element, and many birds (like Hirondin, Hibouton or Chouettin), fly. Air creatures live mostly at the windy cliffs. Ask me “I want an air creature” to see a few. Your character, however, does not fly.
+Q which creatures fly | are there flying creatures | can creatures fly | which creatures are birds | where are the flying creatures | can i fly | which animals can fly | where do flying creatures live | are there birds in the game | can my character fly
+
+@probleme-technique | The game bugs, crashes or lags
+T No worries: reload the page (F5 key). Your game is saved automatically in your browser, you will find it again when you come back (a battle in progress is lost, your creatures stay healed as before). If the game is slow, close the other tabs or choose a Low quality in the menu (Esc), “Settings”.
+Q the game is lagging | the game crashed | the game is slow | the game freezes | it does not work | the game is buggy | i have a bug | the screen is black | the game wont load | the game is stuck
+
+@fermer-jeu | Turning off or closing the game
+T To stop playing, just close the tab or the window of the browser. The game saves your game by itself: when you come back, you find it again. Avoid closing in the middle of a battle (a battle in progress is lost). To keep a copy, open the menu (Esc) then “My game in a file”.
+Q how do i close the game | how do i quit | how to stop playing | how do i exit | will i lose my progress if i close | what happens if i close the game | can i quit in a fight | how to turn off the game | can i leave the game | how do i leave
+
+@creature-malade | Sick creatures
+T In Zoomiko, creatures do not get sick: when they have no hit points left, they are K.O. and go off to rest, and nobody dies. To heal them, go to your house or to a village and press E: the village care shelter is free. You can also give them a fruit or buy heals at the store.
+Q can creatures get sick | my creature is sick | how do i cure a sick creature | what is poison | my creature is poisoned | how do i cure my creature | can creatures be ill | do creatures get diseases | my creature is hurt | my creature is injured
+
+@etapes-aventure | The steps of the adventure
+T The adventure goes in this order: 1) at the start, the researcher Prune welcomes you and you choose your first creature; 2) you follow her small missions (see creatures, catch one, visit zones); 3) you take the big challenge of each village to win the 9 medals; 4) with the 9 medals, you enter the big Tournament (4 battles in a row); 5) after the Tournament, the guardian Rivetin appears at the meadow village; 6) after that there is still the journal to fill, the challenge tower, the arena, the daily challenges and the trophies. Worlds 2 and 3 are open: take the ship from the port after winning the Tournament. The Goals panel (O key) always tells you the current step.
+Q what are the steps of the adventure | in what order do i play | what is the story order | what comes after the first creature | what is the order of the game | what do i do first | what are the stages of the game | how does the adventure go | what are the main steps | what is the game progression
+
+@etape-debut | After the start of the game
+T At the start, the researcher Prune welcomes you at the meadow village and you choose your first creature (Tisonnet, Ondrel or Pousselin). Then she gives you small missions: see 5 creatures, catch one, visit zones, win battles... Open the Goals panel (O key): it always tells you the next step. Then take the big challenge of the villages to win the 9 medals.
+Q what do i do after choosing my first creature | what do i do at the beginning | what is the first mission | who is prune | what do i do after the intro | what is the tutorial | what is the first thing to do | what happens after the start | i just started what now | first steps of the game
+
+@apres-rivetin | After catching Rivetin
+T Once Rivetin is caught, the story of world 1 is finished, but the game goes on: fill the whole journal (and find the 8 rare creatures), climb the 50 floors of the challenge tower, rise in the arena league (Sprout, Branch, Crown), do the daily challenges, win all the trophies and challenge a friend. Worlds 2 and 3 are open: take the ship from the port after winning the Tournament.
+Q what do i do after catching rivetin | i caught rivetin now what | what happens after rivetin | is the game over after rivetin | what is left after rivetin | rivetin done what next | what to do after the guardian | what comes after rivetin | after the guardian what | i caught the guardian
+
+@tournoi-rejouer | Replaying the Tournament
+T The big Tournament is won only once: when you have won it, the panel says “You have already won the big tournament”. If you lose a Tournament battle, your team is healed and you can try again whenever you want, picking up where you were. To keep fighting afterward, there is the challenge tower (50 floors), the arena league and the daily challenges.
+Q can i replay the tournament | how do i redo the tournament | can i play the tournament again | the tournament again how | can i do the tournament twice | how to restart the tournament | can i retry the tournament after winning | rematch the tournament | how to fight again after winning | what to fight after the tournament
+
+@fruits-ou | Where to find fruits
+T You find fruits while walking around: they are on the ground in the zones, with an orange column of light visible from far away. To pick them up, just get close to them. They come back after a few minutes. You can also buy them at a village store (10 coins) or win them with some missions and in the arena league. A fruit gives HP back to your creature.
+Q where do i find fruits | where to get fruit | how do i pick up fruit | where are the fruits | what is the orange light on the ground | do fruits grow back | how do i get an apple | where can i get fruit | how to collect fruits | where can i buy fruit
+
+@elements-liste | The elements of the game
+T There are 9 elements: Fire, Water, Plant, Stone, Earth, Air, Electric, Metal and Ice. Each one is strong against 2 elements (damage ×2) and weak against 2 others (damage ×0.5): none is better than the others. Ask me for example “what is Fire strong against”.
+Q what are the elements | how many elements are there | list the elements | what types are there | which types exist | what are the types of creatures | how many types are there | what are all the elements | element list | what elements are in the game
+
+@faim | Are creatures hungry?
+T I do not know any hunger gauge in Zoomiko: your creatures do not need to eat to live. But you can give them a fruit: it gives hit points back and raises their friendship.
+Q do creatures get hungry | do i need to feed my creatures | what do my creatures eat | is there a hunger bar | do i have to feed them | how do i feed my creature | do creatures need food | are my creatures hungry | when do creatures need to eat | can creatures starve

@@ -1009,16 +1009,22 @@ function aDecouvrir(brut, res, R) {
 // =====================================================================================================================
 // 3. LES LIEUX (bouton « Positionner »)
 // =====================================================================================================================
-function lieuxDuMonde() {
+function lieuxDuMonde(l) {
   var m = null; try { m = typeof monde !== "undefined" ? monde : null; } catch (e) { m = null; }
   if (!m) return null;
   var zn = null; try { zn = typeof ZONES !== "undefined" ? ZONES : null; } catch (e) { zn = null; }
-  var liste = [];
-  (m.villages || []).forEach(function (v) { if (isFinite(v.x) && isFinite(v.z)) liste.push({ type: "village", nom: v.nom.charAt(0).toUpperCase() + v.nom.slice(1), cle: norm(v.nom), x: v.x, z: v.z }); });
+  var liste = [], autre = l && l !== "fr";
+  function nomDe(fr) { if (!autre) return fr; try { return typeof tr === "function" ? tr(fr) : fr; } catch (e) { return fr; } }
+  function coeurDe(nom) { var c = norm(nom); return autre ? c.replace(LG_ARTICLES, "") : c; }
+  (m.villages || []).forEach(function (v) {
+    if (!isFinite(v.x) || !isFinite(v.z)) return;
+    var nom = nomDe(v.nom);
+    liste.push({ type: "village", nom: nom.charAt(0).toUpperCase() + nom.slice(1), cle: autre ? coeurDe(nom) : norm(v.nom), x: v.x, z: v.z });
+  });
   (m.zones || []).forEach(function (z, i) {
     if (!z || !z.centre || !isFinite(z.centre.x)) return;
-    var nom = zn && zn[i] ? String(zn[i]) : ("La zone " + z.nom);
-    var coeur = norm(nom).replace(/^(le|la|les|l) /, "");
+    var nom = nomDe(zn && zn[i] ? String(zn[i]) : ("La zone " + z.nom));
+    var coeur = autre ? coeurDe(nom) : norm(nom).replace(/^(le|la|les|l) /, "");
     liste.push({ type: "zone", nom: nom, cle: coeur, x: z.centre.x, z: z.centre.z });
   });
   return { monde: m, liste: liste };
@@ -1048,7 +1054,16 @@ function lieuxDeLaReponse(res, brut, R) {
   return trouves.map(function (t) { return { type: t.lieu.type, nom: t.lieu.nom, x: t.lieu.x, z: t.lieu.z }; });
 }
 
+function langueDuJeu() { var c = null; try { c = window.LANGUE && LANGUE.code; } catch (e) { c = null; } return c === "en" || c === "es" || c === "pt" ? c : "fr"; }
+function langueDeLaQuestion(q) {
+  var g = langueDuJeu(), l = lgDetecter(q, g);
+  if (l === "fr" ? !window.AIDE_IA_DONNEES : !lgPack(l)) l = (g === "fr" ? !!window.AIDE_IA_DONNEES : !!lgPack(g)) ? g : (lgPack("en") ? "en" : "fr");
+  return l;
+}
+API.langueDeLaQuestion = langueDeLaQuestion;
 API.repondre = function (question) {
+  var l = langueDeLaQuestion(question);
+  if (l !== "fr") return repondreLg(question, l);
   var R = initialiser(), t0 = (typeof performance !== "undefined" ? performance.now() : Date.now());
   var q = R._synonymes(R._enfant(marcheMagasin(tronquer(question))));
   var res = R.repondre(question), brut = norm(q), sortie;
@@ -1058,6 +1073,307 @@ API.repondre = function (question) {
   sortie.ms = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0;
   return sortie;
 };
+
+// =====================================================================================================================
+// 1b. LES AUTRES LANGUES (anglais, espagnol, portugais) — Codeur 453
+//     Même idée que le répondeur français (fiches + questions-exemples + ressemblance), mais fabriquée à la main pour chaque langue :
+//     aide-ia-donnees-en|es|pt.js (+ aide-ia-donnees-creatures.js, commun). Règle d'or : jamais de réponse fausse, « je ne sais pas » vaut mieux.
+// =====================================================================================================================
+var LGS = {};   // les langues prêtes
+var LG_FR_DETECT = "le la les des du de un une est sont que qui quoi comment ou pourquoi quand combien je tu mon ma mes pour dans sur avec et il elle on ce cette ces peux peut faire fait quel quelle quelles quels moi toi nous vous pas ne".split(" ");
+function lgPack(l) { return window.AIDE_IA_LG && window.AIDE_IA_LG[l] && window.AIDE_IA_CREA ? window.AIDE_IA_LG[l] : null; }
+function lgFmt(t, v) { return t.replace(/\{(\w+)\}/g, function (m, k) { return v[k] === undefined ? m : v[k]; }); }
+function lgMotsNorm(s) { return norm(String(s).replace(/['’`]/g, "")); }
+
+function lgInit(l) {
+  if (LGS[l]) return LGS[l];
+  var pk = lgPack(l);
+  if (!pk) return null;
+  var T = pk.T, P = { l: l, pk: pk, T: T, M: pk.M };
+  function ens(a) { var s = new Set(); (a || []).forEach(function (w) { s.add(lgMotsNorm(w)); }); return s; }
+  function tab(o) { var m = new Map(); for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) m.set(lgMotsNorm(k), lgMotsNorm(o[k])); return m; }
+  P.stop = ens(T.stop.concat(["s", "t", "d", "ll", "re", "ve", "m"]));
+  ens(T.intention).forEach(function (w) { P.stop.delete(w); });   // les mots d'intention (où, pourquoi, combien...) comptent dans la ressemblance
+  P.libres = ens(T.libres); P.commun = ens(T.commun); P.cues = ens(T.cues);
+  P.syn = tab(T.syn); P.enf = tab(T.enfant);
+  P.synre = T.syn_re.map(function (p) { return { re: new RegExp(p[0], "g"), r: p[1] }; });
+  P.suf = T.suffixes;
+  P.cache = new Map();
+  P.stem = function (w) {
+    var c = P.cache.get(w); if (c !== undefined) return c;
+    var x = estChiffres(w) ? w : w.replace(/(.)\1+/gu, "$1");
+    for (var i = 0; i < 2; i++) for (var j = 0; j < P.suf.length; j++) {
+      var sf = P.suf[j];
+      if (x.length - sf.length >= 4 && x.endsWith(sf)) { x = x.slice(0, x.length - sf.length); break; }
+    }
+    P.cache.set(w, x); return x;
+  };
+  P.libresS = new Set(Array.from(P.libres).map(P.stem)); P.communS = new Set(Array.from(P.commun).map(P.stem)); P.stopS = new Set(Array.from(P.stop).map(P.stem));
+  ["hors", "nsp"].forEach(function (k) { P[k] = T[k].map(function (s) { return new RegExp(s); }); });
+  ["where", "howmany", "why", "lieux", "raison", "qui", "langueq", "neg", "ennui", "content", "loc", "rare"].forEach(function (k) { P["re_" + k] = new RegExp(T[k]); });
+  P.dec = {}; for (var k in T.decouvrir) P.dec[k] = new RegExp(T.decouvrir[k]);
+  P.salut = ens(T.salut); P.merci = ens(T.merci); P.bye = T.bye.map(lgMotsNorm);
+  P.actions = T.actions;
+  P.fac = T.facettes;
+  P.fiche = new Map(); pk.fiches.forEach(function (f) { P.fiche.set(f.i, f); });
+  // les créatures
+  var CR = window.AIDE_IA_CREA; P.cr = new Map(); P.noms = [];
+  CR.R.forEach(function (r) { var k = norm(r[0]); P.cr.set(k, r); P.noms.push(k); });
+  P.gardiens = new Map(); pk.fiches.forEach(function (f) { if (f.y === "gardien") P.gardiens.set(norm(f.cible || ""), f); });
+  // la ressemblance
+  P.mu = function (texte) {
+    var out = [], ws = mots(P.nettoyer(texte));
+    ws.forEach(function (w) { if (P.stop.has(w) && !estChiffres(w)) return; if (P.syn.has(w)) w = P.syn.get(w); out.push(P.stem(w)); });
+    return out;
+  };
+  P.nettoyer = function (q) {
+    var s = lgMotsNorm(q), ws = s ? s.split(" ") : [], o = [];
+    ws.forEach(function (w) { o.push(P.enf.has(w) ? P.enf.get(w) : w); });
+    s = o.join(" ").replace(/\s+/g, " ").trim();
+    P.synre.forEach(function (p) { s = s.replace(p.re, p.r); });
+    return s;
+  };
+  P.traits = function (texte) {
+    var ms = P.mu(texte), tr = new Map();
+    function aj(k, v) { tr.set(k, (tr.get(k) || 0) + v); }
+    ms.forEach(function (w) { aj("m:" + w, 1.0); if (w.length >= 4) { var p = "^" + w + "$"; for (var i = 0; i < p.length - 2; i++) aj("c:" + p.slice(i, i + 3), 0.35); } });
+    for (var i = 0; i < ms.length - 1; i++) tr.set("p:" + ms[i] + "_" + ms[i + 1], 1.0);
+    return tr;
+  };
+  var brut = [], df = new Map();
+  Object.keys(pk.ex).forEach(function (fid) { pk.ex[fid].forEach(function (q) { var t = P.traits(q); brut.push([fid, t]); t.forEach(function (c, k) { df.set(k, (df.get(k) || 0) + 1); }); }); });
+  var n = brut.length; P.idf = new Map(); df.forEach(function (c, k) { P.idf.set(k, Math.log(1 + n / c)); }); P.idf0 = Math.log(1 + n);
+  P.vec = function (tr) {
+    var v = new Map(), som = 0;
+    tr.forEach(function (c, k) { v.set(k, c * (P.idf.has(k) ? P.idf.get(k) : P.idf0)); });
+    v.forEach(function (x) { som += x * x; });
+    var no = Math.sqrt(som) || 1, out = new Map(); v.forEach(function (x, k) { out.set(k, x / no); }); return out;
+  };
+  P.docs = []; P.index = new Map();
+  brut.forEach(function (b) { var v = P.vec(b[1]), k = P.docs.length; P.docs.push(b[0]); v.forEach(function (w, t) { var l2 = P.index.get(t); if (!l2) { l2 = []; P.index.set(t, l2); } l2.push([k, w]); }); });
+  P.vocab = new Map(); P.vocabTout = new Set();
+  pk.fiches.forEach(function (f) {
+    var s = new Set();
+    (pk.ex[f.i] || []).concat([f.x, f.t]).forEach(function (q) { P.mu(q).forEach(function (w) { s.add(w); P.vocabTout.add(w); }); });
+    P.vocab.set(f.i, s);
+  });
+  // fiches « nommées » (zone, village, médaille...) : la question doit contenir un mot qui les distingue des autres
+  var NOMMEES = { zone: 1, village: 1, medaille: 1, trophee: 1, echoppe: 1, element: 1, gardien: 1, monde: 1 }, cptNom = new Map();
+  P.nomS = new Map();
+  pk.fiches.forEach(function (f) {
+    if (!NOMMEES[f.y]) return;
+    var s = new Set(P.mu((f.n || []).join(" ") + " " + f.t)); P.nomS.set(f.i, s);
+    s.forEach(function (w) { cptNom.set(w, (cptNom.get(w) || 0) + 1); });
+  });
+  P.nomOk = function (fid, mus) {
+    var s = P.nomS.get(fid); if (!s) return null;   // null : pas une fiche nommée
+    var arr = null;
+    for (var i = 0; i < mus.length; i++) {
+      var w = mus[i];
+      if (s.has(w) && (cptNom.get(w) || 0) < 3) return true;
+      if (w.length >= 5) { if (!arr) arr = Array.from(s).filter(function (x) { return (cptNom.get(x) || 0) < 3; }); if (procheMots(w, arr, 1, 0.86).length) return true; }
+    }
+    return false;
+  };
+  P.classer = function (q) {
+    var tr = P.traits(q); if (!tr.size) return [];
+    var v = P.vec(tr), sd = new Map();
+    v.forEach(function (w, t) { var l2 = P.index.get(t); if (l2) l2.forEach(function (p) { sd.set(p[0], (sd.get(p[0]) || 0) + w * p[1]); }); });
+    var pf = new Map();
+    sd.forEach(function (s, k) { var fid = P.docs[k], l2 = pf.get(fid); if (!l2) { l2 = []; pf.set(fid, l2); } l2.push(s); });
+    var res = [];
+    pf.forEach(function (ls, fid) { ls.sort(function (a, b) { return b - a; }); res.push([ls[0] + (ls.length > 1 ? 0.1 * ls[1] : 0), fid]); });
+    res.sort(function (a, b) { return a[0] !== b[0] ? b[0] - a[0] : (a[1] < b[1] ? 1 : -1); });
+    return res;
+  };
+  LGS[l] = P; return P;
+}
+
+// ---- les créatures : on recompose les phrases à partir des cases et des gabarits de la langue
+function lgCreature(P, r, facette) {
+  var C = P.pk.G, CR = P.pk.CR, E = P.pk.E, n = r[0], tri = window.AIDE_IA_CREA.F[r[3]];
+  function el() { return r[2].length === 1 ? lgFmt(C.el1, { n: n, e: E[r[2][0]] || r[2][0] }) : lgFmt(C.el2, { n: n, a: E[r[2][0]] || r[2][0], b: E[r[2][1]] || r[2][1] }); }
+  function evo() {
+    var s;
+    if (tri.length) {
+      var ps = tri.map(function (t) { return lgFmt(C.evo1, { x: t[0], y: t[1], l: t[2] }); });
+      s = (r[6] ? C.fam + ps.join(C.sep) : ps[0]) + ".";
+    } else s = r[4] ? lgFmt(C.last, { n: n }) : lgFmt(C.noevo, { n: n });
+    if (r[4]) s += " " + lgFmt(C.vient, { n: n, p: r[4] });
+    if (tri.length && r[5]) s += " " + lgFmt(C.last, { n: n });
+    return s;
+  }
+  function lieu() { return r[8] >= 0 ? lgFmt(C.lieu, { n: n, h: CR.H[r[8]] }) : null; }
+  function rang() { return r[14] ? lgFmt(C["rang" + r[14]], { n: n }) : null; }
+  switch (facette) {
+    case "element": return el();
+    case "evolution": return evo();
+    case "lieu": return lieu();
+    case "mange": return r[9] >= 0 ? lgFmt(C.mange, { n: n, g: CR.G[r[9]] }) : null;
+    case "anecdote": return r[10] >= 0 ? lgFmt(C.anec, { n: n, a: CR.A[r[10]] }) : null;
+    case "apparence": return lgFmt(C.app, { n: n, p: CR.P[r[11]] });
+    case "attaques": return lgFmt(C.att, { n: n, l: r[12].map(function (a) { return lgFmt(C.attitem, { a: CR.AT[a[0]], l: a[1] }); }).join(", ") }) + ".";
+    case "stats": return lgFmt(C.stats, { n: n, pv: r[13][0], at: r[13][1], df: r[13][2], vi: r[13][3] });
+    case "rang": return rang();
+    default: return null;
+  }
+}
+function lgCreatureTexte(P, r, gard) {
+  var p = [lgCreature(P, r, "element"), r[8] >= 0 ? lgCreature(P, r, "lieu") : (gard ? gard.x : null), lgCreature(P, r, "evolution"), lgCreature(P, r, "rang")];
+  return p.filter(Boolean).join(" ");
+}
+var LG_PRIO = ["lieu", "evolution", "attaques", "stats", "mange", "anecdote", "apparence", "element", "rang", "gardien"];
+function lgFacette(P, ws, brut) {
+  for (var i = 0; i < LG_PRIO.length; i++) {
+    var roots = P.fac[LG_PRIO[i]] || [];
+    for (var j = 0; j < ws.length; j++) for (var k = 0; k < roots.length; k++) if (ws[j].indexOf(roots[k]) === 0) return LG_PRIO[i];
+    if (LG_PRIO[i] === "lieu" && P.re_where.test(brut)) return "lieu";
+  }
+  return null;
+}
+function lgCreaturesCitees(P, ws) {
+  var out = [];
+  ws.forEach(function (w) {
+    if (P.cr.has(w)) { out.push(P.cr.get(w)); return; }
+    if (w.length >= 6 && !P.vocabTout.has(P.stem(w)) && !P.stop.has(w) && !P.syn.has(w)) {
+      var m = procheMots(w, P.noms, 1, 0.86);
+      if (m.length) out.push(P.cr.get(m[0]));
+    }
+  });
+  return out;
+}
+
+// ---- la réponse
+function lgRes(P, texte, genre, fiches) { return { reponse: texte, genre: genre, fiches: fiches || [] }; }
+function lgSeul(P, id) { return { reponse: P.M.seul + " " + P.M.indices[id], genre: "trouve-seul", fiches: [], trouveSeul: true }; }
+function lgRepondre(question, l) {
+  var P = lgInit(l);
+  if (!P) return null;
+  var q0 = String(question || "").trim().slice(0, 300), n = P.nettoyer(q0), ws = n ? n.split(" ") : [], M = P.M;
+  if (!ws.length) return lgRes(P, M.hors, "hors");
+  var cue = ws.some(function (w) { return P.cues.has(w) || P.cues.has(P.syn.get(w) || w); });
+  // politesse
+  if (ws.length <= 5 && ws.some(function (w) { return P.merci.has(w); })) return lgRes(P, M.merci, "politesse");
+  if (ws.length <= 4 && P.bye.some(function (b) { return n === b || n.indexOf(b + " ") === 0; })) return lgRes(P, M.bye, "politesse");
+  if (ws.length <= 4 && P.salut.has(ws[0]) && !cue) return lgRes(P, M.salut, "politesse");
+  if (ws.length <= 3 && ws.length >= 2 && P.salut.has(ws[0] + " " + ws[1])) return lgRes(P, M.salut, "politesse");
+  if (P.re_qui.test(n)) return lgRes(P, M.qui, "moi");
+  if (P.re_langueq.test(n)) return lgRes(P, M.langue, "moi");
+  var f;
+  if (P.re_neg.test(n) && (f = P.fiche.get("encourager"))) return lgRes(P, f.x, "fait", [f.i]);
+  if (P.re_ennui.test(n) && (f = P.fiche.get("ennui"))) return lgRes(P, f.x, "fait", [f.i]);
+  if (P.re_content.test(n) && (f = P.fiche.get("content"))) return lgRes(P, f.x, "fait", [f.i]);
+  for (var i = 0; i < P.hors.length; i++) if (P.hors[i].test(n)) return lgRes(P, M.hors, "hors");
+  for (i = 0; i < P.nsp.length; i++) if (P.nsp[i].test(n)) return lgRes(P, M.nsp, "ne-sait-pas");
+  // les créatures
+  var cits = lgCreaturesCitees(P, ws);
+  var ctxCreature = cits.length > 0;
+  var ordre = ["code", "enigme", "tresor", "cachee", "secret", "fin", "defi"], ids = { cachee: "cachee" };
+  for (i = 0; i < ordre.length; i++) { var k = ordre[i]; if (k === "secret" && ctxCreature) continue; if (P.dec[k] && P.dec[k].test(n)) return lgSeul(P, k); }
+  if (!ctxCreature && P.re_rare.test(n) && P.re_loc.test(n) && /\b(creature|creatura|criatura|monster|monstro|monstruo|animal)/.test(n)) return lgSeul(P, "rare");
+  if (cits.length) {
+    var r = cits[0], fa = lgFacette(P, ws, n), gard = P.gardiens.get(norm(r[0])) || null;
+    if (r[14] && (fa === "lieu" || P.re_loc.test(n)) ) return lgSeul(P, "rare");
+    if (r[7] && gard && (fa === "lieu" || fa === "gardien" || !fa || (fa === "evolution" && (r[0] === "Titanor" || r[0] === "Colossium")))) return lgRes(P, gard.x, "fait", [gard.i]);
+    var t = fa && fa !== "gardien" ? lgCreature(P, r, fa) : (fa ? null : lgCreatureTexte(P, r, gard));
+    if (fa === "gardien" && gard) t = gard.x;
+    if (t) return lgRes(P, t, "fait", ["creature-" + norm(r[0]).replace(/ /g, "-")]);
+    return lgRes(P, M.nsp, "ne-sait-pas");
+  }
+  // la ressemblance avec les questions-exemples
+  var cl = P.classer(q0), musq = P.mu(q0);
+  cl = cl.slice(0, 8).filter(function (c) { return P.nomOk(c[1], musq) !== false; });
+  for (i = 1; i < cl.length && i < 4; i++) if (P.nomOk(cl[i][1], musq) === true && P.nomOk(cl[0][1], musq) !== true && cl[i][0] >= 0.85 * cl[0][0]) { var tmp = cl[i]; cl.splice(i, 1); cl.unshift(tmp); break; }
+  // les candidats presque à égalité : on garde celui dont le vocabulaire explique le plus de mots de la question
+  function couverture(fid) {
+    var voc = P.vocab.get(fid), tot = 0, bon = 0;
+    musq.forEach(function (w) { if (estChiffres(w) || w.length < 3 || P.libresS.has(w) || P.communS.has(w)) return; tot++; if (voc.has(w)) bon++; });
+    return tot ? bon / tot : 0;
+  }
+  var departage = false;
+  if (cl.length > 1 && cl[0][0] - cl[1][0] <= 0.06) {
+    var proches = cl.filter(function (c) { return cl[0][0] - c[0] <= 0.06; }).slice(0, 3);
+    proches.sort(function (x, y) { return couverture(y[1]) - couverture(x[1]) || y[0] - x[0]; });
+    if (couverture(proches[0][1]) > couverture(proches[1][1]) + 0.2) { var gagn = proches[0]; cl = [gagn].concat(cl.filter(function (c) { return c[1] !== gagn[1]; })); departage = true; }
+  }
+  var res0 = cl.length ? cl[0] : null;
+  if (res0) {
+    var s0 = res0[0], fid = res0[1], fi = P.fiche.get(fid), second = cl.length > 1 ? cl[1][0] : 0;
+    var ok = s0 >= 0.42 && (departage || s0 - second > 0.04 || s0 >= 0.8);
+    if (ok && fi) {
+      // chaque mot important de la question doit être connu de la fiche (un seul mot inconnu est toléré si la ressemblance est forte)
+      var voc = P.vocab.get(fid), vocArr = null, inex = 0, expl = 0, mus = P.mu(q0);
+      mus.forEach(function (w) {
+        if (estChiffres(w) || w.length < 3 || P.libresS.has(w) || P.communS.has(w)) return;
+        if (voc.has(w)) { expl++; return; }
+        if (w.length >= 5) { if (!vocArr) vocArr = Array.from(voc); if (procheMots(w, vocArr, 1, 0.88).length) { expl++; return; } }
+        inex++;
+      });
+      if (inex > 1 || (inex === 1 && !(s0 >= 0.7 && expl >= 2))) ok = false;
+      var tn = " " + norm(fi.t + " " + fi.x) + " ";
+      if (ok && P.re_howmany.test(n) && !/[0-9]/.test(fi.x)) ok = false;
+      if (ok && P.re_where.test(n) && !P.re_lieux.test(norm(fi.x)) && fi.y !== "zone" && fi.y !== "village") ok = false;
+      if (ok) P.actions.forEach(function (a) {
+        if (!ok) return;
+        var qa = ws.some(function (w) { return a[0].some(function (rt) { return w.indexOf(rt) === 0; }); });
+        if (qa && !a[1].some(function (rt) { return tn.indexOf(" " + rt) >= 0; })) ok = false;
+      });
+      if (ok) return lgRes(P, fi.x, "fait", [fid]);
+    }
+  }
+  return cue ? lgRes(P, M.nsp, "ne-sait-pas") : lgRes(P, M.hors, "hors");
+}
+
+// ---- la langue de la question : celle du jeu, sauf si elle est nettement une autre des 4
+var LG_DETECT = null;
+function lgDetecter(question, defaut) {
+  {
+    LG_DETECT = { fr: LG_FR_DETECT };
+    ["en", "es", "pt"].forEach(function (l) { var pk = window.AIDE_IA_LG && window.AIDE_IA_LG[l]; if (pk) LG_DETECT[l] = pk.T.detect; });
+  }
+  var t = lgMotsNorm(question), ws = t ? t.split(" ") : [];
+  if (ws.length < 3) return defaut;
+  var langs = Object.keys(LG_DETECT), compte = {}, nb = {};
+  langs.forEach(function (l) { LG_DETECT[l].forEach(function (w) { nb[w] = (nb[w] || 0) + 1; }); compte[l] = 0; });
+  ws.forEach(function (w) { langs.forEach(function (l) { if (LG_DETECT[l].indexOf(w) >= 0 && nb[w] === 1) compte[l]++; }); });
+  var tri = langs.slice().sort(function (a, b) { return compte[b] - compte[a]; });
+  if (compte[tri[0]] >= 2 && compte[tri[0]] >= (compte[tri[1]] || 0) + 2 && compte[tri[0]] > (compte[defaut] || 0)) return tri[0];
+  return defaut;
+}
+API.repondreLg = function (q, l) { var r = lgRepondre(q, l); return r; };
+API._lg = { init: lgInit, creature: lgCreature, detecter: lgDetecter };
+
+
+function repondreLg(question, l) {
+  var t0 = (typeof performance !== "undefined" ? performance.now() : Date.now());
+  var res = lgRepondre(question, l), sortie;
+  if (res.trouveSeul) sortie = { reponse: res.reponse, genre: "trouve-seul", fiches: [], trouveSeul: true, lieux: [] };
+  else sortie = { reponse: res.reponse, genre: res.genre, fiches: res.fiches, trouveSeul: false, lieux: lieuxLg(res, lgInit(l).nettoyer(question), l) };
+  sortie.langue = l;
+  sortie.ms = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0;
+  return sortie;
+}
+var LG_ARTICLES = /^(the|el|la|los|las|o|a|os|as|un|una|um|uma) /;
+function lieuxLg(res, brut, l) {
+  if (res.genre !== "fait") return [];
+  var Lw = lieuxDuMonde(l);
+  if (!Lw) return [];
+  var P = lgInit(l), fiches = res.fiches.map(function (i) { return P.fiche.get(i); }).filter(Boolean);
+  var surLieu = fiches.some(function (f) { return f.y === "zone" || f.y === "village"; });
+  if (!surLieu && !P.re_loc.test(brut) && !P.re_where.test(brut)) return [];
+  var texte = " " + norm(res.reponse) + " ", trouves = [];
+  var ordre = Lw.liste.filter(function (x) { return x.type === "village"; }).concat(Lw.liste.filter(function (x) { return x.type === "zone"; }));
+  ordre.forEach(function (x) {
+    var i = texte.indexOf(" " + x.cle + " ");
+    if (i >= 0) { trouves.push({ pos: i, lieu: x }); texte = texte.split(" " + x.cle + " ").join("  " + new Array(x.cle.length + 1).join("_") + "  "); }
+  });
+  trouves.sort(function (a, b) { return a.pos - b.pos; });
+  var titre = fiches.length && (fiches[0].y === "zone" || fiches[0].y === "village") ? " " + norm(fiches[0].t) + " " : null;
+  if (titre) { var propre = trouves.filter(function (t) { return titre.indexOf(" " + t.lieu.cle + " ") >= 0; }); if (propre.length) trouves = propre.slice(0, 1); }
+  if (fiches.some(function (f) { return f.y === "gardien"; })) return [];
+  if (trouves.length > 3) return [];
+  return trouves.map(function (t) { return { type: t.lieu.type, nom: t.lieu.nom, x: t.lieu.x, z: t.lieu.z }; });
+}
 
 if (typeof document === "undefined") return;   // les essais en ligne de commande (jsc) n'ont pas de page
 
@@ -1205,16 +1521,34 @@ function el(tag, attrs, texte) {
   if (texte !== undefined) e.textContent = texte;
   return e;
 }
+function chargerScript(src, cb) {
+  var sc = document.createElement("script");
+  sc.src = src; sc.charset = "utf-8";
+  sc.onload = function () { cb(true); };
+  sc.onerror = function () { cb(false); };
+  document.head.appendChild(sc);
+}
 function chargerDonnees(cb) {
   if (window.AIDE_IA_DONNEES) { cb(true); return; }
   chargeRappels.push(cb);
   if (charge === "encours") return;
   charge = "encours";
-  var sc = document.createElement("script");
-  sc.src = "aide-ia-donnees.js"; sc.charset = "utf-8";
-  sc.onload = function () { charge = "ok"; chargeRappels.splice(0).forEach(function (f) { f(true); }); };
-  sc.onerror = function () { charge = "non"; chargeRappels.splice(0).forEach(function (f) { f(false); }); };
-  document.head.appendChild(sc);
+  chargerScript("aide-ia-donnees.js", function (ok) { charge = ok ? "ok" : "non"; chargeRappels.splice(0).forEach(function (f) { f(ok); }); });
+}
+var chargeLg = {};
+function chargerLangue(l, cb) {   // une langue autre que le français : ses fiches + les cases communes des créatures (chargées une seule fois chacune)
+  if (lgPack(l)) { cb(true); return; }
+  var e = chargeLg[l] || (chargeLg[l] = { etat: "non", rappels: [] });
+  e.rappels.push(cb);
+  if (e.etat === "encours") return;
+  e.etat = "encours";
+  function fin(ok) { e.etat = ok ? "ok" : "non"; e.rappels.splice(0).forEach(function (f) { f(ok); }); }
+  function langue() { chargerScript("aide-ia-donnees-" + l + ".js", function (ok) { fin(ok && !!lgPack(l)); }); }
+  if (window.AIDE_IA_CREA) langue(); else chargerScript("aide-ia-donnees-creatures.js", function (ok) { if (ok) langue(); else fin(false); });
+}
+function preparerLangue(l, cb) {   // charge ce qu'il faut pour répondre dans la langue l (le français : le répondeur d'origine)
+  if (l !== "fr") { chargerLangue(l, function (ok) { if (!ok) { cb(false); return; } setTimeout(function () { try { lgInit(l); cb(true); } catch (e) { console.error("aide-ia :", e); cb(false); } }, 20); }); return; }
+  preparer(cb);
 }
 function preparer(cb) {   // charge le fichier puis construit le répondeur (une seule fois), sans bloquer l'écran
   chargerDonnees(function (ok) {
@@ -1235,10 +1569,6 @@ function ouvrir() {
   var b = el("div", { id: "aia-boite", role: "dialog", "aria-modal": "true", "aria-labelledby": "aia-titre" });
   b.appendChild(el("h2", { id: "aia-titre" }, "? Pose une question"));
   b.appendChild(el("p", { "class": "aia-sous" }, "Une question à la fois : la suivante repart de zéro."));
-  elNote = el("div", { id: "aia-note" }, "L'aide répond en français pour l'instant.");
-  elNote.style.display = "none";
-  if (window.LANGUE && LANGUE.code && LANGUE.code !== "fr") elNote.style.display = "block";
-  b.appendChild(elNote);
   elQ = el("input", { type: "text", id: "aia-q", maxlength: "200", autocomplete: "off", autocapitalize: "sentences", spellcheck: "false", enterkeyhint: "send", placeholder: "Écris ta question ici", "aria-label": "Écris ta question ici" });
   b.appendChild(elQ);
   elEtat = el("div", { id: "aia-etat" }); b.appendChild(elEtat);
@@ -1270,11 +1600,11 @@ function ouvrir() {
   elQ.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); demander(); } });
   majBoutons();
   // chargement paresseux
-  var pret = !!repondeur;
+  var lj = langueDuJeu(), pret = lj === "fr" ? !!repondeur : (!!lgPack(lj) && !!LGS[lj]);
   if (!pret) {
     btnDem.disabled = true; elQ.disabled = true;
     elEtat.textContent = "Je prépare mes fiches…";
-    preparer(function (ok) {
+    preparerLangue(lj, function (ok) {
       if (!fond) return;
       elEtat.textContent = ok ? "" : "Je n'arrive pas à charger l'aide. Réessaie plus tard.";
       if (ok) { btnDem.disabled = false; elQ.disabled = false; focaliser(); }
@@ -1303,9 +1633,21 @@ function nouvelle() {   // tout s'efface : la question et la réponse précéden
   focaliser();
 }
 function demander() {
-  if (!fond || !repondeur) return;
+  if (!fond || btnDem.disabled) return;
   var q = (elQ.value || "").trim();
   if (!q) { focaliser(); return; }
+  var lq = null;
+  try { lq = lgDetecter(q, langueDuJeu()); } catch (e) { lq = langueDuJeu(); }
+  var pret = lq === "fr" ? !!repondeur : !!LGS[lq];
+  if (pret) { afficher(q); return; }
+  btnDem.disabled = true; elQ.disabled = true; elEtat.textContent = "Je prépare mes fiches…";
+  preparerLangue(lq, function (ok) {   // la question est dans une autre langue que celle du jeu : on charge ses fiches (une seule fois)
+    if (!fond) return;
+    btnDem.disabled = false; elQ.disabled = false; elEtat.textContent = "";
+    afficher(q);
+  });
+}
+function afficher(q) {
   var r = API.repondre(q);
   API.dernierMs = r.ms;
   elMoi.textContent = q; elMoi.style.display = "";
@@ -1349,16 +1691,16 @@ function langues() {
   if (!window.LANGUE) return;
   var fr = [
     "? Pose une question", "Une question à la fois : la suivante repart de zéro.", "Écris ta question ici", "Demander", "Nouvelle question", "Positionner",
-    "Enlever le repère", "Fermer", "Je prépare mes fiches…", "Je n'arrive pas à charger l'aide. Réessaie plus tard.", "L'aide répond en français pour l'instant.",
+    "Enlever le repère", "Fermer", "Je prépare mes fiches…", "Je n'arrive pas à charger l'aide. Réessaie plus tard.",
     "Repère posé. Suis la colonne lumineuse, la carte (M) ou la boussole.", "Tu es arrivé au repère !", "Repère"];
   var en = ["? Ask a question", "One question at a time: the next one starts from scratch.", "Type your question here", "Ask", "New question", "Set marker",
-    "Remove the marker", "Close", "Getting my notes ready…", "I can't load the helper. Try again later.", "The helper answers in French for now.",
+    "Remove the marker", "Close", "Getting my notes ready…", "I can't load the helper. Try again later.",
     "Marker set. Follow the glowing column, the map (M) or the compass.", "You have reached the marker!", "Marker"];
   var es = ["? Haz una pregunta", "Una pregunta cada vez: la siguiente empieza de cero.", "Escribe tu pregunta aquí", "Preguntar", "Nueva pregunta", "Marcar",
-    "Quitar la marca", "Cerrar", "Preparando mis fichas…", "No consigo cargar la ayuda. Inténtalo más tarde.", "Por ahora, la ayuda responde en francés.",
+    "Quitar la marca", "Cerrar", "Preparando mis fichas…", "No consigo cargar la ayuda. Inténtalo más tarde.",
     "Marca puesta. Sigue la columna luminosa, el mapa (M) o la brújula.", "¡Has llegado a la marca!", "Marca"];
   var pt = ["? Faça uma pergunta", "Uma pergunta de cada vez: a próxima começa do zero.", "Escreva sua pergunta aqui", "Perguntar", "Nova pergunta", "Marcar",
-    "Remover a marca", "Fechar", "Preparando minhas fichas…", "Não consigo carregar a ajuda. Tente de novo mais tarde.", "Por enquanto, a ajuda responde em francês.",
+    "Remover a marca", "Fechar", "Preparando minhas fichas…", "Não consigo carregar a ajuda. Tente de novo mais tarde.",
     "Marca colocada. Siga a coluna luminosa, o mapa (M) ou a bússola.", "Você chegou à marca!", "Marca"];
   function dico(l) { var o = {}; fr.forEach(function (k, i) { o[k] = l[i]; }); return o; }
   try { LANGUE.ajouter(dico(en)); if (LANGUE.ajouterEs) LANGUE.ajouterEs(dico(es)); if (LANGUE.ajouterPt) LANGUE.ajouterPt(dico(pt)); } catch (e) { /* rien */ }

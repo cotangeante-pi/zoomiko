@@ -1,0 +1,483 @@
+@zoomiko | El juego Zoomiko
+T Zoomiko es un juego en 3D donde exploras, atrapas criaturas inspiradas en animales de verdad, las haces crecer y combates en una arena. No hay nada que dé miedo: es un juego para niños.
+Q qué es zoomiko | zoomiko de qué trata | de qué va este juego | cuéntame del juego | qué se hace en este juego | es un juego con animales | para quién es este juego | explícame el juego | q es zoomiko | cómo es la historia del juego
+
+@nombre-creatures | Cuántas criaturas
+T El mundo 1 tiene 577 criaturas. Están agrupadas en familias: muchas evolucionan en 2, 3 o 4 formas. Los mundos 2 y 3 tienen 22 cada uno.
+Q cuántas criaturas hay | cuántos animales hay en el juego | cuántos monstruos puedo tener | cuántas criaturas distintas existen | el número de criaturas es cuántas | cuántas familias de criaturas hay | hay muchas criaturas | cuántas criaturas hay en el mundo 1 | cuántas especies hay | cuántas se pueden atrapar en total
+
+@galerie | La galería de criaturas
+T La galería (galerie.html) muestra las criaturas en 3D con sus estadísticas, sus ataques, su evolución y su color raro. Se puede filtrar por elemento y buscar un nombre.
+Q qué es la galería | cómo veo las criaturas en 3d | puedo ver todas las criaturas en algún sitio | hay una página para mirar las criaturas | dónde veo las estadísticas de todas las criaturas | cómo miro las criaturas de cerca | dónde está la galería de criaturas | quiero ver las criaturas en 3d | puedo buscar una criatura por su nombre | cómo filtro las criaturas por elemento
+
+@capture | Atrapar una criatura
+T Para atrapar una criatura salvaje, primero debilítala en combate y luego elige «Lanzar una cesta». ¡Cuanto más cansada está, más fácil es! Si sale de la cesta, todavía puede atacar. No se pueden atrapar las criaturas de los domadores.
+Q cómo se atrapa una criatura | cómo atrapo un animal | no consigo atrapar las criaturas | cómo capturar | qué es lanzar una cesta | cómo cojo una bestia salvaje | quiero atrapar una criatura qué hago | cómo capturar pokemon | cómo consigo criaturas nuevas | por qué no puedo atraparla | q hago para atraparla
+
+@paniers | Las cestas
+T Empiezas con 10 cestas. La buena cesta atrapa mejor (×1,6) y la muy buena cesta todavía mejor (×2,5): es la mejor cesta. Se compran en la tienda de un pueblo o en la tienda del menú (5 cestas por 90 monedas, 12 por 200). Si no te quedan al final de un combate, el juego te da 3 para que nunca te quedes atascado.
+Q qué son las cestas | cuántas cestas tengo al empezar | dónde compro cestas | cuánto cuesta una cesta | cuál es la mejor cesta | no me quedan cestas | qué hace la muy buena cesta | dónde consigo más cestas | cuántas cestas vende la tienda | precio de las cestas
+
+@capture-difficile | Los Majestuosos y los Colosales son difíciles de atrapar
+T Los Majestuosos son más difíciles de atrapar (la mitad de probabilidad) y los Colosales todavía más (unas tres veces menos). Hay 14 familias de Majestuosos. Los guardianes colosales, en cambio, siempre acaban dejándose atrapar: por ejemplo Rivetin, que aparece en el pueblo del prado cuando has ganado el Torneo.
+Q por qué es tan difícil atrapar algunas criaturas | cómo atrapo un majestuoso | cómo atrapar un colosal | es más difícil atrapar a las criaturas grandes | cuántas familias de majestuosos hay | puedo atrapar a los guardianes | cómo atrapar a rivetin | la criatura fuerte nunca se deja atrapar | qué probabilidad hay de atrapar un colosal | no puedo atrapar a los grandes
+
+@equipe | El equipo y el corral
+T Tu equipo puede tener 6 criaturas. Si está completo, la criatura que atrapas va al corral, donde puedes dejar y recuperar tus criaturas.
+Q cuántas criaturas hay en mi equipo | qué es el corral | adónde van mis criaturas cuando el equipo está lleno | cuántas criaturas puedo llevar conmigo | qué es el enclos | dónde están mis otras criaturas | puedo tener más de 6 criaturas | cómo saco una criatura del corral | el equipo está lleno y ahora qué | tamaño del equipo
+
+@soigner | Curar a tu equipo
+T Para curar a tu equipo, ve a tu casa o a un pueblo y pulsa E: el refugio de curación del pueblo es gratis. También puedes darle una fruta a una criatura o comprar curas en la tienda.
+Q cómo curo a mi equipo | cómo curar a mis criaturas | mis criaturas están cansadas qué hago | dónde puedo curar | cómo sano a mis criaturas | es gratis curar | cómo recuperar puntos de vida | dónde está el refugio de curación | cómo dejo a mis criaturas con la vida llena | donde curo
+
+@fruits | Las frutas
+T Una fruta devuelve puntos de vida a tu criatura y aumenta su amistad. Manzana y pera: 20 PS. Melocotón: 30 PS. Arándano y fresa: 15 PS. Cereza, mora y avellana: 10 PS.
+Q qué hacen las frutas | cuánto cura una manzana | cuántos ps da un melocotón | qué fruta cura más | cuál es la mejor fruta | qué hace una cereza | las frutas suben la amistad | cuántos ps recupera un arándano | puedo dar fruta a mi criatura | cuánto cura cada fruta
+
+@amitie | La amistad
+T Cuanto más te ocupas de tu criatura, más te quiere: pasear con ella, ganar combates, darle de comer, curarla y hacerle un abrazo aumentan la amistad (el abrazo da más, pero como mucho una vez por minuto). Una criatura que te adora combate un poco mejor e incluso puede quedarse con 1 PS en lugar de quedar K.O.
+Q qué es la amistad | cómo subo la amistad | cómo hago que mi criatura me quiera | qué hace el abrazo | cómo doy un abrazo | para qué sirve la amistad | cómo consigo la amistad máxima | la amistad ayuda en combate | cada cuánto puedo abrazar a mi criatura | por qué mi criatura se queda con 1 ps
+
+@surnom | Poner un apodo
+T Puedes ponerle un apodo a tu criatura (12 letras como máximo). Incluso da un trofeo.
+Q cómo pongo un apodo | puedo cambiarle el nombre a mi criatura | cómo cambio el nombre de mi criatura | cuántas letras tiene un apodo | cómo nombro a mi criatura | puedo llamar a mi criatura de otra forma | hay un trofeo por los apodos | renombrar criatura | q es un apodo | cuánto puede medir un apodo
+
+@accessoires | Los accesorios
+T Puedes vestir a tu criatura con un accesorio: un lazo, un pañuelo, un sombrerito, un collar de flores, una cinta, una campanita, unas gafas redondas o una corona de hojas.
+Q qué accesorios hay | cómo visto a mi criatura | puedo ponerle un sombrero a mi criatura | qué puede llevar puesto mi criatura | cómo le pongo gafas a mi criatura | hay accesorios para las criaturas | dónde consigo un lazo para mi criatura | pueden las criaturas llevar pañuelos | cómo equipo un accesorio | qué es una corona de hojas
+
+@objets-tenus | Los objetos que se llevan
+T Una criatura puede llevar un objeto: la baya curativa (cura cuando le quedan pocos PS, una sola vez), la cinta (Ataque +10 %), el cojín duro (Defensa +10 %), la pluma ligera (Velocidad +10 %), el ovillo de la suerte (se queda con 1 PS en lugar de quedar K.O., una sola vez) y el tarro de miel (cura un poco en cada turno).
+Q qué son los objetos que se llevan | qué hace el tarro de miel | qué hace el ovillo de la suerte | qué hace la pluma ligera | cómo hago que mi criatura lleve un objeto | qué es el cojín duro | qué hace la cinta | qué objetos puede llevar una criatura | la baya curativa sirve muchas veces | qué objeto sube la velocidad
+
+@couleur-rare | Los colores raros
+T Algunas criaturas tienen otro color, muy raro: más o menos una de cada 200. Es bonito, pero la criatura no es más fuerte por eso. Y hay un trofeo «Color raro» para la primera.
+Q qué es un color raro | cómo encuentro una criatura de color raro | las criaturas de color raro son más fuertes | qué son las criaturas shiny | cada cuánto aparecen los colores raros | hay un trofeo por los colores raros | qué probabilidad hay de otro color | criatura con otro color | pokemon shiny | qué tan raro es un color distinto
+
+@bebes | Los bebés
+T Dos criaturas de la misma familia en el corral pueden tener un bebé: nace en el nivel 1. Puede tener un color raro un poco más a menudo si uno de los padres lo tiene.
+Q cómo consigo una criatura bebé | cómo hago un bebé | cómo tienen bebés las criaturas | pueden criar las criaturas | cómo consigo un huevo | de qué nivel es un bebé | cómo criar criaturas | dos criaturas en el corral qué pasa | los bebés tienen colores raros | de dónde vienen los bebés
+
+@evolution | La evolución
+T Una criatura evoluciona sola cuando gana suficientes niveles: basta con hacerla combatir y ganar (ves cómo cambia de forma y se hace más fuerte). Cada familia tiene 2, 3 o 4 formas (salvo las 8 criaturas raras, que no evolucionan), y el nivel de evolución es distinto para cada criatura. ¡Pregúntame el nombre de una criatura para saber cuándo evoluciona!
+Q cómo funciona la evolución | cómo evolucionan las criaturas | cómo evoluciono a mi criatura | cuándo evoluciona mi criatura | a qué nivel evolucionan las criaturas | cómo hago evolucionar a una criatura | cuántas formas tiene una criatura | qué es evolucionar | q es la evolución | cómo evolucionar
+
+@rares2 | Las criaturas raras de dos elementos
+T Hay 8 criaturas raras de dos elementos: Narvalgel (Agua y Hielo), Dromafeu (Fuego y Tierra), Perrovert (Planta y Aire), Cocrabe (Piedra y Metal), Torpillard (Eléctrico y Agua), Harfangel (Aire y Hielo), Fourmilin (Tierra y Planta) y Milabrase (Fuego y Aire). No evolucionan y se ven muy pocas veces. Hay un trofeo para las 8.
+Q cuáles son las criaturas raras | qué criaturas tienen dos elementos | cuántas criaturas raras hay | lista de criaturas raras de dos elementos | cuál es la criatura más rara | dime las criaturas raras | hay criaturas con 2 tipos | cuáles no evolucionan | hay un trofeo por las criaturas raras | cuáles son las ocho criaturas raras
+
+@combat | Cómo es un combate
+T En un combate, eliges un ataque para tu criatura. Un ataque del elemento adecuado hace más daño: mira los colores. Cuando el anillo se cierra sobre el adversario, pulsa para hacer un golpe perfecto, y pulsa también cuando aparece un «!» para parar. Si fallas, no pasa nada grave.
+Q cómo es un combate | cómo se lucha | cómo ataco | qué es el anillo en el combate | cómo combato | cómo hago un golpe perfecto | cómo luchar contra una criatura | qué hago en una pelea | cómo funciona pelear | q es el círculo en el combate
+
+@fuir | Huir de un combate
+T Contra una criatura salvaje, puedes huir de un combate con el botón de huida.
+Q cómo huyo | puedo escapar de un combate | cómo escapar de una pelea | cómo salgo de un combate | puedo huir de una criatura salvaje | qué es el botón de huir | quiero salir del combate | cómo huir | escapar del combate | se puede huir
+
+@meteo-combat | El tiempo en combate
+T El tiempo cambia el daño: la lluvia hace más fuerte al Agua (×1,5) y más débil al Fuego, el sol hace lo contrario, la nieve refuerza al Hielo, la tormenta al Eléctrico y el viento al Aire (×1,5).
+Q el tiempo cambia el daño | qué hace la lluvia en combate | la lluvia hace más fuerte al agua | qué hace el sol en una pelea | la nieve ayuda al hielo | qué hace el viento al daño | el tiempo y el fuego | una tormenta hace más fuerte al eléctrico | cómo cambia el tiempo el combate | el fuego es más débil bajo la lluvia
+
+@attaques-zone | Los ataques de zona
+T En un combate de dos contra dos, tres ataques golpean a todos los adversarios: Terremoto, Gran soplido y Tormenta de nieve (un poco menos fuertes, ×0,75).
+Q qué son los ataques de zona | qué ataques golpean a todos | qué ataques golpean a todos los adversarios | qué hace terremoto | qué ataques golpean a dos enemigos | qué es tormenta de nieve | qué hace gran soplido | ataques del combate dos contra dos | ataque que golpea a todos | hay ataques que golpean a los dos adversarios
+
+@pieces | Las monedas
+T Ganas monedas combatiendo contra gente, haciendo los grandes desafíos, haciendo misiones, confiando una criatura al criador y recogiendo monedas mientras paseas. Las gastas en las tiendas de los pueblos y en la tienda del menú.
+Q qué son las monedas | qué hago con las monedas | para qué sirven las monedas | dónde gasto las monedas | cómo consigo dinero | hay dinero en el juego | cómo consigo monedas | cuál es la moneda | cómo compro cosas | donde uso las monedas
+
+@boutique | La tienda de los pueblos
+T En la tienda de un pueblo se compran cestas (normal, buena, muy buena), curas (pequeña, grande) y frutas. También puedes confiar una criatura al criador: la cuida bien en su granja y te da monedas.
+Q qué vende la tienda del pueblo | qué puedo comprar en un pueblo | qué es el criador | qué puedo comprar en la tienda | cómo dejo una criatura con el criador | qué es la granja | la tienda vende curas | qué venden las tiendas | cómo consigo monedas del criador | hay tienda en los pueblos
+
+@village-actions | Qué hacer en un pueblo
+T En un pueblo puedes curar a tu equipo, ir a la tienda, usar el corral, enfrentarte a la gente, hacer el gran desafío (que da una medalla), intercambiar una criatura, hacer pequeñas misiones y enseñar tu cuaderno.
+Q qué puedo hacer en un pueblo | qué hay en los pueblos | qué se hace en un pueblo | para qué ir a un pueblo | qué hay en un pueblo | qué actividades hay en un pueblo | puedo intercambiar criaturas en un pueblo | qué pasa en los pueblos | qué hacer en el pueblo | cosas del pueblo
+
+@rival | El rival
+T Tu rival se llama Noa. Te propone combates amistosos a lo largo de tu aventura, y el último combate del gran Torneo es contra él, entre amigos. Para vencerle: elemento fuerte contra el suyo, niveles y golpes perfectos: pregúntame «cómo ganar un combate».
+Q quién es el rival | quién es noa | cómo venzo a mi rival | cómo derrotar a noa | para qué sirve el rival | cuándo combato con el rival | el rival es demasiado fuerte | consejos contra noa | a quién combato al final del torneo | dónde está mi rival
+
+@arene | La arena
+T La arena es un partido en tiempo real, visto desde arriba. Sois 3 contra 3: tú y dos aliados del ordenador contra tres adversarios. Cada uno tiene un relevo de 3 criaturas: solo una está en el campo a la vez, y cuando queda K.O. entra la siguiente. Eliges el orden de entrada antes del partido. Un equipo gana cuando los adversarios se quedan sin criaturas. Se accede con el botón «Arena» de la pantalla de inicio.
+Q qué es la arena | cómo funciona la arena | cómo juego en la arena | qué es un partido 3 contra 3 | dónde está la arena | cómo llego a la arena | qué pasa en la arena | cómo se gana en la arena | cómo elijo el orden en la arena | reglas de la arena
+
+@ligue-arene | La liga de arena
+T Cada pueblo tiene una liga de arena con 3 rangos: Brote (bronce), Rama (plata) y Corona (oro). Cada rango pide 2 victorias, o sea 6 por pueblo. El rango Corona de un pueblo abre la liga del pueblo siguiente, y el primer pueblo está abierto desde el principio. La arena también da monedas y trofeos a tus criaturas.
+Q qué es la liga de arena | cuáles son los rangos de la liga | cuántas victorias para un rango | qué es el rango corona | cómo abro la liga siguiente | qué es el rango brote | cuántas victorias por pueblo | cómo desbloqueo la siguiente arena | rangos de la liga bronce plata oro | qué da la arena
+
+@tour | La torre de desafíos
+T La torre de desafíos tiene 50 pisos. Está en el pueblo de las alturas. En cada piso te enfrentas a un equipo, siempre el mismo. También hay un modo de entrenamiento con copias de tus criaturas. Llegar al piso 10 y al piso 50 da trofeos.
+Q qué es la torre de desafíos | cuántos pisos tiene la torre | dónde está la torre | cómo llego a la torre | qué hay en la torre | hay modo entrenamiento en la torre | qué gano en el piso 50 | cómo funciona la torre | la torre de los desafíos | dónde está la torre de los desafíos
+
+@defi-ami | El desafío de un amigo
+T Con «Desafío de un amigo» obtienes un código corto (4 grupos de 4 signos, como XXXX-XXXX-XXXX-XXXX) que describe tu equipo de arena. Tu amigo lo escribe en su juego y se enfrenta a tu equipo, que juega el ordenador. No se envía nada por internet: el código se dicta o se copia en un mensaje. Lo encuentras en el menú, «Fotos y amigos». Para desafiar a un amigo: abre el menú, «Fotos y amigos», «Desafío de un amigo»; dale tu código a tu amigo, o escribe el suyo para enfrentarte a su equipo.
+Q qué es el desafío de un amigo | cómo desafío a un amigo | cómo lucho contra mi amigo | para qué sirve el código | cómo consigo un código de equipo | cómo juego con un amigo | puedo combatir contra mi amigo | dónde escribo el código de mi amigo | usa internet | cómo comparto mi equipo
+
+@amis-menu | Intercambiar y combatir con un amigo
+T En el menú, «Fotos y amigos» ofrece el visor de fotos, el álbum de fotos, intercambiar con un amigo, un combate de dos y el desafío de un amigo.
+Q qué hay en fotos y amigos | cómo intercambio con un amigo | cómo cambiar criaturas | dónde intercambio | qué puedo hacer con los amigos | dónde está el combate de dos | cómo intercambiar criaturas con un amigo | puedo intercambiar con mi amigo | dónde está el menú de amigos | cómo combatir con un amigo
+
+@objectifs | Los objetivos
+T El panel de Objetivos (tecla O) te dice qué hacer: la misión del momento, las medallas ganadas, el rival y el Torneo.
+Q qué son los objetivos | dónde están los objetivos | cómo veo mis objetivos | qué es la tecla o | qué tengo que hacer ahora | dónde veo mi misión | qué es el panel de objetivos | cómo ver qué hacer | cuál es mi misión actual | q hago ahora
+
+@balade | El modo Paseo tranquilo
+T El juego tiene dos modos: Aventura y Paseo tranquilo. En el paseo no hay ningún combate: se observan las criaturas, se les hacen fotos, se recogen frutas y se ayuda a los habitantes. Puedes cambiar de modo en el menú, Ajustes.
+Q qué es el paseo tranquilo | hay un modo sin combates | cómo juego sin peleas | puedo jugar sin combate | cuáles son los modos de juego | cómo cambio el modo | qué es el modo aventura | no quiero pelear | cómo quito los combates | hay un modo pacífico
+
+@missions | Las misiones rápidas y el gran desafío del día
+T La «Misión rápida» (en el menú, «¿Qué hacer?») te propone una pequeña misión de 3 a 5 minutos, sin fallos ni límite de tiempo: puedes abandonar cuando quieras. Da monedas y a veces un objeto. El «Gran desafío del día» es una misión más larga, una vez al día. No es lo mismo que los 3 «Desafíos del día»: pregúntame «qué son los desafíos del día».
+Q qué es una misión rápida | cómo empiezo una misión rápida | qué es el gran desafío del día | cuánto dura una misión rápida | qué dan las misiones | qué son las misiones | puedo abandonar una misión | hay misiones sin límite de tiempo | dónde están las misiones | cómo funcionan las misiones
+
+@photo | Las fotos
+T Puedes hacer fotos de las criaturas con el visor de fotos (tecla P). Van a tu álbum de fotos (tecla L). Para un selfie con tu criatura compañera: abre el visor y toca «3 s» (temporizador de 3 segundos, tecla T): la cámara se pone delante de ti y hace una foto de recuerdo tuya con tu criatura.
+Q cómo hago una foto | cómo le hago una foto a una criatura | dónde están mis fotos | cómo hacerme un selfie | qué es la tecla p | qué es el álbum de fotos | cómo usar la cámara | cómo me hago un selfie con mi criatura | qué es el temporizador | puedo fotografiar criaturas
+
+@carnet | El cuaderno
+T Las criaturas que encuentras se anotan en tu cuaderno. Pulsa la tecla C para abrirlo: ves las que has visto y atrapado.
+Q qué es el cuaderno | cómo abro el cuaderno | dónde están las criaturas que he visto | qué es la tecla c | cómo veo las criaturas que he atrapado | dónde está mi carnet | cómo veo mi lista de criaturas | para qué sirve el cuaderno | cómo lleno el cuaderno | cuaderno de criaturas
+
+@carte | El mapa
+T Pulsa la tecla M para abrir el mapa del mundo.
+Q cómo abro el mapa | dónde está el mapa | qué es la tecla m | cómo veo el mapa | hay un mapa | cómo veo dónde estoy | mapa del mundo | cómo abrir el mapa del mundo | donde esta el mapa | tecla del mapa
+
+@sauvegarde | Guardar la partida
+T El juego guarda solo en tu navegador. Para conservar una copia segura, abre el menú (Esc) y luego «Mi partida en un archivo» y guárdala. Para recuperarla: «Cargar desde un archivo» en la pantalla de inicio. No se envía nada por internet.
+Q cómo guardo mi partida | el juego guarda automáticamente | cómo guardar mi progreso | cómo cargo mi partida | cómo hago una copia de seguridad de mi partida | está guardada mi partida | cómo conservo una copia de mi partida | dónde está el guardado | voy a perder mi partida | cómo recupero mi partida desde un archivo
+
+@langues | Los idiomas
+T Zoomiko existe en francés, inglés, español y portugués. Cambias el idioma en la pantalla de inicio o en el menú, Ajustes («Langue / Language»). Si no eliges, el juego usa el idioma de tu navegador.
+Q cómo cambio el idioma | qué idiomas tiene el juego | puedo jugar en inglés | el juego está en español | hay versión en portugués | cómo cambio de idioma | cómo juego en francés | qué idiomas hay | cambiar idioma | cómo pongo el idioma
+
+@reglages | Los ajustes
+T En el menú (Esc), «Ajustes» permite elegir la calidad gráfica (Auto, Baja, Media, Alta: elige Baja si el juego va lento), el tamaño del texto, el volumen de la música y de los efectos, la sensibilidad del ratón, la lectura de los textos en voz alta, los consejos y el idioma.
+Q cuáles son los ajustes | cómo cambio la calidad gráfica | cómo cambio el volumen | cómo hago el texto más grande | dónde están los ajustes | cómo cambio la sensibilidad del ratón | puede el juego leer los textos en voz alta | cómo quito los consejos | cómo hago que el juego vaya más rápido | cómo bajo los gráficos
+
+@son | Quitar el sonido
+T Pulsa la tecla N para quitar o volver a poner el sonido. También puedes ajustar el volumen en los ajustes.
+Q cómo quito el sonido | cómo silencio el juego | cómo apago la música | qué es la tecla n | cómo vuelvo a poner el sonido | cómo bajo el volumen | no hay sonido | puedo quitar la música | cómo pongo el sonido | tecla del sonido
+
+@tactile | Jugar en móvil o tableta
+T En móvil o tableta, los controles táctiles aparecen solos: pon el dedo en el círculo grande de abajo a la izquierda para avanzar y desliza por la parte derecha de la pantalla para girar la vista. Los botones redondos de la pantalla (E para actuar, C para el cuaderno...) hacen lo mismo que las teclas del teclado. El menú se abre con el botón ☰. El juego también funciona con un mando.
+Q puedo jugar en el móvil | cómo juego en una tableta | cómo me muevo en el móvil | cómo funcionan los controles táctiles | cómo giro la cámara en el móvil | puedo usar un mando | cómo abro el menú en el móvil | hay botones en la pantalla | cómo jugar en ipad | cómo jugar en el celular
+
+@lancer-jeu | Abrir el juego
+T Para jugar, haz doble clic en el archivo «index.html»: el juego se abre en tu navegador. No hay nada que instalar y no hace falta internet. Guarda todos los archivos juntos en la misma carpeta. Google Chrome es lo más seguro.
+Q cómo abro el juego | cómo empiezo el juego | cómo instalo el juego | necesito internet | qué navegador uso | cómo inicio el juego | qué es index.html | funciona sin internet | cómo ejecutar el juego | tengo que descargar algo
+
+@touches-deplacement | Moverse
+T Para avanzar, usa W A S D (o las flechas) y mueve el ratón para girar la vista. Mantén Mayús pulsado para correr. Puedes cambiar las teclas en los ajustes.
+Q cómo me muevo | cómo ando | qué teclas uso para moverme | cómo corro | cómo giro la cámara | cuáles son las teclas de movimiento | cómo ir hacia delante | teclas wasd | cómo miro alrededor | cómo muevo a mi personaje
+
+@aide-creatures-nuit | Las criaturas de noche
+T Trece criaturas solo salen de noche: Kiwinet y Kiwivert en el bosque; Hibouton, Ducalin, Grandulor, Roussetin y Roussevol en los acantilados del viento; Tarsinou y Tarsidor en las mesetas de las tormentas; Givrinou, Givrelune, Argentlune y Givralune en la nieve. Otras, como Chouettin, Hermelin o Phalénor, se dejan ver sobre todo de noche: pasea de noche por esas zonas.
+Q qué criaturas solo salen de noche | criaturas de noche | dónde encuentro criaturas de noche | hay criaturas nocturnas | qué criaturas aparecen solo en la oscuridad | cómo encuentro criaturas de noche | criaturas búho de noche | qué sale de noche | criaturas que duermen de día | lista de criaturas nocturnas
+
+@rangs-creatures | Débiles, normales, fuertes, Majestuosos, Colosales
+T Las criaturas tienen fuerzas de partida distintas: débil (200 en total), normal (300), fuerte (360), Majestuoso (650) y Colosal (750). Los Majestuosos y los Colosales son los más fuertes y los más difíciles de atrapar.
+Q cuáles son los rangos de las criaturas | qué criaturas son las más fuertes | qué es majestuoso | qué es colosal | cuál es la diferencia entre majestuoso y colosal | qué tan fuerte es un colosal | cuáles son los niveles de fuerza de las criaturas | qué tan fuertes son las criaturas majestuosas | qué significa criatura débil | tipo de criatura más fuerte
+
+@comment-jouer | Cómo se juega
+T El objetivo de Zoomiko: explorar el mundo, atrapar criaturas, hacerlas crecer ganando combates y ganar las 9 medallas de los pueblos para entrar en el gran Torneo. Para jugar: avanza con W A S D (o las flechas) y gira la vista con el ratón; Mayús para correr; E para hablar, entrar o enfrentarte; Esc abre el menú. En móvil, pon el dedo en el círculo grande de abajo a la izquierda para avanzar y desliza a la derecha para girar. Si no sabes qué hacer, mira el panel de Objetivos (tecla O). Pulsa H para la ayuda del juego.
+Q cómo se juega | cómo juego a zoomiko | cuáles son los controles | cómo funciona el juego | cómo empiezo a jugar | como se juega | q hago en este juego | no sé jugar | cuál es el objetivo del juego | explícame cómo jugar
+
+@que-faire | Estoy atascado: ¿qué hago?
+T Tranquilo, esto es lo que hay que hacer: 1) Abre el panel de Objetivos (tecla O) o «¿Qué hacer?» en el menú: te dicen el próximo objetivo. 2) Habla con los habitantes de los pueblos (tecla E): te dan ideas y misiones. 3) Atrapa criaturas nuevas y llena tu cuaderno. 4) Entrena ganando combates para subir de nivel y hacer evolucionar a tus criaturas; cura a tu equipo en un pueblo. 5) Haz el gran desafío de cada pueblo para ganar las 9 medallas. 6) Con las 9 medallas, ¡entra en el gran Torneo! También puedes hacer los desafíos del día, la torre de desafíos o la arena. Si es demasiado difícil, pasa a Paseo tranquilo (menú, Ajustes): ya no hay combates.
+Q estoy atascado | qué hago ahora | no sé qué hacer | ayuda estoy perdido | estoy bloqueado en el juego | qué debo hacer ahora | cómo avanzo | estoy atascado qué hago | adónde voy ahora | necesito ayuda
+
+@apres-tournoi | Después del Torneo
+T Después del Torneo, el guardián Rivetin aparece en el pueblo del prado: puedes intentar atraparlo. Todavía quedan muchas cosas por hacer: llenar todo el cuaderno, subir los 50 pisos de la torre de desafíos, subir en la liga de arena (Brote, Rama, Corona), hacer los desafíos del día, ganar todos los trofeos y desafiar a un amigo. Los mundos 2 y 3 están abiertos: se va en barco desde el puerto.
+Q qué hago después del torneo | qué pasa después de ganar el torneo | qué queda por hacer después del torneo | gané el torneo y ahora qué | hay más después del torneo | qué viene después del torneo | después del gran torneo | el juego se acabó y ahora qué | qué pasa después de la final | vencí el torneo qué sigue
+
+@niveaux | Los niveles y la experiencia
+T Cada combate ganado da puntos de experiencia a tu criatura: cuanto más fuerte es el adversario, más recibes (y un domador da una vez y media más). Cuando tiene suficientes puntos, sube de nivel y se hace más fuerte, y en su nivel de evolución cambia de forma. Hacen falta cada vez más puntos en cada nivel. El nivel máximo es 100. Para subir más rápido, vence a adversarios fuertes y haz combatir a tus criaturas por turnos.
+Q cómo subo de nivel | cómo funciona la experiencia | cómo consigo xp | cómo suben de nivel las criaturas | cómo ganar niveles más rápido | qué da experiencia | cómo hago más fuerte a mi criatura | qué es la xp | cómo entreno a mis criaturas | qué tan rápido puedo subir de nivel
+
+@colossaux | Los Colosales
+T Los Colosales son las criaturas más grandes y más fuertes del juego (750 puntos al principio, más que los Majestuosos). Son muy difíciles de atrapar: unas tres veces menos probabilidad. Los guardianes Rivetin, Engrenot y Titanor son Colosales, y Colossium es el último. Rivetin está en el pueblo del prado (mundo 1), Engrenot en el pueblo del Cráter (mundo 2), Titanor en el Refugio de la cumbre y Colossium en la cumbre de las auroras (mundo 3): cada uno aparece cuando has ganado el Torneo de su mundo.
+Q qué son los colosales | cuáles son las criaturas más fuertes | quiénes son los colosales | cuántos colosales hay | dónde están los colosales | cuál es la criatura más fuerte del juego | los colosales son los guardianes | lista de colosales | qué tan fuerte es un colosal | cómo encuentro a los colosales
+
+@defis-du-jour | Los desafíos del día
+T Cada día tienes 3 pequeños desafíos elegidos para ti (por ejemplo atrapar una criatura, ganar combates, un partido de arena, hacer crecer una criatura, descubrir criaturas en el cuaderno, hacer fotos, recoger frutas). Son los mismos todo el día, y otros al día siguiente. Cada desafío terminado da monedas (de 20 a 70 más o menos); si terminas los 3, tienes 50 monedas más y un nuevo halo para tu criatura compañera. Se anota una racha de días seguidos, pero fallar un día nunca quita nada. Los encuentras en el menú, «¿Qué hacer?», pestaña «Hoy».
+Q cuáles son los desafíos del día | dónde están los desafíos del día | cómo hago los desafíos del día | qué dan los desafíos del día | cuántos desafíos del día hay | pierdo algo si falto un día | qué es una racha diaria | dónde veo los desafíos de hoy | qué es el desafío del día | cuántas monedas dan los desafíos del día
+
+@musee | El museo
+T El museo de la naturaleza es un pequeño edificio del pueblo del prado: ahí se exponen tus fotos, tus plantas, las huellas y las criaturas del cuaderno, en 4 salas (el bosque y los prados, el agua y el mar, la montaña y las tierras secas, el cielo). Pero por ahora este museo está guardado: forma parte de las actividades de naturaleza dejadas de lado y no se puede entrar en esta versión del juego.
+Q qué es el museo | dónde está el museo | puedo entrar en el museo | cómo entro al museo | qué hay en el museo | cuántas salas tiene el museo | museo de la naturaleza | está abierto el museo | cómo visitar el museo | el museo está cerrado
+
+@refuge | El jardín refugio
+T El jardín refugio es un rincón de jardín cerca de tu casa, para arreglar con monedas (caja nido, hotel de insectos, estanque pequeño, seto, montón de leña, flores silvestres, comedero) y atraer animales de jardín de verdad. Pero por ahora está guardado con las actividades de naturaleza: no se puede usar en esta versión del juego. (El refugio de curación de los pueblos, en cambio, cura a tu equipo.)
+Q qué es el jardín refugio | cómo uso el jardín | dónde está el jardín refugio | cómo atraer animales al jardín | puedo hacer un jardín | qué es el hotel de insectos | cómo construyo un estanque | está abierto el jardín | qué puedo poner en el jardín | jardín refugio
+
+@ferme | La granja
+T La granja es un pequeño corral cerca del pueblo del prado con animales de verdad (2 gallinas, 2 conejos, 1 cabra) para dar de comer y cuidar una vez al día. Pero por ahora está guardada con las actividades de naturaleza: no se puede ir en esta versión del juego. En los pueblos, el criador, en cambio, se queda con una de tus criaturas y te da monedas.
+Q qué es la granja | dónde está la granja | cómo doy de comer a los animales de la granja | puedo ir a la granja | hay gallinas en el juego | cuántos animales hay en la granja | está abierta la granja | cómo cuido a los conejos | la granja con cabras | qué hago en la granja
+
+@collection | Los objetivos de colección
+T En el cuaderno, un «Próximo objetivo» te propone ver o atrapar más criaturas: por zona (25 %, 50 %, toda la zona), por elemento (5, 15, 30 criaturas) y por familia completa. Cada nivel da una recompensa (monedas, cestas), y los grandes niveles dan la medalla Explorador o Maestro y un halo para tu compañero.
+Q qué es el próximo objetivo del cuaderno | qué son los objetivos de colección | qué recibo por llenar el cuaderno | qué es la medalla explorador | qué es la medalla maestro | cómo consigo un halo | recompensas por atrapar criaturas | cómo funciona la colección | qué recibo por una familia completa | qué dan los niveles de colección
+
+@menu | El menú
+T El menú se abre con la tecla Esc (o el botón ☰ en el móvil). Ahí encuentras el cuaderno, el mapa, «¿Qué hacer?» (objetivos, misiones, desafíos del día), tus criaturas, tu personaje, los trofeos y, en «Más»: la tienda, «Fotos y amigos» (intercambiar, combate de dos, desafío de un amigo), los ajustes y tu partida.
+Q cómo abro el menú | qué hay en el menú | dónde está el menú | para qué sirve la tecla esc | cómo llego a la tienda | dónde están mis trofeos | botón de menú en el móvil | qué tiene el menú | cómo abrir las opciones | dónde encuentro mi lista de criaturas
+
+@touches-changer | Cambiar las teclas
+T Puedes cambiar las teclas en el menú, «Ajustes»: para cada acción eliges tu tecla, o tomas un modelo ya hecho (Por defecto, Flechas o Zurdo). Esc, H, ?, Tab, Intro y Espacio no se pueden cambiar, para que nunca te quedes atascado. Por defecto: W A S D avanzar, Mayús correr, E actuar (hablar, entrar, enfrentarte, observar), P foto, C cuaderno, M mapa, O objetivos, J noticias del pueblo, L álbum, B bici, barca o montura, N sonido, V cambiar de vista.
+Q cómo cambio las teclas | puedo cambiar los controles | cómo reasigno las teclas | hay una disposición para zurdos | cuáles son las teclas por defecto | qué teclas no se pueden cambiar | cómo uso las flechas en lugar de wasd | cómo cambiar los botones | cuáles son los modelos de teclas | cambiar los controles del teclado
+
+@gagner-argent | Ganar monedas
+T Ganas monedas combatiendo contra gente (domadores), haciendo los grandes desafíos de los pueblos, haciendo misiones y los desafíos del día, confiando una criatura al criador, con los niveles del cuaderno y recogiendo monedas mientras paseas. Las gastas en las tiendas de los pueblos y en la tienda del menú. En el juego solo hay monedas: nunca dinero real.
+Q cómo consigo monedas | cómo gano dinero | cómo hacerme rico | dónde encuentro monedas | cómo hacer monedas rápido | qué da monedas | hay dinero real en el juego | cómo consigo más monedas | cuál es la forma más rápida de ganar monedas | q da dinero
+
+@mondes-acces | Ir a otro mundo
+T Los mundos 2 («Las islas del Sol») y 3 («Las Cumbres Boreales») están abiertos. Para ir al mundo 2, hay que haber ganado el Torneo del mundo 1, luego tomar el barco del pueblo del puerto (tecla E delante de él) y elegir «Las islas del Sol»; para el mundo 3, hay que haber ganado el Torneo de las islas del Sol, luego tomar el barco y elegir «Las Cumbres Boreales». Allí, el barco está en Port-Palmier (mundo 2) y en Port-Brume (mundo 3) para volver. El mundo 1 tiene 12 zonas y 7 pueblos por explorar.
+Q cómo voy a otro mundo | cómo llego al mundo 2 | cómo viajar a las islas del sol | cómo uso el barco | cómo llegar a las cumbres boreales | dónde está el barco a otros mundos | cómo desbloqueo el mundo 2 | cuántas zonas tiene el mundo 1 | puedo volver al mundo 1 | qué necesito para ir al mundo 3
+
+@mes-creatures | Mis criaturas
+T En el menú, «Mis criaturas» muestra tu equipo y tu corral en lista. Puedes ordenarlas, poner una estrella a tus preferidas (favoritas), buscar una criatura por su nombre y abrir su ficha. En el corral también puedes intercambiar una criatura de tu equipo con una del corral.
+Q dónde está mi lista de criaturas | cómo veo todas mis criaturas | cómo ordeno mis criaturas | cómo busco una criatura por su nombre | cómo pongo una criatura como favorita | qué es la estrella junto a una criatura | cómo intercambio con el corral | cómo veo mi corral | dónde encuentro mis criaturas | lista de mis criaturas
+
+@personnage | Tu personaje
+T En el menú, «Mi personaje» te deja elegir el tono de piel, el peinado, el color del pelo, una gorra o un sombrero (o nada) y los colores de tu gorro y de tu ropa. No hay elección de chico o chica: cada uno hace el personaje que quiere. En la tienda también puedes comprar bufandas.
+Q cómo cambio mi personaje | puedo cambiar cómo se ve mi personaje | cómo cambio mi pelo | puedo ser chica | cómo cambio mi ropa | cómo personalizo mi personaje | cómo cambio el color de piel | puedo ponerme un sombrero | dónde cambio mi aspecto | hay opción de chico o chica
+
+@compagnon | El compañero y los halos
+T La primera criatura de tu equipo te sigue a todas partes: es tu compañero. Puedes ponerle un halo de color alrededor: se ganan terminando los 3 desafíos del día y con las grandes medallas del cuaderno (Explorador, Maestro), y se pueden comprar en la tienda (el Halo Vía Láctea cuesta 1 500 monedas).
+Q qué es un compañero | qué es un halo | cómo consigo un halo | cómo cambio mi compañero | cuánto cuesta el halo vía láctea | qué criatura me sigue | cómo le pongo un halo a mi criatura | qué es la criatura que va detrás de mí | dónde se compran los halos | cómo consigo el halo vía láctea
+
+@triche | Los códigos de trampa
+T No conozco ningún código de trampa en Zoomiko: se avanza jugando. Para avanzar más rápido, gana combates, haz los desafíos del día y sigue los objetivos. (El «código» del desafío de un amigo solo sirve para compartir tu equipo.)
+Q hay códigos de trampa | cómo hacer trampa | hay trucos para el juego | hay un código secreto para monedas | puedo conseguir monedas gratis con un código | cómo hackear el juego | quiero hacer trampa | códigos de monedas infinitas | trucos de zoomiko | trucos para ganar más rápido
+
+@ultime | Los golpes especiales: el ataque definitivo
+T En la arena, cada familia de criaturas tiene su propio ataque definitivo. Un medidor «DEFINITIVO» se llena cuando tus golpes aciertan (y un poco cuando te golpean). Cuando está lleno, aparece «¡DEFINITIVO listo!»: pulsa E (teclado), el botón Definitivo (móvil) o X o L2 (mando). Lánzalo cuando el anillo se pone verde: ¡es un Definitivo perfecto! En los combates por turnos, los golpes especiales son el ataque propio de cada familia (nivel 12) y el gran ataque del elemento (nivel 24).
+Q qué es el ataque definitivo | cómo uso el definitivo | qué es el medidor definitivo | cómo lleno la barra definitiva | qué es un definitivo perfecto | qué botón es el definitivo | cómo hago un golpe especial | qué son los ataques especiales | cuándo puedo usar mi definitivo | cómo hago un superataque
+
+@coup-parfait | El golpe perfecto y la parada
+T En un combate, cuando el anillo se cierra sobre el adversario, haz clic o pulsa Espacio (toca la pantalla en el móvil): es un golpe perfecto, hace más daño (×1,25). Cuando aparece un «!» sobre tu criatura, haz lo mismo para parar: recibes menos daño (×0,6). Si fallas, no pasa nada grave.
+Q qué es un golpe perfecto | cómo hago un golpe perfecto | cómo paro | qué significa la exclamación | cómo paro un golpe | cuánto daño extra hace un golpe perfecto | cuándo pulso espacio en una pelea | cómo recibo menos daño | para qué sirve el anillo | cómo esquivar ataques
+
+@medailles-ou | Dónde ganar cada medalla
+T Cada medalla se gana haciendo el gran desafío de un pueblo: Planta en el pueblo del prado, Agua en el pueblo del puerto, Piedra en el pueblo de las canteras, Tierra en el pueblo de las dunas, Hielo en el pueblo de los abetos, Fuego y Metal en el pueblo de las forjas, Eléctrico y Aire en el pueblo de las alturas. El gran desafío es un combate más difícil contra el mejor del pueblo (3 o 4 criaturas de su elemento).
+Q dónde gano cada medalla | dónde está la medalla de agua | cómo consigo la medalla de fuego | dónde consigo la medalla de hielo | qué pueblo da la medalla de planta | dónde está la medalla eléctrica | cómo gano medallas | dónde puedo conseguir la medalla de aire | qué pueblo tiene la medalla de metal | cómo consigo todas las medallas
+
+@jour-nuit | El día y la noche
+T En el juego, el día y la noche pasan solos, como en la vida real: un día entero dura unos 12 minutos. La noche va de las 20:30 a las 5:30 (hora del juego). De noche, las criaturas nocturnas (como Kiwinet e Hibouton) salen mucho más a menudo, y las demás criaturas salvajes que descansan se duermen.
+Q cuánto dura un día en el juego | cuándo es de noche | el juego tiene día y noche | cuánto dura la noche | a qué hora es de noche | pasa el tiempo en el juego | por qué está oscuro | cuándo aparecen las criaturas nocturnas | cuánto dura un día del juego | qué hora es en el juego
+
+@dormir | Dormir en el juego
+T Tu personaje no duerme en el juego: el día y la noche pasan solos (un día dura unos 12 minutos). Solo puedes poner una «Cama calentita» en tu casa para decorarla. Para descansar a tu equipo, ve al refugio de curación de un pueblo: es gratis.
+Q puedo dormir en el juego | cómo duermo | dónde está mi cama | puede dormir mi personaje | cómo descanso | qué es la cama calentita | cómo paso la noche | puedo irme a la cama | cómo me salto la noche | cómo descanso a mi equipo
+
+@changer-creature | Cambiar de criatura en combate
+T En un combate, toca el botón «Cambiar» (junto a «Lanzar una cesta» y «Huir»): aparece tu equipo, elige una criatura que no esté K.O. Cambiar gasta tu turno: el adversario ataca después. Hacen falta al menos 2 criaturas que no estén K.O. En la arena no se cambia durante el partido: eliges el orden de entrada antes.
+Q cómo cambio de criatura en combate | cómo cambio mi criatura en una pelea | puedo cambiar mi criatura durante el combate | cómo uso otra criatura | cómo cambiar de pokemon en el combate | cambiar cuesta un turno | puedo cambiar de criatura en la arena | cómo elijo otra criatura | botón cambiar | cómo saco una criatura distinta
+
+@evolution-pas | Por qué mi criatura no evoluciona
+T Una criatura evoluciona cuando sube de nivel ganando combates y alcanza su nivel de evolución: es distinto para cada criatura (¡pregúntame su nombre!). No hay piedra ni objeto para hacerla evolucionar: hazla combatir y ganar. Si no evoluciona, es que todavía no tiene el nivel adecuado, que ya está en su última forma, o que es una de las 8 criaturas raras, que nunca evolucionan.
+Q por qué mi criatura no evoluciona | mi criatura no quiere evolucionar | cómo hago evolucionar a mi criatura | necesito una piedra para evolucionar | por qué mi criatura no cambia | qué objeto hace evolucionar a las criaturas | es nivel 30 y no evoluciona | cómo es que no evoluciona | evolucionan todas las criaturas | he combatido mucho pero no evoluciona
+
+@villages-ou | Dónde están los pueblos
+T El mundo 1 tiene 7 pueblos: el pueblo del prado (en el centro, alrededor de tu casa: es el inicio), el pueblo del puerto (entre la playa y el estanque), el pueblo de las canteras (al pie de la montaña), el pueblo de las dunas (al borde de las dunas y de los campos), el pueblo de los abetos (a la entrada de la nieve), el pueblo de las forjas (entre la tierra volcánica y la vieja mina) y el pueblo de las alturas (entre las mesetas de las tormentas y los acantilados del viento). Cuanto más te alejas del prado, más fuertes son las criaturas.
+Q dónde están los pueblos | cuántos pueblos hay | lista de los pueblos | dónde está el pueblo del puerto | dónde encuentro pueblos | cuántos pueblos hay en el mundo 1 | dónde está el pueblo de las forjas | dónde está el pueblo de las alturas | cómo se llaman los pueblos | cuál es el pueblo más cercano al inicio
+
+@ko | Criatura K.O.: ¿se puede morir?
+T En Zoomiko nadie muere: cuando una criatura se queda sin puntos de vida, queda K.O. y se va a descansar. Si tienes otra criatura en forma, entra en el combate. Si todo tu equipo queda K.O., vuelves rápido a casa y tu equipo se cura, con todos sus puntos de vida.
+Q pueden morir las criaturas | qué es ko | qué pasa cuando mi criatura se desmaya | qué pasa si todas mis criaturas quedan ko | mueren las criaturas | qué significa ko | qué pasa cuando pierdo un combate | pierdo a mi criatura si queda fuera de combate | qué pasa si pierdo | es peligroso cuando una criatura se desmaya
+
+@rares-ou | Dónde encontrar criaturas raras
+T Las 8 criaturas raras de dos elementos se ven muy pocas veces: más o menos 1 encuentro de cada 60 en su hábitat, y solo después de tu 2.ª medalla. Narvalgel: la nieve y la playa. Dromafeu: las dunas. Perrovert: el bosque. Cocrabe: la playa. Torpillard: el estanque y el río, la playa. Harfangel: la nieve. Fourmilin: los campos de tierra y el bosque. Milabrase: la tierra volcánica y los acantilados del viento. ¡Pasea mucho rato por esas zonas! Los Majestuosos también son raros (más o menos 1 de cada 150, en el momento adecuado del día o de la estación).
+Q dónde encuentro las criaturas raras | dónde está narvalgel | cómo encuentro criaturas raras | dónde puedo encontrar majestuosos | qué tan raras son las criaturas raras | cuándo aparecen las raras | qué probabilidad hay de encontrar una criatura rara | dónde encontrar a torpillard | dónde viven las criaturas raras | cómo encontrar un majestuoso
+
+@gagner-jeu | Ganar el juego: el final
+T Para terminar el juego, gana las 9 medallas (una por pueblo y por elemento) y luego entra en el gran Torneo: 4 combates seguidos, y recibes 500 monedas y la copa del torneo. Después, el juego continúa: queda el cuaderno por llenar, la torre de desafíos (50 pisos), la liga de arena, los desafíos del día y los trofeos. Los mundos 2 y 3 están abiertos: toma el barco del puerto después de ganar el Torneo.
+Q cómo gano el juego | cómo termina el juego | cómo termino zoomiko | cuál es el final del juego | cómo paso el juego | cuál es el objetivo final | cuánto falta para terminar el juego | cómo completo el juego | hay un final | qué recibo por terminar
+
+@maison | Tu casa
+T Tu casa está en el centro del pueblo del prado, donde empiezas el juego. Para decorarla, abre el panel de Objetivos (tecla O) y toca «Mi casa»: colocas muebles (al principio una cama calentita, una mesa y una silla; la tienda de muebles vende una alfombra, una planta, una estantería, una lámpara...). Si todo tu equipo queda K.O., vuelves a casa y se cura. La copa del torneo también se guarda ahí. Para volver, camina hasta el pueblo del prado, en el centro del mapa (la tecla M abre el mapa).
+Q dónde está mi casa | cómo decoro mi casa | cómo vuelvo a casa | qué puedo poner en mi casa | cómo compro muebles | dónde guardo la copa | cómo vuelvo a mi casa | puedo decorar | para qué sirve la cama calentita | muebles de la casa
+
+@soigner-combat | Curarse durante un combate
+T Durante un combate, puedes curarte con tu bolsa: toca «Cura pequeña», «Cura grande» o «Fruta» (si tienes). Tu criatura recupera PS, pero el adversario ataca justo después. También puedes cambiar de criatura, o darle una baya curativa a una criatura: se cura sola cuando le quedan muy pocos PS. Las curas y las frutas se compran en la tienda de un pueblo. Después del combate, ve a tu casa o a un pueblo (tecla E) para curar a todo el equipo gratis.
+Q cómo curo durante una pelea | puedo usar una poción en combate | cómo usar fruta en combate | cómo curo a mi criatura en un combate | puedo curar en una pelea | qué hago cuando mi criatura tiene pocos ps | cómo usar la cura pequeña | cómo uso objetos en combate | curar en combate | cómo devolver ps en una pelea
+
+@parler-gens | Hablar con la gente (tecla E)
+T Para hablar con alguien, acércate a él: cuando aparece «Pulsa E» abajo, pulsa la tecla E (en móvil o tableta, toca el botón E). Los habitantes de los pueblos te dicen una frase y a veces proponen un combate, un intercambio o una pequeña misión.
+Q cómo hablo con la gente | cómo hablar con los aldeanos | qué es la tecla e | cómo interactúo | cómo hablo con los npc | dónde pulso e | cómo empiezo una conversación | cómo entro en una casa | cómo hablo en el móvil | cómo interactúo con los personajes
+
+@trophees-gagner | Cómo se ganan los trofeos
+T Un trofeo se gana solo cuando haces lo que pide: por ejemplo atrapar 10 criaturas, ganar 10 combates, ver evolucionar a una criatura, ganar una medalla, llegar al piso 10 de la torre de desafíos o ganar 1000 monedas. Para ver todos los trofeos, abre el menú (Esc o ☰) y luego «Trofeos»: los que aún no has ganado salen en gris y la frase dice qué hacer.
+Q cómo consigo trofeos | dónde están los trofeos | cómo gano un trofeo | cómo ver todos los trofeos | para qué sirven los trofeos | cuántos trofeos hay | cómo desbloqueo un trofeo | qué es la sala de trofeos | lista de trofeos | q son los trofeos
+
+@boss | Los grandes adversarios (los «jefes»)
+T No hay ningún «jefe» con ese nombre, pero sí grandes adversarios: el gran desafío de cada pueblo (el mejor del pueblo, que da una medalla), luego el gran Torneo (4 combates seguidos, con tu rival al final) y por último el guardián Colosal Rivetin, que aparece en el pueblo del prado cuando has ganado el Torneo. Engrenot (mundo 2), Titanor y Colossium (mundo 3) son los otros guardianes.
+Q quiénes son los jefes | quién es el jefe final | hay jefes | cuál es el adversario más difícil | quién es el enemigo más fuerte | cuántos jefes hay | dónde está el jefe | quién es el último jefe | combates contra jefes | cuáles son los grandes combates
+
+@acheter-creatures | ¿Se pueden comprar criaturas?
+T No, no se compran criaturas: la tienda vende cestas, curas, frutas y objetos para llevar. Para tener una criatura, hay que atraparla con una cesta, hacerla nacer en el corral (dos criaturas de la misma familia) o intercambiarla con un habitante o un amigo. También puedes confiar una criatura al criador de un pueblo: la cuida bien y te da monedas.
+Q puedo comprar criaturas | dónde compro una criatura | puedo comprar animales | hay una tienda que venda criaturas | cómo consigo una criatura sin atraparla | puedo comprar un monstruo | cómo consigo más criaturas | puedo intercambiar criaturas | cómo conseguir criaturas sin combatir | puedo comprar mascotas
+
+@gratuit | ¿El juego es gratis? ¿Hay dinero real o anuncios?
+T En el juego, todo se paga con monedas del juego: nunca dinero real, y no hay anuncios. El juego se abre en el navegador, no hay nada que instalar y no hace falta internet. No conozco el precio de compra del juego en sí.
+Q es gratis el juego | tiene anuncios el juego | tengo que pagar | hay dinero real | cuánto cuesta zoomiko | hay compras dentro de la app | es gratis jugar | cuesta dinero | hay microtransacciones | tengo que comprar algo
+
+@dresseurs | Los domadores
+T Los domadores son habitantes de los pueblos (por ejemplo Léa y Hugo en el pueblo del prado, Jade, Théo y Zoé en el puerto) que tienen de 1 a 3 criaturas. Ve a hablar con ellos (tecla E): te proponen un combate. Si ganas, recibes monedas, y tu criatura gana más experiencia que contra una criatura salvaje (una vez y media más).
+Q quiénes son los domadores | cómo combato contra un domador | qué son los entrenadores | cómo combato contra los aldeanos | dónde están los domadores | puedo pelear con la gente | qué recibo por vencer a un domador | cómo empiezo un combate de entrenador | quién es lea | los domadores dan monedas
+
+@nager | Nadar en el agua
+T Tu personaje no nada: a pie, no puede entrar en el agua profunda. Para cruzar un estanque, un lago o el río, hace falta la barca (tecla B para cogerla). La consigues llevando 3 frutas a los pescadores del pueblo del puerto (pequeña misión) o comprándola por 50 monedas en el cartel «Barcas» de ese pueblo. Tu criatura compañera, en cambio, sabe nadar cuando pasa por el agua.
+Q puedo nadar | cómo cruzo el agua | cómo cruzo el río | puede mi personaje meterse en el agua | cómo consigo una barca | dónde compro la barca | cómo cruzar un lago | por qué no puedo entrar en el agua | cómo cruzar el estanque | cómo nado
+
+@niveau-max | El nivel máximo
+T El nivel máximo de una criatura es 100: los niveles van de 1 a 100.
+Q cuál es el nivel máximo | cuál es el nivel más alto | hasta qué nivel puede subir una criatura | hay un tope de nivel | cuál es el nivel máximo | cuántos niveles hay | puedo pasar del nivel 100 | nivel máximo de las criaturas | límite de nivel | cuál es el nivel más alto
+
+@creatures-ou | Dónde encontrar criaturas
+T Las criaturas salvajes viven en las 12 zonas del mundo 1, y cada zona tiene su elemento: las criaturas de agua cerca del estanque, del río y de la playa, las criaturas de fuego en la tierra volcánica, las criaturas de hielo en la nieve... Camina por la hierba y cerca de los decorados: cuando una criatura salvaje está muy cerca, pulsa E para enfrentarte a ella. Pregúntame el nombre de una criatura (o un elemento) para saber dónde vive.
+Q dónde encuentro criaturas | dónde puedo atrapar criaturas | dónde viven las criaturas salvajes | cómo encuentro criaturas salvajes | dónde están las criaturas | cómo me encuentro con una criatura | adónde voy para encontrar animales | dónde se esconden las criaturas | qué zonas tienen criaturas | cómo encuentro criaturas nuevas
+
+@pv | Los PS (puntos de vida)
+T Los PS son los puntos de vida de una criatura: la barrita de vida. Cuando una criatura recibe un golpe, pierde PS. A cero, queda K.O. (se va a descansar, nadie muere). Para recuperar PS: el refugio de curación del pueblo, tu casa, una fruta, una cura pequeña o grande, o una baya curativa que lleve puesta.
+Q qué son los ps | qué es la barra de vida | qué significan los ps | qué son los puntos de vida | cómo recupero ps | qué es la barra de salud | cómo restauro la salud | qué pasa a cero ps | qué son los pv | cómo recuperar puntos de vida
+
+@encourager | Cuando es difícil o pierdes
+T Ánimo, es normal que a veces sea difícil, y perder no es grave: nadie muere, tu equipo se cura cuando vuelves a casa y puedes volver a intentarlo. Unos consejos: entrena a tus criaturas haciéndolas combatir para que suban de nivel; elige un elemento fuerte contra el adversario (daño ×2); cura a tu equipo en un pueblo (es gratis); haz clic en el momento justo en el anillo para un golpe perfecto; cambia de criatura si la tuya está demasiado cansada. Si de verdad es demasiado difícil, pasa a Paseo tranquilo (menú, Ajustes): ya no hay combates. ¡Lo vas a conseguir!
+Q siempre pierdo | pierdo siempre | este juego es muy difícil | no puedo ganar | soy malo en este juego | pierdo cada vez | es demasiado difícil | no gano ningún combate | soy muy malo | esto es muy difícil quiero dejarlo
+
+@ennui | Cuando te aburres
+T Si te aburres, aquí tienes ideas: sigue los objetivos (tecla O) para saber qué hacer después, atrapa criaturas nuevas para llenar tu cuaderno, haz el gran desafío de un pueblo para ganar una medalla, haz el desafío del día o una misión rápida, prueba la arena o la torre de desafíos, o desafía a un amigo con un código. ¡Cuando tengas las 9 medallas, te espera el gran Torneo!
+Q me aburro | no hay nada que hacer | esto es aburrido | no tengo nada que hacer en el juego | estoy aburrido de este juego | qué puedo hacer cuando me aburro | el juego es aburrido | no sé qué hacer y me aburro | dame ideas | qué aburrido
+
+@content | Cuando estás contento
+T ¡Bravo, bien jugado! Me alegro por ti. Si quieres seguir, abre los objetivos (tecla O): el siguiente quizá sea una medalla o una criatura nueva por atrapar.
+Q estoy muy contento | gané | yupi gané | lo conseguí | este juego es genial | me encanta este juego | estoy orgulloso | gané el combate | estoy muy feliz | qué guay gané
+
+@vehicules | Bici, barca y montura
+T Con la tecla B cambias de forma de desplazarte: a pie, en bici (caminos y pueblos), en barca (solo sobre el agua) o sobre una criatura grande de tu equipo que pueda llevarte (montura). Primero hay que conseguirlos. La bici: la recibes como recompensa de la pequeña misión del pueblo del prado (enseñar un Clapotin), o la compras por 30 monedas en el cartel «Bicis». La barca: la recibes como recompensa de la pequeña misión del pueblo del puerto (llevar 3 frutas a los pescadores), o la compras por 50 monedas en el cartel «Barcas» del pueblo del puerto. Para la barca, ve cerca de un estanque o del río antes de pulsar B. En el móvil, toca el botón B.
+Q cómo consigo una bici | cómo monto en bici | cómo uso la barca | cómo consigo una montura | puedo montar una criatura | qué es la tecla b | cuánto cuesta la bici | cómo voy más rápido | dónde compro una bici | cómo monto mi criatura
+
+@meteo-jeu | El tiempo del juego
+T En el juego, el tiempo cambia solo, zona por zona, más o menos cada 100 segundos: buen tiempo, lluvia, nieve, tormenta o viento. Llueve sobre todo en el prado, el bosque, el estanque, la playa y los campos (más a menudo en otoño), nieva en las zonas de nieve y a veces en invierno, hay tormentas en las mesetas y viento en los acantilados y las dunas. Las estaciones cambian cada 7 días del juego. Y en combate, el tiempo cambia el daño: la lluvia hace más fuerte al Agua, la tormenta al Eléctrico...
+Q cómo funciona el tiempo | llueve en el juego | cuándo nieva | hay estaciones | cada cuánto cambia el tiempo | dónde hay tormenta | cómo funcionan las estaciones | qué tiempo hace en el juego | llueve siempre | cuándo cambian las estaciones
+
+@duree-jeu | La duración del juego
+T No conozco ninguna duración para terminar el juego: depende de ti, avanzas a tu ritmo y el juego guarda solo. Para jugar poco rato, está la misión rápida (unos 5 minutos, en el menú). Y en el juego, un día entero dura unos 12 minutos.
+Q cuánto dura el juego | cuántas horas para terminarlo | cuánto se tarda en terminar el juego | cuánto dura completar zoomiko | es largo el juego | cuántas horas de juego tiene | puedo jugar poco rato | cuánto dura una partida | duración del juego | cuánto tiempo necesito
+
+@combat-deux | Jugar de dos
+T Se puede jugar de dos en el mismo ordenador: en el menú, «Fotos y amigos», «Combate de dos» es un combate amistoso por turnos, en pantalla dividida: cada uno elige 3 criaturas de su partida (o de un código de equipo). No hay juego en línea: también puedes intercambiar una criatura con un código para copiar, o desafiar a un amigo con el código de su equipo. Todo se hace sin internet.
+Q puedo jugar con un amigo | hay multijugador | pueden jugar dos personas | cómo juego a dos jugadores | hay juego en línea | puedo jugar con mi hermano | cómo juego 2 jugadores | podemos jugar juntos | modo pantalla dividida | puedo jugar en línea
+
+@etoile-favori | Las estrellas de Mis criaturas
+T En el menú, «Mis criaturas», la estrella ★ junto a una criatura sirve para ponerla como favorita: así puedes mostrar solo tus favoritas. No conozco estrellas de rareza en el juego.
+Q qué es la estrella junto a mis criaturas | cómo pongo una criatura como favorita | qué significan las estrellas | hay estrellas de rareza | para qué sirve la estrella | cómo hago un favorito | qué hace la estrella | cómo mostrar solo los favoritos | estrella en una criatura | qué significa la estrella
+
+@conseils-combat | Cómo ganar un combate
+T Para ganar un combate: 1) elige una criatura de un elemento fuerte contra el del adversario (daño ×2) y evita el elemento que es fuerte contra el tuyo (×0,5); 2) entrena a tus criaturas para que suban de nivel; 3) haz clic en el momento justo en el anillo para un golpe perfecto (×1,25) y para cuando aparezca un «!» (×0,6); 4) cura a tu equipo en un pueblo antes de un gran combate (es gratis); 5) cambia de criatura si la tuya está demasiado cansada. Contra Noa, tu rival, es igual: su equipo crece con tus medallas, y su primera criatura es fuerte contra la tuya, así que guarda en reserva una criatura de otro elemento.
+Q cómo gano un combate | cómo venzo a un adversario fuerte | consejos para ganar peleas | cómo mejoro en los combates | cómo ganar peleas | algún consejo de combate | cómo puedo vencer al rival | cómo gano contra enemigos duros | estrategia para pelear | cómo ser bueno en el combate
+
+@touche-echap | Tecla: Esc
+T La tecla Esc siempre abre el menú (cuaderno, mapa, tus criaturas, ajustes, tu partida...). No se puede cambiar, para que nunca te quedes atascado.
+Q qué hace la tecla esc | para qué sirve escape | qué es el botón esc | cómo abro el menú con el teclado | qué hace escape | puedo cambiar la tecla escape | tecla esc | para qué sirve la tecla escape | qué tecla abre el menú | cómo abrir el menú en el pc
+
+@touche-aide | Tecla: H o ?
+T La tecla H (o ?) abre la ayuda del juego. No se puede cambiar, para que nunca te quedes atascado.
+Q qué hace la tecla h | qué es la tecla h | qué hace la tecla de interrogación | cómo abro la ayuda | para qué sirve la h | cómo consigo ayuda | qué tecla es para la ayuda | puedo cambiar la tecla h | tecla de ayuda | qué hace ?
+
+@touche-espace | Tecla: Espacio
+T La tecla Espacio sirve para continuar los textos (diálogos). En un combate, pulsa Espacio (o haz clic) cuando el anillo se cierra sobre el adversario: es un golpe perfecto, que hace más daño. No se puede cambiar.
+Q qué hace la tecla espacio | para qué sirve la barra espaciadora | qué hace espacio en una pelea | para qué sirve espacio | cómo continúo el diálogo | qué hace la barra espaciadora | tecla espacio | puedo cambiar la tecla espacio | tecla espacio en combate | para qué se usa la barra espaciadora
+
+@touche-entree | Tecla: Intro
+T La tecla Intro sirve para validar (elegir) en los menús y los diálogos. No se puede cambiar.
+Q qué hace la tecla intro | para qué sirve intro | qué es la tecla intro | cómo confirmo | qué hace enter | puedo cambiar la tecla intro | tecla enter | cómo valido en un menú | qué hace intro | botón intro
+
+@touche-tab | Tecla: Tab
+T La tecla Tab sirve para elegir (pasar de un botón a otro) en los menús.
+Q qué hace la tecla tab | para qué sirve tab | qué es la tecla tab | cómo paso de un botón al siguiente | botón tab | puedo cambiar la tecla tab | qué hace tab en los menús | tecla tab | cómo seleccionar botones | para qué se usa tab
+
+@touche-rangee | Teclas G, R y X
+T Las teclas G, R y X pertenecen a actividades de naturaleza (brújula, mirar el cielo, agacharse) que por ahora están guardadas en el juego: no sirven para nada de momento.
+Q qué hace la tecla g | para qué sirve la r | qué hace la tecla x | qué son las teclas g r x | hace algo la tecla g | qué hace agacharse | qué hace la tecla de la brújula | qué es la tecla x | tecla r | para qué sirven g r y x
+
+@touche-secours | Teclas W y A
+T Las teclas W y A también sirven para moverse, además de W A S D...: W para avanzar y A para girar a la izquierda (mientras no hayas cambiado las teclas). Las flechas también funcionan.
+Q qué hace la tecla w | sirve w para moverse | para qué sirve la tecla a | puedo usar w y a | cuáles son las teclas de repuesto | funcionan las flechas | puedo usar las flechas para moverme | tecla w | la a gira a la izquierda | cómo me muevo con w
+
+@touche-libre | Una tecla que no sirve para nada
+T Esta tecla no sirve para nada en el juego al principio. Las teclas útiles son: W A S D (moverse), Mayús (correr), E (actuar), V (vista), P (foto), C (cuaderno), M (mapa), O (objetivos), J (noticias del pueblo), L (álbum), B (bici, barca, montura), N (sonido), Esc (menú) y H (ayuda). Puedes cambiarlas en los ajustes.
+Q qué hace esta tecla | qué teclas son útiles | para qué sirven las teclas | qué hace la tecla t | qué hace la tecla f | qué teclas hacen algo | hay teclas que no hacen nada | qué hacen las otras teclas | qué hace la tecla k | lista de teclas que funcionan
+
+@nouvelle-partie | Empezar de cero
+T Para empezar de cero: en la pantalla de inicio, elige «Partida nueva» (tu partida actual se sustituye en cuanto eliges tu primera criatura, y se guarda una copia de seguridad). O, en el menú, «Ayuda y partida» y luego «Partida nueva»: ojo, ahí tu partida se borra para siempre. Tus ajustes se conservan.
+Q cómo empiezo una partida nueva | cómo reinicio | cómo reinicio mi partida | cómo borro mi guardado | cómo empezar de nuevo | cómo vuelvo a empezar | partida nueva | cómo borro mi progreso | cómo reinicio desde cero | puedo empezar una partida nueva
+
+@aide-jeu | Encontrar ayuda en el juego
+T Para tener ayuda: pulsa H (o ?), o abre el menú (Esc) y luego «Ayuda y partida»: ahí encuentras «Cómo se juega» y la Guía. También puedes preguntarme «cómo se juega» o «estoy atascado». Si quieres saber qué hacer, abre los objetivos (tecla O).
+Q dónde está la ayuda | cómo consigo ayuda | cómo abro la guía | dónde encuentro el tutorial | hay un tutorial | dónde están las instrucciones | cómo veo cómo se juega | dónde está la guía del juego | necesito ayuda en el juego | cómo abrir la ayuda
+
+@coup-critique | El golpe crítico
+T No conozco ningún «golpe crítico» en Zoomiko. Lo que se le parece es el golpe perfecto: haz clic o pulsa Espacio cuando el anillo se cierra sobre el adversario, y tu ataque hace más daño (×1,25). También está el ataque definitivo en la arena.
+Q hay golpe crítico | qué es un golpe crítico | cómo hago un crítico | qué es un crítico | cómo consigo un golpe crítico | existen los críticos | golpe de daño extra | puedo hacer daño crítico | qué significa crítico | probabilidad de crítico
+
+@creatures-doublons | Tener dos veces la misma criatura
+T Sí, puedes tener varias veces la misma criatura: el juego no lo prohíbe. Tu equipo tiene 6 plazas; cuando está completo, la siguiente criatura va al corral. Dos criaturas de la misma familia en el corral incluso pueden tener un bebé.
+Q puedo tener la misma criatura dos veces | puedo atrapar repetidas | puedo tener dos iguales | qué pasa si atrapo otra vez la misma criatura | se permiten repetidas | puedo tener 2 iguales | puede mi equipo tener la misma criatura dos veces | y si atrapo una copia | está bien tener dos iguales | dos criaturas iguales
+
+@creature-disparue | Mi criatura ha desaparecido o se ha escapado
+T Tus criaturas nunca se escapan de tu equipo. Si ya no la ves en tu equipo, mira en el corral (menú, «Mis criaturas»): cuando el equipo de 6 está completo, las criaturas atrapadas van al corral. Si hablas de una criatura salvaje que ha salido de la cesta, todavía puede atacar: debilítala un poco más y lanza otra cesta.
+Q mi criatura ha desaparecido | adónde ha ido mi criatura | mi criatura se ha escapado | he perdido una criatura | mi criatura ya no está | por qué falta mi criatura | la criatura se escapó | dónde está mi criatura | se escapó de la cesta | no encuentro mi criatura
+
+@premiere-creature | Elegir tu primera criatura
+T Cuando empiezas una partida nueva, eliges tu primera criatura entre tres: Tisonnet (Fuego), Ondrel (Agua) y Pousselin (Planta). Haz clic en la que más te guste. Se convierte en tu compañera y te sigue a todas partes; luego atraparás otras.
+Q qué criatura debo elegir primero | cuáles son las criaturas iniciales | cuáles son las tres primeras criaturas | cuál es el mejor inicial | cuál es la primera criatura | puedo elegir mi primera criatura | tisonnet u ondrel | cuál elijo al principio | cómo elijo mi primera criatura | criaturas iniciales
+
+@perdre-tournoi | Perder un combate del Torneo
+T Perder un combate del Torneo no es grave: tu equipo se cura enseguida, el juego te dice «Vuelve cuando quieras, el torneo te espera» y puedes volver a intentarlo. No pierdes ni tus criaturas ni tus medallas.
+Q qué pasa si pierdo en el torneo | qué pasa si pierdo un combate del torneo | pierdo mis medallas si pierdo | puedo reintentar el torneo | perdí el torneo y ahora qué | pierdo criaturas si pierdo | puedo intentar el torneo otra vez | perder el torneo | qué pasa cuando fallo el torneo | es malo perder en el torneo
+
+@creatures-volantes | Criaturas que vuelan (Aire, pájaros)
+T Las criaturas del elemento Aire, y muchos pájaros (como Hirondin, Hibouton o Chouettin), vuelan. Las criaturas de Aire viven sobre todo en los acantilados del viento. Pregúntame «quiero una criatura de aire» para ver algunas. Tu personaje, en cambio, no vuela.
+Q qué criaturas vuelan | hay criaturas voladoras | pueden volar las criaturas | cuáles son pájaros | dónde están las criaturas voladoras | puedo volar | qué animales vuelan | dónde viven las criaturas voladoras | hay pájaros en el juego | puede volar mi personaje
+
+@probleme-technique | El juego falla, se cuelga o va lento
+T Tranquilo: recarga la página (tecla F5). Tu partida se guarda automáticamente en tu navegador, la encuentras al volver (un combate en curso se pierde, tus criaturas siguen curadas como antes). Si el juego va lento, cierra las otras pestañas o elige una calidad Baja en el menú (Esc), «Ajustes».
+Q el juego va lento | el juego se ha cerrado | el juego va a tirones | el juego se congela | no funciona | el juego tiene fallos | tengo un bug | la pantalla está negra | el juego no carga | el juego se ha atascado
+
+@fermer-jeu | Apagar o cerrar el juego
+T Para dejar de jugar, cierra simplemente la pestaña o la ventana del navegador. El juego guarda tu partida solo: cuando vuelves, la encuentras. Evita cerrar en pleno combate (un combate en curso se pierde). Para conservar una copia, abre el menú (Esc) y luego «Mi partida en un archivo».
+Q cómo cierro el juego | cómo salgo | cómo dejo de jugar | cómo salir | pierdo mi progreso si cierro | qué pasa si cierro el juego | puedo salir en un combate | cómo apago el juego | puedo dejar el juego | cómo me voy
+
+@creature-malade | Las criaturas enfermas
+T En Zoomiko las criaturas no se ponen enfermas: cuando se quedan sin puntos de vida, quedan K.O. y se van a descansar, y nadie muere. Para curarlas, ve a tu casa o a un pueblo y pulsa E: el refugio de curación del pueblo es gratis. También puedes darles una fruta o comprar curas en la tienda.
+Q pueden enfermar las criaturas | mi criatura está enferma | cómo curo a una criatura enferma | qué es el veneno | mi criatura está envenenada | cómo curo a mi criatura | pueden estar enfermas las criaturas | las criaturas tienen enfermedades | mi criatura está herida | mi criatura está lesionada
+
+@etapes-aventure | Las etapas de la aventura
+T La aventura se hace en este orden: 1) al principio, la investigadora Prune te recibe y eliges tu primera criatura; 2) sigues sus pequeñas misiones (ver criaturas, atrapar una, visitar zonas); 3) haces el gran desafío de cada pueblo para ganar las 9 medallas; 4) con las 9 medallas, entras en el gran Torneo (4 combates seguidos); 5) después del Torneo, el guardián Rivetin aparece en el pueblo del prado; 6) después queda el cuaderno por llenar, la torre de desafíos, la arena, los desafíos del día y los trofeos. Los mundos 2 y 3 están abiertos: toma el barco del puerto después de ganar el Torneo. El panel de Objetivos (tecla O) siempre te dice la etapa del momento.
+Q cuáles son las etapas de la aventura | en qué orden juego | cuál es el orden de la historia | qué viene después de la primera criatura | cuál es el orden del juego | qué hago primero | cuáles son las fases del juego | cómo va la aventura | cuáles son los pasos principales | cómo progresa el juego
+
+@etape-debut | Después del inicio del juego
+T Al principio, la investigadora Prune te recibe en el pueblo del prado y eliges tu primera criatura (Tisonnet, Ondrel o Pousselin). Luego te da pequeñas misiones: ver 5 criaturas, atrapar una, visitar zonas, ganar combates... Abre el panel de Objetivos (tecla O): siempre te dice el siguiente paso. Después haz el gran desafío de los pueblos para ganar las 9 medallas.
+Q qué hago después de elegir mi primera criatura | qué hago al principio | cuál es la primera misión | quién es prune | qué hago después de la intro | qué es el tutorial | qué es lo primero que hay que hacer | qué pasa después del inicio | acabo de empezar y ahora qué | primeros pasos del juego
+
+@apres-rivetin | Después de atrapar a Rivetin
+T Una vez atrapado Rivetin, la historia del mundo 1 se acaba, pero el juego continúa: llena todo el cuaderno (y encuentra las 8 criaturas raras), sube los 50 pisos de la torre de desafíos, sube en la liga de arena (Brote, Rama, Corona), haz los desafíos del día, gana todos los trofeos y desafía a un amigo. Los mundos 2 y 3 están abiertos: toma el barco del puerto después de ganar el Torneo.
+Q qué hago después de atrapar a rivetin | atrapé a rivetin y ahora qué | qué pasa después de rivetin | se acaba el juego después de rivetin | qué queda después de rivetin | rivetin hecho y ahora | qué hacer después del guardián | qué viene después de rivetin | después del guardián qué | atrapé al guardián
+
+@tournoi-rejouer | Volver a jugar el Torneo
+T El gran Torneo se gana una sola vez: cuando lo has ganado, el panel dice «Ya has ganado el gran torneo». Si pierdes un combate del Torneo, tu equipo se cura y puedes volver a intentarlo cuando quieras, retomando donde estabas. Para seguir combatiendo después, está la torre de desafíos (50 pisos), la liga de arena y los desafíos del día.
+Q puedo volver a jugar el torneo | cómo repito el torneo | puedo jugar el torneo otra vez | el torneo otra vez cómo | puedo hacer el torneo dos veces | cómo reinicio el torneo | puedo reintentar el torneo después de ganar | revancha del torneo | cómo combatir otra vez después de ganar | contra quién combatir después del torneo
+
+@fruits-ou | Dónde encontrar frutas
+T Encuentras frutas paseando: están en el suelo en las zonas, con una columna de luz naranja visible desde lejos. Para recogerlas, basta con acercarte. Vuelven a salir pasados unos minutos. También puedes comprarlas en la tienda de un pueblo (10 monedas) o ganarlas con algunas misiones y en la liga de arena. Una fruta devuelve PS a tu criatura.
+Q dónde encuentro frutas | dónde consigo fruta | cómo recojo fruta | dónde están las frutas | qué es la luz naranja en el suelo | vuelven a crecer las frutas | cómo consigo una manzana | dónde puedo conseguir fruta | cómo recoger frutas | dónde puedo comprar fruta
+
+@elements-liste | Los elementos del juego
+T Hay 9 elementos: Fuego, Agua, Planta, Piedra, Tierra, Aire, Eléctrico, Metal y Hielo. Cada uno es fuerte contra 2 elementos (daño ×2) y débil contra otros 2 (daño ×0,5): ninguno es mejor que los demás. Pregúntame por ejemplo «el Fuego es fuerte contra qué».
+Q cuáles son los elementos | cuántos elementos hay | lista de los elementos | qué tipos hay | qué tipos existen | cuáles son los tipos de criaturas | cuántos tipos hay | cuáles son todos los elementos | lista de elementos | qué elementos hay en el juego
+
+@faim | ¿Las criaturas tienen hambre?
+T No conozco ningún medidor de hambre en Zoomiko: tus criaturas no necesitan comer para vivir. Pero puedes darles una fruta: devuelve puntos de vida y aumenta su amistad.
+Q tienen hambre las criaturas | tengo que dar de comer a mis criaturas | qué comen mis criaturas | hay una barra de hambre | tengo que alimentarlas | cómo alimento a mi criatura | necesitan comida las criaturas | tienen hambre mis criaturas | cuándo necesitan comer las criaturas | pueden morir de hambre las criaturas
